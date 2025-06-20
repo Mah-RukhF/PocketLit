@@ -745,7 +745,7 @@ const embedText = async (text: string) => {
     console.log("ONNX results keys:", Object.keys(results));
 
     // Try common output key names for sentence transformers
-    const possibleOutputKeys = ['last_hidden_state', 'output', 'pooler_output', 'sentence_embedding', '0'];
+    const possibleOutputKeys = ['last_hidden_state', '1001', 'output', 'pooler_output', 'sentence_embedding'];
     let embedding: Float32Array | null = null;
     let usedKey = '';
 
@@ -1405,6 +1405,8 @@ const embedText = async (text: string) => {
             <View style={styles.chatWrapper}>
               <View style={styles.headerRow}>
                 <Text style={styles.subtitle2}>Chatting with {selectedGGUF}</Text>
+              </View>
+              <View style={styles.headerRow}>
                 <View style={styles.ragToggleContainer}>
                   <Text style={styles.ragLabel}>RAG</Text>
                   <Switch
