@@ -1,0 +1,42 @@
+✅ Official UK Government and Public Sector Sources
+"student finance site:gov.uk"
+"student budgeting site:gov.uk"
+"student loans site:gov.uk"
+"cost of living university students site:ons.gov.uk"
+"student finance statistics site:gov.uk"
+"money management students site:moneyhelper.org.uk"
+
+✅ University-Based Financial Advice
+"student finance advice site:ac.uk"
+"financial literacy site:ac.uk"
+"budgeting tips students site:ac.uk"
+"university living costs site:ac.uk"
+"scholarships and bursaries site:ac.uk"
+"student hardship funds site:ac.uk"
+
+✅ Charities & Non-Profit Organizations
+"student financial literacy site:moneyadviceservice.org.uk"
+"university budgeting advice site:citizensadvice.org.uk"
+"student financial hardship support site:turn2us.org.uk"
+"student budgeting guide site:savethestudent.org"
+"financial advice for students site:young-enterprise.org.uk"
+
+✅ Authoritative Financial Institutions and Banks
+"student budgeting guide site:barclays.co.uk"
+"student financial literacy site:nationwide.co.uk"
+"student money management site:santander.co.uk"
+"student finance resources site:lloydsbank.com"
+"financial education site:hsbc.co.uk"
+
+✅ Educational and Research-Based Queries
+"UK student financial literacy research PDF"
+"UK student finance statistics CSV OR XLS"
+"financial capability survey site:fincap.org.uk"
+"student money management study site:jstor.org"
+"student budgeting skills UK PDF"
+
+✅ General & High-Quality Educational Resources
+"student budgeting advice UK site:bbc.co.uk"
+"student finance guide UK site:theguardian.com"
+"student financial management site:which.co.uk"
+"student cost of living advice site:ucas.com"
