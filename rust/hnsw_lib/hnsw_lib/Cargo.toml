@@ -1,0 +1,11 @@
+[package]
+name = "hnsw_lib"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "hnsw_lib"
+crate-type = ["cdylib", "staticlib"]
+
+[dependencies]
+hnsw_rs = "0.3"

@@ -1,0 +1,1 @@
+/home/brandon/Documents/GitHub/iOS_FinVA/EdgeLLMPlus/rust/hnsw_lib/hnsw_lib/target/aarch64-linux-android/release/libhnsw_lib.so: /home/brandon/Documents/GitHub/iOS_FinVA/EdgeLLMPlus/rust/hnsw_lib/hnsw_lib/src/lib.rs

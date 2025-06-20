@@ -1,0 +1,1 @@
+{"rustc":5357548097637079788,"features":"","declared_features":"","target":0,"profile":0,"path":0,"deps":[[10791833957791020630,"build_script_build",false,14150954708587726538]],"local":[{"RerunIfChanged":{"output":"aarch64-apple-ios-sim/release/build/ahash-515120cc1ca1d215/output","paths":["build.rs"]}}],"rustflags":[],"config":0,"compile_kind":0}
