@@ -230,10 +230,6 @@ function App(): React.JSX.Element {
       initRAG()
         .then(() => {
           testFileAccess();
-          // Test the embedding model after initialization
-          setTimeout(() => {
-            testEmbeddingModel();
-          }, 2000); // Give more time for session to be set in state
         })
         .catch(error => {
           console.error("Error in initialization:", error);
@@ -430,8 +426,9 @@ function App(): React.JSX.Element {
           logSeverityLevel: 2, // Reduce logging
         };
 
-        console.log("Creating ONNX session with options:", sessionOptions);
-        const session = await ort.InferenceSession.create(modelPath, sessionOptions);
+        // console.log("Creating ONNX session with options:", sessionOptions);
+        // const session = await ort.InferenceSession.create(modelPath, sessionOptions);
+        const session = await ort.InferenceSession.create(modelPath);
         console.log("✅ ONNX session created successfully!");
         console.log("Session input names:", session.inputNames);
         console.log("Session output names:", session.outputNames);
