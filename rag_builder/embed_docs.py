@@ -10,9 +10,10 @@ import glob
 import pickle
 import time
 import csv
+import shutil
 
 # === Load tokenizer & ONNX model ===
-model_path = "./all-MiniLM-L6-v2.quant.onnx"
+model_path = "all-MiniLM-L6-v2.quant.onnx"
 tokenizer = AutoTokenizer.from_pretrained("sentence-transformers/all-MiniLM-L6-v2")
 
 session = ort.InferenceSession(model_path)
@@ -315,7 +316,7 @@ def process_directory(directory_path):
 
 def main():
     directory_path = "./docs"
-    output_dir = os.path.join(os.path.abspath(os.getcwd()), "hnsw_rag")
+    output_dir = "hnsw_rag"
     os.makedirs(output_dir, exist_ok=True)
     print(f"Using HNSW output directory: {output_dir}")
 
@@ -363,9 +364,8 @@ def main():
     # Call the Rust CLI to build/dump the HNSW index
     index_path = os.path.join(output_dir, "documents_hnsw_rs.bin")
     print(f"Building HNSW index via hnsw_builder → {index_path}")
-    PROJECT_ROOT = os.path.dirname(__file__)
     CLI_BIN = os.path.join(
-        PROJECT_ROOT, "rust", "hnsw_builder", "target", "release", "hnsw_builder"
+        "../", "rust", "hnsw_builder", "target", "release", "hnsw_builder"
     )
 
     # then later:
@@ -391,6 +391,41 @@ def main():
     with open(metadata_path, "w", encoding="utf-8") as f:
         json.dump(metadata_json, f, ensure_ascii=False, indent=2)
     print(f"Metadata saved to {metadata_path}")
+
+    # === Copy files to Android and iOS asset directories ===
+    # Define source files
+    data_file = os.path.join(output_dir, "documents_hnsw_rs.hnsw.data")
+    graph_file = os.path.join(output_dir, "documents_hnsw_rs.hnsw.graph")
+    
+    # Define destination directories
+    android_assets_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "android", "app", "src", "main", "assets")
+    ios_assets_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "ios", "EdgeLLM", "assets")
+    
+    # Ensure destination directories exist
+    os.makedirs(android_assets_dir, exist_ok=True)
+    os.makedirs(ios_assets_dir, exist_ok=True)
+    
+    # Copy files to Android assets
+    print(f"Copying files to Android assets directory: {android_assets_dir}")
+    for src_file in [data_file, graph_file, metadata_path]:
+        if os.path.exists(src_file):
+            dest_file = os.path.join(android_assets_dir, os.path.basename(src_file))
+            shutil.copy2(src_file, dest_file)
+            print(f"  Copied {os.path.basename(src_file)}")
+        else:
+            print(f"  Warning: Source file not found: {src_file}")
+    
+    # Copy files to iOS assets
+    print(f"Copying files to iOS assets directory: {ios_assets_dir}")
+    for src_file in [data_file, graph_file, metadata_path]:
+        if os.path.exists(src_file):
+            dest_file = os.path.join(ios_assets_dir, os.path.basename(src_file))
+            shutil.copy2(src_file, dest_file)
+            print(f"  Copied {os.path.basename(src_file)}")
+        else:
+            print(f"  Warning: Source file not found: {src_file}")
+    
+    print("File copying complete.")
 
 
 if __name__ == "__main__":
