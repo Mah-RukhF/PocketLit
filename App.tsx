@@ -75,7 +75,12 @@ function App(): React.JSX.Element {
   const [isFetching, setIsFetching] = useState<boolean>(false);
 
   // Performance tracking
-  const [tokensPerSecond, setTokensPerSecond] = useState<number[]>([]);
+  const [tokensPerSecond, setTokensPerSecond] = useState<Array<{
+    tokensPerSecond: number;
+    ttft: number;
+    ragTime: number;
+    totalTokens: number;
+  } | number>>([]);
 
   // Navigation state
   const [currentPage, setCurrentPage] = useState<"modelSelection" | "conversation">("modelSelection");
@@ -84,6 +89,7 @@ function App(): React.JSX.Element {
   const [ragEnabled, setRagEnabled] = useState<boolean>(true);
   const [isLoadingRAG, setIsLoadingRAG] = useState<boolean>(false);
   const [ragStats, setRagStats] = useState(RAGService.getStats());
+  const [customDocCount, setCustomDocCount] = useState<number | null>(null);
 
   // Refs
   const scrollViewRef = useRef<ScrollView>(null);
@@ -293,6 +299,7 @@ function App(): React.JSX.Element {
     setConversation(INITIAL_CONVERSATION);
     setSelectedGGUF(null);
     setTokensPerSecond([]);
+    setCustomDocCount(null);
     setCurrentPage("modelSelection");
   };
 
@@ -350,9 +357,9 @@ function App(): React.JSX.Element {
         try {
           console.log("🔍 Starting RAG retrieval...");
 
-          // Get optimal chunk count for current model
+          // Get chunk count - use custom count if set, otherwise use adaptive count
           const baseChunkCount = getOptimalChunkCount(selectedGGUF);
-          const adaptiveChunkCount = RAGUtils.getAdaptiveChunkCount(userInput, baseChunkCount);
+          const adaptiveChunkCount = customDocCount || RAGUtils.getAdaptiveChunkCount(userInput, baseChunkCount);
 
           // Query RAG system
           const ragResults = await RAGService.querySimilarDocuments(userInput, adaptiveChunkCount);
@@ -587,6 +594,15 @@ function App(): React.JSX.Element {
     Alert.alert("Cache Cleared", "All RAG caches have been cleared.");
   };
 
+  const handleDocCountChange = (count: number | null) => {
+    setCustomDocCount(count);
+    if (count === null) {
+      console.log(`📊 Document count reset to auto mode`);
+    } else {
+      console.log(`📊 Custom document count set to: ${count}`);
+    }
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <KeyboardAvoidingView
@@ -694,6 +710,7 @@ function App(): React.JSX.Element {
                 ragEnabled={ragEnabled}
                 onToggleRAG={toggleRAG}
                 ragStats={ragStats}
+                docCount={customDocCount || getOptimalChunkCount(selectedGGUF)}
               />
 
               {/* Chat Container */}
@@ -720,6 +737,10 @@ function App(): React.JSX.Element {
               <DebugPanel
                 ragStats={ragStats}
                 onRunDiagnostics={runDiagnostics}
+                onClearCaches={clearCaches}
+                docCount={customDocCount || getOptimalChunkCount(selectedGGUF)}
+                onDocCountChange={handleDocCountChange}
+                selectedModel={selectedGGUF}
               />
             </View>
           )}

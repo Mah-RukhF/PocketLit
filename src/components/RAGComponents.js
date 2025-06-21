@@ -9,6 +9,7 @@ import {
   Platform,
 } from 'react-native';
 import Markdown from 'react-native-markdown-display';
+import { getOptimalChunkCount } from '../config/ModelConfig';
 
 // Enhanced message bubble with simplified RAG context
 export const EnhancedMessageBubble = ({
@@ -112,7 +113,12 @@ export const EnhancedMessageBubble = ({
       {message.role === "assistant" && (
         <View style={styles.messageStatsContainer}>
           {(() => {
-            const performanceData = tokensPerSecond[Math.floor(index / 2)];
+            // Calculate the correct index for performance data
+            // Since conversation.slice(1) removes system message and index is passed as index + 1,
+            // we need to adjust: assistant messages are at odd indices (1, 3, 5...)
+            // Performance data index should be: (index - 1) / 2
+            const performanceIndex = Math.floor((index - 1) / 2);
+            const performanceData = tokensPerSecond[performanceIndex];
 
             if (!performanceData) {
               return (
@@ -158,7 +164,8 @@ export const EnhancedMessageBubble = ({
 export const RAGStatusBar = ({
   ragEnabled,
   onToggleRAG,
-  ragStats
+  ragStats,
+  docCount
 }) => {
   if (!ragStats?.isInitialized) return null;
 
@@ -176,40 +183,100 @@ export const RAGStatusBar = ({
 
       <View style={styles.ragStatusRight}>
         <Text style={styles.ragStatusText}>
-          {ragStats.totalDocuments.toLocaleString()} documents available
+          {ragStats.totalDocuments.toLocaleString()} docs available
+          {docCount && ` • ${docCount} per query`}
         </Text>
       </View>
     </View>
   );
 };
 
-// Debug panel for development only
-export const DebugPanel = ({ ragStats, onRunDiagnostics }) => {
-  const [showDebug, setShowDebug] = useState(__DEV__);
+// Enhanced debug panel with collapsible functionality
+export const DebugPanel = ({
+  ragStats,
+  onRunDiagnostics,
+  onClearCaches,
+  docCount,
+  onDocCountChange,
+  selectedModel
+}) => {
+  const [isExpanded, setIsExpanded] = useState(false);
 
-  if (!showDebug || !__DEV__) return null;
-
+  // Always show the header, but only show content when expanded
   return (
     <View style={styles.debugContainer}>
       <TouchableOpacity
-        onPress={() => setShowDebug(!showDebug)}
+        onPress={() => setIsExpanded(!isExpanded)}
         style={styles.debugHeader}
       >
-        <Text style={styles.debugTitle}>🔧 Debug Panel (Dev Only)</Text>
+        <Text style={styles.debugTitle}>
+          {isExpanded ? '🔽' : '▶️'} Debug Panel {__DEV__ ? '(Dev)' : ''}
+        </Text>
       </TouchableOpacity>
 
-      <Text style={styles.debugText}>
-        Platform: {Platform.OS}{'\n'}
-        RAG Initialized: {ragStats?.isInitialized ? '✅' : '❌'}{'\n'}
-        Total Documents: {ragStats?.totalDocuments || 0}
-      </Text>
+      {isExpanded && (
+        <View style={styles.debugContent}>
+          {/* RAG Statistics */}
+          <Text style={styles.debugText}>
+            Platform: {Platform.OS}{'\n'}
+            RAG Initialized: {ragStats?.isInitialized ? '✅' : '❌'}{'\n'}
+            Total Documents: {ragStats?.totalDocuments?.toLocaleString() || 0}{'\n'}
+            Cached Chunks: {ragStats?.cachedChunks || 0}{'\n'}
+            Cache Hit Rate: {ragStats?.cacheHitRate || 0}%{'\n'}
+            Memory Usage: {ragStats?.memoryEstimate || 'N/A'}{'\n'}
+            Current Doc Count: {docCount} {docCount !== getOptimalChunkCount(selectedModel) ? '(Custom)' : '(Auto)'}
+          </Text>
 
-      <TouchableOpacity
-        onPress={onRunDiagnostics}
-        style={styles.debugButton}
-      >
-        <Text style={styles.debugButtonText}>Run Diagnostics</Text>
-      </TouchableOpacity>
+          {/* Document Count Selector */}
+          <View style={styles.docCountContainer}>
+            <View style={styles.docCountHeader}>
+              <Text style={styles.docCountLabel}>Documents per query:</Text>
+              <TouchableOpacity
+                onPress={() => onDocCountChange(null)}
+                style={styles.resetButton}
+              >
+                <Text style={styles.resetButtonText}>Auto</Text>
+              </TouchableOpacity>
+            </View>
+            <View style={styles.docCountSelector}>
+              {[3, 5, 8, 10, 15, 20, 25].map((count) => (
+                <TouchableOpacity
+                  key={count}
+                  style={[
+                    styles.docCountButton,
+                    docCount === count && styles.docCountButtonSelected
+                  ]}
+                  onPress={() => onDocCountChange(count)}
+                >
+                  <Text style={[
+                    styles.docCountButtonText,
+                    docCount === count && styles.docCountButtonTextSelected
+                  ]}>
+                    {count}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+
+          {/* Action Buttons */}
+          <View style={styles.debugActions}>
+            <TouchableOpacity
+              onPress={onRunDiagnostics}
+              style={styles.debugButton}
+            >
+              <Text style={styles.debugButtonText}>Run Diagnostics</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={onClearCaches}
+              style={[styles.debugButton, styles.clearCacheButton]}
+            >
+              <Text style={styles.debugButtonText}>Clear Cache</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
     </View>
   );
 };
@@ -341,26 +408,87 @@ const styles = StyleSheet.create({
   },
   debugHeader: {
     paddingVertical: 4,
-    marginBottom: 8,
   },
   debugTitle: {
     fontSize: 12,
     fontWeight: "600",
     color: "#92400E",
   },
+  debugContent: {
+    marginTop: 8,
+  },
   debugText: {
     fontSize: 10,
     color: "#92400E",
     fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
     lineHeight: 12,
-    marginBottom: 8,
+    marginBottom: 12,
+  },
+  docCountContainer: {
+    marginBottom: 12,
+  },
+  docCountHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 6,
+  },
+  docCountLabel: {
+    fontSize: 11,
+    fontWeight: "600",
+    color: "#92400E",
+  },
+  resetButton: {
+    backgroundColor: "#10B981",
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 4,
+  },
+  resetButtonText: {
+    fontSize: 9,
+    fontWeight: "600",
+    color: "#FFFFFF",
+  },
+  docCountSelector: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 4,
+  },
+  docCountButton: {
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#D97706",
+    borderRadius: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    minWidth: 32,
+    alignItems: "center",
+  },
+  docCountButtonSelected: {
+    backgroundColor: "#D97706",
+  },
+  docCountButtonText: {
+    fontSize: 10,
+    fontWeight: "600",
+    color: "#D97706",
+  },
+  docCountButtonTextSelected: {
+    color: "#FFFFFF",
+  },
+  debugActions: {
+    flexDirection: "row",
+    gap: 8,
   },
   debugButton: {
     backgroundColor: "#8B5CF6",
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 6,
-    alignSelf: "flex-start",
+    flex: 1,
+    alignItems: "center",
+  },
+  clearCacheButton: {
+    backgroundColor: "#EF4444",
   },
   debugButtonText: {
     color: "#FFFFFF",
