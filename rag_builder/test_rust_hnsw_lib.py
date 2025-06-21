@@ -6,7 +6,9 @@ This script tests the Rust HNSW library by:
 1. Loading the compiled shared library
 2. Setting up proper C function signatures
 3. Testing the hnsw_search function with real data
-4. Comparing results with the existing Python implementation
+4. Using the new chunked metadata strategy for document loading
+
+Updated to work with the chunked metadata strategy from embed_docs.py
 """
 
 import os
@@ -14,6 +16,8 @@ import sys
 import ctypes
 import numpy as np
 import time
+import json
+import math
 
 # Import required packages for embedding
 try:
@@ -25,12 +29,167 @@ except ImportError as e:
     sys.exit(1)
 
 # Embedding model configuration
-MODEL_PATH = "rag_builder/all-MiniLM-L6-v2.quant.onnx"
+MODEL_PATH = "all-MiniLM-L6-v2.quant.onnx"
 TOKENIZER_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 
 # Constants from the Rust library
 OK = 0
 ERR_SEARCH = 1
+
+# Chunked metadata configuration (should match embed_docs.py)
+DOCS_PER_METADATA_FILE = 1000
+
+class ChunkedMetadataLoader:
+    """Handles loading documents from chunked metadata files"""
+    
+    def __init__(self, metadata_dir="hnsw_rag/metadata_chunks"):
+        self.metadata_dir = metadata_dir
+        self.metadata_index = None
+        self.chunk_cache = {}  # Simple cache for loaded chunks
+        self.load_metadata_index()
+    
+    def load_metadata_index(self):
+        """Load the metadata index file"""
+        index_path = os.path.join(self.metadata_dir, "metadata_index.json")
+        
+        if not os.path.exists(index_path):
+            print(f"❌ Metadata index not found: {index_path}")
+            print("Please run embed_docs.py to generate the chunked metadata")
+            return False
+        
+        try:
+            with open(index_path, 'r', encoding='utf-8') as f:
+                self.metadata_index = json.load(f)
+            
+            print(f"✅ Loaded metadata index:")
+            print(f"  - Total documents: {self.metadata_index['total_documents']}")
+            print(f"  - Total files: {self.metadata_index['total_files']}")
+            print(f"  - Docs per file: {self.metadata_index['docs_per_file']}")
+            return True
+            
+        except Exception as e:
+            print(f"❌ Error loading metadata index: {e}")
+            return False
+    
+    def load_metadata_chunk(self, chunk_index):
+        """Load a specific metadata chunk file with caching"""
+        if chunk_index in self.chunk_cache:
+            return self.chunk_cache[chunk_index]
+        
+        if not self.metadata_index or chunk_index >= self.metadata_index['total_files']:
+            print(f"❌ Invalid chunk index: {chunk_index}")
+            return None
+        
+        chunk_info = self.metadata_index['files'][chunk_index]
+        filename = chunk_info['filename']
+        chunk_path = os.path.join(self.metadata_dir, filename)
+        
+        if not os.path.exists(chunk_path):
+            print(f"❌ Chunk file not found: {chunk_path}")
+            return None
+        
+        try:
+            with open(chunk_path, 'r', encoding='utf-8') as f:
+                chunk_data = json.load(f)
+            
+            # Cache the loaded chunk (limit cache size)
+            if len(self.chunk_cache) >= 10:  # Keep max 10 chunks in memory
+                # Remove oldest entry
+                oldest_key = next(iter(self.chunk_cache))
+                del self.chunk_cache[oldest_key]
+            
+            self.chunk_cache[chunk_index] = chunk_data
+            print(f"📄 Loaded chunk {chunk_index}: {len(chunk_data)} documents")
+            return chunk_data
+            
+        except Exception as e:
+            print(f"❌ Error loading chunk {chunk_index}: {e}")
+            return None
+    
+    def get_document_by_index(self, doc_index):
+        """Get a document by its index using chunked metadata"""
+        if not self.metadata_index:
+            print("❌ Metadata index not loaded")
+            return None
+        
+        if doc_index < 0 or doc_index >= self.metadata_index['total_documents']:
+            print(f"❌ Document index {doc_index} out of range [0, {self.metadata_index['total_documents']-1}]")
+            return None
+        
+        # Calculate which chunk contains this document
+        chunk_index = doc_index // self.metadata_index['docs_per_file']
+        position_in_chunk = doc_index % self.metadata_index['docs_per_file']
+        
+        print(f"🎯 Document {doc_index} → chunk {chunk_index}, position {position_in_chunk}")
+        
+        # Load the chunk
+        chunk_data = self.load_metadata_chunk(chunk_index)
+        if not chunk_data:
+            return None
+        
+        # Get the document from the chunk
+        if position_in_chunk >= len(chunk_data):
+            print(f"❌ Position {position_in_chunk} out of range in chunk {chunk_index} (length: {len(chunk_data)})")
+            return None
+        
+        document = chunk_data[position_in_chunk]
+        
+        # Validate document structure
+        if not document or 'id' not in document or 'content' not in document:
+            print(f"❌ Invalid document structure at index {doc_index}")
+            return None
+        
+        return document
+    
+    def get_documents_by_indices(self, indices):
+        """Get multiple documents by their indices efficiently"""
+        if not self.metadata_index:
+            return []
+        
+        documents = []
+        
+        # Group indices by chunk to minimize file I/O
+        chunk_groups = {}
+        for doc_index in indices:
+            if 0 <= doc_index < self.metadata_index['total_documents']:
+                chunk_index = doc_index // self.metadata_index['docs_per_file']
+                position = doc_index % self.metadata_index['docs_per_file']
+                
+                if chunk_index not in chunk_groups:
+                    chunk_groups[chunk_index] = []
+                chunk_groups[chunk_index].append((doc_index, position))
+        
+        # Load each required chunk and extract documents
+        for chunk_index, doc_positions in chunk_groups.items():
+            chunk_data = self.load_metadata_chunk(chunk_index)
+            if chunk_data:
+                for doc_index, position in doc_positions:
+                    if position < len(chunk_data):
+                        doc = chunk_data[position]
+                        documents.append({
+                            "id": doc.get("id", f"doc_{doc_index}"),
+                            "content": doc.get("content", "")[:300] + "..." if len(doc.get("content", "")) > 300 else doc.get("content", ""),
+                            "metadata": doc.get("metadata", {}),
+                            "index": doc_index
+                        })
+                    else:
+                        documents.append({
+                            "id": f"doc_{doc_index}",
+                            "content": "Document position out of range in chunk",
+                            "metadata": {},
+                            "index": doc_index
+                        })
+            else:
+                # Add placeholder for failed chunk
+                for doc_index, _ in doc_positions:
+                    documents.append({
+                        "id": f"doc_{doc_index}",
+                        "content": "Failed to load document chunk",
+                        "metadata": {},
+                        "index": doc_index
+                    })
+        
+        return documents
 
 def load_model():
     """Load the ONNX embedding model"""
@@ -89,51 +248,13 @@ def embed_text(session, text):
         print(f"Error embedding text: {e}")
         return None
 
-def load_document_metadata():
-    """Load document metadata from the JSON file"""
-    metadata_path = "rag_builder/hnsw_rag/documents_metadata.json"
-    try:
-        with open(metadata_path, 'r', encoding='utf-8') as f:
-            import json
-            return json.load(f)
-    except Exception as e:
-        print(f"❌ Error loading document metadata: {e}")
-        return []
-
-def get_documents_by_ids(neighbor_ids):
-    """Retrieve document details for the given neighbor IDs"""
-    documents = load_document_metadata()
-    if not documents:
-        return []
-
-    retrieved_docs = []
-    for idx in neighbor_ids:
-        # The HNSW index uses numeric indices, find matching document
-        if idx < len(documents):
-            doc = documents[idx]
-            retrieved_docs.append({
-                "id": doc.get("id", f"doc_{idx}"),
-                "content": doc.get("content", "")[:300] + "..." if len(doc.get("content", "")) > 300 else doc.get("content", ""),
-                "metadata": doc.get("metadata", {}),
-                "index": idx
-            })
-        else:
-            retrieved_docs.append({
-                "id": f"doc_{idx}",
-                "content": "Document not found in metadata",
-                "metadata": {},
-                "index": idx
-            })
-
-    return retrieved_docs
-
 class RustHnswLib:
     """Python wrapper for the Rust HNSW library"""
     
     def __init__(self, lib_path=None):
         if lib_path is None:
             # Default path to the compiled library (from project root)
-            lib_path = "rust/hnsw_lib/target/release/libhnsw_lib.dylib"
+            lib_path = "../rust/hnsw_lib/target/release/libhnsw_lib.dylib"
         
         if not os.path.exists(lib_path):
             raise FileNotFoundError(f"Rust library not found at {lib_path}")
@@ -170,7 +291,7 @@ class RustHnswLib:
             dict with 'neighbors' and 'distances' keys, or None if error
         """
         if index_dir is None:
-            index_dir = os.path.abspath("rag_builder/hnsw_rag")  # Use absolute path
+            index_dir = os.path.abspath("hnsw_rag")  # Use absolute path
         
         # Ensure query_vector is a numpy array of float32
         if not isinstance(query_vector, np.ndarray):
@@ -232,9 +353,16 @@ class RustHnswLib:
             return None
 
 def test_rust_library():
-    """Test the Rust HNSW library with real embeddings"""
-    print("🧪 Testing Rust HNSW Library")
-    print("=" * 50)
+    """Test the Rust HNSW library with real embeddings and chunked metadata"""
+    print("🧪 Testing Rust HNSW Library with Chunked Metadata")
+    print("=" * 60)
+    
+    # Initialize the chunked metadata loader
+    print("\n📥 Initializing chunked metadata loader...")
+    metadata_loader = ChunkedMetadataLoader()
+    if not metadata_loader.metadata_index:
+        print("❌ Failed to load metadata index")
+        return False
     
     # Initialize the Rust library
     try:
@@ -251,7 +379,7 @@ def test_rust_library():
         return False
     
     # Check if HNSW index exists
-    rag_index_dir = "rag_builder/hnsw_rag"
+    rag_index_dir = "hnsw_rag"
     if not os.path.exists(rag_index_dir):
         print(f"❌ HNSW index directory not found: {rag_index_dir}")
         print("Please run the embedding script first to create the index")
@@ -288,13 +416,14 @@ def test_rust_library():
             search_time = rust_results["search_time"]
 
             print(f"✅ Search completed in {search_time:.4f}s")
-            print(f"� Retrieved {len(neighbor_ids)} documents:")
+            print(f"📄 Retrieved {len(neighbor_ids)} documents:")
 
-            # Get the actual documents
-            documents = get_documents_by_ids(neighbor_ids)
+            # Get the actual documents using chunked metadata
+            print("📖 Loading documents from chunked metadata...")
+            documents = metadata_loader.get_documents_by_indices(neighbor_ids)
 
             for i, doc in enumerate(documents):
-                print(f"\n📖 Document {i+1} (Index: {doc['index']}):")
+                print(f"\n📄 Document {i+1} (Index: {doc['index']}):")
                 print(f"   ID: {doc['id']}")
 
                 # Show metadata if available
@@ -302,8 +431,10 @@ def test_rust_library():
                 if metadata:
                     if 'source' in metadata:
                         print(f"   Source: {metadata['source']}")
-                    if 'title' in metadata:
-                        print(f"   Title: {metadata['title']}")
+                    if 'type' in metadata:
+                        print(f"   Type: {metadata['type']}")
+                    if 'chunk_index' in metadata and 'total_chunks' in metadata:
+                        print(f"   Chunk: {metadata['chunk_index'] + 1}/{metadata['total_chunks']}")
                     if 'url' in metadata:
                         print(f"   URL: {metadata['url']}")
 
@@ -326,7 +457,27 @@ def test_rust_library():
         else:
             print("❌ Rust search failed")
         
-        print("-" * 40)
+        print("-" * 50)
+    
+    # Test document loading efficiency
+    print(f"\n🧪 Testing chunked metadata efficiency...")
+    print(f"Cache status: {len(metadata_loader.chunk_cache)} chunks cached")
+    
+    # Test loading a specific document
+    test_doc_index = min(100, metadata_loader.metadata_index['total_documents'] - 1)
+    print(f"Testing direct document access for index {test_doc_index}...")
+    
+    start_time = time.time()
+    test_doc = metadata_loader.get_document_by_index(test_doc_index)
+    load_time = time.time() - start_time
+    
+    if test_doc:
+        print(f"✅ Loaded document in {load_time:.4f}s")
+        print(f"   ID: {test_doc['id']}")
+        print(f"   Source: {test_doc['metadata'].get('source', 'Unknown')}")
+        print(f"   Content length: {len(test_doc['content'])} chars")
+    else:
+        print("❌ Failed to load test document")
     
     return True
 
@@ -362,25 +513,78 @@ def test_error_handling():
     
     return True
 
+def test_chunked_metadata_performance():
+    """Test the performance of chunked metadata loading"""
+    print("\n🧪 Testing Chunked Metadata Performance")
+    print("=" * 40)
+    
+    metadata_loader = ChunkedMetadataLoader()
+    if not metadata_loader.metadata_index:
+        print("❌ Cannot test without metadata index")
+        return False
+    
+    total_docs = metadata_loader.metadata_index['total_documents']
+    print(f"📊 Testing with {total_docs} total documents")
+    
+    # Test loading documents from different chunks
+    test_indices = [
+        0,  # First document
+        total_docs // 4,  # 25% through
+        total_docs // 2,  # Middle
+        total_docs * 3 // 4,  # 75% through
+        total_docs - 1  # Last document
+    ]
+    
+    print("🔄 Testing document loading from different chunks...")
+    
+    for doc_index in test_indices:
+        start_time = time.time()
+        doc = metadata_loader.get_document_by_index(doc_index)
+        load_time = time.time() - start_time
+        
+        if doc:
+            print(f"✅ Doc {doc_index}: {load_time:.4f}s - {doc['metadata'].get('source', 'Unknown')}")
+        else:
+            print(f"❌ Doc {doc_index}: Failed to load")
+    
+    # Test batch loading
+    print("\n🔄 Testing batch document loading...")
+    batch_indices = test_indices
+    
+    start_time = time.time()
+    batch_docs = metadata_loader.get_documents_by_indices(batch_indices)
+    batch_time = time.time() - start_time
+    
+    print(f"✅ Batch loaded {len(batch_docs)}/{len(batch_indices)} docs in {batch_time:.4f}s")
+    print(f"📈 Average: {batch_time/len(batch_indices):.4f}s per document")
+    print(f"💾 Cache efficiency: {len(metadata_loader.chunk_cache)} chunks cached")
+    
+    return True
+
 if __name__ == "__main__":
-    print("🚀 Starting Rust HNSW Library Tests")
-    print("=" * 60)
+    print("🚀 Starting Rust HNSW Library Tests with Chunked Metadata")
+    print("=" * 70)
     
     # Test the main functionality
     success = test_rust_library()
     
     if success:
+        # Test chunked metadata performance
+        test_chunked_metadata_performance()
+        
         # Test error handling
         test_error_handling()
         
         print("\n🎉 All tests completed!")
         print("\n💡 Next steps:")
         print("  1. If tests pass, your Rust library is working correctly")
-        print("  2. You can now integrate it into your iOS/Android apps")
-        print("  3. Consider performance optimizations if needed")
+        print("  2. The chunked metadata system is working efficiently")
+        print("  3. You can now integrate it into your iOS/Android apps")
+        print("  4. Consider performance optimizations if needed")
     else:
         print("\n❌ Tests failed. Please check the error messages above.")
         print("\n🔧 Troubleshooting:")
         print("  1. Make sure the HNSW index exists (run embed_docs.py)")
         print("  2. Check that the Rust library compiled correctly")
         print("  3. Verify the embedding model is available")
+        print("  4. Ensure chunked metadata files are generated correctly")
