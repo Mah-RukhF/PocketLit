@@ -13,6 +13,7 @@ import {
   Platform,
   ActivityIndicator,
 } from "react-native";
+import Icon from 'react-native-vector-icons/FontAwesome';
 
 import { initLlama, releaseAllLlama } from "llama.rn";
 import { downloadModel } from "./src/api/model";
@@ -603,6 +604,27 @@ function App(): React.JSX.Element {
     }
   };
 
+  const clearChat = () => {
+    setConversation(INITIAL_CONVERSATION);
+    setTokensPerSecond([]);
+    console.log('🧹 Chat cleared');
+  };
+
+  const testTerm = async (term: string) => {
+    try {
+      const result = await RAGService.testTermEmbedding(term);
+      console.log(`🔍 Term test result for "${term}":`, result);
+      Alert.alert(
+        "Term Test Results",
+        `Platform: ${result.platform}\nTokenizer: ${result.tokenizerType}\nSearch Results: ${result.searchResultCount} docs\nEmbedding Dims: ${result.embeddingDimensions}`,
+        [{ text: "OK" }]
+      );
+    } catch (error) {
+      console.error('❌ Term test failed:', error);
+      Alert.alert("Test Failed", error.message);
+    }
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <KeyboardAvoidingView
@@ -615,7 +637,7 @@ function App(): React.JSX.Element {
           onScroll={handleScroll}
           scrollEventThrottle={16}
         >
-          <Text style={styles.title}>RAG-Enhanced Llama Chat</Text>
+          <Text style={styles.title}>{`SmartVA: 🔪\nEverything on Edge`}</Text>
 
           {/* Model Selection Page */}
           {currentPage === "modelSelection" && !isDownloading && (
@@ -716,7 +738,7 @@ function App(): React.JSX.Element {
               {/* Chat Container */}
               <View style={styles.chatContainer}>
                 <Text style={styles.greetingText}>
-                  🦙 Welcome! The Llama is ready to chat{ragEnabled && ragStats.isInitialized ? ' with RAG enhancement' : ''}. Ask away! 🎉
+                  🤖 Welcome! The model is ready to chat{ragEnabled && ragStats.isInitialized ? ' with RAG enhancement' : ''}. Ask away! 🎉
                 </Text>
 
                 {conversation.slice(1).map((msg, index) => (
@@ -741,6 +763,7 @@ function App(): React.JSX.Element {
                 docCount={customDocCount || getOptimalChunkCount(selectedGGUF)}
                 onDocCountChange={handleDocCountChange}
                 selectedModel={selectedGGUF}
+                onTestTerm={testTerm}
               />
             </View>
           )}
@@ -796,14 +819,25 @@ function App(): React.JSX.Element {
                   )}
                 </View>
               </View>
-              <TouchableOpacity
-                style={styles.backButton}
-                onPress={handleBackToModelSelection}
-              >
-                <Text style={styles.backButtonText}>
-                  ← Back to Model Selection
-                </Text>
-              </TouchableOpacity>
+              <View style={styles.inputContainer}>
+                <View style={styles.inputRow}>
+                  <TouchableOpacity
+                   style={styles.backButton}
+                   onPress={handleBackToModelSelection}
+                  >
+                   <Text style={styles.backButtonText}>
+                    ← Back to Model Selection
+                   </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                   style={styles.clearChatButton}
+                   onPress={clearChat}
+                  >
+                   <Icon name="trash-o" size={20} color="#FFFFFF" />
+                   <Text style={styles.clearChatButtonText}>Chat</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
             </>
           )}
         </View>
@@ -982,6 +1016,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 8,
   },
+  clearChatButton: {
+    backgroundColor: '#EF4444',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+    justifyContent: "center",
+    alignSelf: "stretch",
+    alignItems: 'center',
+  },
+  clearChatButtonText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '600',
+  },
   chatContainer: {
     flex: 1,
     backgroundColor: "#F8FAFC",
@@ -1056,7 +1104,6 @@ const styles = StyleSheet.create({
   backButton: {
     backgroundColor: "#3B82F6",
     marginHorizontal: 16,
-    marginTop: 8,
     paddingVertical: 12,
     paddingHorizontal: 20,
     borderRadius: 12,

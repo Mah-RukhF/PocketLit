@@ -67,7 +67,6 @@ export const smartPrefetch = async (conversationHistory) => {
           !commonWords.has(word) &&
           !word.match(/^\d+$/) // Exclude pure numbers
         );
-
       words.forEach(word => keyTerms.add(word));
     }
   });

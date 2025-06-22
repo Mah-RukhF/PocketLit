@@ -148,8 +148,12 @@ class RAGService {
         if (!exists) {
           try {
             if (Platform.OS === 'ios') {
-              const assetPath = `${RNFS.MainBundlePath}/metadata_chunks/${filename}`;
+              const assetPath = `${RNFS.MainBundlePath}/${filename}`;
               const assetExists = await RNFS.exists(assetPath);
+              const listedBundle = await RNFS.readDir(RNFS.MainBundlePath);
+              const listedDocuments = await RNFS.readDir(RNFS.DocumentDirectoryPath);
+              console.log("Bundle files:", listedBundle.map(f => f.name));
+              console.log("Document files:", listedDocuments.map(f => f.name));
               if (assetExists) {
                 await RNFS.copyFile(assetPath, destPath);
                 copiedCount++;
@@ -527,6 +531,59 @@ class RAGService {
     console.log("🧹 RAG caches cleared");
   }
 
+  // Test specific term embedding
+  async testTermEmbedding(term) {
+    if (!this.isInitialized) {
+      return { error: "RAG service not initialized" };
+    }
+
+    try {
+      console.log(`🔍 Testing embedding for term: "${term}"`);
+
+      // Test tokenization
+      let tokenizationResult = null;
+      if (this.tokenizer) {
+        try {
+          tokenizationResult = await this.tokenizer.tokenize(term);
+          console.log(`🔤 Tokenization result:`, tokenizationResult);
+        } catch (error) {
+          console.warn(`⚠️ Tokenization failed:`, error);
+        }
+      }
+
+      // Test embedding generation
+      const embedding = await this.embedText(term);
+      console.log(`🧮 Embedding generated: ${embedding.length} dimensions`);
+      console.log(`🧮 First 5 values: [${Array.from(embedding.slice(0, 5)).map(v => v.toFixed(4)).join(', ')}]`);
+
+      // Test HNSW search
+      const searchResults = await this.querySimilarDocuments(term, 5);
+      console.log(`🎯 Search results: ${searchResults.documents.length} documents found`);
+
+      return {
+        term,
+        platform: Platform.OS,
+        tokenizerType: this.tokenizer?.constructor?.name || 'unknown',
+        tokenizationSummary: {
+          firstTokens: tokenizationResult?.input_ids?.slice(0, 10) || [],
+          totalLength: tokenizationResult?.input_ids?.length || 0
+        },
+        embeddingDimensions: embedding.length,
+        embeddingPreview: Array.from(embedding.slice(0, 5)).map(v => v.toFixed(4)),
+        searchResultCount: searchResults.documents.length,
+        searchResults: searchResults.documents.slice(0, 3).map(doc => ({
+          id: doc.id,
+          distance: typeof doc.distance === 'number' ? doc.distance.toFixed(4) : doc.distance,
+          relevanceScore: doc.relevanceScore?.toFixed(4),
+          contentPreview: doc.content?.substring(0, 80) + '...'
+        }))
+      };
+    } catch (error) {
+      console.error(`❌ Term embedding test failed:`, error);
+      return { error: error.message };
+    }
+  }
+
   // Run diagnostics
   async runDiagnostics() {
     const diagnostics = {
@@ -582,6 +639,9 @@ class RAGService {
 
       // Test HNSW module
       diagnostics.results.hnswModule = HnswSearchModule ? "PASSED" : "FAILED";
+
+      // Test tokenizer type
+      diagnostics.results.tokenizerType = this.tokenizer?.constructor?.name || 'unknown';
 
     } catch (error) {
       diagnostics.results.error = error.message;

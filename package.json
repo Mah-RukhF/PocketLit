@@ -1,5 +1,5 @@
 {
-  "name": "EdgeLLM",
+  "name": "SmartVA",
   "version": "0.0.1",
   "private": true,
   "onnxruntimeEnableExtensions": "true",

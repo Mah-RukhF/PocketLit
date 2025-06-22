@@ -198,7 +198,8 @@ export const DebugPanel = ({
   onClearCaches,
   docCount,
   onDocCountChange,
-  selectedModel
+  selectedModel,
+  onTestTerm
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -275,6 +276,25 @@ export const DebugPanel = ({
               <Text style={styles.debugButtonText}>Clear Cache</Text>
             </TouchableOpacity>
           </View>
+
+          {/* Test Term Buttons */}
+          {onTestTerm && (
+            <View style={styles.testTermContainer}>
+              <TouchableOpacity
+                onPress={() => onTestTerm('cryptoasset')}
+                style={[styles.debugButton, styles.testTermButton]}
+              >
+                <Text style={styles.debugButtonText}>Test "cryptoasset"</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={() => onTestTerm('financial')}
+                style={[styles.debugButton, styles.testTermButton2]}
+              >
+                <Text style={styles.debugButtonText}>Test "financial"</Text>
+              </TouchableOpacity>
+            </View>
+          )}
         </View>
       )}
     </View>
@@ -489,6 +509,16 @@ const styles = StyleSheet.create({
   },
   clearCacheButton: {
     backgroundColor: "#EF4444",
+  },
+  testTermContainer: {
+    marginTop: 8,
+    gap: 4,
+  },
+  testTermButton: {
+    backgroundColor: "#F59E0B",
+  },
+  testTermButton2: {
+    backgroundColor: "#10B981",
   },
   debugButtonText: {
     color: "#FFFFFF",

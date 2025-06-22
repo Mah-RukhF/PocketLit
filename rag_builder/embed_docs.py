@@ -381,7 +381,7 @@ def copy_assets_to_mobile(output_dir):
     
     # Define destination directories
     android_assets_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "android", "app", "src", "main", "assets")
-    ios_assets_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "ios", "EdgeLLM", "assets")
+    ios_assets_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "ios", "assets")
     
     # Ensure destination directories exist
     os.makedirs(android_assets_dir, exist_ok=True)
