@@ -22,7 +22,7 @@ extern "C" {
 
 
 extern "C" JNIEXPORT jintArray JNICALL
-Java_com_edgellm_HNSWModule_searchKnn(JNIEnv *env, jobject thiz, jfloatArray query_array, jint dimension, jint k, jstring index_path, jstring base_name) {
+Java_com_smartva_HNSWModule_searchKnn(JNIEnv *env, jobject thiz, jfloatArray query_array, jint dimension, jint k, jstring index_path, jstring base_name) {
     LOGI("searchKnn called with dimension=%d, k=%d", dimension, k);
 
     // Convert Java strings to C strings

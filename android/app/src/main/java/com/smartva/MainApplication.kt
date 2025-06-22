@@ -1,4 +1,4 @@
-package com.edgellm
+package com.smartva
 
 import android.app.Application
 import com.facebook.react.PackageList

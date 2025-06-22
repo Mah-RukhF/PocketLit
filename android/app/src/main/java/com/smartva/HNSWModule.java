@@ -1,4 +1,4 @@
-package com.edgellm;
+package com.smartva;
 
 import com.facebook.react.bridge.NativeModule;
 import com.facebook.react.bridge.ReactApplicationContext;
