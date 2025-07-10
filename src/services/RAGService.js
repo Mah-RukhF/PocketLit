@@ -1,8 +1,8 @@
-// src/services/RAGService.js - Updated to copy all metadata chunks
+// src/services/RAGService.js - Enhanced RAG service with dynamic index building
 import RNFS from 'react-native-fs';
 import { Platform } from 'react-native';
-import * as ort from 'onnxruntime-react-native';
 import { NativeModules } from 'react-native';
+import * as ort from 'onnxruntime-react-native';
 import LocalTokenizer from '../utils/LocalTokenizer';
 import BundledTokenizer from '../utils/BundledTokenizer';
 
@@ -10,6 +10,7 @@ const { HnswSearchModule } = NativeModules;
 
 class RAGService {
   constructor() {
+    // Base RAG properties
     this.embeddingSession = null;
     this.tokenizer = null;
     this.metadataIndex = null;
@@ -17,6 +18,13 @@ class RAGService {
     this.cacheStats = { hits: 0, misses: 0 };
     this.isInitialized = false;
     this.isLoading = false;
+
+    // Enhanced properties for unified index with user documents
+    this.unifiedIndexPath = `${RNFS.DocumentDirectoryPath}/documents_hnsw_rs`;
+    this.userMetadataPath = `${RNFS.DocumentDirectoryPath}/user_metadata.json`;
+    this.userDocuments = new Map();
+    this.nextDocumentId = 0;
+    this.hasUserDocuments = false;
   }
 
   // Initialize the RAG system
@@ -34,6 +42,15 @@ class RAGService {
       await this._initializeTokenizer();
       await this._loadMetadataIndex();
 
+      // Load existing user documents if any
+      await this.loadUserDocuments();
+
+      // Get the next available document ID
+      await this.initializeDocumentId();
+
+      // Restore user documents to unified index if needed
+      await this.restoreUserDocumentsToIndex();
+
       this.isInitialized = true;
       console.log("✅ RAG Service initialized successfully");
 
@@ -50,13 +67,350 @@ class RAGService {
     }
   }
 
-  // Copy assets from bundle if needed (including all metadata chunks)
+  // Load existing user documents from metadata file
+  async loadUserDocuments() {
+    try {
+      const exists = await RNFS.exists(this.userMetadataPath);
+      if (exists) {
+        const metadataContent = await RNFS.readFile(this.userMetadataPath, 'utf8');
+        const metadata = JSON.parse(metadataContent);
+
+        // Restore user documents map
+        this.userDocuments.clear();
+        metadata.documents.forEach(doc => {
+          // Handle migration from old format to new format
+          if (!doc.id || typeof doc.id !== 'string') {
+            console.warn('⚠️ Skipping document with invalid ID:', doc);
+            return;
+          }
+          
+          // Migrate old format to new format if needed
+          if (!doc.content || !doc.metadata) {
+            console.log('🔄 Migrating document from old format to new format:', doc.id);
+            const migratedDoc = {
+              id: doc.id.toString().startsWith('doc_') ? doc.id : `doc_${doc.id}`,
+              content: doc.content || '',
+              metadata: {
+                source: doc.source || 'user_upload',
+                type: doc.type || 'text',
+                title: doc.title || 'User Document',
+                timestamp: doc.timestamp || new Date().toISOString(),
+                chunk_index: 0,
+                total_chunks: 1,
+                isUserDocument: true
+              }
+            };
+            doc = migratedDoc;
+          }
+          
+          // Extract numeric ID from doc.id (e.g., "doc_1000" -> 1000)
+          const numericId = doc.id.startsWith('doc_') ? parseInt(doc.id.substring(4)) : parseInt(doc.id);
+          this.userDocuments.set(numericId, doc);
+        });
+
+        this.hasUserDocuments = this.userDocuments.size > 0;
+        console.log(`📄 Loaded ${this.userDocuments.size} user documents`);
+        
+        // Save migrated documents back to disk
+        if (this.userDocuments.size > 0) {
+          await this.saveUserDocuments();
+        }
+      }
+    } catch (error) {
+      console.warn('⚠️ Failed to load user documents:', error);
+      this.userDocuments.clear();
+      this.hasUserDocuments = false;
+    }
+  }
+
+  // Save user documents metadata to file
+  async saveUserDocuments() {
+    try {
+      const metadata = {
+        documents: Array.from(this.userDocuments.values()),
+        hasUserDocuments: this.hasUserDocuments,
+        lastUpdated: new Date().toISOString()
+      };
+
+      await RNFS.writeFile(this.userMetadataPath, JSON.stringify(metadata, null, 2), 'utf8');
+      console.log(`💾 Saved ${this.userDocuments.size} user documents to metadata`);
+    } catch (error) {
+      console.error('❌ Failed to save user documents:', error);
+      throw error;
+    }
+  }
+
+  // Initialize the next document ID based on the unified index
+  async initializeDocumentId() {
+    try {
+      // Get count from unified index
+      let totalCount = 0;
+      try {
+        const result = await HnswSearchModule.getDocumentCount(
+          RNFS.DocumentDirectoryPath,
+          'documents_hnsw_rs'
+        );
+        totalCount = result.count || 0;
+      } catch (error) {
+        // If index doesn't exist yet, use metadata count
+        totalCount = this.metadataIndex?.total_documents || 0;
+        console.warn('⚠️ Failed to get unified index count, using metadata count:', totalCount);
+      }
+
+      // Set next ID to be after the current index
+      this.nextDocumentId = totalCount + 1000; // Add buffer for safety
+      console.log(`🔢 Next document ID set to: ${this.nextDocumentId} (current index has ${totalCount} docs)`);
+    } catch (error) {
+      console.warn('⚠️ Failed to initialize document ID:', error);
+      this.nextDocumentId = 100000; // Fallback to high number
+    }
+  }
+
+  // Add a new document to the unified index
+  async addDocument(documentData) {
+    try {
+      console.log(`📄 Adding document to unified index: ${documentData.title || 'Untitled'}`);
+
+      // Generate embedding using the base service
+      const embedding = await this.embedText(documentData.content);
+
+      // Create document metadata in the same format as prebuilt RAG documents
+      const docId = this.nextDocumentId++;
+      const docMetadata = {
+        id: `doc_${docId}`,
+        content: documentData.content,
+        metadata: {
+          source: documentData.source || 'user_upload',
+          type: documentData.type || 'text',
+          title: documentData.title || 'User Document',
+          timestamp: new Date().toISOString(),
+          chunk_index: 0,
+          total_chunks: 1,
+          isUserDocument: true
+        },
+        embedding: Array.from(embedding)
+      };
+
+      // Store in user documents map for metadata tracking
+      this.userDocuments.set(docId, docMetadata);
+
+      // Add to the unified HNSW index
+      await this.addToUnifiedIndex([docMetadata]);
+
+      // Save metadata to disk
+      await this.saveUserDocuments();
+
+      console.log(`✅ Document added to unified index: ${docId}`);
+
+      return {
+        success: true,
+        documentId: docId,
+        message: "Document added to unified RAG index"
+      };
+
+    } catch (error) {
+      console.error(`❌ Failed to add document to unified index:`, error);
+      throw error;
+    }
+  }
+
+  // Add documents to the unified HNSW index
+  async addToUnifiedIndex(newDocuments) {
+    try {
+      if (!newDocuments || newDocuments.length === 0) {
+        return;
+      }
+
+      const embeddings = [];
+      newDocuments.forEach(doc => {
+        embeddings.push(...doc.embedding);
+      });
+
+      const dimension = newDocuments[0].embedding.length;
+      // Extract numeric ID from doc.id (e.g., "doc_1000" -> 1000)
+      const firstDocId = newDocuments[0].id;
+      const startId = firstDocId.startsWith('doc_') ? parseInt(firstDocId.substring(4)) : firstDocId;
+
+      // Always add to the existing unified index
+      console.log(`➕ Adding ${newDocuments.length} documents to unified index starting at ID ${startId}`);
+
+      await HnswSearchModule.addToIndex(
+        embeddings,
+        newDocuments.length,
+        dimension,
+        RNFS.DocumentDirectoryPath,
+        'documents_hnsw_rs',
+        startId
+      );
+      
+      // Clear caches to ensure new index files are loaded
+      this.clearCaches();
+      console.log(`🧹 Cleared caches after index update`);
+      
+      const files = await RNFS.readDir(RNFS.DocumentDirectoryPath);
+      let files_list = files.map(f => f.name);
+      console.log(`Directory contents:`);
+      files_list.forEach(file => console.log(file))
+      this.hasUserDocuments = true;
+      console.log(`✅ Documents added to unified index successfully`);
+    } catch (error) {
+      console.error('❌ Failed to add to unified index:', error);
+      throw error;
+    }
+  }
+
+  // Restore user documents to the unified index on app startup
+  async restoreUserDocumentsToIndex() {
+    if (!this.hasUserDocuments || this.userDocuments.size === 0) {
+      return;
+    }
+
+    try {
+      console.log(`🔄 Restoring ${this.userDocuments.size} user documents to unified index...`);
+
+      // Check if user documents are already in the index by comparing counts
+      const currentIndexCount = await this.getCurrentIndexCount();
+      const expectedCount = (this.metadataIndex?.total_documents || 0) + this.userDocuments.size;
+
+      if (currentIndexCount >= expectedCount) {
+        console.log(`✅ User documents already in unified index (${currentIndexCount}/${expectedCount})`);
+        return;
+      }
+
+      // Re-add user documents to the index
+      const userDocsArray = Array.from(this.userDocuments.values());
+      await this.addToUnifiedIndex(userDocsArray);
+
+      console.log(`✅ Restored ${userDocsArray.length} user documents to unified index`);
+    } catch (error) {
+      console.warn('⚠️ Failed to restore user documents to index:', error);
+      // Don't throw - app can still function without user documents in index
+    }
+  }
+
+  // Get current document count from the unified index
+  async getCurrentIndexCount() {
+    try {
+      const result = await HnswSearchModule.getDocumentCount(
+        RNFS.DocumentDirectoryPath,
+        'documents_hnsw_rs'
+      );
+      return result.count || 0;
+    } catch (error) {
+      console.warn('⚠️ Failed to get current index count:', error);
+      return 0;
+    }
+  }
+
+  // Remove user document (metadata only - unified index keeps the document)
+  async removeUserDocument(documentId) {
+    documentId = documentId.toString().startsWith('doc_') ? parseInt(documentId.substring(4)) : parseInt(documentId);
+    console.log(`🗑️ Removing user document: ${documentId}`);
+    console.log(`Current user documents: ${Array.from(this.userDocuments.keys())}`);
+    if (!this.userDocuments.has(documentId)) {
+      throw new Error(`Document ${documentId} not found`);
+    }
+
+    this.userDocuments.delete(documentId);
+
+    // Update hasUserDocuments flag
+    this.hasUserDocuments = this.userDocuments.size > 0;
+
+    // Save updated metadata
+    await this.saveUserDocuments();
+
+    console.log(`🗑️ Removed user document metadata: ${documentId}`);
+
+    // Delete index files
+    await RNFS.unlink(`${RNFS.DocumentDirectoryPath}/documents_hnsw_rs.hnsw.data`);
+    await RNFS.unlink(`${RNFS.DocumentDirectoryPath}/documents_hnsw_rs.hnsw.graph`);
+
+    // Replace index files with original ones
+    await RNFS.copyFile(
+      `${RNFS.DocumentDirectoryPath}/orginal_documents_hnsw_rs.hnsw.data`,
+      `${RNFS.DocumentDirectoryPath}/documents_hnsw_rs.hnsw.data`
+    );
+    await RNFS.copyFile(
+      `${RNFS.DocumentDirectoryPath}/orginal_documents_hnsw_rs.hnsw.graph`,
+      `${RNFS.DocumentDirectoryPath}/documents_hnsw_rs.hnsw.graph`
+    );
+
+    // Insert remaining user documents
+    const remainingDocs = Array.from(this.userDocuments.values());
+    await this.addToUnifiedIndex(remainingDocs);
+
+    // Clear caches to ensure new index files are loaded
+    this.clearCaches();
+
+    return {
+      success: true,
+      message: "Document removed from metadata (remains in search index)"
+    };
+  }
+
+  // Get user documents list
+  getUserDocuments() {
+    return Array.from(this.userDocuments.values()).map(doc => ({
+      id: doc.id,
+      title: doc.metadata.title,
+      source: doc.metadata.source,
+      type: doc.metadata.type,
+      timestamp: doc.metadata.timestamp,
+      contentLength: doc.content.length,
+      contentPreview: doc.content.substring(0, 100) + (doc.content.length > 100 ? '...' : '')
+    }));
+  }
+
+  // Get enhanced statistics for unified index
+  getStats() {
+    const userDocsCount = this.userDocuments ? this.userDocuments.size : 0;
+    const userDocsSize = this.userDocuments ?
+      Array.from(this.userDocuments.values()).reduce((sum, doc) => sum + doc.content.length, 0) : 0;
+
+    // For unified index, we show the original count plus user documents
+    const originalDocCount = this.metadataIndex?.total_documents || 0;
+
+    return {
+      isInitialized: this.isInitialized,
+      totalDocuments: originalDocCount + userDocsCount, // Unified count
+      originalDocuments: originalDocCount,
+      totalChunks: this.metadataIndex?.total_files || 0,
+      cachedChunks: this.metadataCache.size,
+      cacheHitRate: this.cacheStats.hits + this.cacheStats.misses > 0
+        ? Math.round(this.cacheStats.hits / (this.cacheStats.hits + this.cacheStats.misses) * 100)
+        : 0,
+      memoryEstimate: `${Math.round(this.metadataCache.size * 5)}MB`,
+      userDocuments: userDocsCount,
+      userDocumentsSize: `${Math.round(userDocsSize / 1024)}KB`,
+      hasUserDocuments: this.hasUserDocuments,
+      nextDocumentId: this.nextDocumentId,
+      indexType: 'unified'
+    };
+  }
+
+  // Clear all caches
+  clearCaches() {
+    this.metadataCache.clear();
+    this.cacheStats = { hits: 0, misses: 0 };
+    console.log("🧹 RAG caches cleared");
+
+    // Clear native cache
+    if (HnswSearchModule.clearCache) {
+      HnswSearchModule.clearCache().catch(error => {
+        console.warn('⚠️ Failed to clear native cache:', error);
+      });
+    }
+  }
+
+  // Placeholder methods that need to be implemented with the original RAG functionality
   async _copyAssetsIfNeeded() {
     const modelAssetPath = "all-MiniLM-L6-v2.quant.onnx";
     const modelPath = `${RNFS.DocumentDirectoryPath}/${modelAssetPath}`;
     const indexAssetPathData = "documents_hnsw_rs.hnsw.data";
     const indexPathData = `${RNFS.DocumentDirectoryPath}/${indexAssetPathData}`;
+    const originalIndexPathData = `${RNFS.DocumentDirectoryPath}/orginal_documents_hnsw_rs.hnsw.data`;
     const indexAssetPathGraph = "documents_hnsw_rs.hnsw.graph";
+    const originalIndexPathGraph = `${RNFS.DocumentDirectoryPath}/orginal_documents_hnsw_rs.hnsw.graph`;
     const indexPathGraph = `${RNFS.DocumentDirectoryPath}/${indexAssetPathGraph}`;
     const metadataAssetPath = "metadata_index.json";
     const metadataPath = `${RNFS.DocumentDirectoryPath}/${metadataAssetPath}`;
@@ -87,7 +441,9 @@ class RAGService {
     // Copy core files
     await copyAssetIfNeeded(modelAssetPath, modelPath);
     await copyAssetIfNeeded(indexAssetPathData, indexPathData);
+    await copyAssetIfNeeded(indexAssetPathData, originalIndexPathData);
     await copyAssetIfNeeded(indexAssetPathGraph, indexPathGraph);
+    await copyAssetIfNeeded(indexAssetPathGraph, originalIndexPathGraph);
     await copyAssetIfNeeded(metadataAssetPath, metadataPath);
 
     // Copy all metadata chunk files
@@ -185,77 +541,109 @@ class RAGService {
     }
   }
 
-  // Initialize ONNX embedding model
   async _initializeEmbeddingModel() {
-    const modelPath = `${RNFS.DocumentDirectoryPath}/all-MiniLM-L6-v2.quant.onnx`;
-
-    console.log("🧠 Loading ONNX embedding model...");
-    const exists = await RNFS.exists(modelPath);
-    if (!exists) {
-      throw new Error(`Embedding model not found: ${modelPath}`);
-    }
-
     try {
+      console.log('🧠 Initializing embedding model...');
+      
+      const modelPath = `${RNFS.DocumentDirectoryPath}/all-MiniLM-L6-v2.quant.onnx`;
+      const modelExists = await RNFS.exists(modelPath);
+      
+      if (!modelExists) {
+        throw new Error('Embedding model not found. Please run asset copying first.');
+      }
+      
+      // Initialize ONNX Runtime session
       this.embeddingSession = await ort.InferenceSession.create(modelPath);
-      console.log("✅ ONNX embedding model loaded");
+      
+      console.log('✅ Embedding model initialized successfully');
     } catch (error) {
-      console.error("❌ Failed to load ONNX model:", error);
+      console.error('❌ Failed to initialize embedding model:', error);
       throw error;
     }
   }
 
-  // Initialize tokenizer
   async _initializeTokenizer() {
-    console.log("🔤 Loading tokenizer...");
-
     try {
-      const localTokenizer = new LocalTokenizer();
-      const success = await localTokenizer.loadFromAssets();
-
-      if (success) {
-        this.tokenizer = localTokenizer;
-        console.log("✅ Local tokenizer loaded");
-        return;
+      console.log('🔤 Initializing tokenizer...');
+      
+      // Try LocalTokenizer first, fallback to BundledTokenizer
+      try {
+        this.tokenizer = new LocalTokenizer();
+        await this.tokenizer.loadFromAssets();
+        console.log('✅ LocalTokenizer initialized successfully');
+      } catch (error) {
+        console.warn('⚠️ LocalTokenizer failed, using BundledTokenizer:', error);
+        this.tokenizer = new BundledTokenizer();
+        await this.tokenizer.initialize();
+        console.log('✅ BundledTokenizer initialized successfully');
       }
     } catch (error) {
-      console.warn("⚠️ Local tokenizer failed, trying bundled tokenizer");
-    }
-
-    try {
-      const bundledTokenizer = new BundledTokenizer();
-      this.tokenizer = bundledTokenizer;
-      console.log("✅ Bundled tokenizer loaded");
-    } catch (error) {
-      console.warn("⚠️ Bundled tokenizer failed, using fallback");
-      this.tokenizer = null;
+      console.error('❌ Failed to initialize tokenizer:', error);
+      throw error;
     }
   }
 
-  // Load metadata index
   async _loadMetadataIndex() {
-    console.log("📂 Loading metadata index...");
-
-    const indexPath = `${RNFS.DocumentDirectoryPath}/metadata_index.json`;
-    const exists = await RNFS.exists(indexPath);
-
-    if (!exists) {
-      throw new Error(`Metadata index not found: ${indexPath}`);
+    try {
+      console.log('📂 Loading metadata index...');
+      
+      const metadataPath = `${RNFS.DocumentDirectoryPath}/metadata_index.json`;
+      const metadataExists = await RNFS.exists(metadataPath);
+      
+      if (!metadataExists) {
+        throw new Error('Metadata index not found. Please run asset copying first.');
+      }
+      
+      const metadataContent = await RNFS.readFile(metadataPath, 'utf8');
+      this.metadataIndex = JSON.parse(metadataContent);
+      
+      console.log(`✅ Metadata index loaded: ${this.metadataIndex.total_documents} documents, ${this.metadataIndex.total_files} files`);
+    } catch (error) {
+      console.error('❌ Failed to load metadata index:', error);
+      throw error;
     }
-
-    const indexContent = await RNFS.readFile(indexPath, 'utf8');
-    this.metadataIndex = JSON.parse(indexContent);
-
-    if (!this.metadataIndex.total_documents || !this.metadataIndex.files) {
-      throw new Error("Invalid metadata index structure");
-    }
-
-    console.log("✅ Metadata index loaded:", {
-      totalDocs: this.metadataIndex.total_documents,
-      totalFiles: this.metadataIndex.total_files
-    });
   }
 
-  // Load metadata chunk with caching
+  async _preloadPopularChunks() {
+    try {
+      console.log('🚀 Preloading popular chunks...');
+      
+      if (!this.metadataIndex) {
+        console.warn('⚠️ No metadata index available for preloading');
+        return;
+      }
+      
+      // Load the first few metadata files for popular chunks
+      const preloadCount = Math.min(3, this.metadataIndex.files.length);
+      
+      for (let i = 0; i < preloadCount; i++) {
+        const file = this.metadataIndex.files[i];
+        const metadataPath = `${RNFS.DocumentDirectoryPath}/metadata_chunks/${file.filename}`;
+        
+        try {
+          const metadataContent = await RNFS.readFile(metadataPath, 'utf8');
+          const metadata = JSON.parse(metadataContent);
+          
+          // Cache the first few chunks from each file
+          const chunkLimit = Math.min(50, metadata.length);
+          for (let j = 0; j < chunkLimit; j++) {
+            const chunk = metadata[j];
+            this.metadataCache.set(chunk.id, chunk);
+          }
+          
+          console.log(`✅ Preloaded ${chunkLimit} chunks from ${file.filename}`);
+        } catch (error) {
+          console.warn(`⚠️ Failed to preload chunks from ${file.filename}:`, error);
+        }
+      }
+      
+      console.log(`✅ Preloading complete: ${this.metadataCache.size} chunks cached`);
+    } catch (error) {
+      console.error('❌ Failed to preload popular chunks:', error);
+    }
+  }
+
+  // Load metadata chunk with caching (from original)
   async _loadMetadataChunk(chunkIndex) {
     // Check cache first
     if (this.metadataCache.has(chunkIndex)) {
@@ -292,10 +680,10 @@ class RAGService {
     return chunkData;
   }
 
-  // Load document by index
+  // Load document by index (from original)
   async loadDocument(docIndex) {
     if (!this.metadataIndex) {
-      throw new Error("RAG service not initialized");
+      throw new Error('RAG service not initialized');
     }
 
     if (docIndex < 0 || docIndex >= this.metadataIndex.total_documents) {
@@ -314,7 +702,7 @@ class RAGService {
     return chunkData[positionInChunk];
   }
 
-  // Tokenize text
+  // Tokenize text (from original RAGService)
   async _tokenizeText(text, maxLength = 512) {
     if (this.tokenizer && this.tokenizer.isLoaded) {
       try {
@@ -324,11 +712,11 @@ class RAGService {
           attention_mask: encoded.attention_mask
         };
       } catch (error) {
-        console.warn("Tokenizer error, using fallback:", error);
+        console.warn('Tokenizer error, using fallback:', error);
       }
     }
 
-    // Fallback tokenizer
+    // Fallback tokenizer (same as original)
     const cleanText = text.toLowerCase().trim();
     const processedText = cleanText
       .replace(/[^\w\s]/g, ' ')
@@ -364,291 +752,292 @@ class RAGService {
     };
   }
 
-  // Generate embedding
   async embedText(text) {
-    if (!this.embeddingSession) {
-      throw new Error("Embedding session not initialized");
-    }
-
-    const tokenized = await this._tokenizeText(text, 512);
-
-    const feeds = {
-      'input_ids': new ort.Tensor('int64', tokenized.input_ids, [1, tokenized.input_ids.length]),
-      'attention_mask': new ort.Tensor('int64', tokenized.attention_mask, [1, tokenized.attention_mask.length])
-    };
-
-    const results = await this.embeddingSession.run(feeds);
-
-    // Try common output keys
-    const possibleKeys = ['last_hidden_state', '1001', 'output', 'pooler_output'];
-    let embedding = null;
-    let usedKey = '';
-
-    for (const key of possibleKeys) {
-      if (results[key] && results[key].data && results[key].data.length > 0) {
-        embedding = results[key].data;
-        usedKey = key;
-        break;
-      }
-    }
-
-    if (!embedding) {
-      const availableKeys = Object.keys(results).filter(key =>
-        results[key] && results[key].data && results[key].data.length > 0);
-      if (availableKeys.length > 0) {
-        usedKey = availableKeys[0];
-        embedding = results[usedKey].data;
-      }
-    }
-
-    if (!embedding) {
-      throw new Error("No suitable embedding output found");
-    }
-
-    // Apply mean pooling if 3D output
-    let finalEmbedding = embedding;
-    const outputShape = results[usedKey].dims;
-
-    if (outputShape.length === 3) {
-      const [batch, seqLen, hiddenSize] = outputShape;
-      const pooled = new Float32Array(hiddenSize);
-
-      for (let i = 0; i < hiddenSize; i++) {
-        let sum = 0;
-        let count = 0;
-        for (let j = 0; j < seqLen; j++) {
-          const idx = j * hiddenSize + i;
-          if (tokenized.attention_mask[j] === 1) {
-            sum += embedding[idx];
-            count++;
-          }
-        }
-        pooled[i] = count > 0 ? sum / count : 0;
-      }
-      finalEmbedding = pooled;
-    }
-
-    // Normalize
-    const norm = Math.sqrt(Array.from(finalEmbedding).reduce((sum, val) => sum + val * val, 0));
-    if (norm === 0) {
-      throw new Error("Embedding norm is zero");
-    }
-
-    return new Float32Array(Array.from(finalEmbedding).map(val => val / norm));
-  }
-
-  // Query similar documents
-  async querySimilarDocuments(query, k = 5) {
-    if (!this.isInitialized) {
-      throw new Error("RAG service not initialized");
-    }
-
-    const startTime = Date.now();
-
-    // Generate embedding
-    const embedding = await this.embedText(query);
-
-    // Search HNSW index
-    if (!HnswSearchModule) {
-      throw new Error("HNSW module not available");
-    }
-
-    const results = await HnswSearchModule.searchKnn(
-      Array.from(embedding),
-      embedding.length,
-      k,
-      RNFS.DocumentDirectoryPath,
-      "documents_hnsw_rs"
-    );
-
-    // Load documents
-    const retrievedDocs = [];
-    for (let i = 0; i < results.neighbors.length; i++) {
-      const idx = results.neighbors[i];
-      const distance = results.distances ? results.distances[i] : 'unknown';
-
-      try {
-        const doc = await this.loadDocument(idx);
-        if (doc) {
-          retrievedDocs.push({
-            ...doc,
-            distance,
-            retrievalIndex: i,
-            relevanceScore: 1 / (1 + parseFloat(distance))
-          });
-        }
-      } catch (error) {
-        console.warn(`Failed to load document ${idx}:`, error);
-      }
-    }
-
-    const queryTime = Date.now() - startTime;
-
-    console.log(`🎯 RAG query completed in ${queryTime}ms: ${retrievedDocs.length}/${k} docs`);
-
-    return {
-      documents: retrievedDocs,
-      queryTime,
-      cacheStats: { ...this.cacheStats }
-    };
-  }
-
-  // Preload popular chunks
-  async _preloadPopularChunks() {
-    if (!this.metadataIndex) return;
-
-    const chunksToPreload = Math.min(3, this.metadataIndex.total_files);
-    console.log("🚀 Preloading first few chunks...");
-
-    for (let i = 0; i < chunksToPreload; i++) {
-      try {
-        await this._loadMetadataChunk(i);
-        console.log(`✅ Preloaded chunk ${i}`);
-      } catch (error) {
-        console.warn(`Failed to preload chunk ${i}:`, error);
-      }
-    }
-  }
-
-  // Get statistics
-  getStats() {
-    return {
-      isInitialized: this.isInitialized,
-      totalDocuments: this.metadataIndex?.total_documents || 0,
-      totalChunks: this.metadataIndex?.total_files || 0,
-      cachedChunks: this.metadataCache.size,
-      cacheHitRate: this.cacheStats.hits + this.cacheStats.misses > 0
-        ? Math.round(this.cacheStats.hits / (this.cacheStats.hits + this.cacheStats.misses) * 100)
-        : 0,
-      memoryEstimate: `${Math.round(this.metadataCache.size * 5)}MB`,
-    };
-  }
-
-  // Clear caches
-  clearCaches() {
-    this.metadataCache.clear();
-    this.cacheStats = { hits: 0, misses: 0 };
-    console.log("🧹 RAG caches cleared");
-  }
-
-  // Test specific term embedding
-  async testTermEmbedding(term) {
-    if (!this.isInitialized) {
-      return { error: "RAG service not initialized" };
-    }
-
     try {
-      console.log(`🔍 Testing embedding for term: "${term}"`);
-
-      // Test tokenization
-      let tokenizationResult = null;
-      if (this.tokenizer) {
-        try {
-          tokenizationResult = await this.tokenizer.tokenize(term);
-          console.log(`🔤 Tokenization result:`, tokenizationResult);
-        } catch (error) {
-          console.warn(`⚠️ Tokenization failed:`, error);
+      if (!this.embeddingSession) {
+        throw new Error('Embedding model not initialized');
+      }
+      
+      // Use the same tokenization approach as the original
+      const tokenized = await this._tokenizeText(text, 512);
+      
+      const feeds = {
+        'input_ids': new ort.Tensor('int64', tokenized.input_ids, [1, tokenized.input_ids.length]),
+        'attention_mask': new ort.Tensor('int64', tokenized.attention_mask, [1, tokenized.attention_mask.length])
+      };
+      
+      const results = await this.embeddingSession.run(feeds);
+      
+      // Try common output keys (same as original)
+      const possibleKeys = ['last_hidden_state', '1001', 'output', 'pooler_output'];
+      let embedding = null;
+      let usedKey = '';
+      
+      for (const key of possibleKeys) {
+        if (results[key] && results[key].data && results[key].data.length > 0) {
+          embedding = results[key].data;
+          usedKey = key;
+          break;
         }
       }
+      
+      if (!embedding) {
+        const availableKeys = Object.keys(results).filter(key =>
+          results[key] && results[key].data && results[key].data.length > 0);
+        if (availableKeys.length > 0) {
+          usedKey = availableKeys[0];
+          embedding = results[usedKey].data;
+        }
+      }
+      
+      if (!embedding) {
+        throw new Error('No suitable embedding output found');
+      }
+      
+      // Apply mean pooling if 3D output (same as original)
+      let finalEmbedding = embedding;
+      const outputShape = results[usedKey].dims;
+      
+      if (outputShape.length === 3) {
+        const [batch, seqLen, hiddenSize] = outputShape;
+        const pooled = new Float32Array(hiddenSize);
+        
+        for (let i = 0; i < hiddenSize; i++) {
+          let sum = 0;
+          let count = 0;
+          for (let j = 0; j < seqLen; j++) {
+            const idx = j * hiddenSize + i;
+            if (tokenized.attention_mask[j] === 1) {
+              sum += embedding[idx];
+              count++;
+            }
+          }
+          pooled[i] = count > 0 ? sum / count : 0;
+        }
+        finalEmbedding = pooled;
+      }
+      
+      // Normalize (same as original)
+      const norm = Math.sqrt(Array.from(finalEmbedding).reduce((sum, val) => sum + val * val, 0));
+      if (norm === 0) {
+        throw new Error('Embedding norm is zero');
+      }
+      
+      return new Float32Array(Array.from(finalEmbedding).map(val => val / norm));
+    } catch (error) {
+      console.error('❌ Failed to embed text:', error);
+      throw error;
+    }
+  }
 
-      // Test embedding generation
-      const embedding = await this.embedText(term);
-      console.log(`🧮 Embedding generated: ${embedding.length} dimensions`);
-      console.log(`🧮 First 5 values: [${Array.from(embedding.slice(0, 5)).map(v => v.toFixed(4)).join(', ')}]`);
+  async querySimilarDocuments(query, k = 5) {
+    try {
+      const startTime = Date.now();
+      console.log(`🔍 Querying unified index for: "${query}" (k=${k})`);
+      
+      if (!this.isInitialized) {
+        throw new Error('RAG Service not initialized');
+      }
+      
+      // Generate query embedding
+      const queryEmbedding = await this.embedText(query);
+      
+      // Search the unified HNSW index (using original method name)
+      const results = await HnswSearchModule.searchKnn(
+        Array.from(queryEmbedding),
+        queryEmbedding.length,
+        k,
+        RNFS.DocumentDirectoryPath,
+        'documents_hnsw_rs'
+      );
+      
+      const queryTime = Date.now() - startTime;
+      
+      // Load documents (adapted from original)
+      const retrievedDocs = [];
+      for (let i = 0; i < results.neighbors.length; i++) {
+        const idx = results.neighbors[i];
+        const distance = results.distances ? results.distances[i] : 'unknown';
 
-      // Test HNSW search
-      const searchResults = await this.querySimilarDocuments(term, 5);
-      console.log(`🎯 Search results: ${searchResults.documents.length} documents found`);
-
+        try {
+          // Check if this is a user document first
+          if (this.userDocuments.has(idx)) {
+            const userDoc = this.userDocuments.get(idx);
+            retrievedDocs.push({
+              ...userDoc,
+              distance,
+              retrievalIndex: i,
+              relevanceScore: 1 / (1 + parseFloat(distance))
+            });
+          } else {
+            // Load from original documents using the loadDocument method
+            const doc = await this.loadDocument(idx);
+            if (doc) {
+              retrievedDocs.push({
+                ...doc,
+                distance,
+                retrievalIndex: i,
+                relevanceScore: 1 / (1 + parseFloat(distance))
+              });
+            }
+          }
+        } catch (error) {
+          console.warn(`Failed to load document ${idx}:`, error);
+        }
+      }
+      
+      console.log(`✅ Found ${retrievedDocs.length} documents in ${queryTime}ms`);
+      
       return {
-        term,
-        platform: Platform.OS,
-        tokenizerType: this.tokenizer?.constructor?.name || 'unknown',
-        tokenizationSummary: {
-          firstTokens: tokenizationResult?.input_ids?.slice(0, 10) || [],
-          totalLength: tokenizationResult?.input_ids?.length || 0
-        },
-        embeddingDimensions: embedding.length,
-        embeddingPreview: Array.from(embedding.slice(0, 5)).map(v => v.toFixed(4)),
-        searchResultCount: searchResults.documents.length,
-        searchResults: searchResults.documents.slice(0, 3).map(doc => ({
-          id: doc.id,
-          distance: typeof doc.distance === 'number' ? doc.distance.toFixed(4) : doc.distance,
-          relevanceScore: doc.relevanceScore?.toFixed(4),
-          contentPreview: doc.content?.substring(0, 80) + '...'
-        }))
+        documents: retrievedDocs,
+        queryTime,
+        cacheStats: { ...this.cacheStats }
       };
     } catch (error) {
-      console.error(`❌ Term embedding test failed:`, error);
-      return { error: error.message };
+      console.error('❌ Failed to query similar documents:', error);
+      throw error;
     }
   }
 
-  // Run diagnostics
-  async runDiagnostics() {
-    const diagnostics = {
-      timestamp: new Date().toISOString(),
-      platform: Platform.OS,
-      results: {}
-    };
-
+  async testTermEmbedding(term) {
     try {
-      // Test metadata index
-      if (this.metadataIndex) {
-        diagnostics.results.metadataIndex = "PASSED";
-      } else {
-        diagnostics.results.metadataIndex = "FAILED - Not loaded";
+      console.log(`🧪 Testing embedding for term: "${term}"`);
+      
+      if (!this.isInitialized) {
+        throw new Error('RAG Service not initialized');
       }
-
-      // Test HNSW files
-      const graphExists = await RNFS.exists(`${RNFS.DocumentDirectoryPath}/documents_hnsw_rs.hnsw.graph`);
-      const dataExists = await RNFS.exists(`${RNFS.DocumentDirectoryPath}/documents_hnsw_rs.hnsw.data`);
-
-      diagnostics.results.hnswFiles = graphExists && dataExists ? "PASSED" : "FAILED";
-
-      // Test metadata chunks directory
-      const metadataChunksDir = `${RNFS.DocumentDirectoryPath}/metadata_chunks`;
-      const chunksExist = await RNFS.exists(metadataChunksDir);
-      if (chunksExist) {
-        const chunkFiles = await RNFS.readDir(metadataChunksDir);
-        diagnostics.results.metadataChunks = `PASSED - ${chunkFiles.length} files`;
-      } else {
-        diagnostics.results.metadataChunks = "FAILED - Directory not found";
-      }
-
-      // Test random document loading
-      if (this.metadataIndex) {
-        const randomIndex = Math.floor(Math.random() * Math.min(100, this.metadataIndex.total_documents));
-        try {
-          const doc = await this.loadDocument(randomIndex);
-          diagnostics.results.documentLoading = doc ? "PASSED" : "FAILED";
-        } catch (error) {
-          diagnostics.results.documentLoading = `FAILED - ${error.message}`;
-        }
-      }
-
-      // Test embedding
-      if (this.embeddingSession) {
-        try {
-          const embedding = await this.embedText("test");
-          diagnostics.results.embeddingModel = embedding ? "PASSED" : "FAILED";
-        } catch (error) {
-          diagnostics.results.embeddingModel = "FAILED";
-        }
-      }
-
-      // Test HNSW module
-      diagnostics.results.hnswModule = HnswSearchModule ? "PASSED" : "FAILED";
-
-      // Test tokenizer type
-      diagnostics.results.tokenizerType = this.tokenizer?.constructor?.name || 'unknown';
-
+      
+      const startTime = Date.now();
+      const embedding = await this.embedText(term);
+      const embeddingTime = Date.now() - startTime;
+      
+      // Test similarity search with this embedding
+      const searchResults = await HnswSearchModule.searchKnn(
+        Array.from(embedding),
+        embedding.length,
+        3,
+        RNFS.DocumentDirectoryPath,
+        'documents_hnsw_rs'
+      );
+      
+      const searchTime = Date.now() - startTime - embeddingTime;
+      
+      return {
+        term,
+        embedding: embedding.slice(0, 10), // First 10 dimensions for inspection
+        embeddingDimensions: embedding.length,
+        embeddingTime,
+        searchTime,
+        totalTime: Date.now() - startTime,
+        searchResults: searchResults.neighbors ? searchResults.neighbors.slice(0, 3) : [],
+        success: true
+      };
     } catch (error) {
-      diagnostics.results.error = error.message;
+      console.error('❌ Failed to test term embedding:', error);
+      return {
+        term,
+        error: error.message,
+        success: false
+      };
     }
+  }
 
-    console.log("📊 RAG Diagnostics:", diagnostics);
-    return diagnostics;
+  async runDiagnostics() {
+    try {
+      console.log('🔧 Running RAG Service diagnostics...');
+      
+      const diagnostics = {
+        timestamp: new Date().toISOString(),
+        initialization: {
+          isInitialized: this.isInitialized,
+          isLoading: this.isLoading,
+          hasEmbeddingModel: !!this.embeddingSession,
+          hasTokenizer: !!this.tokenizer,
+          hasMetadataIndex: !!this.metadataIndex
+        },
+        cache: {
+          metadataCacheSize: this.metadataCache.size,
+          cacheHits: this.cacheStats.hits,
+          cacheMisses: this.cacheStats.misses,
+          cacheHitRate: this.cacheStats.hits + this.cacheStats.misses > 0
+            ? Math.round(this.cacheStats.hits / (this.cacheStats.hits + this.cacheStats.misses) * 100)
+            : 0
+        },
+        userDocuments: {
+          count: this.userDocuments.size,
+          hasUserDocuments: this.hasUserDocuments,
+          nextDocumentId: this.nextDocumentId
+        },
+        index: {
+          unifiedIndexPath: this.unifiedIndexPath,
+          totalDocuments: this.metadataIndex?.total_documents || 0,
+          totalFiles: this.metadataIndex?.total_files || 0
+        }
+      };
+      
+      // Test basic functionality
+      const tests = {
+        embeddingTest: null,
+        searchTest: null,
+        indexCountTest: null
+      };
+      
+      try {
+        const testEmbedding = await this.embedText('test query');
+        tests.embeddingTest = {
+          success: true,
+          dimensions: testEmbedding.length,
+          sample: testEmbedding.slice(0, 5)
+        };
+      } catch (error) {
+        tests.embeddingTest = {
+          success: false,
+          error: error.message
+        };
+      }
+      
+      try {
+        const searchResult = await this.querySimilarDocuments('test query', 1);
+        tests.searchTest = {
+          success: true,
+          resultCount: searchResult.documents.length,
+          queryTime: searchResult.queryTime
+        };
+      } catch (error) {
+        tests.searchTest = {
+          success: false,
+          error: error.message
+        };
+      }
+      
+      try {
+        const indexCount = await this.getCurrentIndexCount();
+        tests.indexCountTest = {
+          success: true,
+          count: indexCount
+        };
+      } catch (error) {
+        tests.indexCountTest = {
+          success: false,
+          error: error.message
+        };
+      }
+      
+      console.log('✅ Diagnostics complete');
+      
+      return {
+        ...diagnostics,
+        tests,
+        overallHealth: this.isInitialized && tests.embeddingTest?.success && tests.searchTest?.success
+      };
+    } catch (error) {
+      console.error('❌ Failed to run diagnostics:', error);
+      return {
+        error: error.message,
+        timestamp: new Date().toISOString(),
+        overallHealth: false
+      };
+    }
   }
 }
 

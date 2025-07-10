@@ -1,0 +1,142 @@
+info: component 'rust-std' for target 'aarch64-apple-ios' is up to date
+info: component 'rust-std' for target 'aarch64-linux-android' is up to date
+   Compiling libc v0.2.172
+   Compiling autocfg v1.4.0
+   Compiling proc-macro2 v1.0.95
+   Compiling unicode-ident v1.0.18
+   Compiling cfg-if v1.0.0
+   Compiling memchr v2.7.4
+   Compiling crossbeam-utils v0.8.21
+   Compiling zerocopy v0.8.25
+   Compiling version_check v0.9.5
+   Compiling rayon-core v1.12.1
+   Compiling regex-syntax v0.8.5
+   Compiling thiserror v1.0.69
+   Compiling ahash v0.8.11
+   Compiling anyhow v1.0.98
+   Compiling memoffset v0.7.1
+   Compiling aho-corasick v1.1.3
+   Compiling num-traits v0.2.19
+   Compiling lock_api v0.4.12
+   Compiling heck v0.5.0
+   Compiling serde v1.0.219
+   Compiling parking_lot_core v0.9.10
+   Compiling quote v1.0.40
+   Compiling crossbeam-epoch v0.9.18
+   Compiling syn v2.0.101
+   Compiling crossbeam-deque v0.8.6
+   Compiling smallvec v1.15.0
+   Compiling log v0.4.27
+   Compiling getrandom v0.2.16
+   Compiling is-terminal v0.4.16
+   Compiling rand_core v0.6.4
+   Compiling either v1.15.0
+   Compiling bitflags v1.3.2
+   Compiling bitflags v2.9.0
+   Compiling humantime v2.2.0
+   Compiling regex-automata v0.4.9
+   Compiling termcolor v1.4.1
+   Compiling scopeguard v1.2.0
+   Compiling once_cell v1.21.3
+   Compiling bytes v1.10.1
+   Compiling pin-utils v0.1.0
+   Compiling byteorder v1.5.0
+   Compiling zerocopy v0.7.35
+   Compiling nix v0.26.4
+   Compiling rayon v1.10.0
+   Compiling ppv-lite86 v0.2.21
+   Compiling rand_chacha v0.3.1
+   Compiling combine v4.6.7
+   Compiling rand v0.8.5
+   Compiling thiserror-impl v1.0.69
+   Compiling enum-as-inner v0.6.1
+   Compiling serde_derive v1.0.219
+   Compiling regex v1.11.1
+   Compiling cpu-time v1.0.0
+   Compiling num_cpus v1.16.0
+   Compiling mach2 v0.4.2
+   Compiling env_logger v0.10.2
+   Compiling sysctl v0.5.5
+   Compiling lazy_static v1.5.0
+   Compiling equivalent v1.0.2
+   Compiling hashbrown v0.15.3
+   Compiling allocator-api2 v0.2.21
+   Compiling parking_lot v0.12.3
+   Compiling anndists v0.1.2
+   Compiling hashbrown v0.14.5
+   Compiling indexmap v2.9.0
+   Compiling mmap-rs v0.6.1
+   Compiling bincode v1.3.3
+   Compiling hnsw_rs v0.3.1
+   Compiling hnsw_lib v0.1.0 (/Users/bbaa/Documents/GitHub/SmartVA/rust/hnsw_lib)
+    Finished `release` profile [optimized] target(s) in 15.98s
+   Compiling libc v0.2.172
+   Compiling cfg-if v1.0.0
+   Compiling memchr v2.7.4
+   Compiling regex-syntax v0.8.5
+   Compiling crossbeam-utils v0.8.21
+   Compiling zerocopy v0.8.25
+   Compiling rayon-core v1.12.1
+   Compiling memoffset v0.7.1
+   Compiling thiserror v1.0.69
+   Compiling same-file v1.0.6
+   Compiling serde v1.0.219
+   Compiling parking_lot_core v0.9.10
+   Compiling anyhow v1.0.98
+   Compiling num-traits v0.2.19
+   Compiling walkdir v2.5.0
+   Compiling lock_api v0.4.12
+   Compiling ahash v0.8.11
+   Compiling bitflags v2.9.0
+   Compiling either v1.15.0
+   Compiling byteorder v1.5.0
+   Compiling log v0.4.27
+   Compiling once_cell v1.21.3
+   Compiling humantime v2.2.0
+   Compiling crossbeam-epoch v0.9.18
+   Compiling aho-corasick v1.1.3
+   Compiling bytes v1.10.1
+   Compiling getrandom v0.2.16
+   Compiling crossbeam-deque v0.8.6
+   Compiling is-terminal v0.4.16
+   Compiling rand_core v0.6.4
+   Compiling termcolor v1.4.1
+   Compiling zerocopy v0.7.35
+   Compiling pin-utils v0.1.0
+   Compiling scopeguard v1.2.0
+   Compiling smallvec v1.15.0
+   Compiling bitflags v1.3.2
+   Compiling nix v0.26.4
+   Compiling combine v4.6.7
+   Compiling ppv-lite86 v0.2.21
+   Compiling regex-automata v0.4.9
+   Compiling rayon v1.10.0
+   Compiling cpu-time v1.0.0
+   Compiling sysctl v0.5.5
+   Compiling rand_chacha v0.3.1
+   Compiling num_cpus v1.16.0
+   Compiling rand v0.8.5
+   Compiling lazy_static v1.5.0
+   Compiling equivalent v1.0.2
+   Compiling hashbrown v0.15.3
+   Compiling allocator-api2 v0.2.21
+   Compiling parking_lot v0.12.3
+   Compiling regex v1.11.1
+   Compiling hashbrown v0.14.5
+   Compiling indexmap v2.9.0
+   Compiling env_logger v0.10.2
+   Compiling anndists v0.1.2
+   Compiling bincode v1.3.3
+   Compiling mmap-rs v0.6.1
+   Compiling hnsw_rs v0.3.1
+   Compiling hnsw_lib v0.1.0 (/Users/bbaa/Documents/GitHub/SmartVA/rust/hnsw_lib)
+error: linking with `cc` failed: exit status: 1
+  |
+  = note:  "cc" "-Wl,--version-script=/var/folders/kw/p_2lk4v53yg7ygsmt0wylh9w0000gs/T/rustciZFk8q/list" "-Wl,--no-undefined-version" "/var/folders/kw/p_2lk4v53yg7ygsmt0wylh9w0000gs/T/rustciZFk8q/symbols.o" "<17 object files omitted>" "-Wl,--as-needed" "-Wl,-Bstatic" "/Users/bbaa/Documents/GitHub/SmartVA/rust/hnsw_lib/target/aarch64-linux-android/release/deps/{libhnsw_rs-03016b4ff55b5d14.rlib,libbincode-e828868bf2c0c323.rlib,libanyhow-efb6810392be6f74.rlib,librand-a963ea1f559ddc20.rlib,librand_chacha-63ed745755fde05c.rlib,libppv_lite86-e710f49df1df199f.rlib,libzerocopy-a3398ceaf670c547.rlib,librand_core-7c0766ff6f34c6aa.rlib,libgetrandom-a366b7774d96e7d9.rlib,librayon-21fb59a5757ee353.rlib,librayon_core-5fcc1a513a2daf10.rlib,libcrossbeam_deque-44ed5db9e067d571.rlib,libcrossbeam_epoch-74a4a7252d0986b1.rlib,libcrossbeam_utils-48d630a597b9c112.rlib,libeither-959b0c4ede179bcf.rlib,libparking_lot-41c57fd454c367e9.rlib,libparking_lot_core-187161c92e0a6015.rlib,libsmallvec-4e8373f4f876e2f3.rlib,liblock_api-c0b8c9a126317541.rlib,libscopeguard-96ff55ef25be3071.rlib,libcpu_time-88823e0bd734d6cf.rlib,libhashbrown-9a1049506cf7eece.rlib,libahash-4a025bf9d202e84b.rlib,libonce_cell-c912c423f959b73e.rlib,libzerocopy-e9c5cb793b8ce030.rlib,liballocator_api2-2acc46eedfa14d93.rlib,libmmap_rs-7e3e59beaeee8a42.rlib,libsysctl-e92a26f37a28147a.rlib,libwalkdir-cfcc3599145f0445.rlib,libsame_file-cdeb36a8ef4b5ee8.rlib,libbyteorder-26510f2d908a88b2.rlib,libbitflags-78d18bc4e4c81dff.rlib,libcombine-d02ac5ef71be78bf.rlib,libbytes-3987ba0cc174f78a.rlib,libnix-5ab4e0a3d4188760.rlib,libmemoffset-c3e8304d44932d94.rlib,libthiserror-a5ce0e73746182d0.rlib,libbitflags-c955739c9fd43c2f.rlib,libindexmap-93083c28d4512469.rlib,libequivalent-8b157b482895d675.rlib,libhashbrown-0a2f144ef89cec62.rlib,libanndists-eca6a00a80191f26.rlib,libcfg_if-463247d215942498.rlib,libnum_traits-de99ab5cca0c613b.rlib,libserde-90873f090eb4d1a1.rlib,liblazy_static-1542ce0c63efd48a.rlib,libenv_logger-c5a5a72b347022e6.rlib,libtermcolor-fa0abc840fbc9f8f.rlib,libis_terminal-beb3da3ae0280f35.rlib,liblibc-8447c43a7f9020dd.rlib,libhumantime-c8abcd80c541ddc8.rlib,liblog-3d225dab1d1f5bd1.rlib,libregex-934c3e57773328db.rlib,libregex_automata-4d32361c9d05902e.rlib,libaho_corasick-e54dba183808518f.rlib,libmemchr-e2ee502a24149e68.rlib,libregex_syntax-677770b70c2eb662.rlib}.rlib" "<sysroot>/lib/rustlib/aarch64-linux-android/lib/{libstd-*,libpanic_unwind-*,libobject-*,libmemchr-*,libaddr2line-*,libgimli-*,librustc_demangle-*,libstd_detect-*,libhashbrown-*,librustc_std_workspace_alloc-*,libminiz_oxide-*,libadler2-*,libunwind-*,libcfg_if-*,liblibc-*,liballoc-*,librustc_std_workspace_core-*,libcore-*,libcompiler_builtins-*}.rlib" "-Wl,-Bdynamic" "-ldl" "-llog" "-lunwind" "-ldl" "-lm" "-lc" "-L" "/var/folders/kw/p_2lk4v53yg7ygsmt0wylh9w0000gs/T/rustciZFk8q/raw-dylibs" "-Wl,--eh-frame-hdr" "-Wl,-z,noexecstack" "-o" "/Users/bbaa/Documents/GitHub/SmartVA/rust/hnsw_lib/target/aarch64-linux-android/release/deps/libhnsw_lib.so" "-Wl,--gc-sections" "-shared" "-Wl,-z,relro,-z,now" "-Wl,-O1" "-Wl,--strip-debug" "-nodefaultlibs"
+  = note: some arguments are omitted. use `--verbose` to show all linker arguments
+  = note: ld: unknown options: --version-script=/var/folders/kw/p_2lk4v53yg7ygsmt0wylh9w0000gs/T/rustciZFk8q/list --no-undefined-version --as-needed -Bstatic -Bdynamic --eh-frame-hdr -z --gc-sections -z -z --strip-debug 
+          clang: error: linker command failed with exit code 1 (use -v to see invocation)
+          
+
+error: could not compile `hnsw_lib` (lib) due to 1 previous error
+mv: rename target/aarch64-linux-android/release/libhnsw_lib.so to ../../android/src/main/jniLibs/arm64-v8a/libhnsw_lib.so: No such file or directory

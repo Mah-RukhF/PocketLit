@@ -20,6 +20,8 @@ class MainApplication : Application(), ReactApplication {
                 PackageList(this).packages.apply {
                     // Add your custom HNSW package here
                     add(HNSWPackage())
+                    // Add performance monitoring package
+                    add(PerformanceMonitorPackage())
                 }
 
             override fun getJSMainModuleName(): String = "index"

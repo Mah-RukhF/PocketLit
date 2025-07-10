@@ -38,6 +38,7 @@
 		215AB9382E080DE600E4BF52 /* metadata_0001.json in Resources */ = {isa = PBXBuildFile; fileRef = 215AB9052E080DE600E4BF52 /* metadata_0001.json */; };
 		215AB9392E080DE600E4BF52 /* test_example.json in Resources */ = {isa = PBXBuildFile; fileRef = 215AB91C2E080DE600E4BF52 /* test_example.json */; };
 		21C709B82E02B88500E1969D /* libhnsw_lib.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 3990CA4E2DD2392800355BDF /* libhnsw_lib.a */; };
+		21CF47EE2E1D402F008681FB /* embeddings.csv in Resources */ = {isa = PBXBuildFile; fileRef = 21CF47ED2E1D402F008681FB /* embeddings.csv */; };
 		3990CA632DD2559700355BDF /* HnswSearchModule.m in Sources */ = {isa = PBXBuildFile; fileRef = 3990CA612DD251D600355BDF /* HnswSearchModule.m */; };
 		B9750D12DACA0D5DBFFA5460 /* libPods-SmartVA.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 1F13C0CC5EAC467AE98FEAD5 /* libPods-SmartVA.a */; };
 /* End PBXBuildFile section */
@@ -78,6 +79,7 @@
 		215AB91C2E080DE600E4BF52 /* test_example.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = test_example.json; sourceTree = "<group>"; };
 		215AB91D2E080DE600E4BF52 /* tokenizer_config_rn.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = tokenizer_config_rn.json; sourceTree = "<group>"; };
 		215AB91E2E080DE600E4BF52 /* vocab.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = vocab.json; sourceTree = "<group>"; };
+		21CF47ED2E1D402F008681FB /* embeddings.csv */ = {isa = PBXFileReference; lastKnownFileType = text; path = embeddings.csv; sourceTree = "<group>"; };
 		3990CA4A2DD2286E00355BDF /* libhnsw_lib.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libhnsw_lib.a; path = lib/libhnsw_lib.a; sourceTree = "<group>"; };
 		3990CA4E2DD2392800355BDF /* libhnsw_lib.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = libhnsw_lib.a; sourceTree = "<group>"; };
 		3990CA512DD2392800355BDF /* libhnsw_lib 2.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = "libhnsw_lib 2.a"; sourceTree = "<group>"; };
@@ -152,6 +154,7 @@
 				215AB91C2E080DE600E4BF52 /* test_example.json */,
 				215AB91D2E080DE600E4BF52 /* tokenizer_config_rn.json */,
 				215AB91E2E080DE600E4BF52 /* vocab.json */,
+				21CF47ED2E1D402F008681FB /* embeddings.csv */,
 			);
 			path = assets;
 			sourceTree = "<group>";
@@ -314,6 +317,7 @@
 				215AB92A2E080DE600E4BF52 /* metadata_index.json in Resources */,
 				215AB92B2E080DE600E4BF52 /* metadata_0012.json in Resources */,
 				215AB92C2E080DE600E4BF52 /* metadata_0016.json in Resources */,
+				21CF47EE2E1D402F008681FB /* embeddings.csv in Resources */,
 				215AB92D2E080DE600E4BF52 /* metadata_0011.json in Resources */,
 				215AB92E2E080DE600E4BF52 /* tokenizer_config_rn.json in Resources */,
 				215AB92F2E080DE600E4BF52 /* metadata_0003.json in Resources */,

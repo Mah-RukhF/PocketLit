@@ -23,11 +23,17 @@ import axios from 'axios/dist/browser/axios.cjs';
 
 // Import our modular components and services
 import RAGService from './src/services/RAGService';
+import PerformanceMonitor from './src/services/PerformanceMonitor';
 import {
   EnhancedMessageBubble,
   RAGStatusBar,
   DebugPanel
 } from './src/components/RAGComponents';
+import DocumentManager from './src/components/DocumentManager';
+import {
+  PerformanceMetricsDisplay,
+  MemoryDeltaDisplay
+} from './src/components/PerformanceComponents';
 import {
   MODEL_FORMATS,
   HF_TO_GGUF,
@@ -92,6 +98,9 @@ function App(): React.JSX.Element {
   const [ragStats, setRagStats] = useState(RAGService.getStats());
   const [customDocCount, setCustomDocCount] = useState<number | null>(null);
 
+  // Document manager state
+  const [showDocumentManager, setShowDocumentManager] = useState<boolean>(false);
+
   // Refs
   const scrollViewRef = useRef<ScrollView>(null);
   const scrollPositionRef = useRef(0);
@@ -125,7 +134,16 @@ function App(): React.JSX.Element {
 
   const initializeApp = async () => {
     await checkDownloadedModels();
-    
+
+    // Initialize performance monitoring
+    try {
+      console.log('🔧 Initializing performance monitoring...');
+      await PerformanceMonitor.initialize();
+      console.log('✅ Performance monitoring initialized');
+    } catch (error) {
+      console.warn('⚠️ Performance monitoring initialization failed:', error);
+    }
+
     if (ragEnabled) {
       await initializeRAG();
     }
@@ -156,7 +174,7 @@ function App(): React.JSX.Element {
       console.error("❌ RAG initialization failed:", error);
       Alert.alert(
         "RAG System Error",
-        `Failed to initialize RAG system: ${error.message}\n\nYou can still use the chat without RAG features.`,
+        `Failed to initialize RAG system: ${(error as Error).message}\n\nYou can still use the chat without RAG features.`,
         [
           { text: "Disable RAG", onPress: () => setRagEnabled(false), style: "destructive" },
           { text: "Keep Trying", style: "default" }
@@ -170,12 +188,6 @@ function App(): React.JSX.Element {
   const testRAGSystem = async () => {
     try {
       console.log("🧪 Testing RAG system...");
-      
-      // Test document loading
-      const testDoc = await RAGService.loadDocument(0);
-      if (testDoc) {
-        console.log("✅ Document loading test passed");
-      }
       
       // Test search functionality
       const testQuery = "test query";
@@ -270,19 +282,25 @@ function App(): React.JSX.Element {
   const loadModel = async (modelName: string) => {
     try {
       const destPath = `${RNFS.DocumentDirectoryPath}/${modelName}`;
-      
+
       if (context) {
         await releaseAllLlama();
         setContext(null);
         setConversation(INITIAL_CONVERSATION);
       }
 
-      const llamaContext = await initLlama({
-        model: destPath,
-        use_mlock: true,
-        n_ctx: 2048,
-        n_gpu_layers: 1,
-      });
+      // Track model loading performance
+      const { result: llamaContext } = await PerformanceMonitor.trackOperation(
+        `Loading model: ${modelName}`,
+        async () => {
+          return await initLlama({
+            model: destPath,
+            use_mlock: true,
+            n_ctx: 2048,
+            n_gpu_layers: 1,
+          });
+        }
+      );
 
       setContext(llamaContext);
       Alert.alert("Model Loaded", "The model was successfully loaded.");
@@ -431,7 +449,7 @@ function App(): React.JSX.Element {
       let currentAssistantMessage = "";
       let currentThought = "";
       let inThinkBlock = false;
-      let firstTokenTime = null;
+      let firstTokenTime: number | null = null;
       let tokenCount = 0;
       const generationStartTime = Date.now();
 
@@ -445,20 +463,23 @@ function App(): React.JSX.Element {
         };
       }
 
-      const result: CompletionResult = await context.completion(
-        {
-          messages: chat,
-          n_predict: 10000,
-          stop: stopWords,
-        },
-        (data: CompletionData) => {
-          const token = data.token;
-          tokenCount++;
+      // Track the inference operation with enhanced monitoring
+      const { result: inferenceResult, operationData }: { result: any, operationData: any } = await PerformanceMonitor.trackInference(
+        async () => {
+          return await context.completion(
+            {
+              messages: chat,
+              n_predict: 10000,
+              stop: stopWords,
+            },
+            (data: CompletionData) => {
+              const token = data.token;
+              tokenCount++;
 
-          // Track TTFT (Time To First Token)
-          if (firstTokenTime === null) {
-            firstTokenTime = Date.now();
-          }
+              // Track TTFT (Time To First Token)
+              if (firstTokenTime === null) {
+                firstTokenTime = Date.now();
+              }
 
           currentAssistantMessage += token;
 
@@ -489,7 +510,7 @@ function App(): React.JSX.Element {
           }
 
           const visibleContent = currentAssistantMessage
-            .replace(/<think>.*?<\/think>/gs, "")
+            .replace(/<think>.*?<\/think>/g, "")
             .trim();
 
           setConversation((prev) => {
@@ -504,13 +525,31 @@ function App(): React.JSX.Element {
               scrollViewRef.current?.scrollToEnd({ animated: false });
             });
           }
-        }
+            }
+          );
+        },
+        userInput.length // Pass input token count estimate
       );
 
-      // Calculate performance metrics
+      // Extract the actual completion result
+      const result: CompletionResult = inferenceResult;
+
+      // Calculate performance metrics including operation data
       const totalTime = Date.now() - generationStartTime;
       const ttft = firstTokenTime ? (firstTokenTime - generationStartTime) / 1000 : 0;
       const actualTokensPerSecond = tokenCount > 0 ? tokenCount / (totalTime / 1000) : 0;
+
+      // Log detailed performance data from native monitoring
+      if (operationData) {
+        console.log('🔍 Detailed Inference Performance:', {
+          operation: operationData.name,
+          duration: operationData.duration,
+          memoryDelta: operationData.memoryDelta,
+          cpuDelta: operationData.cpuDelta,
+          tokensPerSecond: actualTokensPerSecond,
+          ttft: ttft
+        });
+      }
 
       setTokensPerSecond((prev) => [
         ...prev,
@@ -585,7 +624,7 @@ function App(): React.JSX.Element {
         [{ text: "OK" }]
       );
     } catch (error) {
-      Alert.alert("Diagnostics Error", error.message);
+      Alert.alert("Diagnostics Error", (error as Error).message);
     }
   };
 
@@ -621,8 +660,13 @@ function App(): React.JSX.Element {
       );
     } catch (error) {
       console.error('❌ Term test failed:', error);
-      Alert.alert("Test Failed", error.message);
+      Alert.alert("Test Failed", (error as Error).message);
     }
+  };
+
+  const handleDocumentAdded = () => {
+    // Refresh RAG stats when a document is added
+    setRagStats(RAGService.getStats());
   };
 
   return (
@@ -735,6 +779,25 @@ function App(): React.JSX.Element {
                 docCount={customDocCount || getOptimalChunkCount(selectedGGUF)}
               />
 
+              {/* Document Manager Button */}
+              {ragEnabled && ragStats.isInitialized && (
+                <View style={styles.documentManagerRow}>
+                  <TouchableOpacity
+                    style={styles.documentManagerButton}
+                    onPress={() => setShowDocumentManager(true)}
+                  >
+                    <Icon name="plus-circle" size={16} color="#3B82F6" />
+                    <Text style={styles.documentManagerButtonText}>
+                      Add Documents ({ragStats.userDocuments || 0})
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+
+              {/* Performance Monitoring */}
+              <PerformanceMetricsDisplay style={{}} />
+              <MemoryDeltaDisplay style={{}} />
+
               {/* Chat Container */}
               <View style={styles.chatContainer}>
                 <Text style={styles.greetingText}>
@@ -841,6 +904,13 @@ function App(): React.JSX.Element {
             </>
           )}
         </View>
+
+        {/* Document Manager Modal */}
+        <DocumentManager
+          visible={showDocumentManager}
+          onClose={() => setShowDocumentManager(false)}
+          onDocumentAdded={handleDocumentAdded}
+        />
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -1125,6 +1195,26 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 3,
     alignItems: "center",
+  },
+  documentManagerRow: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+  },
+  documentManagerButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#EFF6FF',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#BFDBFE',
+  },
+  documentManagerButtonText: {
+    color: '#3B82F6',
+    fontSize: 14,
+    fontWeight: '500',
+    marginLeft: 6,
   },
 });
 

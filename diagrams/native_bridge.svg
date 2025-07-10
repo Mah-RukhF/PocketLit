@@ -1,133 +1,81 @@
-<svg width="1000" height="700" viewBox="0 0 1000 700" xmlns="http://www.w3.org/2000/svg">
+
+<svg width="520" height="640" viewBox="0 0 520 640" xmlns="http://www.w3.org/2000/svg">
   <style>
     text, tspan {
       font-family: "Times New Roman";
     }
   </style>
   <!-- Background -->
-  <rect width="1000" height="700" fill="#FFFFFF"/>
-  <!-- React Native JavaScript Layer -->
-  <rect x="50" y="40" width="900" height="120" fill="#61dafb" fill-opacity="0.15" stroke="#0056b3" stroke-width="2" rx="10"/>
-  <text x="80" y="65" font-size="18" font-weight="bold" fill="#0056b3">REACT NATIVE JAVASCRIPT LAYER</text>
-  <!-- RAG Service -->
-  <rect x="80" y="80" width="200" height="60" fill="#61dafb" fill-opacity="0.3" stroke="#0056b3" stroke-width="1" rx="8"/>
-  <text x="180" y="105" text-anchor="middle" font-size="16" font-weight="bold">RAG Service</text>
-  <text x="180" y="125" text-anchor="middle" font-size="13">Query Processing Logic</text>
-  <!-- Query Embedding -->
-  <rect x="300" y="80" width="180" height="60" fill="#61dafb" fill-opacity="0.3" stroke="#0056b3" stroke-width="1" rx="8"/>
-  <text x="390" y="105" text-anchor="middle" font-size="16" font-weight="bold">ONNX Runtime</text>
-  <text x="390" y="125" text-anchor="middle" font-size="13">Embedding Generation</text>
-  <!-- Native Module Interface -->
-  <rect x="500" y="80" width="200" height="60" fill="#61dafb" fill-opacity="0.3" stroke="#0056b3" stroke-width="1" rx="8"/>
-  <text x="600" y="105" text-anchor="middle" font-size="16" font-weight="bold">HnswSearchModule</text>
-  <text x="600" y="125" text-anchor="middle" font-size="13">Native Module Interface</text>
-  <!-- Performance Monitoring -->
-  <rect x="720" y="80" width="180" height="60" fill="#61dafb" fill-opacity="0.3" stroke="#0056b3" stroke-width="1" rx="8"/>
-  <text x="810" y="105" text-anchor="middle" font-size="16" font-weight="bold">Performance Monitor</text>
-  <text x="810" y="125" text-anchor="middle" font-size="13">Metrics Collection</text>
-  <!-- Native Bridge Layer -->
-  <rect x="50" y="190" width="900" height="140" fill="#95a5a6" fill-opacity="0.15" stroke="#6c757d" stroke-width="2" rx="10"/>
-  <text x="80" y="215" font-size="18" font-weight="bold" fill="#495057">NATIVE BRIDGE LAYER</text>
+  <rect width="520" height="640" fill="#FFFFFF"/>
+  <!-- React Native Bridge Layer -->
+  <rect x="110" y="50" width="300" height="100" fill="#95a5a6" fill-opacity="0.2" stroke="#6c757d" stroke-width="2" rx="10"/>
+  <text x="260" y="78" text-anchor="middle" font-size="22" font-weight="bold">REACT NATIVE BRIDGE</text>
+  <!-- Bridge Interface -->
+  <rect x="160" y="90" width="200" height="50" fill="#95a5a6" fill-opacity="0.4" stroke="#6c757d" stroke-width="2" rx="8"/>
+  <text x="260" y="115" text-anchor="middle" font-size="16" font-weight="bold">HnswSearchModule</text>
+  <text x="260" y="130" text-anchor="middle" font-size="13">searchKnn() Interface</text>
+  <!-- iOS Platform -->
+  <rect x="50" y="180" width="200" height="300" fill="#007aff" fill-opacity="0.1" stroke="#0051d5" stroke-width="2" rx="10"/>
+  <text x="150" y="210" text-anchor="middle" font-size="22" font-weight="bold">iOS</text>
+  <text x="150" y="235" text-anchor="middle" font-size="22" font-weight="bold">NATIVE</text>
   <!-- iOS Bridge -->
-  <rect x="80" y="240" width="200" height="70" fill="#007AFF" fill-opacity="0.2" stroke="#007AFF" stroke-width="1" rx="8"/>
-  <text x="180" y="265" text-anchor="middle" font-size="16" font-weight="bold">iOS Bridge</text>
-  <text x="180" y="285" text-anchor="middle" font-size="13">Objective-C++</text>
-  <text x="180" y="300" text-anchor="middle" font-size="13">RCTBridgeModule</text>
+  <rect x="75" y="245" width="150" height="60" fill="#007aff" fill-opacity="0.3" stroke="#0051d5" stroke-width="1" rx="8"/>
+  <text x="150" y="265" text-anchor="middle" font-size="16" font-weight="bold">iOS Bridge</text>
+  <text x="150" y="280" text-anchor="middle" font-size="14">Objective-C</text>
+  <text x="150" y="295" text-anchor="middle" font-size="14">RCTBridgeModule</text>
+  <!-- iOS C Header -->
+  <rect x="75" y="330" width="150" height="60" fill="#007aff" fill-opacity="0.3" stroke="#0051d5" stroke-width="1" rx="8"/>
+  <text x="150" y="350" text-anchor="middle" font-size="16" font-weight="bold">C Header Bridge</text>
+  <text x="150" y="365" text-anchor="middle" font-size="14">HnswSearch.h</text>
+  <text x="150" y="380" text-anchor="middle" font-size="14">extern "C" FFI</text>
+  <!-- iOS Static Library -->
+  <rect x="75" y="415" width="150" height="50" fill="#007aff" fill-opacity="0.2" stroke="#0051d5" stroke-width="1" rx="8"/>
+  <text x="150" y="438" text-anchor="middle" font-size="16" font-weight="bold">Static Rust Library</text>
+  <text x="150" y="453" text-anchor="middle" font-size="14">libhnsw_lib.a</text>
+  <!-- Android Platform -->
+  <rect x="270" y="180" width="200" height="300" fill="#3ddc84" fill-opacity="0.1" stroke="#00701a" stroke-width="2" rx="10"/>
+  <text x="370" y="210" text-anchor="middle" font-size="22" font-weight="bold">ANDROID</text>
+  <text x="370" y="235" text-anchor="middle" font-size="22" font-weight="bold">NATIVE</text>
   <!-- Android Bridge -->
-  <rect x="300" y="240" width="200" height="70" fill="#3DDC84" fill-opacity="0.2" stroke="#3DDC84" stroke-width="1" rx="8"/>
-  <text x="400" y="265" text-anchor="middle" font-size="16" font-weight="bold">Android Bridge</text>
-  <text x="400" y="285" text-anchor="middle" font-size="13">JNI (Java Native Interface)</text>
-  <text x="400" y="300" text-anchor="middle" font-size="13">ReactPackage</text>
-  <!-- Bridge Configuration -->
-  <rect x="520" y="240" width="160" height="70" fill="#95a5a6" fill-opacity="0.3" stroke="#6c757d" stroke-width="1" rx="8"/>
-  <text x="600" y="265" text-anchor="middle" font-size="16" font-weight="bold">Bridge Config</text>
-  <text x="600" y="285" text-anchor="middle" font-size="13">Method Binding</text>
-  <text x="600" y="300" text-anchor="middle" font-size="13">Type Conversion</text>
-  <!-- Error Handling -->
-  <rect x="700" y="240" width="180" height="70" fill="#95a5a6" fill-opacity="0.3" stroke="#6c757d" stroke-width="1" rx="8"/>
-  <text x="790" y="265" text-anchor="middle" font-size="16" font-weight="bold">Error Handling</text>
-  <text x="790" y="285" text-anchor="middle" font-size="13">Exception Translation</text>
-  <text x="790" y="300" text-anchor="middle" font-size="13">Safe Memory Access</text>
-  <!-- Rust Native Library -->
-  <rect x="50" y="360" width="900" height="160" fill="#ce422b" fill-opacity="0.15" stroke="#ce422b" stroke-width="2" rx="10"/>
-  <text x="80" y="385" font-size="18" font-weight="bold" fill="#8B0000">RUST NATIVE LIBRARY (lib.rs)</text>
-  <!-- C FFI Interface -->
-  <rect x="80" y="410" width="180" height="80" fill="#ce422b" fill-opacity="0.3" stroke="#ce422b" stroke-width="1" rx="8"/>
-  <text x="170" y="435" text-anchor="middle" font-size="16" font-weight="bold">C FFI Interface</text>
-  <text x="170" y="455" text-anchor="middle" font-size="13">extern "C" functions</text>
-  <text x="170" y="470" text-anchor="middle" font-size="13">Memory-safe pointers</text>
-  <text x="170" y="485" text-anchor="middle" font-size="13">hnsw_search()</text>
-  <!-- HNSW Operations -->
-  <rect x="280" y="410" width="180" height="80" fill="#ce422b" fill-opacity="0.3" stroke="#ce422b" stroke-width="1" rx="8"/>
-  <text x="370" y="435" text-anchor="middle" font-size="16" font-weight="bold">HNSW Operations</text>
-  <text x="370" y="455" text-anchor="middle" font-size="13">Index Loading</text>
-  <text x="370" y="470" text-anchor="middle" font-size="13">Vector Search</text>
-  <text x="370" y="485" text-anchor="middle" font-size="13">Result Ranking</text>
-  <!-- Memory Management -->
-  <rect x="480" y="410" width="180" height="80" fill="#ce422b" fill-opacity="0.3" stroke="#ce422b" stroke-width="1" rx="8"/>
-  <text x="570" y="435" text-anchor="middle" font-size="16" font-weight="bold">Memory Management</text>
-  <text x="570" y="455" text-anchor="middle" font-size="13">Memory-mapped I/O</text>
-  <text x="570" y="470" text-anchor="middle" font-size="13">Zero-copy operations</text>
-  <text x="570" y="485" text-anchor="middle" font-size="13">Automatic cleanup</text>
-  <!-- Performance Optimization -->
-  <rect x="680" y="410" width="200" height="80" fill="#ce422b" fill-opacity="0.3" stroke="#ce422b" stroke-width="1" rx="8"/>
-  <text x="780" y="435" text-anchor="middle" font-size="16" font-weight="bold">Performance Optimization</text>
-  <text x="780" y="455" text-anchor="middle" font-size="13">SIMD instructions</text>
-  <text x="780" y="470" text-anchor="middle" font-size="13">Cache-friendly access</text>
-  <text x="780" y="485" text-anchor="middle" font-size="13">Minimal allocations</text>
-  <!-- File System Layer -->
-  <rect x="50" y="550" width="900" height="120" fill="#ffd93d" fill-opacity="0.15" stroke="#f39c12" stroke-width="2" rx="10"/>
-  <text x="80" y="575" font-size="18" font-weight="bold" fill="#B8860B">FILE SYSTEM LAYER</text>
-  <!-- Index Files -->
-  <rect x="80" y="595" width="180" height="60" fill="#ffd93d" fill-opacity="0.3" stroke="#f39c12" stroke-width="1" rx="8"/>
-  <text x="170" y="620" text-anchor="middle" font-size="16" font-weight="bold">HNSW Index Files</text>
-  <text x="170" y="640" text-anchor="middle" font-size="13">.data + .graph files</text>
-  <!-- Memory Mapping -->
-  <rect x="280" y="595" width="180" height="60" fill="#ffd93d" fill-opacity="0.3" stroke="#f39c12" stroke-width="1" rx="8"/>
-  <text x="370" y="620" text-anchor="middle" font-size="16" font-weight="bold">Memory Mapping</text>
-  <text x="370" y="640" text-anchor="middle" font-size="13">mmap() for large files</text>
-  <!-- Document Storage -->
-  <rect x="480" y="595" width="180" height="60" fill="#ffd93d" fill-opacity="0.3" stroke="#f39c12" stroke-width="1" rx="8"/>
-  <text x="570" y="620" text-anchor="middle" font-size="16" font-weight="bold">Document Storage</text>
-  <text x="570" y="640" text-anchor="middle" font-size="13">Chunked JSON files</text>
-  <!-- Platform Storage -->
-  <rect x="680" y="595" width="200" height="60" fill="#ffd93d" fill-opacity="0.3" stroke="#f39c12" stroke-width="1" rx="8"/>
-  <text x="780" y="620" text-anchor="middle" font-size="16" font-weight="bold">Platform Storage</text>
-  <text x="780" y="640" text-anchor="middle" font-size="13">iOS/Android asset dirs</text>
-  <!-- Data Flow with Function Call Details -->
+  <rect x="295" y="245" width="150" height="60" fill="#3ddc84" fill-opacity="0.4" stroke="#00701a" stroke-width="1" rx="8"/>
+  <text x="370" y="265" text-anchor="middle" font-size="16" font-weight="bold">Android Bridge</text>
+  <text x="370" y="280" text-anchor="middle" font-size="14">Java + JNI</text>
+  <text x="370" y="295" text-anchor="middle" font-size="14">ReactPackage</text>
+  <!-- Android JNI Layer -->
+  <rect x="295" y="330" width="150" height="60" fill="#3ddc84" fill-opacity="0.4" stroke="#00701a" stroke-width="1" rx="8"/>
+  <text x="370" y="350" text-anchor="middle" font-size="16" font-weight="bold">JNI C++ Layer</text>
+  <text x="370" y="365" text-anchor="middle" font-size="14">hnsw_jni.cpp</text>
+  <text x="370" y="380" text-anchor="middle" font-size="14">libhnsw_native.so</text>
+  <!-- Android Static Library -->
+  <rect x="295" y="415" width="150" height="50" fill="#3ddc84" fill-opacity="0.2" stroke="#00701a" stroke-width="1" rx="8"/>
+  <text x="370" y="438" text-anchor="middle" font-size="16" font-weight="bold">Static Rust Library</text>
+  <text x="370" y="453" text-anchor="middle" font-size="14">libhnsw_lib.a</text>
+  <!-- Rust Core -->
+  <rect x="85" y="510" width="350" height="80" fill="#ce422b" fill-opacity="0.2" stroke="#b71c1c" stroke-width="2" rx="10"/>
+  <text x="260" y="538" text-anchor="middle" font-size="22" font-weight="bold">RUST HNSW CORE</text>
+  <text x="260" y="558" text-anchor="middle" font-size="16">hnsw_search() • Cosine distance • File I/O</text>
+  <text x="260" y="578" text-anchor="middle" font-size="16">extern "C" FFI • Memory-safe • Cross-platform</text>
+  <!-- Arrows -->
   <defs>
     <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
       <polygon points="0 0, 10 3.5, 0 7" fill="#333" />
     </marker>
     <marker id="arrowhead-blue" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
-      <polygon points="0 0, 10 3.5, 0 7" fill="#007bff" />
+      <polygon points="0 0, 10 3.5, 0 7" fill="#0051d5" />
     </marker>
-    <marker id="arrowhead-red" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
-      <polygon points="0 0, 10 3.5, 0 7" fill="#dc3545" />
+    <marker id="arrowhead-green" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#00701a" />
     </marker>
   </defs>
-  <!-- JavaScript to Bridge -->
-  <path d="M 600 140 L 600 190" stroke="#007bff" stroke-width="3" marker-end="url(#arrowhead-blue)"/>
-  <text x="610" y="170" font-size="12" font-weight="bold" fill="#007bff">searchKnn()</text>
-  <!-- Bridge to Rust -->
-  <path d="M 400 310 L 370 360" stroke="#dc3545" stroke-width="3" marker-end="url(#arrowhead-red)"/>
-  <text x="350" y="340" font-size="12" font-weight="bold" fill="#dc3545">hnsw_search()</text>
-  <!-- Rust to File System -->
-  <path d="M 370 490 L 370 550" stroke="#f39c12" stroke-width="3" marker-end="url(#arrowhead)"/>
-  <text x="380" y="525" font-size="12" font-weight="bold" fill="#f39c12">mmap access</text>
-  <!-- Return Path -->
-  <path d="M 180 360 L 180 310" stroke="#28a745" stroke-width="2" marker-end="url(#arrowhead)"/>
-  <path d="M 180 240 L 180 160" stroke="#28a745" stroke-width="2" marker-end="url(#arrowhead)"/>
-  <text x="120" y="340" font-size="12" font-weight="bold" fill="#28a745">Results</text>
-  <text x="120" y="200" font-size="12" font-weight="bold" fill="#28a745">JS Array</text>
-  <!-- Cross-platform indicators -->
-  <rect x="80" y="320" width="120" height="25" fill="#007AFF" fill-opacity="0.3" stroke="#007AFF" rx="3"/>
-  <text x="140" y="338" text-anchor="middle" font-size="12" font-weight="bold" fill="#007AFF">iOS: .m/.mm</text>
-  <rect x="300" y="320" width="120" height="25" fill="#3DDC84" fill-opacity="0.3" stroke="#3DDC84" rx="3"/>
-  <text x="360" y="338" text-anchor="middle" font-size="12" font-weight="bold" fill="#3DDC84">Android: .so</text>
-  <!-- Performance annotations -->
-  <rect x="720" y="160" width="180" height="25" fill="#6c757d" fill-opacity="0.2" stroke="#6c757d" rx="3"/>
-  <text x="810" y="178" text-anchor="middle" font-size="12" font-weight="bold">~1-5ms total latency</text>
-  <rect x="680" y="530" width="200" height="25" fill="#6c757d" fill-opacity="0.2" stroke="#6c757d" rx="3"/>
-  <text x="780" y="548" text-anchor="middle" font-size="12" font-weight="bold">Zero-copy memory access</text>
+  <!-- Bridge to platforms -->
+  <path d="M 175 140 L 150 180" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <path d="M 345 140 L 370 180" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <!-- iOS flow -->
+  <path d="M 150 305 L 150 330" stroke="#333" stroke-width="1" marker-end="url(#arrowhead)"/>
+  <path d="M 150 390 L 150 415" stroke="#333" stroke-width="1" marker-end="url(#arrowhead)"/>
+  <path d="M 150 465 L 170 510" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <!-- Android flow -->
+  <path d="M 370 305 L 370 330" stroke="#333" stroke-width="1" marker-end="url(#arrowhead)"/>
+  <path d="M 370 390 L 370 415" stroke="#333" stroke-width="1" marker-end="url(#arrowhead)"/>
+  <path d="M 370 465 L 350 510" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
 </svg>
