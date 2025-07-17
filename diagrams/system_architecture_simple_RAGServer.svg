@@ -20,7 +20,7 @@
   <text x="40" y="70" font-size="22" font-weight="bold">DEVICE</text>
   <!-- Application Boundary -->
   <rect x="40" y="90" width="360" height="308" fill="#FFFFFF" stroke="#000000" stroke-width="3" rx="15"/>
-  <text x="60" y="120" font-size="22" font-weight="bold" fill="#000000">APPLICATION</text>
+  <text x="60" y="120" font-size="22" font-weight="bold" fill="#000000">MOBILE APPLICATION</text>
   
   <!-- Application Interface -->
   <rect x="60" y="140" width="320" height="40" fill="#88CCEE" fill-opacity="0.3" stroke="#46A6D6" stroke-width="2" rx="10"/>
@@ -48,19 +48,19 @@
   
   
   <!-- Storage Layer -->
-  <rect x="145" y="425" width="150" height="40" fill="#ffd93d" fill-opacity="0.3" stroke="#f39c12" stroke-width="2" rx="10"/>
-  <text x="220" y="450" text-anchor="middle" font-size="20" font-weight="bold">Local Storage</text>
+  <rect x="120" y="425" width="200" height="40" fill="#ffd93d" fill-opacity="0.3" stroke="#f39c12" stroke-width="2" rx="10"/>
+  <text x="220" y="450" text-anchor="middle" font-size="20" font-weight="bold">File System Storage</text>
 
 
   <!-- RAG server Boundary -->
   <rect x="20" y="525" width="210" height="153" fill="#E8E8E8" stroke="#000000" stroke-width="3" rx="15"/>
   <text x="40" y="555" font-size="22" font-weight="bold">RAG SERVER</text>
   <!-- Data Processing Pipeline -->
-  <rect x="40" y="575" width="170" height="63" fill="#117733" fill-opacity="0.3" stroke="#055F23" stroke-width="2" rx="10"/>
-  <text x="125" y="600" text-anchor="middle" font-size="20" font-weight="bold">Data Processing</text>
-  <text x="125" y="623" text-anchor="middle" font-size="20" font-weight="bold">Pipeline</text>
+  <rect x="40" y="595" width="170" height="63" fill="#117733" fill-opacity="0.3" stroke="#055F23" stroke-width="2" rx="10"/>
+  <text x="125" y="620" text-anchor="middle" font-size="20" font-weight="bold">Data Processing</text>
+  <text x="125" y="643" text-anchor="middle" font-size="20" font-weight="bold">Pipeline</text>
 
-  <text x="40" y="665" font-size="22" font-weight="bold" fill="#6c757d" font-style="italic">Optional</text>
+  <text x="40" y="580" font-size="20" font-weight="bold" fill="#6c757d" font-style="italic">(Optional)</text>
 
   <!-- Internet -->
   <rect x="260" y="585" width="150" height="40" fill="#E8E8E8" stroke="#000000" stroke-width="3" rx="10"/>

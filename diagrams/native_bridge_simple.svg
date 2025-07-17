@@ -1,0 +1,54 @@
+<svg width="400" height="400" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    text, tspan {
+      font-family: "Times New Roman";
+    }
+  </style>
+  <!-- Background -->
+  <rect width="400" height="400" fill="#FFFFFF"/>
+  
+  <!-- Application Components -->
+  <rect x="30" y="30" width="100" height="63" fill="#332288" fill-opacity="0.3" stroke="#201071" stroke-width="2" rx="10"/>
+  <text x="80" y="55" text-anchor="middle" font-size="20" font-weight="bold">Document</text>
+  <text x="80" y="78" text-anchor="middle" font-size="20" font-weight="bold">Manager</text>
+  
+  <rect x="240" y="30" width="130" height="50" fill="#332288" fill-opacity="0.3" stroke="#201071" stroke-width="2" rx="10"/>
+  <text x="305" y="60" text-anchor="middle" font-size="14" font-weight="bold">Document Manager</text>
+  
+  <!-- Native Bridge Container -->
+  <rect x="50" y="120" width="300" height="140" fill="#AA4499" fill-opacity="0.3" stroke="#8C2A7C" stroke-width="2" rx="10"/>
+  <text x="200" y="145" text-anchor="middle" font-size="20" font-weight="bold">Native Bridge</text>
+  
+  <!-- Platform implementations inside bridge -->
+  <rect x="70" y="160" width="120" height="40" fill="#007aff" fill-opacity="0.4" stroke="#0051d5" stroke-width="1" rx="8"/>
+  <text x="130" y="185" text-anchor="middle" font-size="14" font-weight="bold">iOS Native</text>
+  
+  <rect x="210" y="160" width="120" height="40" fill="#3ddc84" fill-opacity="0.4" stroke="#00701a" stroke-width="1" rx="8"/>
+  <text x="270" y="185" text-anchor="middle" font-size="14" font-weight="bold">Android Native</text>
+  
+  <!-- Rust Core inside bridge -->
+  <rect x="80" y="210" width="240" height="40" fill="#ce422b" fill-opacity="0.3" stroke="#b71c1c" stroke-width="2" rx="8"/>
+  <text x="200" y="235" text-anchor="middle" font-size="16" font-weight="bold">Rust HNSW Core</text>
+  
+  <!-- File System Storage -->
+  <rect x="100" y="300" width="200" height="50" fill="#ffd93d" fill-opacity="0.3" stroke="#f39c12" stroke-width="2" rx="10"/>
+  <text x="200" y="330" text-anchor="middle" font-size="16" font-weight="bold">File System Storage</text>
+  
+  <!-- Arrows -->
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#333" />
+    </marker>
+  </defs>
+  
+  <!-- Component to bridge flow -->
+  <path d="M 95 80 L 150 120" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <path d="M 305 80 L 250 120" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+  
+  <!-- Platform to Rust core (internal flow) -->
+  <path d="M 130 200 L 160 210" stroke="#333" stroke-width="1" marker-end="url(#arrowhead)"/>
+  <path d="M 270 200 L 240 210" stroke="#333" stroke-width="1" marker-end="url(#arrowhead)"/>
+  
+  <!-- Rust core to file system -->
+  <path d="M 200 250 L 200 300" stroke="#333" stroke-width="2" marker-end="url(#arrowhead)"/>
+</svg>
