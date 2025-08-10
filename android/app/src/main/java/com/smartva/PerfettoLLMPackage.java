@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class PerformanceMonitorPackage implements ReactPackage {
+public class PerfettoLLMPackage implements ReactPackage {
 
     @Override
     public List<ViewManager> createViewManagers(ReactApplicationContext reactContext) {
@@ -19,7 +19,7 @@ public class PerformanceMonitorPackage implements ReactPackage {
     @Override
     public List<NativeModule> createNativeModules(ReactApplicationContext reactContext) {
         List<NativeModule> modules = new ArrayList<>();
-        modules.add(new PerformanceMonitorModule(reactContext));
+        modules.add(new PerfettoLLMModule(reactContext));
         return modules;
     }
 }

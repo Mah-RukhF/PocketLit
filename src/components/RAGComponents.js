@@ -7,9 +7,92 @@ import {
   Switch,
   StyleSheet,
   Platform,
+  Modal,
 } from 'react-native';
 import Markdown from 'react-native-markdown-display';
 import { getOptimalChunkCount } from '../config/ModelConfig';
+
+// MetricTooltip component for showing metric explanations
+const MetricTooltip = ({ visible, onClose, metric }) => {
+  const getMetricExplanation = (metric) => {
+    switch (metric) {
+      case 'tps':
+        return {
+          title: 'TPS (Tokens Per Second)',
+          explanation: 'Measures the speed at which the AI model generates text. Higher values indicate faster response generation. Typical range: 5-50 tokens/s on mobile devices.'
+        };
+      case 'ttft':
+        return {
+          title: 'TTFT (Time To First Token)',
+          explanation: 'Time from when you send a message until the model starts generating its response. Lower values mean faster initial response. Measured in seconds.'
+        };
+      case 'rag':
+        return {
+          title: 'RAG (Retrieval Time)',
+          explanation: 'Time spent searching through your documents to find relevant information before generating a response. Lower values indicate faster document retrieval.'
+        };
+      case 'tokens':
+        return {
+          title: 'Total Tokens',
+          explanation: 'Total number of words/tokens generated in the response. Each word or word piece counts as one token.'
+        };
+      case 'prefill':
+        return {
+          title: 'Prefill Phase',
+          explanation: 'Processing time for input tokens and context before generating the response. This includes understanding your question and RAG context.'
+        };
+      case 'decode':
+        return {
+          title: 'Decode Phase',
+          explanation: 'Time spent generating output tokens. This is the actual response generation phase after processing your input.'
+        };
+      default:
+        return {
+          title: 'Performance Metric',
+          explanation: 'Performance measurement for the AI model.'
+        };
+    }
+  };
+
+  const { title, explanation } = getMetricExplanation(metric);
+
+  return (
+    <Modal
+      transparent={true}
+      visible={visible}
+      animationType="fade"
+      onRequestClose={onClose}
+    >
+      <TouchableOpacity
+        style={styles.tooltipOverlay}
+        activeOpacity={1}
+        onPress={onClose}
+      >
+        <View style={styles.tooltipContainer}>
+          <View style={styles.tooltipContent}>
+            <Text style={styles.tooltipTitle}>{title}</Text>
+            <Text style={styles.tooltipText}>{explanation}</Text>
+            <TouchableOpacity
+              style={styles.tooltipCloseButton}
+              onPress={onClose}
+            >
+              <Text style={styles.tooltipCloseText}>Got it</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </TouchableOpacity>
+    </Modal>
+  );
+};
+
+// InfoButton component for showing info icon
+const InfoButton = ({ onPress, style }) => {
+  return (
+    <TouchableOpacity onPress={onPress} style={[styles.infoButton, style]}>
+      <Text style={styles.infoButtonText}>ⓘ</Text>
+    </TouchableOpacity>
+  );
+};
 
 // Enhanced message bubble with simplified RAG context
 export const EnhancedMessageBubble = ({
@@ -21,6 +104,18 @@ export const EnhancedMessageBubble = ({
   userBubbleStyle,
   llamaBubbleStyle
 }) => {
+  const [tooltipVisible, setTooltipVisible] = useState(false);
+  const [activeMetric, setActiveMetric] = useState('');
+
+  const showTooltip = (metric) => {
+    setActiveMetric(metric);
+    setTooltipVisible(true);
+  };
+
+  const hideTooltip = () => {
+    setTooltipVisible(false);
+    setActiveMetric('');
+  };
   return (
     <View style={styles.messageWrapper}>
       <View
@@ -143,19 +238,62 @@ export const EnhancedMessageBubble = ({
               tokensPerSecond: tps,
               ttft,
               ragTime,
-              totalTokens
+              totalTokens,
+              prefillMetrics,
+              decodeMetrics
             } = performanceData;
 
+            const hasPhaseMetrics = prefillMetrics && decodeMetrics;
+            const formatThroughput = (tps) => {
+              if (tps >= 1000) return `${(tps / 1000).toFixed(1)}K t/s`;
+              return `${tps.toFixed(1)} t/s`;
+            };
+
             return (
-              <Text style={styles.tokenInfo}>
-                {tps} tokens/s • TTFT: {ttft}s
-                {ragTime > 0 && ` • RAG: ${ragTime}s`}
-                {totalTokens && ` • ${totalTokens} tokens`}
-              </Text>
+              <View style={styles.tokenInfoContainer}>
+                {hasPhaseMetrics ? (
+                  // Show prefill/decode metrics when available
+                  <View style={styles.metricRow}>
+                    <Text style={[styles.tokenInfo, styles.prefillMetric]}>Prefill: {formatThroughput(prefillMetrics.tokensPerSecond)}</Text>
+                    <InfoButton onPress={() => showTooltip('prefill')} />
+                    <Text style={[styles.tokenInfo, styles.decodeMetric]}>   Decode: {formatThroughput(decodeMetrics.tokensPerSecond)}</Text>
+                    <InfoButton onPress={() => showTooltip('decode')} />
+                  </View>
+            
+                ) : (
+                  // Fallback to overall tokens/s when phase metrics not available
+                  <View style={styles.metricRow}>
+                    <Text style={styles.tokenInfo}>{tps} tokens/s</Text>
+                    <InfoButton onPress={() => showTooltip('tps')} />
+                  </View>
+                )}
+                <View style={styles.metricRow}>
+                  <Text style={styles.tokenInfo}>TTFT: {ttft}s</Text>
+                  <InfoButton onPress={() => showTooltip('ttft')} />
+                </View>
+                {ragTime > 0 && (
+                  <View style={styles.metricRow}>
+                    <Text style={styles.tokenInfo}>RAG: {ragTime}s</Text>
+                    <InfoButton onPress={() => showTooltip('rag')} />
+                  </View>
+                )}
+                {totalTokens && (
+                  <View style={styles.metricRow}>
+                    <Text style={styles.tokenInfo}>{totalTokens} tokens</Text>
+                    <InfoButton onPress={() => showTooltip('tokens')} />
+                  </View>
+                )}
+              </View>
             );
           })()}
         </View>
       )}
+      
+      <MetricTooltip
+        visible={tooltipVisible}
+        onClose={hideTooltip}
+        metric={activeMetric}
+      />
     </View>
   );
 };
@@ -313,10 +451,83 @@ const styles = StyleSheet.create({
   messageStatsContainer: {
     marginTop: 4,
   },
+  tokenInfoContainer: {
+    alignItems: 'flex-end',
+    gap: 2,
+  },
+  metricRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
   tokenInfo: {
     fontSize: 12,
     color: "#94A3B8",
-    textAlign: "right",
+  },
+  prefillMetric: {
+    color: "#10B981", // Green for prefill
+    fontWeight: '500',
+  },
+  decodeMetric: {
+    color: "#3B82F6", // Blue for decode
+    fontWeight: '500',
+  },
+  infoButton: {
+    padding: 2,
+    borderRadius: 8,
+  },
+  infoButtonText: {
+    fontSize: 10,
+    color: '#94A3B8',
+    fontWeight: '600',
+  },
+  tooltipOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  tooltipContainer: {
+    backgroundColor: 'white',
+    borderRadius: 12,
+    padding: 0,
+    margin: 20,
+    maxWidth: 300,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
+  },
+  tooltipContent: {
+    padding: 20,
+  },
+  tooltipTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#1E293B',
+    marginBottom: 8,
+  },
+  tooltipText: {
+    fontSize: 14,
+    color: '#475569',
+    lineHeight: 20,
+    marginBottom: 16,
+  },
+  tooltipCloseButton: {
+    backgroundColor: '#3B82F6',
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    alignSelf: 'center',
+  },
+  tooltipCloseText: {
+    color: 'white',
+    fontSize: 14,
+    fontWeight: '600',
   },
   toggleButton: {
     marginBottom: 8,

@@ -1,0 +1,2442 @@
+{
+  "sessionInfo": {
+    "sessionId": 1754571861291,
+    "startTime": 1754571861291,
+    "endTime": 1754571876728,
+    "duration": 15437,
+    "config": {
+      "trackEveryToken": true,
+      "includeSystemCorrelation": true,
+      "bufferSizeMB": 100,
+      "experimentMode": true,
+      "exportFormats": [
+        "json",
+        "csv"
+      ]
+    }
+  },
+  "inferences": [
+    {
+      "experimentId": "exp_1754571865172_Qwen2.5_Q8_0_512_technical_explanation_1",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "quantLevel": "Q8_0.gguf",
+      "contextLength": 512,
+      "duration": 1424,
+      "tokens": 24,
+      "prefillTokens": 15,
+      "decodeTokens": 24,
+      "tokensPerSecond": 16.853932584269664,
+      "systemMetrics": {
+        "systemCpu": 0,
+        "processCpu": 31.25,
+        "systemMemory": 3624.7578125,
+        "processMemory": 1044.39453125,
+        "timestamp": 1754571866629
+      },
+      "timestamp": 1754571866631,
+      "phases": {
+        "prefill": {
+          "tokens": 15,
+          "duration": 60,
+          "tokensPerSecond": 250
+        },
+        "decode": {
+          "tokens": 25,
+          "duration": 930,
+          "tokensPerSecond": 26.88
+        }
+      }
+    },
+    {
+      "experimentId": "exp_1754571866637_Qwen2.5_Q8_0_512_technical_explanation_2",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "quantLevel": "Q8_0.gguf",
+      "contextLength": 512,
+      "duration": 993,
+      "tokens": 25,
+      "prefillTokens": 15,
+      "decodeTokens": 25,
+      "tokensPerSecond": 25.17623363544814,
+      "systemMetrics": {
+        "systemCpu": 0,
+        "processCpu": 62.5,
+        "systemMemory": 3627.33984375,
+        "processMemory": 1046.77734375,
+        "timestamp": 1754571867652
+      },
+      "timestamp": 1754571867652,
+      "phases": {
+        "prefill": {
+          "tokens": 15,
+          "duration": 521,
+          "tokensPerSecond": 28.79
+        },
+        "decode": {
+          "tokens": 25,
+          "duration": 2131,
+          "tokensPerSecond": 11.73
+        }
+      }
+    },
+    {
+      "experimentId": "exp_1754571871747_Llama_Q8_0_512_technical_explanation_1",
+      "model": "Llama-3.2-1B-Instruct",
+      "quantLevel": "Q8_0.gguf",
+      "contextLength": 512,
+      "duration": 2656,
+      "tokens": 24,
+      "prefillTokens": 15,
+      "decodeTokens": 24,
+      "tokensPerSecond": 9.036144578313252,
+      "systemMetrics": {
+        "systemCpu": 0,
+        "processCpu": 0,
+        "systemMemory": 3718.98046875,
+        "processMemory": 2412.96875,
+        "timestamp": 1754571874424
+      },
+      "timestamp": 1754571874424,
+      "phases": {
+        "prefill": {
+          "tokens": 15,
+          "duration": 111,
+          "tokensPerSecond": 135.14
+        },
+        "decode": {
+          "tokens": 25,
+          "duration": 2150,
+          "tokensPerSecond": 11.63
+        }
+      }
+    },
+    {
+      "experimentId": "exp_1754571874426_Llama_Q8_0_512_technical_explanation_2",
+      "model": "Llama-3.2-1B-Instruct",
+      "quantLevel": "Q8_0.gguf",
+      "contextLength": 512,
+      "duration": 2264,
+      "tokens": 25,
+      "prefillTokens": 15,
+      "decodeTokens": 25,
+      "tokensPerSecond": 11.042402826855124,
+      "systemMetrics": {
+        "systemCpu": 0,
+        "processCpu": 62.5,
+        "systemMemory": 3721.34765625,
+        "processMemory": 2414.9765625,
+        "timestamp": 1754571876710
+      },
+      "timestamp": 1754571876711,
+      "phases": {
+        "prefill": {
+          "tokens": 15,
+          "duration": null,
+          "tokensPerSecond": null
+        },
+        "decode": {
+          "tokens": 25,
+          "duration": null,
+          "tokensPerSecond": null
+        }
+      }
+    }
+  ],
+  "performanceData": {
+    "sessionId": 1754571876721,
+    "academicMetrics": {
+      "prefillMetrics": {
+        "totalTokens": 70,
+        "totalTime": 939,
+        "measurements": [
+          {
+            "tokenCount": 10,
+            "duration": 2,
+            "tokensPerSecond": 5000,
+            "timestamp": 1754571602644,
+            "systemStats": {
+              "timestamp": 1754571602652,
+              "memory": {
+                "used": 3635.18359375,
+                "total": 7437,
+                "available": 3801.81640625,
+                "percentage": 48.87970409775447,
+                "processResident": 471.7421875,
+                "processVirtual": 37319.234375,
+                "systemActive": null,
+                "systemInactive": null,
+                "systemWired": null,
+                "systemCompressed": null,
+                "memoryPressure": "unknown"
+              },
+              "cpu": {
+                "usage": null,
+                "processUsage": 25,
+                "cores": 8,
+                "frequency": 1440000,
+                "userTicks": null,
+                "systemTicks": null,
+                "idleTicks": null,
+                "iowaitTicks": null,
+                "irqTicks": null,
+                "softirqTicks": null,
+                "loadAverage1min": null,
+                "loadAverage5min": null,
+                "loadAverage15min": null,
+                "contextSwitches": null,
+                "processesRunning": null,
+                "processesBlocked": null,
+                "architecture": "8",
+                "implementer": "0x41",
+                "variant": "0x1",
+                "revision": 1,
+                "perCore": []
+              },
+              "energy": {
+                "batteryLevel": null,
+                "powerState": "unknown",
+                "isCharging": false,
+                "batteryConsumptionPerHour": null,
+                "batteryDeltaPercent": null,
+                "measurementIntervalSeconds": null,
+                "lowPowerMode": false,
+                "thermalState": "unknown",
+                "batteryVoltage": null,
+                "batteryCharge": null,
+                "thermalTemperature": null,
+                "thermalZone": "unknown",
+                "batteryHealthPercent": null,
+                "batteryTechnology": "unknown",
+                "batteryCycleCount": null,
+                "batteryTempCelsius": null,
+                "batteryDesignCapacity": null,
+                "batteryPresent": false,
+                "batteryChargeType": "unknown",
+                "thermalMaxTemperature": null,
+                "thermalThrottlingThreshold": null,
+                "thermalThrottlingCount": null,
+                "thermalCoolingDevice": "unknown",
+                "thermalCoolingLevel": null,
+                "thermalAllZones": []
+              },
+              "process": {
+                "pid": 18491,
+                "name": "SmartVA",
+                "threadCount": 63,
+                "systemUptime": null,
+                "oomScore": null
+              }
+            }
+          },
+          {
+            "tokenCount": 15,
+            "duration": 245,
+            "tokensPerSecond": 61.224489795918366,
+            "timestamp": 1754571865486,
+            "systemStats": {
+              "timestamp": 1754571865487,
+              "memory": {
+                "used": 3636.56640625,
+                "total": 7437,
+                "available": 3800.43359375,
+                "percentage": 48.898297784725024,
+                "processResident": 1066.13671875,
+                "processVirtual": 38410.14453125,
+                "systemActive": null,
+                "systemInactive": null,
+                "systemWired": null,
+                "systemCompressed": null,
+                "memoryPressure": "unknown"
+              },
+              "cpu": {
+                "usage": null,
+                "processUsage": null,
+                "cores": 8,
+                "frequency": 1440000,
+                "userTicks": null,
+                "systemTicks": null,
+                "idleTicks": null,
+                "iowaitTicks": null,
+                "irqTicks": null,
+                "softirqTicks": null,
+                "loadAverage1min": null,
+                "loadAverage5min": null,
+                "loadAverage15min": null,
+                "contextSwitches": null,
+                "processesRunning": null,
+                "processesBlocked": null,
+                "architecture": "8",
+                "implementer": "0x41",
+                "variant": "0x1",
+                "revision": 1,
+                "perCore": []
+              },
+              "energy": {
+                "batteryLevel": null,
+                "powerState": "unknown",
+                "isCharging": false,
+                "batteryConsumptionPerHour": null,
+                "batteryDeltaPercent": null,
+                "measurementIntervalSeconds": null,
+                "lowPowerMode": false,
+                "thermalState": "unknown",
+                "batteryVoltage": null,
+                "batteryCharge": null,
+                "thermalTemperature": null,
+                "thermalZone": "unknown",
+                "batteryHealthPercent": null,
+                "batteryTechnology": "unknown",
+                "batteryCycleCount": null,
+                "batteryTempCelsius": null,
+                "batteryDesignCapacity": null,
+                "batteryPresent": false,
+                "batteryChargeType": "unknown",
+                "thermalMaxTemperature": null,
+                "thermalThrottlingThreshold": null,
+                "thermalThrottlingCount": null,
+                "thermalCoolingDevice": "unknown",
+                "thermalCoolingLevel": null,
+                "thermalAllZones": []
+              },
+              "process": {
+                "pid": 18491,
+                "name": "SmartVA",
+                "threadCount": 64,
+                "systemUptime": null,
+                "oomScore": null
+              }
+            }
+          },
+          {
+            "tokenCount": 15,
+            "duration": 60,
+            "tokensPerSecond": 250,
+            "timestamp": 1754571866721,
+            "systemStats": {
+              "timestamp": 1754571866722,
+              "memory": {
+                "used": 3626.4765625,
+                "total": 7437,
+                "available": 3810.5234375,
+                "percentage": 48.76262689928735,
+                "processResident": 1047.1328125,
+                "processVirtual": 38410.39453125,
+                "systemActive": null,
+                "systemInactive": null,
+                "systemWired": null,
+                "systemCompressed": null,
+                "memoryPressure": "unknown"
+              },
+              "cpu": {
+                "usage": null,
+                "processUsage": 100,
+                "cores": 8,
+                "frequency": 1440000,
+                "userTicks": null,
+                "systemTicks": null,
+                "idleTicks": null,
+                "iowaitTicks": null,
+                "irqTicks": null,
+                "softirqTicks": null,
+                "loadAverage1min": null,
+                "loadAverage5min": null,
+                "loadAverage15min": null,
+                "contextSwitches": null,
+                "processesRunning": null,
+                "processesBlocked": null,
+                "architecture": "8",
+                "implementer": "0x41",
+                "variant": "0x1",
+                "revision": 1,
+                "perCore": []
+              },
+              "energy": {
+                "batteryLevel": null,
+                "powerState": "unknown",
+                "isCharging": false,
+                "batteryConsumptionPerHour": null,
+                "batteryDeltaPercent": null,
+                "measurementIntervalSeconds": null,
+                "lowPowerMode": false,
+                "thermalState": "unknown",
+                "batteryVoltage": null,
+                "batteryCharge": null,
+                "thermalTemperature": null,
+                "thermalZone": "unknown",
+                "batteryHealthPercent": null,
+                "batteryTechnology": "unknown",
+                "batteryCycleCount": null,
+                "batteryTempCelsius": null,
+                "batteryDesignCapacity": null,
+                "batteryPresent": false,
+                "batteryChargeType": "unknown",
+                "thermalMaxTemperature": null,
+                "thermalThrottlingThreshold": null,
+                "thermalThrottlingCount": null,
+                "thermalCoolingDevice": "unknown",
+                "thermalCoolingLevel": null,
+                "thermalAllZones": []
+              },
+              "process": {
+                "pid": 18491,
+                "name": "SmartVA",
+                "threadCount": 64,
+                "systemUptime": null,
+                "oomScore": null
+              }
+            }
+          },
+          {
+            "tokenCount": 15,
+            "duration": 521,
+            "tokensPerSecond": 28.79078694817658,
+            "timestamp": 1754571872292,
+            "systemStats": {
+              "timestamp": 1754571872293,
+              "memory": {
+                "used": 3725.4140625,
+                "total": 7437,
+                "available": 3711.5859375,
+                "percentage": 50.09296843485276,
+                "processResident": 2424.484375,
+                "processVirtual": 40052.61328125,
+                "systemActive": null,
+                "systemInactive": null,
+                "systemWired": null,
+                "systemCompressed": null,
+                "memoryPressure": "unknown"
+              },
+              "cpu": {
+                "usage": null,
+                "processUsage": null,
+                "cores": 8,
+                "frequency": 533000,
+                "userTicks": null,
+                "systemTicks": null,
+                "idleTicks": null,
+                "iowaitTicks": null,
+                "irqTicks": null,
+                "softirqTicks": null,
+                "loadAverage1min": null,
+                "loadAverage5min": null,
+                "loadAverage15min": null,
+                "contextSwitches": null,
+                "processesRunning": null,
+                "processesBlocked": null,
+                "architecture": "8",
+                "implementer": "0x41",
+                "variant": "0x1",
+                "revision": 1,
+                "perCore": []
+              },
+              "energy": {
+                "batteryLevel": null,
+                "powerState": "unknown",
+                "isCharging": false,
+                "batteryConsumptionPerHour": null,
+                "batteryDeltaPercent": null,
+                "measurementIntervalSeconds": null,
+                "lowPowerMode": false,
+                "thermalState": "unknown",
+                "batteryVoltage": null,
+                "batteryCharge": null,
+                "thermalTemperature": null,
+                "thermalZone": "unknown",
+                "batteryHealthPercent": null,
+                "batteryTechnology": "unknown",
+                "batteryCycleCount": null,
+                "batteryTempCelsius": null,
+                "batteryDesignCapacity": null,
+                "batteryPresent": false,
+                "batteryChargeType": "unknown",
+                "thermalMaxTemperature": null,
+                "thermalThrottlingThreshold": null,
+                "thermalThrottlingCount": null,
+                "thermalCoolingDevice": "unknown",
+                "thermalCoolingLevel": null,
+                "thermalAllZones": []
+              },
+              "process": {
+                "pid": 18491,
+                "name": "SmartVA",
+                "threadCount": 64,
+                "systemUptime": null,
+                "oomScore": null
+              }
+            }
+          },
+          {
+            "tokenCount": 15,
+            "duration": 111,
+            "tokensPerSecond": 135.13513513513513,
+            "timestamp": 1754571874558,
+            "systemStats": {
+              "timestamp": 1754571874559,
+              "memory": {
+                "used": 3720.703125,
+                "total": 7437,
+                "available": 3716.296875,
+                "percentage": 50.02962384025816,
+                "processResident": 2415.16796875,
+                "processVirtual": 40053.23828125,
+                "systemActive": null,
+                "systemInactive": null,
+                "systemWired": null,
+                "systemCompressed": null,
+                "memoryPressure": "unknown"
+              },
+              "cpu": {
+                "usage": null,
+                "processUsage": null,
+                "cores": 8,
+                "frequency": 864000,
+                "userTicks": null,
+                "systemTicks": null,
+                "idleTicks": null,
+                "iowaitTicks": null,
+                "irqTicks": null,
+                "softirqTicks": null,
+                "loadAverage1min": null,
+                "loadAverage5min": null,
+                "loadAverage15min": null,
+                "contextSwitches": null,
+                "processesRunning": null,
+                "processesBlocked": null,
+                "architecture": "8",
+                "implementer": "0x41",
+                "variant": "0x1",
+                "revision": 1,
+                "perCore": []
+              },
+              "energy": {
+                "batteryLevel": null,
+                "powerState": "unknown",
+                "isCharging": false,
+                "batteryConsumptionPerHour": null,
+                "batteryDeltaPercent": null,
+                "measurementIntervalSeconds": null,
+                "lowPowerMode": false,
+                "thermalState": "unknown",
+                "batteryVoltage": null,
+                "batteryCharge": null,
+                "thermalTemperature": null,
+                "thermalZone": "unknown",
+                "batteryHealthPercent": null,
+                "batteryTechnology": "unknown",
+                "batteryCycleCount": null,
+                "batteryTempCelsius": null,
+                "batteryDesignCapacity": null,
+                "batteryPresent": false,
+                "batteryChargeType": "unknown",
+                "thermalMaxTemperature": null,
+                "thermalThrottlingThreshold": null,
+                "thermalThrottlingCount": null,
+                "thermalCoolingDevice": "unknown",
+                "thermalCoolingLevel": null,
+                "thermalAllZones": []
+              },
+              "process": {
+                "pid": 18491,
+                "name": "SmartVA",
+                "threadCount": 64,
+                "systemUptime": null,
+                "oomScore": null
+              }
+            }
+          }
+        ]
+      },
+      "decodeMetrics": {
+        "totalTokens": 100,
+        "totalTime": 6378,
+        "measurements": [
+          {
+            "tokenCount": 25,
+            "duration": 1167,
+            "tokensPerSecond": 21.422450728363323,
+            "timestamp": 1754571866635,
+            "systemStats": {
+              "timestamp": 1754571866659,
+              "memory": {
+                "used": 3624.7578125,
+                "total": 7437,
+                "available": 3812.2421875,
+                "percentage": 48.73951610192282,
+                "processResident": 1044.39453125,
+                "processVirtual": 38358.51171875,
+                "systemActive": null,
+                "systemInactive": null,
+                "systemWired": null,
+                "systemCompressed": null,
+                "memoryPressure": "unknown"
+              },
+              "cpu": {
+                "usage": null,
+                "processUsage": 62.5,
+                "cores": 8,
+                "frequency": 672000,
+                "userTicks": null,
+                "systemTicks": null,
+                "idleTicks": null,
+                "iowaitTicks": null,
+                "irqTicks": null,
+                "softirqTicks": null,
+                "loadAverage1min": null,
+                "loadAverage5min": null,
+                "loadAverage15min": null,
+                "contextSwitches": null,
+                "processesRunning": null,
+                "processesBlocked": null,
+                "architecture": "8",
+                "implementer": "0x41",
+                "variant": "0x1",
+                "revision": 1,
+                "perCore": []
+              },
+              "energy": {
+                "batteryLevel": null,
+                "powerState": "unknown",
+                "isCharging": false,
+                "batteryConsumptionPerHour": null,
+                "batteryDeltaPercent": null,
+                "measurementIntervalSeconds": null,
+                "lowPowerMode": false,
+                "thermalState": "unknown",
+                "batteryVoltage": null,
+                "batteryCharge": null,
+                "thermalTemperature": null,
+                "thermalZone": "unknown",
+                "batteryHealthPercent": null,
+                "batteryTechnology": "unknown",
+                "batteryCycleCount": null,
+                "batteryTempCelsius": null,
+                "batteryDesignCapacity": null,
+                "batteryPresent": false,
+                "batteryChargeType": "unknown",
+                "thermalMaxTemperature": null,
+                "thermalThrottlingThreshold": null,
+                "thermalThrottlingCount": null,
+                "thermalCoolingDevice": "unknown",
+                "thermalCoolingLevel": null,
+                "thermalAllZones": []
+              },
+              "process": {
+                "pid": 18491,
+                "name": "SmartVA",
+                "threadCount": 61,
+                "systemUptime": null,
+                "oomScore": null
+              }
+            }
+          },
+          {
+            "tokenCount": 25,
+            "duration": 930,
+            "tokensPerSecond": 26.881720430107524,
+            "timestamp": 1754571867653,
+            "systemStats": {
+              "timestamp": 1754571867654,
+              "memory": {
+                "used": 3627.33984375,
+                "total": 7437,
+                "available": 3809.66015625,
+                "percentage": 48.77423482250908,
+                "processResident": 1046.77734375,
+                "processVirtual": 38358.51171875,
+                "systemActive": null,
+                "systemInactive": null,
+                "systemWired": null,
+                "systemCompressed": null,
+                "memoryPressure": "unknown"
+              },
+              "cpu": {
+                "usage": null,
+                "processUsage": 62.5,
+                "cores": 8,
+                "frequency": 533000,
+                "userTicks": null,
+                "systemTicks": null,
+                "idleTicks": null,
+                "iowaitTicks": null,
+                "irqTicks": null,
+                "softirqTicks": null,
+                "loadAverage1min": null,
+                "loadAverage5min": null,
+                "loadAverage15min": null,
+                "contextSwitches": null,
+                "processesRunning": null,
+                "processesBlocked": null,
+                "architecture": "8",
+                "implementer": "0x41",
+                "variant": "0x1",
+                "revision": 1,
+                "perCore": []
+              },
+              "energy": {
+                "batteryLevel": null,
+                "powerState": "unknown",
+                "isCharging": false,
+                "batteryConsumptionPerHour": null,
+                "batteryDeltaPercent": null,
+                "measurementIntervalSeconds": null,
+                "lowPowerMode": false,
+                "thermalState": "unknown",
+                "batteryVoltage": null,
+                "batteryCharge": null,
+                "thermalTemperature": null,
+                "thermalZone": "unknown",
+                "batteryHealthPercent": null,
+                "batteryTechnology": "unknown",
+                "batteryCycleCount": null,
+                "batteryTempCelsius": null,
+                "batteryDesignCapacity": null,
+                "batteryPresent": false,
+                "batteryChargeType": "unknown",
+                "thermalMaxTemperature": null,
+                "thermalThrottlingThreshold": null,
+                "thermalThrottlingCount": null,
+                "thermalCoolingDevice": "unknown",
+                "thermalCoolingLevel": null,
+                "thermalAllZones": []
+              },
+              "process": {
+                "pid": 18491,
+                "name": "SmartVA",
+                "threadCount": 61,
+                "systemUptime": null,
+                "oomScore": null
+              }
+            }
+          },
+          {
+            "tokenCount": 25,
+            "duration": 2131,
+            "tokensPerSecond": 11.731581417175036,
+            "timestamp": 1754571874425,
+            "systemStats": {
+              "timestamp": 1754571874446,
+              "memory": {
+                "used": 3718.98046875,
+                "total": 7437,
+                "available": 3718.01953125,
+                "percentage": 50.00646051835418,
+                "processResident": 2413.02734375,
+                "processVirtual": 40017.390625,
+                "systemActive": null,
+                "systemInactive": null,
+                "systemWired": null,
+                "systemCompressed": null,
+                "memoryPressure": "unknown"
+              },
+              "cpu": {
+                "usage": null,
+                "processUsage": null,
+                "cores": 8,
+                "frequency": 533000,
+                "userTicks": null,
+                "systemTicks": null,
+                "idleTicks": null,
+                "iowaitTicks": null,
+                "irqTicks": null,
+                "softirqTicks": null,
+                "loadAverage1min": null,
+                "loadAverage5min": null,
+                "loadAverage15min": null,
+                "contextSwitches": null,
+                "processesRunning": null,
+                "processesBlocked": null,
+                "architecture": "8",
+                "implementer": "0x41",
+                "variant": "0x1",
+                "revision": 1,
+                "perCore": []
+              },
+              "energy": {
+                "batteryLevel": null,
+                "powerState": "unknown",
+                "isCharging": false,
+                "batteryConsumptionPerHour": null,
+                "batteryDeltaPercent": null,
+                "measurementIntervalSeconds": null,
+                "lowPowerMode": false,
+                "thermalState": "unknown",
+                "batteryVoltage": null,
+                "batteryCharge": null,
+                "thermalTemperature": null,
+                "thermalZone": "unknown",
+                "batteryHealthPercent": null,
+                "batteryTechnology": "unknown",
+                "batteryCycleCount": null,
+                "batteryTempCelsius": null,
+                "batteryDesignCapacity": null,
+                "batteryPresent": false,
+                "batteryChargeType": "unknown",
+                "thermalMaxTemperature": null,
+                "thermalThrottlingThreshold": null,
+                "thermalThrottlingCount": null,
+                "thermalCoolingDevice": "unknown",
+                "thermalCoolingLevel": null,
+                "thermalAllZones": []
+              },
+              "process": {
+                "pid": 18491,
+                "name": "SmartVA",
+                "threadCount": 61,
+                "systemUptime": null,
+                "oomScore": null
+              }
+            }
+          },
+          {
+            "tokenCount": 25,
+            "duration": 2150,
+            "tokensPerSecond": 11.627906976744187,
+            "timestamp": 1754571876711,
+            "systemStats": {
+              "timestamp": 1754571876712,
+              "memory": {
+                "used": 3721.34765625,
+                "total": 7437,
+                "available": 3715.65234375,
+                "percentage": 50.03829038926987,
+                "processResident": 2415,
+                "processVirtual": 40017.390625,
+                "systemActive": null,
+                "systemInactive": null,
+                "systemWired": null,
+                "systemCompressed": null,
+                "memoryPressure": "unknown"
+              },
+              "cpu": {
+                "usage": null,
+                "processUsage": null,
+                "cores": 8,
+                "frequency": 533000,
+                "userTicks": null,
+                "systemTicks": null,
+                "idleTicks": null,
+                "iowaitTicks": null,
+                "irqTicks": null,
+                "softirqTicks": null,
+                "loadAverage1min": null,
+                "loadAverage5min": null,
+                "loadAverage15min": null,
+                "contextSwitches": null,
+                "processesRunning": null,
+                "processesBlocked": null,
+                "architecture": "8",
+                "implementer": "0x41",
+                "variant": "0x1",
+                "revision": 1,
+                "perCore": []
+              },
+              "energy": {
+                "batteryLevel": null,
+                "powerState": "unknown",
+                "isCharging": false,
+                "batteryConsumptionPerHour": null,
+                "batteryDeltaPercent": null,
+                "measurementIntervalSeconds": null,
+                "lowPowerMode": false,
+                "thermalState": "unknown",
+                "batteryVoltage": null,
+                "batteryCharge": null,
+                "thermalTemperature": null,
+                "thermalZone": "unknown",
+                "batteryHealthPercent": null,
+                "batteryTechnology": "unknown",
+                "batteryCycleCount": null,
+                "batteryTempCelsius": null,
+                "batteryDesignCapacity": null,
+                "batteryPresent": false,
+                "batteryChargeType": "unknown",
+                "thermalMaxTemperature": null,
+                "thermalThrottlingThreshold": null,
+                "thermalThrottlingCount": null,
+                "thermalCoolingDevice": "unknown",
+                "thermalCoolingLevel": null,
+                "thermalAllZones": []
+              },
+              "process": {
+                "pid": 18491,
+                "name": "SmartVA",
+                "threadCount": 61,
+                "systemUptime": null,
+                "oomScore": null
+              }
+            }
+          }
+        ]
+      },
+      "systemCorrelation": {
+        "cpuUsageByPhase": {
+          "prefill": [
+            {
+              "tokensPerSecond": 5000,
+              "cpuUsage": 0,
+              "processUsage": 25,
+              "timestamp": 1754571602644
+            },
+            {
+              "tokensPerSecond": 61.224489795918366,
+              "cpuUsage": 0,
+              "processUsage": 0,
+              "timestamp": 1754571865486
+            },
+            {
+              "phase": "prefill_complete",
+              "tokens": 15,
+              "duration": 60,
+              "systemCpu": 0,
+              "processCpu": 100,
+              "timestamp": 1754571866718
+            },
+            {
+              "tokensPerSecond": 250,
+              "cpuUsage": 0,
+              "processUsage": 100,
+              "timestamp": 1754571866721
+            },
+            {
+              "phase": "prefill_complete",
+              "tokens": 15,
+              "duration": 521,
+              "systemCpu": 0,
+              "processCpu": 62.5,
+              "timestamp": 1754571872289
+            },
+            {
+              "tokensPerSecond": 28.79078694817658,
+              "cpuUsage": 0,
+              "processUsage": 0,
+              "timestamp": 1754571872292
+            },
+            {
+              "phase": "prefill_complete",
+              "tokens": 15,
+              "duration": 111,
+              "systemCpu": 0,
+              "processCpu": 0,
+              "timestamp": 1754571874557
+            },
+            {
+              "tokensPerSecond": 135.13513513513513,
+              "cpuUsage": 0,
+              "processUsage": 0,
+              "timestamp": 1754571874558
+            }
+          ],
+          "decode": [
+            {
+              "tokenId": 1,
+              "systemCpu": 0,
+              "processCpu": 60.483870967741936,
+              "timestamp": 1754571865485
+            },
+            {
+              "tokenId": 2,
+              "systemCpu": 0,
+              "processCpu": 62.5,
+              "timestamp": 1754571865491
+            },
+            {
+              "tokenId": 3,
+              "systemCpu": 0,
+              "processCpu": 55.92105263157895,
+              "timestamp": 1754571865530
+            },
+            {
+              "tokenId": 4,
+              "systemCpu": 0,
+              "processCpu": 45.45454545454546,
+              "timestamp": 1754571865575
+            },
+            {
+              "tokenId": 5,
+              "systemCpu": 0,
+              "processCpu": 52.63157894736842,
+              "timestamp": 1754571865614
+            },
+            {
+              "tokenId": 6,
+              "systemCpu": 0,
+              "processCpu": 42.5,
+              "timestamp": 1754571865664
+            },
+            {
+              "tokenId": 7,
+              "systemCpu": 0,
+              "processCpu": 31.25,
+              "timestamp": 1754571865714
+            },
+            {
+              "tokenId": 8,
+              "systemCpu": 0,
+              "processCpu": 43.75,
+              "timestamp": 1754571865775
+            },
+            {
+              "tokenId": 9,
+              "systemCpu": 0,
+              "processCpu": 44.270833333333336,
+              "timestamp": 1754571865823
+            },
+            {
+              "tokenId": 10,
+              "systemCpu": 0,
+              "processCpu": 46.875,
+              "timestamp": 1754571865879
+            },
+            {
+              "tokenId": 11,
+              "systemCpu": 0,
+              "processCpu": 50,
+              "timestamp": 1754571865924
+            },
+            {
+              "tokenId": 12,
+              "systemCpu": 0,
+              "processCpu": 47.87234042553191,
+              "timestamp": 1754571865971
+            },
+            {
+              "tokenId": 13,
+              "systemCpu": 0,
+              "processCpu": 47.72727272727273,
+              "timestamp": 1754571866027
+            },
+            {
+              "tokenId": 14,
+              "systemCpu": 0,
+              "processCpu": 42.45283018867924,
+              "timestamp": 1754571866081
+            },
+            {
+              "tokenId": 15,
+              "systemCpu": 0,
+              "processCpu": 46.610169491525426,
+              "timestamp": 1754571866141
+            },
+            {
+              "tokenId": 16,
+              "systemCpu": 0,
+              "processCpu": 51.28205128205129,
+              "timestamp": 1754571866180
+            },
+            {
+              "tokenId": 17,
+              "systemCpu": 0,
+              "processCpu": 48.387096774193544,
+              "timestamp": 1754571866234
+            },
+            {
+              "tokenId": 18,
+              "systemCpu": 0,
+              "processCpu": 48.295454545454554,
+              "timestamp": 1754571866278
+            },
+            {
+              "tokenId": 19,
+              "systemCpu": 0,
+              "processCpu": 48.07692307692308,
+              "timestamp": 1754571866331
+            },
+            {
+              "tokenId": 20,
+              "systemCpu": 0,
+              "processCpu": 47.5,
+              "timestamp": 1754571866381
+            },
+            {
+              "tokenId": 21,
+              "systemCpu": 0,
+              "processCpu": 54.878048780487795,
+              "timestamp": 1754571866423
+            },
+            {
+              "tokenId": 22,
+              "systemCpu": 0,
+              "processCpu": 44.871794871794876,
+              "timestamp": 1754571866462
+            },
+            {
+              "tokenId": 23,
+              "systemCpu": 0,
+              "processCpu": 43.18181818181818,
+              "timestamp": 1754571866518
+            },
+            {
+              "tokenId": 24,
+              "systemCpu": 0,
+              "processCpu": 44.99999999999999,
+              "timestamp": 1754571866568
+            },
+            {
+              "tokenId": 25,
+              "systemCpu": 0,
+              "processCpu": 42.5531914893617,
+              "timestamp": 1754571866616
+            },
+            {
+              "tokensPerSecond": 21.422450728363323,
+              "cpuUsage": 0,
+              "processUsage": 62.5,
+              "timestamp": 1754571866635
+            },
+            {
+              "tokenId": 1,
+              "systemCpu": 0,
+              "processCpu": 0,
+              "timestamp": 1754571866721
+            },
+            {
+              "tokenId": 2,
+              "systemCpu": 0,
+              "processCpu": 54.878048780487795,
+              "timestamp": 1754571866764
+            },
+            {
+              "tokenId": 3,
+              "systemCpu": 0,
+              "processCpu": 49.34210526315789,
+              "timestamp": 1754571866802
+            },
+            {
+              "tokenId": 4,
+              "systemCpu": 0,
+              "processCpu": 47.297297297297305,
+              "timestamp": 1754571866840
+            },
+            {
+              "tokenId": 5,
+              "systemCpu": 0,
+              "processCpu": 50.67567567567568,
+              "timestamp": 1754571866877
+            },
+            {
+              "tokenId": 6,
+              "systemCpu": 0,
+              "processCpu": 51.28205128205129,
+              "timestamp": 1754571866917
+            },
+            {
+              "tokenId": 7,
+              "systemCpu": 0,
+              "processCpu": 50.53191489361703,
+              "timestamp": 1754571866965
+            },
+            {
+              "tokenId": 8,
+              "systemCpu": 0,
+              "processCpu": 46.05263157894737,
+              "timestamp": 1754571867003
+            },
+            {
+              "tokenId": 9,
+              "systemCpu": 0,
+              "processCpu": 49.34210526315789,
+              "timestamp": 1754571867042
+            },
+            {
+              "tokenId": 10,
+              "systemCpu": 0,
+              "processCpu": 43.91891891891892,
+              "timestamp": 1754571867079
+            },
+            {
+              "tokenId": 11,
+              "systemCpu": 0,
+              "processCpu": 49.34210526315789,
+              "timestamp": 1754571867118
+            },
+            {
+              "tokenId": 12,
+              "systemCpu": 0,
+              "processCpu": 50.67567567567568,
+              "timestamp": 1754571867156
+            },
+            {
+              "tokenId": 13,
+              "systemCpu": 0,
+              "processCpu": 48.07692307692307,
+              "timestamp": 1754571867195
+            },
+            {
+              "tokenId": 14,
+              "systemCpu": 0,
+              "processCpu": 47.41379310344828,
+              "timestamp": 1754571867233
+            },
+            {
+              "tokenId": 15,
+              "systemCpu": 0,
+              "processCpu": 47.297297297297305,
+              "timestamp": 1754571867271
+            },
+            {
+              "tokenId": 16,
+              "systemCpu": 0,
+              "processCpu": 49.34210526315789,
+              "timestamp": 1754571867310
+            },
+            {
+              "tokenId": 17,
+              "systemCpu": 0,
+              "processCpu": 47.297297297297305,
+              "timestamp": 1754571867347
+            },
+            {
+              "tokenId": 18,
+              "systemCpu": 0,
+              "processCpu": 49.34210526315789,
+              "timestamp": 1754571867385
+            },
+            {
+              "tokenId": 19,
+              "systemCpu": 0,
+              "processCpu": 47.297297297297305,
+              "timestamp": 1754571867422
+            },
+            {
+              "tokenId": 20,
+              "systemCpu": 0,
+              "processCpu": 47.297297297297305,
+              "timestamp": 1754571867460
+            },
+            {
+              "tokenId": 21,
+              "systemCpu": 0,
+              "processCpu": 49.34210526315789,
+              "timestamp": 1754571867499
+            },
+            {
+              "tokenId": 22,
+              "systemCpu": 0,
+              "processCpu": 43.91891891891892,
+              "timestamp": 1754571867536
+            },
+            {
+              "tokenId": 23,
+              "systemCpu": 0,
+              "processCpu": 50.67567567567568,
+              "timestamp": 1754571867573
+            },
+            {
+              "tokenId": 24,
+              "systemCpu": 0,
+              "processCpu": 47.297297297297305,
+              "timestamp": 1754571867611
+            },
+            {
+              "tokenId": 25,
+              "systemCpu": 0,
+              "processCpu": 47.297297297297305,
+              "timestamp": 1754571867648
+            },
+            {
+              "tokensPerSecond": 26.881720430107524,
+              "cpuUsage": 0,
+              "processUsage": 62.5,
+              "timestamp": 1754571867653
+            },
+            {
+              "tokenId": 1,
+              "systemCpu": 0,
+              "processCpu": 100,
+              "timestamp": 1754571872292
+            },
+            {
+              "tokenId": 2,
+              "systemCpu": 0,
+              "processCpu": 49.47916666666667,
+              "timestamp": 1754571872390
+            },
+            {
+              "tokenId": 3,
+              "systemCpu": 0,
+              "processCpu": 50.287356321839084,
+              "timestamp": 1754571872477
+            },
+            {
+              "tokenId": 4,
+              "systemCpu": 0,
+              "processCpu": 48.850574712643684,
+              "timestamp": 1754571872564
+            },
+            {
+              "tokenId": 5,
+              "systemCpu": 0,
+              "processCpu": 49.157303370786515,
+              "timestamp": 1754571872654
+            },
+            {
+              "tokenId": 6,
+              "systemCpu": 0,
+              "processCpu": 48.295454545454554,
+              "timestamp": 1754571872742
+            },
+            {
+              "tokenId": 7,
+              "systemCpu": 0,
+              "processCpu": 49.6987951807229,
+              "timestamp": 1754571872831
+            },
+            {
+              "tokenId": 8,
+              "systemCpu": 0,
+              "processCpu": 48.295454545454554,
+              "timestamp": 1754571872919
+            },
+            {
+              "tokenId": 9,
+              "systemCpu": 0,
+              "processCpu": 48.850574712643684,
+              "timestamp": 1754571873006
+            },
+            {
+              "tokenId": 10,
+              "systemCpu": 0,
+              "processCpu": 48.850574712643684,
+              "timestamp": 1754571873094
+            },
+            {
+              "tokenId": 11,
+              "systemCpu": 0,
+              "processCpu": 50,
+              "timestamp": 1754571873185
+            },
+            {
+              "tokenId": 12,
+              "systemCpu": 0,
+              "processCpu": 44.99999999999999,
+              "timestamp": 1754571873273
+            },
+            {
+              "tokenId": 13,
+              "systemCpu": 0,
+              "processCpu": 50.287356321839084,
+              "timestamp": 1754571873361
+            },
+            {
+              "tokenId": 14,
+              "systemCpu": 0,
+              "processCpu": 48.295454545454554,
+              "timestamp": 1754571873449
+            },
+            {
+              "tokenId": 15,
+              "systemCpu": 0,
+              "processCpu": 48.850574712643684,
+              "timestamp": 1754571873536
+            },
+            {
+              "tokenId": 16,
+              "systemCpu": 0,
+              "processCpu": 48.295454545454554,
+              "timestamp": 1754571873625
+            },
+            {
+              "tokenId": 17,
+              "systemCpu": 0,
+              "processCpu": 49.715909090909086,
+              "timestamp": 1754571873713
+            },
+            {
+              "tokenId": 18,
+              "systemCpu": 0,
+              "processCpu": 48.07692307692308,
+              "timestamp": 1754571873801
+            },
+            {
+              "tokenId": 19,
+              "systemCpu": 0,
+              "processCpu": 49.715909090909086,
+              "timestamp": 1754571873890
+            },
+            {
+              "tokenId": 20,
+              "systemCpu": 0,
+              "processCpu": 48.850574712643684,
+              "timestamp": 1754571873977
+            },
+            {
+              "tokenId": 21,
+              "systemCpu": 0,
+              "processCpu": 49.157303370786515,
+              "timestamp": 1754571874067
+            },
+            {
+              "tokenId": 22,
+              "systemCpu": 0,
+              "processCpu": 48.295454545454554,
+              "timestamp": 1754571874155
+            },
+            {
+              "tokenId": 23,
+              "systemCpu": 0,
+              "processCpu": 49.715909090909086,
+              "timestamp": 1754571874243
+            },
+            {
+              "tokenId": 24,
+              "systemCpu": 0,
+              "processCpu": 50.92592592592593,
+              "timestamp": 1754571874331
+            },
+            {
+              "tokenId": 25,
+              "systemCpu": 0,
+              "processCpu": 49.157303370786515,
+              "timestamp": 1754571874420
+            },
+            {
+              "tokensPerSecond": 11.731581417175036,
+              "cpuUsage": 0,
+              "processUsage": 0,
+              "timestamp": 1754571874425
+            },
+            {
+              "tokenId": 1,
+              "systemCpu": 0,
+              "processCpu": 0,
+              "timestamp": 1754571874558
+            },
+            {
+              "tokenId": 2,
+              "systemCpu": 0,
+              "processCpu": 48.491379310344826,
+              "timestamp": 1754571874676
+            },
+            {
+              "tokenId": 3,
+              "systemCpu": 0,
+              "processCpu": 52.083333333333336,
+              "timestamp": 1754571874764
+            },
+            {
+              "tokenId": 4,
+              "systemCpu": 0,
+              "processCpu": 48.61111111111111,
+              "timestamp": 1754571874855
+            },
+            {
+              "tokenId": 5,
+              "systemCpu": 0,
+              "processCpu": 48.295454545454554,
+              "timestamp": 1754571874943
+            },
+            {
+              "tokenId": 6,
+              "systemCpu": 0,
+              "processCpu": 48.295454545454554,
+              "timestamp": 1754571875032
+            },
+            {
+              "tokenId": 7,
+              "systemCpu": 0,
+              "processCpu": 48.295454545454554,
+              "timestamp": 1754571875120
+            },
+            {
+              "tokenId": 8,
+              "systemCpu": 0,
+              "processCpu": 48.295454545454554,
+              "timestamp": 1754571875208
+            },
+            {
+              "tokenId": 9,
+              "systemCpu": 0,
+              "processCpu": 52.32558139534884,
+              "timestamp": 1754571875297
+            },
+            {
+              "tokenId": 10,
+              "systemCpu": 0,
+              "processCpu": 49.715909090909086,
+              "timestamp": 1754571875385
+            },
+            {
+              "tokenId": 11,
+              "systemCpu": 0,
+              "processCpu": 48.295454545454554,
+              "timestamp": 1754571875474
+            },
+            {
+              "tokenId": 12,
+              "systemCpu": 0,
+              "processCpu": 50.287356321839084,
+              "timestamp": 1754571875562
+            },
+            {
+              "tokenId": 13,
+              "systemCpu": 0,
+              "processCpu": 48.295454545454554,
+              "timestamp": 1754571875650
+            },
+            {
+              "tokenId": 14,
+              "systemCpu": 0,
+              "processCpu": 48.850574712643684,
+              "timestamp": 1754571875737
+            },
+            {
+              "tokenId": 15,
+              "systemCpu": 0,
+              "processCpu": 51.056338028169016,
+              "timestamp": 1754571875826
+            },
+            {
+              "tokenId": 16,
+              "systemCpu": 0,
+              "processCpu": 48.295454545454554,
+              "timestamp": 1754571875915
+            },
+            {
+              "tokenId": 17,
+              "systemCpu": 0,
+              "processCpu": 48.850574712643684,
+              "timestamp": 1754571876002
+            },
+            {
+              "tokenId": 18,
+              "systemCpu": 0,
+              "processCpu": 48.850574712643684,
+              "timestamp": 1754571876090
+            },
+            {
+              "tokenId": 19,
+              "systemCpu": 0,
+              "processCpu": 50.287356321839084,
+              "timestamp": 1754571876178
+            },
+            {
+              "tokenId": 20,
+              "systemCpu": 0,
+              "processCpu": 50,
+              "timestamp": 1754571876266
+            },
+            {
+              "tokenId": 21,
+              "systemCpu": 0,
+              "processCpu": 48.295454545454554,
+              "timestamp": 1754571876355
+            },
+            {
+              "tokenId": 22,
+              "systemCpu": 0,
+              "processCpu": 47.75280898876405,
+              "timestamp": 1754571876444
+            },
+            {
+              "tokenId": 23,
+              "systemCpu": 0,
+              "processCpu": 48.850574712643684,
+              "timestamp": 1754571876531
+            },
+            {
+              "tokenId": 24,
+              "systemCpu": 0,
+              "processCpu": 48.850574712643684,
+              "timestamp": 1754571876618
+            },
+            {
+              "tokenId": 25,
+              "systemCpu": 0,
+              "processCpu": 49.715909090909086,
+              "timestamp": 1754571876707
+            },
+            {
+              "tokensPerSecond": 11.627906976744187,
+              "cpuUsage": 0,
+              "processUsage": 0,
+              "timestamp": 1754571876711
+            }
+          ]
+        },
+        "memoryUsageByPhase": {
+          "prefill": [
+            {
+              "tokensPerSecond": 5000,
+              "memoryUsage": 3635.18359375,
+              "processMemory": 471.7421875,
+              "timestamp": 1754571602644
+            },
+            {
+              "tokensPerSecond": 61.224489795918366,
+              "memoryUsage": 3636.56640625,
+              "processMemory": 1066.13671875,
+              "timestamp": 1754571865486
+            },
+            {
+              "phase": "prefill_complete",
+              "tokens": 15,
+              "duration": 60,
+              "systemMemory": 3626.4765625,
+              "processMemory": 1046.8828125,
+              "timestamp": 1754571866718
+            },
+            {
+              "tokensPerSecond": 250,
+              "memoryUsage": 3626.4765625,
+              "processMemory": 1047.1328125,
+              "timestamp": 1754571866721
+            },
+            {
+              "phase": "prefill_complete",
+              "tokens": 15,
+              "duration": 521,
+              "systemMemory": 3725.1796875,
+              "processMemory": 2424.6484375,
+              "timestamp": 1754571872289
+            },
+            {
+              "tokensPerSecond": 28.79078694817658,
+              "memoryUsage": 3725.4140625,
+              "processMemory": 2424.484375,
+              "timestamp": 1754571872292
+            },
+            {
+              "phase": "prefill_complete",
+              "tokens": 15,
+              "duration": 111,
+              "systemMemory": 3720.703125,
+              "processMemory": 2415.16796875,
+              "timestamp": 1754571874557
+            },
+            {
+              "tokensPerSecond": 135.13513513513513,
+              "memoryUsage": 3720.703125,
+              "processMemory": 2415.16796875,
+              "timestamp": 1754571874558
+            }
+          ],
+          "decode": [
+            {
+              "tokenId": 1,
+              "systemMemory": 3636.56640625,
+              "processMemory": 1066.13671875,
+              "timestamp": 1754571865485
+            },
+            {
+              "tokenId": 2,
+              "systemMemory": 3636.56640625,
+              "processMemory": 1066.13671875,
+              "timestamp": 1754571865491
+            },
+            {
+              "tokenId": 3,
+              "systemMemory": 3636.56640625,
+              "processMemory": 1066.13671875,
+              "timestamp": 1754571865530
+            },
+            {
+              "tokenId": 4,
+              "systemMemory": 3636.56640625,
+              "processMemory": 1066.13671875,
+              "timestamp": 1754571865575
+            },
+            {
+              "tokenId": 5,
+              "systemMemory": 3636.8125,
+              "processMemory": 1066.13671875,
+              "timestamp": 1754571865614
+            },
+            {
+              "tokenId": 6,
+              "systemMemory": 3630.16796875,
+              "processMemory": 1059.21875,
+              "timestamp": 1754571865664
+            },
+            {
+              "tokenId": 7,
+              "systemMemory": 3625.3828125,
+              "processMemory": 1054.1875,
+              "timestamp": 1754571865714
+            },
+            {
+              "tokenId": 8,
+              "systemMemory": 3625.62890625,
+              "processMemory": 1053.64453125,
+              "timestamp": 1754571865775
+            },
+            {
+              "tokenId": 9,
+              "systemMemory": 3625.62890625,
+              "processMemory": 1053.64453125,
+              "timestamp": 1754571865823
+            },
+            {
+              "tokenId": 10,
+              "systemMemory": 3625.62890625,
+              "processMemory": 1052.0078125,
+              "timestamp": 1754571865879
+            },
+            {
+              "tokenId": 11,
+              "systemMemory": 3625.62890625,
+              "processMemory": 1052.0078125,
+              "timestamp": 1754571865924
+            },
+            {
+              "tokenId": 12,
+              "systemMemory": 3625.62890625,
+              "processMemory": 1051.87890625,
+              "timestamp": 1754571865971
+            },
+            {
+              "tokenId": 13,
+              "systemMemory": 3625.62890625,
+              "processMemory": 1051.8828125,
+              "timestamp": 1754571866027
+            },
+            {
+              "tokenId": 14,
+              "systemMemory": 3624.03125,
+              "processMemory": 1044.14453125,
+              "timestamp": 1754571866081
+            },
+            {
+              "tokenId": 15,
+              "systemMemory": 3624.03125,
+              "processMemory": 1044.14453125,
+              "timestamp": 1754571866141
+            },
+            {
+              "tokenId": 16,
+              "systemMemory": 3624.27734375,
+              "processMemory": 1044.14453125,
+              "timestamp": 1754571866180
+            },
+            {
+              "tokenId": 17,
+              "systemMemory": 3624.27734375,
+              "processMemory": 1044.14453125,
+              "timestamp": 1754571866234
+            },
+            {
+              "tokenId": 18,
+              "systemMemory": 3624.27734375,
+              "processMemory": 1044.1171875,
+              "timestamp": 1754571866278
+            },
+            {
+              "tokenId": 19,
+              "systemMemory": 3624.27734375,
+              "processMemory": 1044.1171875,
+              "timestamp": 1754571866331
+            },
+            {
+              "tokenId": 20,
+              "systemMemory": 3624.51171875,
+              "processMemory": 1044.1171875,
+              "timestamp": 1754571866381
+            },
+            {
+              "tokenId": 21,
+              "systemMemory": 3624.51171875,
+              "processMemory": 1044.1171875,
+              "timestamp": 1754571866423
+            },
+            {
+              "tokenId": 22,
+              "systemMemory": 3624.7578125,
+              "processMemory": 1044.1171875,
+              "timestamp": 1754571866462
+            },
+            {
+              "tokenId": 23,
+              "systemMemory": 3624.7578125,
+              "processMemory": 1044.1171875,
+              "timestamp": 1754571866518
+            },
+            {
+              "tokenId": 24,
+              "systemMemory": 3624.7578125,
+              "processMemory": 1044.12109375,
+              "timestamp": 1754571866568
+            },
+            {
+              "tokenId": 25,
+              "systemMemory": 3624.7578125,
+              "processMemory": 1044.12109375,
+              "timestamp": 1754571866616
+            },
+            {
+              "tokensPerSecond": 21.422450728363323,
+              "memoryUsage": 3624.7578125,
+              "processMemory": 1044.39453125,
+              "timestamp": 1754571866635
+            },
+            {
+              "tokenId": 1,
+              "systemMemory": 3626.4765625,
+              "processMemory": 1046.8828125,
+              "timestamp": 1754571866721
+            },
+            {
+              "tokenId": 2,
+              "systemMemory": 3626.6015625,
+              "processMemory": 1047.58203125,
+              "timestamp": 1754571866764
+            },
+            {
+              "tokenId": 3,
+              "systemMemory": 3626.6015625,
+              "processMemory": 1047.5859375,
+              "timestamp": 1754571866802
+            },
+            {
+              "tokenId": 4,
+              "systemMemory": 3626.6015625,
+              "processMemory": 1047.5859375,
+              "timestamp": 1754571866840
+            },
+            {
+              "tokenId": 5,
+              "systemMemory": 3626.6015625,
+              "processMemory": 1047.5859375,
+              "timestamp": 1754571866877
+            },
+            {
+              "tokenId": 6,
+              "systemMemory": 3626.6015625,
+              "processMemory": 1047.5859375,
+              "timestamp": 1754571866917
+            },
+            {
+              "tokenId": 7,
+              "systemMemory": 3626.6015625,
+              "processMemory": 1047.5859375,
+              "timestamp": 1754571866965
+            },
+            {
+              "tokenId": 8,
+              "systemMemory": 3626.6015625,
+              "processMemory": 1047.5859375,
+              "timestamp": 1754571867003
+            },
+            {
+              "tokenId": 9,
+              "systemMemory": 3626.84765625,
+              "processMemory": 1047.58984375,
+              "timestamp": 1754571867042
+            },
+            {
+              "tokenId": 10,
+              "systemMemory": 3626.84765625,
+              "processMemory": 1047.58984375,
+              "timestamp": 1754571867079
+            },
+            {
+              "tokenId": 11,
+              "systemMemory": 3626.84765625,
+              "processMemory": 1047.20703125,
+              "timestamp": 1754571867118
+            },
+            {
+              "tokenId": 12,
+              "systemMemory": 3626.84765625,
+              "processMemory": 1047.20703125,
+              "timestamp": 1754571867156
+            },
+            {
+              "tokenId": 13,
+              "systemMemory": 3627.09375,
+              "processMemory": 1046.94140625,
+              "timestamp": 1754571867195
+            },
+            {
+              "tokenId": 14,
+              "systemMemory": 3627.09375,
+              "processMemory": 1046.94140625,
+              "timestamp": 1754571867233
+            },
+            {
+              "tokenId": 15,
+              "systemMemory": 3627.09375,
+              "processMemory": 1046.9453125,
+              "timestamp": 1754571867271
+            },
+            {
+              "tokenId": 16,
+              "systemMemory": 3627.09375,
+              "processMemory": 1046.82421875,
+              "timestamp": 1754571867310
+            },
+            {
+              "tokenId": 17,
+              "systemMemory": 3627.09375,
+              "processMemory": 1046.82421875,
+              "timestamp": 1754571867347
+            },
+            {
+              "tokenId": 18,
+              "systemMemory": 3627.09375,
+              "processMemory": 1046.6953125,
+              "timestamp": 1754571867385
+            },
+            {
+              "tokenId": 19,
+              "systemMemory": 3627.09375,
+              "processMemory": 1046.6953125,
+              "timestamp": 1754571867422
+            },
+            {
+              "tokenId": 20,
+              "systemMemory": 3627.33984375,
+              "processMemory": 1046.69921875,
+              "timestamp": 1754571867460
+            },
+            {
+              "tokenId": 21,
+              "systemMemory": 3627.33984375,
+              "processMemory": 1046.69921875,
+              "timestamp": 1754571867499
+            },
+            {
+              "tokenId": 22,
+              "systemMemory": 3627.33984375,
+              "processMemory": 1046.69921875,
+              "timestamp": 1754571867536
+            },
+            {
+              "tokenId": 23,
+              "systemMemory": 3627.33984375,
+              "processMemory": 1046.69921875,
+              "timestamp": 1754571867573
+            },
+            {
+              "tokenId": 24,
+              "systemMemory": 3627.33984375,
+              "processMemory": 1046.69921875,
+              "timestamp": 1754571867611
+            },
+            {
+              "tokenId": 25,
+              "systemMemory": 3627.33984375,
+              "processMemory": 1046.69921875,
+              "timestamp": 1754571867648
+            },
+            {
+              "tokensPerSecond": 26.881720430107524,
+              "memoryUsage": 3627.33984375,
+              "processMemory": 1046.77734375,
+              "timestamp": 1754571867653
+            },
+            {
+              "tokenId": 1,
+              "systemMemory": 3725.1796875,
+              "processMemory": 2424.6484375,
+              "timestamp": 1754571872292
+            },
+            {
+              "tokenId": 2,
+              "systemMemory": 3724.1015625,
+              "processMemory": 2423.08984375,
+              "timestamp": 1754571872390
+            },
+            {
+              "tokenId": 3,
+              "systemMemory": 3724.1015625,
+              "processMemory": 2422.99609375,
+              "timestamp": 1754571872477
+            },
+            {
+              "tokenId": 4,
+              "systemMemory": 3724.1015625,
+              "processMemory": 2422.8671875,
+              "timestamp": 1754571872564
+            },
+            {
+              "tokenId": 5,
+              "systemMemory": 3717.375,
+              "processMemory": 2412.97265625,
+              "timestamp": 1754571872654
+            },
+            {
+              "tokenId": 6,
+              "systemMemory": 3717.7734375,
+              "processMemory": 2412.97265625,
+              "timestamp": 1754571872742
+            },
+            {
+              "tokenId": 7,
+              "systemMemory": 3717.7734375,
+              "processMemory": 2412.9765625,
+              "timestamp": 1754571872831
+            },
+            {
+              "tokenId": 8,
+              "systemMemory": 3717.7734375,
+              "processMemory": 2412.9765625,
+              "timestamp": 1754571872919
+            },
+            {
+              "tokenId": 9,
+              "systemMemory": 3717.7734375,
+              "processMemory": 2412.9765625,
+              "timestamp": 1754571873006
+            },
+            {
+              "tokenId": 10,
+              "systemMemory": 3718.01953125,
+              "processMemory": 2412.9765625,
+              "timestamp": 1754571873094
+            },
+            {
+              "tokenId": 11,
+              "systemMemory": 3718.01953125,
+              "processMemory": 2412.9765625,
+              "timestamp": 1754571873185
+            },
+            {
+              "tokenId": 12,
+              "systemMemory": 3718.01953125,
+              "processMemory": 2412.9765625,
+              "timestamp": 1754571873273
+            },
+            {
+              "tokenId": 13,
+              "systemMemory": 3718.01953125,
+              "processMemory": 2412.98046875,
+              "timestamp": 1754571873361
+            },
+            {
+              "tokenId": 14,
+              "systemMemory": 3718.48828125,
+              "processMemory": 2412.98046875,
+              "timestamp": 1754571873449
+            },
+            {
+              "tokenId": 15,
+              "systemMemory": 3718.48828125,
+              "processMemory": 2412.98046875,
+              "timestamp": 1754571873536
+            },
+            {
+              "tokenId": 16,
+              "systemMemory": 3718.48828125,
+              "processMemory": 2412.765625,
+              "timestamp": 1754571873625
+            },
+            {
+              "tokenId": 17,
+              "systemMemory": 3718.48828125,
+              "processMemory": 2412.765625,
+              "timestamp": 1754571873713
+            },
+            {
+              "tokenId": 18,
+              "systemMemory": 3718.734375,
+              "processMemory": 2412.765625,
+              "timestamp": 1754571873801
+            },
+            {
+              "tokenId": 19,
+              "systemMemory": 3718.734375,
+              "processMemory": 2412.76953125,
+              "timestamp": 1754571873890
+            },
+            {
+              "tokenId": 20,
+              "systemMemory": 3718.734375,
+              "processMemory": 2412.76953125,
+              "timestamp": 1754571873977
+            },
+            {
+              "tokenId": 21,
+              "systemMemory": 3718.734375,
+              "processMemory": 2412.76953125,
+              "timestamp": 1754571874067
+            },
+            {
+              "tokenId": 22,
+              "systemMemory": 3718.734375,
+              "processMemory": 2412.76953125,
+              "timestamp": 1754571874155
+            },
+            {
+              "tokenId": 23,
+              "systemMemory": 3718.98046875,
+              "processMemory": 2412.76953125,
+              "timestamp": 1754571874243
+            },
+            {
+              "tokenId": 24,
+              "systemMemory": 3718.98046875,
+              "processMemory": 2412.7734375,
+              "timestamp": 1754571874331
+            },
+            {
+              "tokenId": 25,
+              "systemMemory": 3718.98046875,
+              "processMemory": 2412.7734375,
+              "timestamp": 1754571874420
+            },
+            {
+              "tokensPerSecond": 11.731581417175036,
+              "memoryUsage": 3718.98046875,
+              "processMemory": 2413.02734375,
+              "timestamp": 1754571874425
+            },
+            {
+              "tokenId": 1,
+              "systemMemory": 3720.703125,
+              "processMemory": 2415.16796875,
+              "timestamp": 1754571874558
+            },
+            {
+              "tokenId": 2,
+              "systemMemory": 3720.703125,
+              "processMemory": 2415.8125,
+              "timestamp": 1754571874676
+            },
+            {
+              "tokenId": 3,
+              "systemMemory": 3720.703125,
+              "processMemory": 2415.81640625,
+              "timestamp": 1754571874764
+            },
+            {
+              "tokenId": 4,
+              "systemMemory": 3720.94921875,
+              "processMemory": 2415.81640625,
+              "timestamp": 1754571874855
+            },
+            {
+              "tokenId": 5,
+              "systemMemory": 3720.94921875,
+              "processMemory": 2415.5625,
+              "timestamp": 1754571874943
+            },
+            {
+              "tokenId": 6,
+              "systemMemory": 3720.94921875,
+              "processMemory": 2415.171875,
+              "timestamp": 1754571875032
+            },
+            {
+              "tokenId": 7,
+              "systemMemory": 3720.94921875,
+              "processMemory": 2415.07421875,
+              "timestamp": 1754571875120
+            },
+            {
+              "tokenId": 8,
+              "systemMemory": 3720.94921875,
+              "processMemory": 2414.9453125,
+              "timestamp": 1754571875208
+            },
+            {
+              "tokenId": 9,
+              "systemMemory": 3721.1953125,
+              "processMemory": 2414.94921875,
+              "timestamp": 1754571875297
+            },
+            {
+              "tokenId": 10,
+              "systemMemory": 3721.1953125,
+              "processMemory": 2414.94921875,
+              "timestamp": 1754571875385
+            },
+            {
+              "tokenId": 11,
+              "systemMemory": 3721.1953125,
+              "processMemory": 2414.94921875,
+              "timestamp": 1754571875474
+            },
+            {
+              "tokenId": 12,
+              "systemMemory": 3721.1953125,
+              "processMemory": 2414.94921875,
+              "timestamp": 1754571875562
+            },
+            {
+              "tokenId": 13,
+              "systemMemory": 3721.1953125,
+              "processMemory": 2414.94921875,
+              "timestamp": 1754571875650
+            },
+            {
+              "tokenId": 14,
+              "systemMemory": 3721.44140625,
+              "processMemory": 2414.94921875,
+              "timestamp": 1754571875737
+            },
+            {
+              "tokenId": 15,
+              "systemMemory": 3721.44140625,
+              "processMemory": 2414.953125,
+              "timestamp": 1754571875826
+            },
+            {
+              "tokenId": 16,
+              "systemMemory": 3720.85546875,
+              "processMemory": 2414.953125,
+              "timestamp": 1754571875915
+            },
+            {
+              "tokenId": 17,
+              "systemMemory": 3720.85546875,
+              "processMemory": 2414.953125,
+              "timestamp": 1754571876002
+            },
+            {
+              "tokenId": 18,
+              "systemMemory": 3721.1015625,
+              "processMemory": 2414.953125,
+              "timestamp": 1754571876090
+            },
+            {
+              "tokenId": 19,
+              "systemMemory": 3721.1015625,
+              "processMemory": 2414.953125,
+              "timestamp": 1754571876178
+            },
+            {
+              "tokenId": 20,
+              "systemMemory": 3721.1015625,
+              "processMemory": 2414.92578125,
+              "timestamp": 1754571876266
+            },
+            {
+              "tokenId": 21,
+              "systemMemory": 3721.1015625,
+              "processMemory": 2414.953125,
+              "timestamp": 1754571876355
+            },
+            {
+              "tokenId": 22,
+              "systemMemory": 3721.34765625,
+              "processMemory": 2414.953125,
+              "timestamp": 1754571876444
+            },
+            {
+              "tokenId": 23,
+              "systemMemory": 3721.34765625,
+              "processMemory": 2414.953125,
+              "timestamp": 1754571876531
+            },
+            {
+              "tokenId": 24,
+              "systemMemory": 3721.34765625,
+              "processMemory": 2414.953125,
+              "timestamp": 1754571876618
+            },
+            {
+              "tokenId": 25,
+              "systemMemory": 3721.34765625,
+              "processMemory": 2414.953125,
+              "timestamp": 1754571876707
+            },
+            {
+              "tokensPerSecond": 11.627906976744187,
+              "memoryUsage": 3721.34765625,
+              "processMemory": 2415,
+              "timestamp": 1754571876711
+            }
+          ]
+        }
+      },
+      "summary": {
+        "totalInferences": 5,
+        "totalTokensProcessed": 170,
+        "totalProcessingTime": 7317,
+        "prefillTokensPerSecond": 74.54739084132056,
+        "decodeTokensPerSecond": 15.678896205707117,
+        "systemCorrelationDataPoints": {
+          "prefillCpuSamples": 8,
+          "decodeCpuSamples": 103,
+          "prefillMemorySamples": 8,
+          "decodeMemorySamples": 103
+        }
+      }
+    },
+    "analysis": {
+      "phaseComparison": {
+        "prefill": {
+          "totalTokens": 70,
+          "totalTime": 939,
+          "avgTokensPerSecond": 74.54739084132056,
+          "measurements": 5
+        },
+        "decode": {
+          "totalTokens": 100,
+          "totalTime": 6378,
+          "avgTokensPerSecond": 15.678896205707117,
+          "measurements": 4
+        },
+        "comparison": {
+          "speedRatio": 0.21032119338798544,
+          "prefillFaster": true
+        }
+      },
+      "correlationAnalysis": {
+        "cpuCorrelation": {
+          "prefill": 0,
+          "decode": 0.008106966740560282,
+          "difference": 0.008106966740560282
+        },
+        "memoryCorrelation": {
+          "prefill": -0.39731222000730965,
+          "decode": -0.02320124410840144,
+          "difference": 0.3741109758989082
+        },
+        "insights": {
+          "cpuBottleneck": "Not CPU-bound",
+          "memoryBottleneck": "Not memory-bound",
+          "phaseWithStrongerCpuCorr": "decode",
+          "phaseWithStrongerMemCorr": "decode"
+        }
+      },
+      "memoryAnalysis": {
+        "totalLoads": 2,
+        "totalUnloads": 0,
+        "memoryGrowth": "0.0 MB",
+        "avgGrowthPerLoad": "0.0 MB",
+        "leakSuspected": false,
+        "recommendation": "Memory usage appears normal"
+      }
+    },
+    "rawData": {
+      "memoryEvents": [
+        {
+          "eventType": "MODEL_LOAD_START",
+          "modelName": "Qwen2.5-0.5B-Instruct-Q8_0.gguf",
+          "processMemory": 509.72265625,
+          "systemMemory": 3594.8671875,
+          "timestamp": 1754571861375
+        },
+        {
+          "eventType": "CLEANUP_START",
+          "modelName": null,
+          "processMemory": 511.94921875,
+          "systemMemory": 3594.8671875,
+          "timestamp": 1754571861379
+        },
+        {
+          "eventType": "GC_BEFORE",
+          "modelName": null,
+          "processMemory": 509.94921875,
+          "systemMemory": 3594.8671875,
+          "timestamp": 1754571861383
+        },
+        {
+          "eventType": "GC_AFTER",
+          "modelName": null,
+          "processMemory": 509.55859375,
+          "systemMemory": 3595.3828125,
+          "timestamp": 1754571863456
+        },
+        {
+          "eventType": "CLEANUP_COMPLETE",
+          "modelName": null,
+          "processMemory": 471.0625,
+          "systemMemory": 3554.83984375,
+          "timestamp": 1754571864484
+        },
+        {
+          "eventType": "CLEANUP_COMPLETE",
+          "modelName": "Qwen2.5-0.5B-Instruct-Q8_0.gguf",
+          "processMemory": 471.0625,
+          "systemMemory": 3554.83984375,
+          "timestamp": 1754571864514
+        },
+        {
+          "eventType": "MODEL_INIT_START",
+          "modelName": "Qwen2.5-0.5B-Instruct-Q8_0.gguf",
+          "processMemory": 471.0625,
+          "systemMemory": 3554.83984375,
+          "timestamp": 1754571864520
+        },
+        {
+          "eventType": "MODEL_LOAD_SUCCESS",
+          "modelName": "Qwen2.5-0.5B-Instruct-Q8_0.gguf",
+          "processMemory": 1063.78515625,
+          "systemMemory": 3626.48828125,
+          "timestamp": 1754571865163
+        },
+        {
+          "eventType": "MODEL_LOAD_START",
+          "modelName": "Llama-3.2-1B-Instruct-Q8_0.gguf",
+          "processMemory": 1046.9140625,
+          "systemMemory": 3627.33984375,
+          "timestamp": 1754571867660
+        },
+        {
+          "eventType": "CLEANUP_START",
+          "modelName": null,
+          "processMemory": 1047.23046875,
+          "systemMemory": 3627.33984375,
+          "timestamp": 1754571867665
+        },
+        {
+          "eventType": "GC_BEFORE",
+          "modelName": null,
+          "processMemory": 1047.23828125,
+          "systemMemory": 3627.58203125,
+          "timestamp": 1754571867671
+        },
+        {
+          "eventType": "GC_AFTER",
+          "modelName": null,
+          "processMemory": 1045.47265625,
+          "systemMemory": 3627.58203125,
+          "timestamp": 1754571869725
+        },
+        {
+          "eventType": "CLEANUP_COMPLETE",
+          "modelName": null,
+          "processMemory": 1042.01171875,
+          "systemMemory": 3627.78515625,
+          "timestamp": 1754571870759
+        },
+        {
+          "eventType": "CLEANUP_COMPLETE",
+          "modelName": "Llama-3.2-1B-Instruct-Q8_0.gguf",
+          "processMemory": 1042.12890625,
+          "systemMemory": 3627.78515625,
+          "timestamp": 1754571870785
+        },
+        {
+          "eventType": "MODEL_INIT_START",
+          "modelName": "Llama-3.2-1B-Instruct-Q8_0.gguf",
+          "processMemory": 1042.40625,
+          "systemMemory": 3627.78515625,
+          "timestamp": 1754571870794
+        },
+        {
+          "eventType": "MODEL_LOAD_SUCCESS",
+          "modelName": "Llama-3.2-1B-Instruct-Q8_0.gguf",
+          "processMemory": 2445.75,
+          "systemMemory": 3741.1875,
+          "timestamp": 1754571871739
+        }
+      ],
+      "performanceData": []
+    },
+    "metadata": {
+      "exportedAt": "2025-08-07T13:04:36.722Z",
+      "platform": "android",
+      "deviceInfo": {
+        "platform": "android",
+        "deviceName": "Galaxy A35 5G",
+        "systemVersion": "15",
+        "cpuType": "arm64-v8a",
+        "totalMemory": 7437,
+        "usedMemory": 427,
+        "availableMemory": 7010,
+        "batteryLevel": 100,
+        "powerState": {
+          "lowPowerMode": false,
+          "batteryLevel": 1,
+          "batteryState": "full"
+        }
+      }
+    }
+  },
+  "exportMetadata": {
+    "exportedAt": "2025-08-07T13:04:36.728Z",
+    "exportedBy": "PerformanceMonitor",
+    "version": "2.0.0"
+  }
+}

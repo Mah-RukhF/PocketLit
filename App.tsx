@@ -1,4 +1,4 @@
-// App.tsx - Complete Implementation
+// App.tsx - Simplified and Clean
 import React, { useState, useRef, useEffect } from "react";
 import {
   SafeAreaView,
@@ -23,25 +23,20 @@ import axios from 'axios/dist/browser/axios.cjs';
 
 // Import our modular components and services
 import RAGService from './src/services/RAGService';
-import PerformanceMonitor from './src/services/PerformanceMonitor';
+import PerfettoLLMTracer from './src/services/PerfettoLLMTracer';
+import ConversationPage from './src/components/ConversationPage';
+import ModelSelectionPage from './src/components/ModelSelectionPage';
 import {
-  EnhancedMessageBubble,
-  RAGStatusBar,
-  DebugPanel
-} from './src/components/RAGComponents';
-import DocumentManager from './src/components/DocumentManager';
-import {
-  PerformanceMetricsDisplay,
-  MemoryDeltaDisplay
-} from './src/components/PerformanceComponents';
-import {
-  MODEL_FORMATS,
   HF_TO_GGUF,
   getOptimalChunkCount,
-  getModelInfo,
-  validateModelForRAG
 } from './src/config/ModelConfig';
 import RAGUtils from './src/utils/RAGUtils';
+import PerformanceMonitor from './src/services/PerformanceMonitor';
+import ACADEMIC_EXPERIMENT_CONFIG, {
+  getTotalExperiments,
+  generateExperimentId,
+  validateExperimentConfig
+} from './src/config/ExperimentConfig';
 
 type Message = {
   role: "user" | "assistant" | "system";
@@ -87,6 +82,20 @@ function App(): React.JSX.Element {
     ttft: number;
     ragTime: number;
     totalTokens: number;
+    prefillMetrics?: {
+      tokensPerSecond: number;
+      duration: number;
+      tokenCount: number;
+      cpuDelta?: number;
+      memoryDelta?: number;
+    };
+    decodeMetrics?: {
+      tokensPerSecond: number;
+      duration: number;
+      tokenCount: number;
+      cpuDelta?: number;
+      memoryDelta?: number;
+    };
   } | number>>([]);
 
   // Navigation state
@@ -101,13 +110,72 @@ function App(): React.JSX.Element {
   // Document manager state
   const [showDocumentManager, setShowDocumentManager] = useState<boolean>(false);
 
+  // Academic experiment state
+  const [isExperimentRunning, setIsExperimentRunning] = useState<boolean>(false);
+  const [experimentCancelled, setExperimentCancelled] = useState<boolean>(false);
+  const [experimentProgress, setExperimentProgress] = useState<{
+    current: number;
+    total: number;
+    percentage: number;
+    currentModel?: string;
+    currentConfig?: string;
+    currentQuery?: string;
+    estimatedTimeRemaining?: string;
+  } | null>(null);
+  const [experimentResults, setExperimentResults] = useState<any[]>([]);
+
   // Refs
   const scrollViewRef = useRef<ScrollView>(null);
   const scrollPositionRef = useRef(0);
   const contentHeightRef = useRef(0);
 
+  // Initialize Perfetto on app start
+  useEffect(() => {
+    const initializePerfetto = async () => {
+      console.log('🔧 Testing Perfetto foundation...');
+      
+      // Wait for React Native to be fully ready
+      setTimeout(async () => {
+        try {
+          const status = PerfettoLLMTracer.getStatus();
+          console.log('📊 Initial Perfetto status:', status);
+          
+          const initialized = await PerfettoLLMTracer.initialize();
+          console.log('✅ Perfetto initialized:', initialized);
+          
+          if (initialized) {
+            const finalStatus = PerfettoLLMTracer.getStatus();
+            console.log('📊 Final Perfetto status:', finalStatus);
+            
+            // Quick test
+            const traceStarted = await PerfettoLLMTracer.startTrace(['llm', 'test']);
+            console.log('✅ Trace started:', traceStarted);
+            
+            if (traceStarted) {
+              PerfettoLLMTracer.traceInferenceStart('test_model', 512);
+              PerfettoLLMTracer.tracePrefillStart(10);
+              PerfettoLLMTracer.tracePrefillEnd();
+              PerfettoLLMTracer.traceInferenceEnd();
+              
+              setTimeout(async () => {
+                const traceStopped = await PerfettoLLMTracer.stopTrace();
+                console.log('✅ Trace stopped:', traceStopped);
+              }, 1000);
+            }
+          }
+        } catch (error) {
+          console.error('❌ Error testing Perfetto:', error);
+        }
+      }, 2000);
+    };
+    
+    initializePerfetto();
+  }, []);
+
   // Initialize app
   useEffect(() => {
+    // Reset academic tracking state on app start to prevent stale sessions
+    PerformanceMonitor.resetAcademicTracking();
     initializeApp();
     return () => {
       if (context) {
@@ -134,15 +202,6 @@ function App(): React.JSX.Element {
 
   const initializeApp = async () => {
     await checkDownloadedModels();
-
-    // Initialize performance monitoring
-    try {
-      console.log('🔧 Initializing performance monitoring...');
-      await PerformanceMonitor.initialize();
-      console.log('✅ Performance monitoring initialized');
-    } catch (error) {
-      console.warn('⚠️ Performance monitoring initialization failed:', error);
-    }
 
     if (ragEnabled) {
       await initializeRAG();
@@ -188,12 +247,9 @@ function App(): React.JSX.Element {
   const testRAGSystem = async () => {
     try {
       console.log("🧪 Testing RAG system...");
-      
-      // Test search functionality
       const testQuery = "test query";
       const results = await RAGService.querySimilarDocuments(testQuery, 3);
       console.log(`✅ Search test completed: ${results.documents.length} docs retrieved`);
-      
     } catch (error) {
       console.warn("⚠️ RAG test failed:", error);
     }
@@ -245,6 +301,15 @@ function App(): React.JSX.Element {
     );
   };
 
+  const handleLoadModel = async (file: string) => {
+    const result = await loadModel(file);
+    if (result.success) {
+      setCurrentPage("conversation");
+      setSelectedGGUF(file);
+    }
+    // Error handling already done in loadModel
+  };
+
   const handleDownloadAndNavigate = async (file: string) => {
     await handleDownloadModel(file);
     setCurrentPage("conversation");
@@ -257,10 +322,9 @@ function App(): React.JSX.Element {
 
     const destPath = `${RNFS.DocumentDirectoryPath}/${file}`;
     
-    // Check if file already exists
     if (await RNFS.exists(destPath)) {
-      const success = await loadModel(file);
-      if (success) {
+      const result = await loadModel(file);
+      if (result.success) {
         Alert.alert("Info", `File ${file} already exists, loading it directly.`);
         setIsDownloading(false);
         return;
@@ -279,42 +343,155 @@ function App(): React.JSX.Element {
     }
   };
 
-  const loadModel = async (modelName: string) => {
+  const forceMemoryCleanup = async () => {
     try {
-      const destPath = `${RNFS.DocumentDirectoryPath}/${modelName}`;
+      console.log("🧹 Starting aggressive memory cleanup...");
+      PerformanceMonitor.recordMemoryEvent('CLEANUP_START');
 
+      // 1. Release all Llama contexts
       if (context) {
+        console.log("🦙 Releasing Llama context...");
+        PerformanceMonitor.recordMemoryEvent('LLAMA_RELEASE_START');
         await releaseAllLlama();
         setContext(null);
         setConversation(INITIAL_CONVERSATION);
+        PerformanceMonitor.recordMemoryEvent('LLAMA_RELEASE_COMPLETE');
+
+        const releaseDelta = PerformanceMonitor.getMemoryEventDelta(-2, -1);
+        if (releaseDelta) {
+          console.log(`🦙 Llama release freed: ${releaseDelta.processChange}`);
+        }
       }
 
-      // Track model loading performance
-      const { result: llamaContext } = await PerformanceMonitor.trackOperation(
-        `Loading model: ${modelName}`,
-        async () => {
-          return await initLlama({
-            model: destPath,
-            use_mlock: true,
-            n_ctx: 2048,
-            n_gpu_layers: 1,
-          });
-        }
-      );
+      // 2. Don't clear RAG caches as requested - keep ONNX model loaded
+      console.log("🧠 Keeping RAG/ONNX models loaded as requested");
 
+      // 3. Force garbage collection if available
+      if (global.gc) {
+        console.log("🗑️ Running garbage collection...");
+        await PerformanceMonitor.forceGarbageCollection();
+      }
+
+      // 4. Small delay to allow cleanup to complete
+      await new Promise(resolve => setTimeout(resolve, 1000));
+
+      PerformanceMonitor.recordMemoryEvent('CLEANUP_COMPLETE');
+      console.log("✅ Memory cleanup completed");
+    } catch (error) {
+      console.warn("⚠️ Error during memory cleanup:", error);
+      PerformanceMonitor.recordMemoryEvent('CLEANUP_ERROR', null, { error: error.message });
+    }
+  };
+
+  // Modified loadModel function - returns context directly
+  const loadModel = async (modelName: string, silentMode: boolean = false) => {
+    try {
+      const destPath = `${RNFS.DocumentDirectoryPath}/${modelName}`;
+
+      // Record memory before any operations
+      PerformanceMonitor.recordMemoryEvent('MODEL_LOAD_START', modelName);
+
+      // Aggressive memory cleanup before loading new model
+      console.log('🧹 Starting memory cleanup before model load...');
+      await forceMemoryCleanup();
+
+      // Record memory after cleanup
+      PerformanceMonitor.recordMemoryEvent('CLEANUP_COMPLETE', modelName);
+      const cleanupDelta = PerformanceMonitor.getMemoryEventDelta(-2, -1);
+      if (cleanupDelta) {
+        console.log(`🧹 Cleanup freed: ${cleanupDelta.processChange} process memory`);
+      }
+
+      console.log(`🦙 Loading model: ${modelName}`);
+      PerformanceMonitor.recordMemoryEvent('MODEL_INIT_START', modelName);
+
+      const llamaContext = await initLlama({
+        model: destPath,
+        use_mlock: true,
+        n_ctx: 2048,
+        n_gpu_layers: 1,
+      });
+
+      // Set state AND return context
       setContext(llamaContext);
-      Alert.alert("Model Loaded", "The model was successfully loaded.");
-      return true;
+
+      // Record successful load and show memory impact
+      PerformanceMonitor.recordMemoryEvent('MODEL_LOAD_SUCCESS', modelName);
+      const loadDelta = PerformanceMonitor.getMemoryEventDelta(-2, -1);
+      if (loadDelta) {
+        console.log(`🦙 Model load used: ${loadDelta.processChange} process memory`);
+      }
+
+      // Show total memory usage for this load cycle
+      const totalDelta = PerformanceMonitor.getMemoryEventDelta(-4, -1); // From start to success
+      if (totalDelta) {
+        console.log(`📊 Total memory change: ${totalDelta.processChange} (${totalDelta.timeElapsed})`);
+      }
+
+      // Only show popup in normal usage, not during academic experiments
+      if (!silentMode) {
+        Alert.alert("Model Loaded", `${modelName} loaded successfully.`);
+      }
+      
+      // Return the actual context object
+      return { success: true, context: llamaContext };
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
-      Alert.alert("Error Loading Model", errorMessage);
-      return false;
+      PerformanceMonitor.recordMemoryEvent('MODEL_LOAD_ERROR', modelName, { error: errorMessage });
+      
+      // Only show popup in normal usage, not during academic experiments
+      if (!silentMode) {
+        Alert.alert("Error Loading Model", errorMessage);
+      } else {
+        console.error(`❌ Silent model load failed: ${modelName} - ${errorMessage}`);
+      }
+      return { success: false, context: null, error: errorMessage };
     }
   };
 
   const handleBackToModelSelection = () => {
-    setContext(null);
-    releaseAllLlama();
+    console.log("🔙 Releasing model and navigating back");
+
+    try {
+      const modelName = selectedGGUF || 'unknown_model';
+      
+      // Record memory before release
+      PerformanceMonitor.recordMemoryEvent("MODEL_UNLOAD_START", modelName);
+
+      // 1. Release model with proper async handling
+      console.log("🦙 Calling releaseAllLlama()...");
+      releaseAllLlama(); // Make it async
+      setContext(null);
+
+      // Record memory after release and GC
+      PerformanceMonitor.recordMemoryEvent("MODEL_UNLOAD_SUCCESS", modelName);
+
+      const delta = PerformanceMonitor.getMemoryEventDelta(-2, -1);
+      console.log("🧠 Memory freed by model unload:", delta?.processChange);
+
+      if (delta && Math.abs(parseFloat(delta.processChange)) > 50) {
+        console.log("✅ Model memory released successfully:", delta.processChange);
+      } else {
+        console.warn("⚠️ Limited memory released:", delta?.processChange || "0 MB");
+        console.warn("   This could indicate:");
+        console.warn("   - Model is still cached in llama.rn");
+        console.warn("   - Memory fragmentation");
+        console.warn("   - OS not reporting freed memory immediately");
+      }
+
+      // 5. Get total memory usage analysis
+      const memoryAnalysis = PerformanceMonitor.getMemoryLeakAnalysis();
+      if (memoryAnalysis.leakSuspected) {
+        console.warn("⚠️ Memory leak detected:", memoryAnalysis.recommendation);
+      }
+
+    } catch (err) {
+      console.error("❌ Error during model release:", err);
+      const errorMessage = err instanceof Error ? err.message : String(err);
+      PerformanceMonitor.recordMemoryEvent("MODEL_UNLOAD_ERROR", selectedGGUF || 'unknown_model', { error: errorMessage });
+    }
+
+    // Reset UI state
     setConversation(INITIAL_CONVERSATION);
     setSelectedGGUF(null);
     setTokensPerSecond([]);
@@ -325,8 +502,304 @@ function App(): React.JSX.Element {
   const toggleRAG = () => {
     setRagEnabled(previous => !previous);
     if (!ragEnabled && !RAGService.getStats().isInitialized) {
-      // Re-initialize RAG if it was disabled and not initialized
       setTimeout(initializeRAG, 100);
+    }
+  };
+
+  // Cancel academic experiment
+  const cancelAcademicExperiment = () => {
+    console.log('🛑 User cancelled academic experiment');
+    setExperimentCancelled(true);
+  };
+
+  // Updated experiment logic to use returned context
+  const runSimplifiedExperiments = async (
+    model: string, 
+    quantLevel: string, 
+    config: any, 
+    startingCount: number, 
+    totalExperiments: number, 
+    startTime: number,
+    checkCancelled: () => boolean = () => false
+  ) => {
+    const experiments: any[] = [];
+    let completedCount = startingCount;
+    let currentContext = null; // Store context locally for experiments
+
+    console.log(`🧪 Running simplified experiments for ${model} with ${quantLevel}`);
+
+    // Load model and get context directly
+    const modelFile = `${model}-${quantLevel}`;
+    console.log(`🦙 Loading ${modelFile}...`);
+    const loadResult = await loadModel(modelFile, true); // silent mode = true
+    
+    if (!loadResult.success || !loadResult.context) {
+      throw new Error(`Model load failed: ${modelFile} - ${loadResult.error || 'Context is null'}`);
+    }
+
+    currentContext = loadResult.context; // Use returned context directly
+    console.log(`✅ Model ${modelFile} loaded and ready`);
+
+    // Just test one context length and one query to keep it simple
+    const contextLength = config.contextLengths[0]; // Use first context length only
+    const testQuery = config.testQueries[0]; // Use first query only
+    
+    console.log(`📏 Testing context: ${contextLength}, query: "${testQuery.query.substring(0, 30)}..."`);
+
+    // Run only 2 repetitions for speed (user wants synchronous, simple approach)
+    for (let rep = 1; rep <= 2; rep++) {
+      // Check if experiment was cancelled before each rep
+      if (checkCancelled()) {
+        console.log('🛑 Inner experiment cancelled');
+        throw new Error('Experiment cancelled by user');
+      }
+      
+      const experimentId = generateExperimentId(model, quantLevel, contextLength, testQuery.id, rep);
+      completedCount++;
+      
+      // Update progress synchronously
+      setExperimentProgress({
+        current: completedCount,
+        total: totalExperiments,
+        percentage: (completedCount / totalExperiments) * 100,
+        currentModel: model,
+        currentConfig: `${quantLevel}`,
+        currentQuery: testQuery.query.substring(0, 30) + "...",
+      });
+
+      console.log(`🔬 Experiment ${completedCount}/${totalExperiments}: ${experimentId}`);
+
+      try {
+        // Use the local context directly (not state)
+        if (!currentContext) {
+          throw new Error(`Context not available for ${model}`);
+        }
+
+        // Simple inference test
+        const testMessages = [
+          { role: "system", content: "You are a helpful assistant." },
+          { role: "user", content: testQuery.query }
+        ];
+
+        console.log(`💭 Running inference for ${experimentId}...`);
+        
+        // Start comprehensive academic tracing
+        PerfettoLLMTracer.traceInferenceStart(model, contextLength);
+        
+        // Start prefill phase tracing (estimate context tokens)
+        const estimatedPrefillTokens = testMessages.reduce((acc, msg) => 
+          acc + (msg.content?.length || 0), 0) / 4; // Rough token estimate
+        PerfettoLLMTracer.tracePrefillStart(Math.floor(estimatedPrefillTokens));
+        
+        const inferenceStartTime = Date.now();
+        let firstToken = true;
+        
+        // Run inference with token-level streaming for academic research
+        const inference = await currentContext.completion({
+          messages: testMessages,
+          n_predict: 25, // Keep responses short for speed
+          temperature: 0.1
+        }, (tokenData: any) => {
+          // On first token, end prefill and start decode phase
+          if (firstToken) {
+            PerfettoLLMTracer.tracePrefillEnd();
+            PerfettoLLMTracer.traceDecodeStart();
+            firstToken = false;
+          }
+          
+          // Token callback for real-time tracing during decode phase
+          PerfettoLLMTracer.traceTokenGenerated(tokenData.token || '', -1);
+        });
+        
+        // End decode phase after completion
+        PerfettoLLMTracer.traceDecodeEnd();
+        
+        const inferenceEndTime = Date.now();
+        const inferenceDuration = inferenceEndTime - inferenceStartTime;
+        
+        // End inference tracing
+        PerfettoLLMTracer.traceInferenceEnd();
+        
+        // Get fresh system metrics at end of inference
+        const endSystemMetrics = PerfettoLLMTracer.getSystemStats();
+        
+        // Record comprehensive inference data for academic analysis
+        await PerformanceMonitor.recordInference({
+          experimentId,
+          model,
+          quantLevel,
+          contextLength,
+          duration: inferenceDuration,
+          tokens: inference.timings?.predicted_n || 25,
+          prefillTokens: Math.floor(estimatedPrefillTokens),
+          decodeTokens: inference.timings?.predicted_n || 25,
+          systemMetrics: endSystemMetrics
+        });
+
+        // Record successful experiment
+        const experimentResult = {
+          experimentId,
+          model,
+          quantLevel,
+          contextLength,
+          query: testQuery,
+          repetition: rep,
+          timestamp: Date.now(),
+          success: true,
+          result: {
+            text: inference.text || '',
+            tokens: inference.timings?.predicted_n || 0,
+            timings: inference.timings || {}
+          }
+        };
+
+        experiments.push(experimentResult);
+        console.log(`✅ Experiment completed: ${experimentId}`);
+
+      } catch (error) {
+        // Record failed experiment
+        const experimentResult = {
+          experimentId,
+          model,
+          quantLevel,
+          contextLength,
+          query: testQuery,
+          repetition: rep,
+          timestamp: Date.now(),
+          success: false,
+          error: error instanceof Error ? error.message : String(error)
+        };
+        experiments.push(experimentResult);
+        console.error(`❌ Experiment failed: ${experimentId} - ${error}`);
+      }
+
+      // No timeout - let each experiment run as long as needed
+    }
+
+    return {
+      experiments,
+      completedCount
+    };
+  };
+
+  // Simplified synchronous experiment runner - matches real-world usage patterns  
+  const startAcademicExperiment = async () => {
+    console.log('🎓 Starting simplified academic experiment (synchronous approach)...');
+    
+    // Quick validation
+    const validation = validateExperimentConfig();
+    if (!validation.valid) {
+      Alert.alert('Configuration Error', validation.issues.join('\n'), [{ text: 'OK' }]);
+      return;
+    }
+
+    setIsExperimentRunning(true);
+    setExperimentResults([]);
+    setExperimentCancelled(false); // Reset cancel flag
+    
+    try {
+      // Start academic session
+      console.log('🔬 Starting academic performance session...');
+      await PerformanceMonitor.startAcademicSession(
+        `academic_experiment_${Date.now()}`,
+        'experiment'
+      );
+
+      const config = ACADEMIC_EXPERIMENT_CONFIG;
+      const results: any[] = [];
+      let completedExperiments = 0;
+      const totalExperiments = config.models.length * config.quantizationLevels.length * 2; // 2 reps per config
+      const startTime = Date.now();
+
+      console.log(`📊 Simple experiment plan: ${config.models.length} models × ${config.quantizationLevels.length} quantizations × 2 repetitions = ${totalExperiments} tests`);
+
+      // Simple sequential processing - one model at a time (real-world usage)
+      for (const model of config.models) {
+        // Check if experiment was cancelled
+        if (experimentCancelled) {
+          console.log('🛑 Experiment cancelled by user');
+          throw new Error('Experiment cancelled by user');
+        }
+        
+        console.log(`\n🔄 Testing model: ${model}`);
+
+        for (const quantLevel of config.quantizationLevels) {
+          // Check if experiment was cancelled
+          if (experimentCancelled) {
+            console.log('🛑 Experiment cancelled by user');
+            throw new Error('Experiment cancelled by user');
+          }
+          const modelFile = `${model}-${quantLevel}`;
+          
+          // Check if model exists
+          if (!downloadedModels.includes(modelFile)) {
+            console.warn(`⚠️ Model ${modelFile} not downloaded, skipping...`);
+            completedExperiments += 2; // Skip 2 repetitions
+            continue;
+          }
+
+          console.log(`📋 Testing quantization: ${quantLevel}`);
+          
+          try {
+            // Run simplified experiments for this model/quantization combo
+            const modelResults = await runSimplifiedExperiments(
+              model, 
+              quantLevel, 
+              config, 
+              completedExperiments, 
+              totalExperiments, 
+              startTime,
+              () => experimentCancelled // Pass cancellation check function
+            );
+            
+            results.push(...modelResults.experiments);
+            completedExperiments = modelResults.completedCount;
+
+          } catch (modelError) {
+            console.error(`❌ Failed to test model ${modelFile}:`, modelError);
+            // Skip 2 repetitions for this config
+            completedExperiments += 2;
+          }
+        }
+      }
+
+      // Export comprehensive results
+      console.log('📊 Exporting experiment results...');
+      const exportResult = await PerformanceMonitor.exportAcademicSession();
+      
+      setExperimentResults(results);
+      setIsExperimentRunning(false);
+      setExperimentProgress(null);
+
+      const successfulExperiments = results.filter((r: any) => r.success).length;
+      const failedExperiments = results.filter((r: any) => !r.success).length;
+
+      Alert.alert(
+        '🎓 Academic Experiment Complete!',
+        `Completed ${completedExperiments} experiments:\n` +
+        `• Successful: ${successfulExperiments}\n` +
+        `• Failed: ${failedExperiments}\n` +
+        `• Models tested: ${config.models.length}\n` +
+        `\n📊 Results exported to:\n${exportResult?.filename || 'N/A'}\n` +
+        `📁 Location: Documents folder\n` +
+        `Full path: ${exportResult?.path || 'N/A'}`,
+        [
+          { text: 'OK', onPress: () => console.log('📋 Experiment results saved to:', exportResult?.path) }
+        ]
+      );
+
+      console.log('🎉 Academic experiment completed successfully');
+
+    } catch (error) {
+      console.error('❌ Academic experiment failed:', error);
+      setIsExperimentRunning(false);
+      setExperimentProgress(null);
+      
+      Alert.alert(
+        'Experiment Failed',
+        `Error: ${error instanceof Error ? error.message : String(error)}`,
+        [{ text: 'OK' }]
+      );
     }
   };
 
@@ -367,6 +840,18 @@ function App(): React.JSX.Element {
     setAutoScrollEnabled(true);
 
     try {
+      // **PERFETTO: Start comprehensive academic inference tracing**
+      const modelName = selectedGGUF || 'unknown_model';
+      const contextLength = newConversation.length;
+      
+      // Initialize academic tracing if not already active
+      if (!PerfettoLLMTracer.isTracing()) {
+        console.log('🎓 Starting academic trace session...');
+        await PerfettoLLMTracer.startAcademicTrace();
+      }
+      
+      PerfettoLLMTracer.traceInferenceStart(modelName, contextLength);
+
       // Enhanced RAG retrieval
       let retrievedContext = "";
       let retrievedDocs = [];
@@ -376,11 +861,9 @@ function App(): React.JSX.Element {
         try {
           console.log("🔍 Starting RAG retrieval...");
 
-          // Get chunk count - use custom count if set, otherwise use adaptive count
           const baseChunkCount = getOptimalChunkCount(selectedGGUF);
           const adaptiveChunkCount = customDocCount || RAGUtils.getAdaptiveChunkCount(userInput, baseChunkCount);
 
-          // Query RAG system
           const ragResults = await RAGService.querySimilarDocuments(userInput, adaptiveChunkCount);
           retrievedDocs = ragResults.documents;
 
@@ -390,15 +873,11 @@ function App(): React.JSX.Element {
             totalChunks: ragResults.cacheStats.hits + ragResults.cacheStats.misses
           };
 
-          // Rank documents by relevance
-          const rankedDocs = RAGUtils.rankDocumentsByRelevance(userInput, retrievedDocs);
-          retrievedDocs = rankedDocs;
-
           if (retrievedDocs.length > 0) {
+            const rankedDocs = RAGUtils.rankDocumentsByRelevance(userInput, retrievedDocs);
+            retrievedDocs = rankedDocs;
             retrievedContext = RAGUtils.formatRetrievedContext(retrievedDocs);
             console.log(`✅ RAG retrieval: ${retrievedDocs.length} docs in ${(ragTiming.queryTime / 1000).toFixed(2)}s`);
-
-            // Smart prefetching for next query
             setTimeout(() => RAGUtils.smartPrefetch(newConversation), 1000);
           } else {
             console.log("⚠️ RAG retrieval returned no relevant documents");
@@ -419,7 +898,6 @@ function App(): React.JSX.Element {
       
       let chat = [...newConversation];
 
-      // Create enhanced system message with RAG context
       if (retrievedContext && ragEnabled) {
         const enhancedSystemMessage = RAGUtils.createEnhancedSystemMessage(
           conversation[0].content, 
@@ -428,7 +906,6 @@ function App(): React.JSX.Element {
         chat[0] = enhancedSystemMessage;
       }
 
-      // Add enhanced assistant message placeholder
       setConversation((prev) => [
         ...prev,
         {
@@ -445,12 +922,13 @@ function App(): React.JSX.Element {
         },
       ]);
 
-      // Generate response with TTFT tracking
+      // **PERFETTO: Enhanced inference with detailed tracing**
       let currentAssistantMessage = "";
       let currentThought = "";
       let inThinkBlock = false;
       let firstTokenTime: number | null = null;
       let tokenCount = 0;
+      let prefillComplete = false;
       const generationStartTime = Date.now();
 
       interface CompletionData {
@@ -459,27 +937,43 @@ function App(): React.JSX.Element {
 
       interface CompletionResult {
         timings: {
+          prompt_n: number;
+          prompt_ms: number;
+          prompt_per_token_ms: number;
+          prompt_per_second: number;
+          predicted_n: number;
+          predicted_ms: number;
+          predicted_per_token_ms: number;
           predicted_per_second: number;
         };
       }
 
-      // Track the inference operation with enhanced monitoring
-      const { result: inferenceResult, operationData }: { result: any, operationData: any } = await PerformanceMonitor.trackInference(
-        async () => {
-          return await context.completion(
-            {
-              messages: chat,
-              n_predict: 10000,
-              stop: stopWords,
-            },
-            (data: CompletionData) => {
-              const token = data.token;
-              tokenCount++;
+      // **PERFETTO: Start prefill phase tracing**
+      const inputTokenCount = chat.reduce((sum, msg) => sum + (msg.content?.length || 0) / 4, 0);
+      PerfettoLLMTracer.tracePrefillStart(Math.round(inputTokenCount));
 
-              // Track TTFT (Time To First Token)
-              if (firstTokenTime === null) {
-                firstTokenTime = Date.now();
-              }
+      const result: CompletionResult = await context.completion(
+        {
+          messages: chat,
+          n_predict: 10000,
+          stop: stopWords,
+        },
+        async (data: CompletionData) => {
+          const token = data.token;
+          tokenCount++;
+
+          // **PERFETTO: Detect prefill completion (first token)**
+          if (firstTokenTime === null) {
+            firstTokenTime = Date.now();
+            
+            // **PERFETTO: End prefill phase, start decode phase**
+            PerfettoLLMTracer.tracePrefillEnd();
+            PerfettoLLMTracer.traceDecodeStart();
+            prefillComplete = true;
+          }
+
+          // **PERFETTO: Enhanced academic token tracing (every token)**
+          PerfettoLLMTracer.traceTokenGenerated(token, tokenCount);
 
           currentAssistantMessage += token;
 
@@ -525,31 +1019,53 @@ function App(): React.JSX.Element {
               scrollViewRef.current?.scrollToEnd({ animated: false });
             });
           }
-            }
-          );
-        },
-        userInput.length // Pass input token count estimate
+        }
       );
 
-      // Extract the actual completion result
-      const result: CompletionResult = inferenceResult;
+      // **PERFETTO: End decode phase**
+      if (prefillComplete) {
+        PerfettoLLMTracer.traceDecodeEnd();
+      }
 
-      // Calculate performance metrics including operation data
+      // **PERFETTO: End overall inference**
+      PerfettoLLMTracer.traceInferenceEnd();
+
+      // Calculate performance metrics
       const totalTime = Date.now() - generationStartTime;
       const ttft = firstTokenTime ? (firstTokenTime - generationStartTime) / 1000 : 0;
       const actualTokensPerSecond = tokenCount > 0 ? tokenCount / (totalTime / 1000) : 0;
 
-      // Log detailed performance data from native monitoring
-      if (operationData) {
-        console.log('🔍 Detailed Inference Performance:', {
-          operation: operationData.name,
-          duration: operationData.duration,
-          memoryDelta: operationData.memoryDelta,
-          cpuDelta: operationData.cpuDelta,
-          tokensPerSecond: actualTokensPerSecond,
-          ttft: ttft
-        });
-      }
+      const timings = result.timings;
+      const prefillMetrics = timings ? {
+        tokensPerSecond: timings.prompt_per_second || 0,
+        duration: timings.prompt_ms || 0,
+        tokenCount: timings.prompt_n || 0,
+      } : undefined;
+      
+      const decodeMetrics = timings ? {
+        tokensPerSecond: timings.predicted_per_second || 0,
+        duration: timings.predicted_ms || 0,
+        tokenCount: timings.predicted_n || 0,
+      } : undefined;
+
+      // **PERFETTO: Enhanced performance logging with trace correlation**
+      console.log('🔍 Enhanced Inference Performance (Perfetto Traced):', {
+        tokensPerSecond: actualTokensPerSecond,
+        ttft: ttft,
+        totalTime: totalTime,
+        totalTokens: tokenCount,
+        prefill: {
+          duration: `${timings?.prompt_ms || 0}ms`,
+          tokensPerSecond: timings?.prompt_per_second || 0,
+          tokenCount: timings?.prompt_n || 0
+        },
+        decode: {
+          duration: `${timings?.predicted_ms || 0}ms`,
+          tokensPerSecond: timings?.predicted_per_second || 0,
+          tokenCount: timings?.predicted_n || 0
+        },
+        perfettoTraceActive: PerfettoLLMTracer.isTracing()
+      });
 
       setTokensPerSecond((prev) => [
         ...prev,
@@ -557,14 +1073,18 @@ function App(): React.JSX.Element {
           tokensPerSecond: parseFloat(actualTokensPerSecond.toFixed(2)),
           ttft: parseFloat(ttft.toFixed(2)),
           ragTime: ragTiming ? parseFloat((ragTiming.queryTime / 1000).toFixed(2)) : 0,
-          totalTokens: tokenCount
+          totalTokens: tokenCount,
+          prefillMetrics,
+          decodeMetrics
         }
       ]);
 
-      // Update RAG stats
       setRagStats(RAGService.getStats());
 
     } catch (error) {
+      // **PERFETTO: Trace inference error**
+      PerfettoLLMTracer.traceInferenceEnd();
+      
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
       Alert.alert("Error During Inference", errorMessage);
     } finally {
@@ -665,7 +1185,6 @@ function App(): React.JSX.Element {
   };
 
   const handleDocumentAdded = () => {
-    // Refresh RAG stats when a document is added
     setRagStats(RAGService.getStats());
   };
 
@@ -685,150 +1204,44 @@ function App(): React.JSX.Element {
 
           {/* Model Selection Page */}
           {currentPage === "modelSelection" && !isDownloading && (
-            <View style={styles.card}>
-              <Text style={styles.subtitle}>Choose a model format</Text>
-              {MODEL_FORMATS.map((format) => (
-                <TouchableOpacity
-                  key={format.label}
-                  style={[
-                    styles.button,
-                    selectedModelFormat === format.label && styles.selectedButton,
-                    format.recommended && styles.recommendedButton,
-                  ]}
-                  onPress={() => handleFormatSelection(format.label)}
-                >
-                  <View style={styles.modelFormatContent}>
-                    <Text style={[
-                      styles.buttonText,
-                      selectedModelFormat === format.label && styles.selectedButtonText
-                    ]}>
-                      {format.label}
-                      {format.recommended && " ⭐"}
-                    </Text>
-                    <Text style={styles.modelDescription}>{format.description}</Text>
-                  </View>
-                </TouchableOpacity>
-              ))}
-
-              {selectedModelFormat && (
-                <View>
-                  <Text style={styles.subtitle}>Select a .gguf file</Text>
-                  {isFetching && <ActivityIndicator size="small" color="#2563EB" />}
-                  {availableGGUFs.map((file, index) => {
-                    const isDownloaded = downloadedModels.includes(file);
-                    return (
-                      <TouchableOpacity
-                        key={index}
-                        style={[
-                          styles.modelButton,
-                          selectedGGUF === file && styles.selectedButton,
-                          isDownloaded && styles.downloadedModelButton,
-                        ]}
-                        onPress={() =>
-                          isDownloaded
-                            ? (loadModel(file), setCurrentPage("conversation"), setSelectedGGUF(file))
-                            : handleGGUFSelection(file)
-                        }
-                      >
-                        <View style={styles.modelButtonContent}>
-                          <View style={styles.modelStatusContainer}>
-                            <View style={isDownloaded ? styles.downloadedIndicator : styles.notDownloadedIndicator}>
-                              <Text style={isDownloaded ? styles.downloadedIcon : styles.notDownloadedIcon}>
-                                {isDownloaded ? "▼" : "▽"}
-                              </Text>
-                            </View>
-                            <Text style={[
-                              styles.buttonTextGGUF,
-                              selectedGGUF === file && styles.selectedButtonText,
-                              isDownloaded && styles.downloadedText,
-                            ]}>
-                              {file.split("-").pop()}
-                            </Text>
-                          </View>
-                          
-                          {isDownloaded ? (
-                            <View style={styles.loadModelIndicator}>
-                              <Text style={styles.loadModelText}>TAP TO LOAD →</Text>
-                            </View>
-                          ) : (
-                            <View style={styles.downloadIndicator}>
-                              <Text style={styles.downloadText}>DOWNLOAD →</Text>
-                            </View>
-                          )}
-                        </View>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-              )}
-            </View>
+            <ModelSelectionPage
+              selectedModelFormat={selectedModelFormat}
+              availableGGUFs={availableGGUFs}
+              downloadedModels={downloadedModels}
+              selectedGGUF={selectedGGUF}
+              isFetching={isFetching}
+              onFormatSelection={handleFormatSelection}
+              onGGUFSelection={handleGGUFSelection}
+              onLoadModel={handleLoadModel}
+              isExperimentRunning={isExperimentRunning}
+              experimentProgress={experimentProgress}
+              onStartAcademicExperiment={startAcademicExperiment}
+              onCancelAcademicExperiment={cancelAcademicExperiment}
+            />
           )}
 
           {/* Conversation Page */}
           {currentPage === "conversation" && !isDownloading && (
-            <View style={styles.chatWrapper}>
-              <View style={styles.headerRow}>
-                <Text style={styles.subtitle2}>Chatting with {selectedGGUF}</Text>
-              </View>
-
-              {/* RAG Status Bar */}
-              <RAGStatusBar
-                ragEnabled={ragEnabled}
-                onToggleRAG={toggleRAG}
-                ragStats={ragStats}
-                docCount={customDocCount || getOptimalChunkCount(selectedGGUF)}
-              />
-
-              {/* Document Manager Button */}
-              {ragEnabled && ragStats.isInitialized && (
-                <View style={styles.documentManagerRow}>
-                  <TouchableOpacity
-                    style={styles.documentManagerButton}
-                    onPress={() => setShowDocumentManager(true)}
-                  >
-                    <Icon name="plus-circle" size={16} color="#3B82F6" />
-                    <Text style={styles.documentManagerButtonText}>
-                      Add Documents ({ragStats.userDocuments || 0})
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              )}
-
-              {/* Performance Monitoring */}
-              <PerformanceMetricsDisplay style={{}} />
-              <MemoryDeltaDisplay style={{}} />
-
-              {/* Chat Container */}
-              <View style={styles.chatContainer}>
-                <Text style={styles.greetingText}>
-                  🤖 Welcome! The model is ready to chat{ragEnabled && ragStats.isInitialized ? ' with RAG enhancement' : ''}. Ask away! 🎉
-                </Text>
-
-                {conversation.slice(1).map((msg, index) => (
-                  <EnhancedMessageBubble
-                    key={index}
-                    message={msg}
-                    index={index + 1}
-                    tokensPerSecond={tokensPerSecond}
-                    onToggleContext={toggleContext}
-                    onToggleThought={toggleThought}
-                    userBubbleStyle={styles.userBubble}
-                    llamaBubbleStyle={styles.llamaBubble}
-                  />
-                ))}
-              </View>
-
-              {/* Debug Panel */}
-              <DebugPanel
-                ragStats={ragStats}
-                onRunDiagnostics={runDiagnostics}
-                onClearCaches={clearCaches}
-                docCount={customDocCount || getOptimalChunkCount(selectedGGUF)}
-                onDocCountChange={handleDocCountChange}
-                selectedModel={selectedGGUF}
-                onTestTerm={testTerm}
-              />
-            </View>
+            <ConversationPage
+              selectedGGUF={selectedGGUF}
+              ragEnabled={ragEnabled}
+              onToggleRAG={toggleRAG}
+              ragStats={ragStats}
+              customDocCount={customDocCount}
+              conversation={conversation}
+              tokensPerSecond={tokensPerSecond}
+              onToggleContext={toggleContext}
+              onToggleThought={toggleThought}
+              userBubbleStyle={styles.userBubble}
+              llamaBubbleStyle={styles.llamaBubble}
+              onRunDiagnostics={runDiagnostics}
+              onClearCaches={clearCaches}
+              onDocCountChange={handleDocCountChange}
+              onTestTerm={testTerm}
+              showDocumentManager={showDocumentManager}
+              setShowDocumentManager={setShowDocumentManager}
+              onDocumentAdded={handleDocumentAdded}
+            />
           )}
 
           {/* Download Progress */}
@@ -903,14 +1316,8 @@ function App(): React.JSX.Element {
               </View>
             </>
           )}
-        </View>
 
-        {/* Document Manager Modal */}
-        <DocumentManager
-          visible={showDocumentManager}
-          onClose={() => setShowDocumentManager(false)}
-          onDocumentAdded={handleDocumentAdded}
-        />
+        </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -948,171 +1355,6 @@ const styles = StyleSheet.create({
     color: "#334155",
     marginBottom: 16,
     marginTop: 16,
-  },
-  subtitle2: {
-    fontSize: 12,
-    fontWeight: "600",
-    marginBottom: 16,
-    color: "#93C5FD",
-  },
-  button: {
-    backgroundColor: "#93C5FD",
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    borderRadius: 12,
-    marginVertical: 6,
-    shadowColor: "#93C5FD",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  recommendedButton: {
-    backgroundColor: "#3B82F6",
-  },
-  selectedButton: {
-    backgroundColor: "#2563EB",
-  },
-  buttonText: {
-    color: "#FFFFFF",
-    fontSize: 16,
-    fontWeight: "600",
-    textAlign: "center",
-  },
-  selectedButtonText: {
-    color: "#FFFFFF",
-    fontWeight: "700",
-  },
-  modelFormatContent: {
-    alignItems: "center",
-  },
-  modelDescription: {
-    color: "#E0E7FF",
-    fontSize: 12,
-    marginTop: 4,
-    textAlign: "center",
-  },
-  modelButton: {
-    backgroundColor: "#EFF6FF",
-    padding: 12,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#BFDBFE",
-    marginVertical: 6,
-    shadowColor: "#3B82F6",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  downloadedModelButton: {
-    backgroundColor: "#EFF6FF",
-    borderColor: "#3B82F6",
-    borderWidth: 1,
-  },
-  modelButtonContent: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  modelStatusContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    flex: 1,
-  },
-  downloadedIndicator: {
-    backgroundColor: "#DBEAFE",
-    padding: 4,
-    borderRadius: 6,
-    marginRight: 8,
-  },
-  notDownloadedIndicator: {
-    backgroundColor: "#F1F5F9",
-    padding: 4,
-    borderRadius: 6,
-    marginRight: 8,
-  },
-  downloadedIcon: {
-    color: "#3B82F6",
-    fontSize: 14,
-    fontWeight: "bold",
-  },
-  notDownloadedIcon: {
-    color: "#94A3B8",
-    fontSize: 14,
-    fontWeight: "bold",
-  },
-  buttonTextGGUF: {
-    color: "#1E40AF",
-    fontSize: 14,
-    fontWeight: "500",
-  },
-  downloadedText: {
-    color: "#1E40AF",
-  },
-  loadModelIndicator: {
-    backgroundColor: "#DBEAFE",
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 6,
-    marginLeft: 8,
-  },
-  loadModelText: {
-    color: "#3B82F6",
-    fontSize: 8,
-    fontWeight: "600",
-    letterSpacing: 0.5,
-  },
-  downloadIndicator: {
-    backgroundColor: "#DCF9E5",
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 6,
-    marginLeft: 8,
-  },
-  downloadText: {
-    color: "#16A34A",
-    fontSize: 8,
-    fontWeight: "600",
-    letterSpacing: 0.5,
-  },
-  chatWrapper: {
-    flex: 1,
-    padding: 16,
-  },
-  headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  clearChatButton: {
-    backgroundColor: '#EF4444',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
-    justifyContent: "center",
-    alignSelf: "stretch",
-    alignItems: 'center',
-  },
-  clearChatButtonText: {
-    color: '#FFFFFF',
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  chatContainer: {
-    flex: 1,
-    backgroundColor: "#F8FAFC",
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 16,
-  },
-  greetingText: {
-    fontSize: 12,
-    fontWeight: "500",
-    textAlign: "center",
-    marginVertical: 12,
-    color: "#64748B",
   },
   userBubble: {
     alignSelf: "flex-end",
@@ -1171,9 +1413,15 @@ const styles = StyleSheet.create({
     alignSelf: "stretch",
     justifyContent: "center",
   },
+  buttonText: {
+    color: "#FFFFFF",
+    fontSize: 16,
+    fontWeight: "600",
+    textAlign: "center",
+  },
   backButton: {
     backgroundColor: "#3B82F6",
-    marginHorizontal: 16,
+    flex: 1,
     paddingVertical: 12,
     paddingHorizontal: 20,
     borderRadius: 12,
@@ -1183,6 +1431,38 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: 16,
     fontWeight: "600",
+  },
+  monitorButton: {
+    backgroundColor: '#10B981',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+    justifyContent: "center",
+    alignSelf: "stretch",
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 4,
+  },
+  monitorButtonText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  clearChatButton: {
+    backgroundColor: '#EF4444',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+    justifyContent: "center",
+    alignSelf: "stretch",
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 4,
+  },
+  clearChatButtonText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '600',
   },
   ragLoadingCard: {
     backgroundColor: "#FFFFFF",
@@ -1196,27 +1476,6 @@ const styles = StyleSheet.create({
     elevation: 3,
     alignItems: "center",
   },
-  documentManagerRow: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-  },
-  documentManagerButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#EFF6FF',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#BFDBFE',
-  },
-  documentManagerButtonText: {
-    color: '#3B82F6',
-    fontSize: 14,
-    fontWeight: '500',
-    marginLeft: 6,
-  },
 });
 
 export default App;
-    

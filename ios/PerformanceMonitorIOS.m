@@ -1,177 +1,285 @@
-// PerformanceMonitorIOS.m
+//  PerformanceMonitorIOS.m
+
 #import "PerformanceMonitorIOS.h"
 #import <React/RCTLog.h>
+#import <UIKit/UIKit.h>
 #import <mach/mach.h>
 #import <mach/processor_info.h>
 #import <mach/mach_host.h>
+#import <mach/task_info.h>
+#import <mach/thread_info.h>
+#import <mach/vm_map.h>
 #import <sys/sysctl.h>
-#import <sys/types.h>
-#import <UIKit/UIKit.h>
+
+@interface PerformanceMonitorIOS()
+@property (nonatomic, strong) NSTimer *batteryMonitorTimer;
+@property (nonatomic, assign) NSTimeInterval lastBatteryCheck;
+@property (nonatomic, assign) float lastBatteryLevel;
+@property (nonatomic, assign) BOOL batteryMonitoringEnabled;
+@property (nonatomic, assign) float batteryConsumptionRate; // % per hour
+@property (nonatomic, strong) NSMutableArray *batteryHistory;
+@property (nonatomic, assign) processor_info_array_t lastCpuInfo;
+@property (nonatomic, assign) mach_msg_type_number_t lastCpuInfoCount;
+@property (nonatomic, assign) NSTimeInterval lastCpuCheck;
+@end
 
 @implementation PerformanceMonitorIOS
 
 RCT_EXPORT_MODULE();
 
-// Get current system metrics including accurate memory usage
-RCT_EXPORT_METHOD(getCurrentMetrics:(RCTPromiseResolveBlock)resolve
-                  rejecter:(RCTPromiseRejectBlock)reject)
-{
-    @try {
-        NSMutableDictionary *metrics = [NSMutableDictionary dictionary];
+- (instancetype)init {
+    if (self = [super init]) {
+        _batteryHistory = [[NSMutableArray alloc] init];
+        _batteryMonitoringEnabled = NO;
+        _batteryConsumptionRate = 0.0f;
+        _lastCpuInfo = NULL;
+        _lastCpuInfoCount = 0;
+        _lastCpuCheck = 0;
         
-        // Memory metrics
-        NSDictionary *memoryInfo = [self getMemoryInfo];
-        [metrics setObject:memoryInfo forKey:@"memory"];
+        // Enable battery monitoring
+        [UIDevice currentDevice].batteryMonitoringEnabled = YES;
         
-        // CPU metrics
-        NSDictionary *cpuInfo = [self getCPUInfo];
-        [metrics setObject:cpuInfo forKey:@"cpu"];
-        
-        // Process-specific metrics
-        NSDictionary *processInfo = [self getProcessInfo];
-        [metrics setObject:processInfo forKey:@"process"];
-        
-        // Energy metrics
-        NSDictionary *energyInfo = [self getEnergyInfo];
-        [metrics setObject:energyInfo forKey:@"energy"];
-        
-        resolve(metrics);
-    } @catch (NSException *exception) {
-        reject(@"METRICS_ERROR", exception.reason, nil);
+        // Start battery tracking
+        [self startBatteryMonitoring];
+    }
+    return self;
+}
+
+- (void)dealloc {
+    [self stopBatteryMonitoring];
+    if (_lastCpuInfo) {
+        vm_deallocate(mach_task_self(), (vm_offset_t)_lastCpuInfo, _lastCpuInfoCount * sizeof(processor_info_t));
     }
 }
 
-// Get detailed memory information including native allocations
-- (NSDictionary *)getMemoryInfo {
-    NSMutableDictionary *memoryInfo = [NSMutableDictionary dictionary];
+#pragma mark - Battery Monitoring
+
+- (void)startBatteryMonitoring {
+    if (!_batteryMonitoringEnabled) {
+        _batteryMonitoringEnabled = YES;
+        _lastBatteryLevel = [UIDevice currentDevice].batteryLevel;
+        _lastBatteryCheck = [[NSDate date] timeIntervalSince1970];
+        
+        // Monitor battery every 30 seconds for consumption calculation
+        _batteryMonitorTimer = [NSTimer scheduledTimerWithTimeInterval:30.0
+                                                               target:self
+                                                             selector:@selector(updateBatteryConsumption)
+                                                             userInfo:nil
+                                                              repeats:YES];
+    }
+}
+
+- (void)stopBatteryMonitoring {
+    if (_batteryMonitoringEnabled) {
+        _batteryMonitoringEnabled = NO;
+        [_batteryMonitorTimer invalidate];
+        _batteryMonitorTimer = nil;
+    }
+}
+
+- (void)updateBatteryConsumption {
+    float currentLevel = [UIDevice currentDevice].batteryLevel;
+    NSTimeInterval currentTime = [[NSDate date] timeIntervalSince1970];
     
-    // System memory info
+    if (_lastBatteryCheck > 0 && currentLevel >= 0) {
+        NSTimeInterval timeDiff = currentTime - _lastBatteryCheck;
+        float levelDiff = _lastBatteryLevel - currentLevel; // Positive = consumption
+        
+        if (timeDiff > 0 && levelDiff >= 0) {
+            // Calculate consumption rate in % per hour
+            float hourlyRate = (levelDiff * 100) / (timeDiff / 3600.0);
+            
+            // Store in history for averaging
+            [_batteryHistory addObject:@(hourlyRate)];
+            
+            // Keep only last 10 measurements for rolling average
+            if (_batteryHistory.count > 10) {
+                [_batteryHistory removeObjectAtIndex:0];
+            }
+            
+            // Calculate average consumption rate
+            float totalRate = 0;
+            for (NSNumber *rate in _batteryHistory) {
+                totalRate += [rate floatValue];
+            }
+            _batteryConsumptionRate = totalRate / _batteryHistory.count;
+        }
+    }
+    
+    _lastBatteryLevel = currentLevel;
+    _lastBatteryCheck = currentTime;
+}
+
+#pragma mark - Memory Information
+
+- (NSDictionary *)getMemoryInfo {
+    // Get system memory info
     mach_port_t host_port = mach_host_self();
     vm_size_t page_size;
     host_page_size(host_port, &page_size);
     
     vm_statistics64_data_t vm_stat;
-    mach_msg_type_number_t host_size = sizeof(vm_statistics64_data_t) / sizeof(natural_t);
+    mach_msg_type_number_t count = HOST_VM_INFO64_COUNT;
     
-    if (host_statistics64(host_port, HOST_VM_INFO64, (host_info64_t)&vm_stat, &host_size) == KERN_SUCCESS) {
-        uint64_t total_memory = (vm_stat.free_count + vm_stat.active_count + vm_stat.inactive_count + 
-                                vm_stat.wire_count + vm_stat.compressor_page_count) * page_size;
-        uint64_t free_memory = vm_stat.free_count * page_size;
-        uint64_t used_memory = total_memory - free_memory;
+    NSDictionary *systemMemory = @{};
+    
+    if (host_statistics64(host_port, HOST_VM_INFO64, (host_info64_t)&vm_stat, &count) == KERN_SUCCESS) {
+        // Convert pages to MB
+        float free_mb = (float)(vm_stat.free_count * page_size) / (1024.0 * 1024.0);
+        float active_mb = (float)(vm_stat.active_count * page_size) / (1024.0 * 1024.0);
+        float inactive_mb = (float)(vm_stat.inactive_count * page_size) / (1024.0 * 1024.0);
+        float wired_mb = (float)(vm_stat.wire_count * page_size) / (1024.0 * 1024.0);
+        float compressed_mb = (float)(vm_stat.compressor_page_count * page_size) / (1024.0 * 1024.0);
         
-        [memoryInfo setObject:@(total_memory / (1024 * 1024)) forKey:@"systemTotalMB"];
-        [memoryInfo setObject:@(used_memory / (1024 * 1024)) forKey:@"systemUsedMB"];
-        [memoryInfo setObject:@(free_memory / (1024 * 1024)) forKey:@"systemFreeMB"];
-        [memoryInfo setObject:@(vm_stat.active_count * page_size / (1024 * 1024)) forKey:@"activeMB"];
-        [memoryInfo setObject:@(vm_stat.inactive_count * page_size / (1024 * 1024)) forKey:@"inactiveMB"];
-        [memoryInfo setObject:@(vm_stat.wire_count * page_size / (1024 * 1024)) forKey:@"wiredMB"];
-        [memoryInfo setObject:@(vm_stat.compressor_page_count * page_size / (1024 * 1024)) forKey:@"compressedMB"];
+        // Get total physical memory
+        uint64_t total_memory = [NSProcessInfo processInfo].physicalMemory;
+        float total_mb = (float)total_memory / (1024.0 * 1024.0);
+        
+        float used_mb = active_mb + inactive_mb + wired_mb + compressed_mb;
+        float available_mb = total_mb - used_mb;
+        
+        systemMemory = @{
+            @"systemTotalMB": @(total_mb),
+            @"systemUsedMB": @(used_mb),
+            @"systemFreeMB": @(free_mb),
+            @"activeMB": @(active_mb),
+            @"inactiveMB": @(inactive_mb),
+            @"wiredMB": @(wired_mb),
+            @"compressedMB": @(compressed_mb)
+        };
     }
     
-    // Process memory info
+    // Get process memory info
     struct task_basic_info info;
     mach_msg_type_number_t size = TASK_BASIC_INFO_COUNT;
+    
+    NSDictionary *processMemory = @{};
+    
     if (task_info(mach_task_self(), TASK_BASIC_INFO, (task_info_t)&info, &size) == KERN_SUCCESS) {
-        [memoryInfo setObject:@(info.resident_size / (1024 * 1024)) forKey:@"processResidentMB"];
-        [memoryInfo setObject:@(info.virtual_size / (1024 * 1024)) forKey:@"processVirtualMB"];
+        float resident_mb = (float)info.resident_size / (1024.0 * 1024.0);
+        float virtual_mb = (float)info.virtual_size / (1024.0 * 1024.0);
+        
+        processMemory = @{
+            @"processResidentMB": @(resident_mb),
+            @"processVirtualMB": @(virtual_mb)
+        };
     }
     
-    // Memory pressure
-    dispatch_source_t memoryPressureSource = dispatch_source_create(DISPATCH_SOURCE_TYPE_MEMORYPRESSURE, 0, 
-                                                                   DISPATCH_MEMORYPRESSURE_NORMAL | 
-                                                                   DISPATCH_MEMORYPRESSURE_WARN | 
-                                                                   DISPATCH_MEMORYPRESSURE_CRITICAL, 
-                                                                   dispatch_get_main_queue());
-    if (memoryPressureSource) {
-        unsigned long pressureLevel = dispatch_source_get_data(memoryPressureSource);
-        NSString *pressureString = @"normal";
-        if (pressureLevel & DISPATCH_MEMORYPRESSURE_WARN) {
-            pressureString = @"warning";
-        } else if (pressureLevel & DISPATCH_MEMORYPRESSURE_CRITICAL) {
-            pressureString = @"critical";
+    // Get memory pressure
+    NSString *memoryPressure = @"unknown";
+    dispatch_source_t memorySource = dispatch_source_create(DISPATCH_SOURCE_TYPE_MEMORYPRESSURE, 0, 0, dispatch_get_main_queue());
+    if (memorySource) {
+        uintptr_t pressure = dispatch_source_get_data(memorySource);
+        if (pressure & DISPATCH_MEMORYPRESSURE_CRITICAL) {
+            memoryPressure = @"critical";
+        } else if (pressure & DISPATCH_MEMORYPRESSURE_WARN) {
+            memoryPressure = @"warning";
+        } else if (pressure & DISPATCH_MEMORYPRESSURE_NORMAL) {
+            memoryPressure = @"normal";
         }
-        [memoryInfo setObject:pressureString forKey:@"memoryPressure"];
-        dispatch_source_cancel(memoryPressureSource);
+        dispatch_source_cancel(memorySource);
     }
     
-    return memoryInfo;
+    NSMutableDictionary *result = [NSMutableDictionary dictionaryWithDictionary:systemMemory];
+    [result addEntriesFromDictionary:processMemory];
+    result[@"memoryPressure"] = memoryPressure;
+    
+    return result;
 }
 
-// Get CPU information and usage
+#pragma mark - CPU Information
+
 - (NSDictionary *)getCPUInfo {
-    NSMutableDictionary *cpuInfo = [NSMutableDictionary dictionary];
+    host_t host = mach_host_self();
+    processor_info_array_t cpuInfo;
+    mach_msg_type_number_t numCpuInfo;
+    natural_t numCPUs = 0;
     
-    // CPU core count
-    size_t size = sizeof(int);
-    int cores;
-    if (sysctlbyname("hw.ncpu", &cores, &size, NULL, 0) == 0) {
-        [cpuInfo setObject:@(cores) forKey:@"cores"];
+    kern_return_t err = host_processor_info(host, PROCESSOR_CPU_LOAD_INFO, &numCPUs, &cpuInfo, &numCpuInfo);
+    
+    if (err != KERN_SUCCESS) {
+        return @{
+            @"usage": @(0.0),
+            @"cores": @(1),
+            @"userTicks": @(0),
+            @"systemTicks": @(0),
+            @"idleTicks": @(0)
+        };
     }
     
-    // CPU frequency
-    uint64_t frequency;
-    size = sizeof(frequency);
-    if (sysctlbyname("hw.cpufrequency", &frequency, &size, NULL, 0) == 0) {
-        [cpuInfo setObject:@(frequency / 1000000) forKey:@"frequencyMHz"];
-    }
+    float totalUsage = 0.0;
+    uint64_t totalUser = 0, totalSystem = 0, totalIdle = 0, totalNice = 0;
     
-    // CPU usage
-    host_cpu_load_info_data_t cpuinfo;
-    mach_msg_type_number_t count = HOST_CPU_LOAD_INFO_COUNT;
-    if (host_statistics(mach_host_self(), HOST_CPU_LOAD_INFO, (host_info_t)&cpuinfo, &count) == KERN_SUCCESS) {
-        unsigned long totalTicks = cpuinfo.cpu_ticks[CPU_STATE_USER] + cpuinfo.cpu_ticks[CPU_STATE_SYSTEM] + 
-                                  cpuinfo.cpu_ticks[CPU_STATE_IDLE] + cpuinfo.cpu_ticks[CPU_STATE_NICE];
-        unsigned long usedTicks = cpuinfo.cpu_ticks[CPU_STATE_USER] + cpuinfo.cpu_ticks[CPU_STATE_SYSTEM] + 
-                                 cpuinfo.cpu_ticks[CPU_STATE_NICE];
+    if (_lastCpuInfo != NULL && _lastCpuCheck > 0) {
+        // Calculate delta since last measurement
+        NSTimeInterval currentTime = [[NSDate date] timeIntervalSince1970];
+        NSTimeInterval timeDiff = currentTime - _lastCpuCheck;
         
-        if (totalTicks > 0) {
-            double usage = (double)usedTicks / (double)totalTicks * 100.0;
-            [cpuInfo setObject:@(usage) forKey:@"usage"];
+        if (timeDiff > 0.1) { // Only calculate if enough time has passed
+            for (natural_t i = 0; i < numCPUs; i++) {
+                // Each CPU has CPU_STATE_MAX values (user, system, idle, nice)
+                unsigned int *currentCpuTicks = (unsigned int*)cpuInfo + (i * CPU_STATE_MAX);
+                unsigned int *lastCpuTicks = (unsigned int*)_lastCpuInfo + (i * CPU_STATE_MAX);
+                
+                uint32_t userDelta = currentCpuTicks[CPU_STATE_USER] - lastCpuTicks[CPU_STATE_USER];
+                uint32_t systemDelta = currentCpuTicks[CPU_STATE_SYSTEM] - lastCpuTicks[CPU_STATE_SYSTEM];
+                uint32_t idleDelta = currentCpuTicks[CPU_STATE_IDLE] - lastCpuTicks[CPU_STATE_IDLE];
+                uint32_t niceDelta = currentCpuTicks[CPU_STATE_NICE] - lastCpuTicks[CPU_STATE_NICE];
+                
+                uint32_t totalDelta = userDelta + systemDelta + idleDelta + niceDelta;
+                
+                if (totalDelta > 0) {
+                    float cpuUsage = (float)(userDelta + systemDelta + niceDelta) / totalDelta * 100.0;
+                    totalUsage += cpuUsage;
+                }
+                
+                totalUser += userDelta;
+                totalSystem += systemDelta;
+                totalIdle += idleDelta;
+                totalNice += niceDelta;
+            }
+            
+            totalUsage /= numCPUs;
+            _lastCpuCheck = currentTime;
         }
+    } else {
+        // First measurement, just store the values
+        _lastCpuCheck = [[NSDate date] timeIntervalSince1970];
         
-        [cpuInfo setObject:@(cpuinfo.cpu_ticks[CPU_STATE_USER]) forKey:@"userTicks"];
-        [cpuInfo setObject:@(cpuinfo.cpu_ticks[CPU_STATE_SYSTEM]) forKey:@"systemTicks"];
-        [cpuInfo setObject:@(cpuinfo.cpu_ticks[CPU_STATE_IDLE]) forKey:@"idleTicks"];
+        // Sum up current values for initial reading
+        for (natural_t i = 0; i < numCPUs; i++) {
+            unsigned int *currentCpuTicks = (unsigned int*)cpuInfo + (i * CPU_STATE_MAX);
+            
+            totalUser += currentCpuTicks[CPU_STATE_USER];
+            totalSystem += currentCpuTicks[CPU_STATE_SYSTEM];
+            totalIdle += currentCpuTicks[CPU_STATE_IDLE];
+            totalNice += currentCpuTicks[CPU_STATE_NICE];
+        }
     }
     
-    return cpuInfo;
-}
-
-// Get process-specific information
-- (NSDictionary *)getProcessInfo {
-    NSMutableDictionary *processInfo = [NSMutableDictionary dictionary];
-    
-    // Process ID
-    [processInfo setObject:@([[NSProcessInfo processInfo] processIdentifier]) forKey:@"pid"];
-    
-    // Process name
-    [processInfo setObject:[[NSProcessInfo processInfo] processName] forKey:@"name"];
-    
-    // Uptime
-    NSTimeInterval uptime = [[NSProcessInfo processInfo] systemUptime];
-    [processInfo setObject:@(uptime) forKey:@"systemUptime"];
-    
-    // Thread count
-    thread_array_t thread_list;
-    mach_msg_type_number_t thread_count;
-    if (task_threads(mach_task_self(), &thread_list, &thread_count) == KERN_SUCCESS) {
-        [processInfo setObject:@(thread_count) forKey:@"threadCount"];
-        vm_deallocate(mach_task_self(), (vm_offset_t)thread_list, thread_count * sizeof(thread_t));
+    // Store current CPU info for next delta calculation
+    if (_lastCpuInfo) {
+        vm_deallocate(mach_task_self(), (vm_offset_t)_lastCpuInfo, _lastCpuInfoCount * sizeof(processor_info_t));
     }
+    _lastCpuInfo = cpuInfo;
+    _lastCpuInfoCount = numCpuInfo;
     
-    return processInfo;
+    return @{
+        @"usage": @(totalUsage),
+        @"cores": @(numCPUs),
+        @"userTicks": @(totalUser),
+        @"systemTicks": @(totalSystem),
+        @"idleTicks": @(totalIdle),
+        @"niceTicks": @(totalNice)
+    };
 }
 
-// Get energy and battery information
+#pragma mark - Energy Information
+
 - (NSDictionary *)getEnergyInfo {
-    NSMutableDictionary *energyInfo = [NSMutableDictionary dictionary];
-    
-    // Battery level and state
     UIDevice *device = [UIDevice currentDevice];
-    device.batteryMonitoringEnabled = YES;
     
-    [energyInfo setObject:@(device.batteryLevel * 100) forKey:@"batteryLevel"];
-    
+    // Get battery state
     NSString *batteryState;
     switch (device.batteryState) {
         case UIDeviceBatteryStateUnknown:
@@ -186,17 +294,20 @@ RCT_EXPORT_METHOD(getCurrentMetrics:(RCTPromiseResolveBlock)resolve
         case UIDeviceBatteryStateFull:
             batteryState = @"full";
             break;
+        default:
+            batteryState = @"unknown";
+            break;
     }
-    [energyInfo setObject:batteryState forKey:@"batteryState"];
     
-    // Low power mode
+    // Get low power mode
+    BOOL lowPowerMode = NO;
     if (@available(iOS 9.0, *)) {
-        [energyInfo setObject:@([[NSProcessInfo processInfo] isLowPowerModeEnabled]) forKey:@"lowPowerMode"];
+        lowPowerMode = [[NSProcessInfo processInfo] isLowPowerModeEnabled];
     }
     
-    // Thermal state
+    // Get thermal state
+    NSString *thermalState = @"unknown";
     if (@available(iOS 11.0, *)) {
-        NSString *thermalState;
         switch ([[NSProcessInfo processInfo] thermalState]) {
             case NSProcessInfoThermalStateNominal:
                 thermalState = @"nominal";
@@ -210,11 +321,95 @@ RCT_EXPORT_METHOD(getCurrentMetrics:(RCTPromiseResolveBlock)resolve
             case NSProcessInfoThermalStateCritical:
                 thermalState = @"critical";
                 break;
+            default:
+                thermalState = @"unknown";
+                break;
         }
-        [energyInfo setObject:thermalState forKey:@"thermalState"];
     }
     
-    return energyInfo;
+    float batteryLevel = device.batteryLevel >= 0 ? device.batteryLevel * 100 : 0;
+    
+    return @{
+        @"batteryLevel": @(batteryLevel),
+        @"batteryState": batteryState,
+        @"lowPowerMode": @(lowPowerMode),
+        @"thermalState": thermalState,
+        @"batteryConsumptionPerHour": @(_batteryConsumptionRate),
+        @"measurementIntervalSeconds": @(30.0) // Our monitoring interval
+    };
+}
+
+#pragma mark - Process Information
+
+- (NSDictionary *)getProcessInfo {
+    struct task_basic_info info;
+    mach_msg_type_number_t size = TASK_BASIC_INFO_COUNT;
+    
+    if (task_info(mach_task_self(), TASK_BASIC_INFO, (task_info_t)&info, &size) != KERN_SUCCESS) {
+        return @{};
+    }
+    
+    return @{
+        @"pid": @([[NSProcessInfo processInfo] processIdentifier]),
+        @"name": [[NSProcessInfo processInfo] processName],
+        @"uptimeSeconds": @([[NSProcessInfo processInfo] systemUptime])
+    };
+}
+
+#pragma mark - React Native Methods
+
+RCT_EXPORT_METHOD(getCurrentMetrics:(RCTPromiseResolveBlock)resolve
+                  rejecter:(RCTPromiseRejectBlock)reject) {
+    @try {
+        NSDictionary *metrics = @{
+            @"memory": [self getMemoryInfo],
+            @"cpu": [self getCPUInfo],
+            @"energy": [self getEnergyInfo],
+            @"process": [self getProcessInfo]
+        };
+        
+        resolve(metrics);
+    } @catch (NSException *exception) {
+        reject(@"METRICS_ERROR", exception.reason, nil);
+    }
+}
+
+RCT_EXPORT_METHOD(startOperationTracking:(NSString *)operationName
+                  resolver:(RCTPromiseResolveBlock)resolve
+                  rejecter:(RCTPromiseRejectBlock)reject) {
+    @try {
+        NSDictionary *startMetrics = @{
+            @"memory": [self getMemoryInfo],
+            @"cpu": [self getCPUInfo],
+            @"energy": [self getEnergyInfo],
+            @"process": [self getProcessInfo],
+            @"operationName": operationName,
+            @"timestamp": @([[NSDate date] timeIntervalSince1970] * 1000)
+        };
+        
+        resolve(startMetrics);
+    } @catch (NSException *exception) {
+        reject(@"TRACKING_ERROR", exception.reason, nil);
+    }
+}
+
+RCT_EXPORT_METHOD(endOperationTracking:(NSString *)operationName
+                  resolver:(RCTPromiseResolveBlock)resolve
+                  rejecter:(RCTPromiseRejectBlock)reject) {
+    @try {
+        NSDictionary *endMetrics = @{
+            @"memory": [self getMemoryInfo],
+            @"cpu": [self getCPUInfo],
+            @"energy": [self getEnergyInfo],
+            @"process": [self getProcessInfo],
+            @"operationName": operationName,
+            @"timestamp": @([[NSDate date] timeIntervalSince1970] * 1000)
+        };
+        
+        resolve(endMetrics);
+    } @catch (NSException *exception) {
+        reject(@"TRACKING_ERROR", exception.reason, nil);
+    }
 }
 
 @end
