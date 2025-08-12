@@ -1,14 +1,12 @@
 #include <jsi/jsi.h>
 #include <jni.h>  // Add this line for JNIEXPORT and JNICALL
 #include <android/log.h>
-#include "perfetto_llm_integration.h"
-#include "academic_perfetto_controller.h"
-#include "perfetto_trace_parser.h"
+#include "perfetto_dvfs_controller.h"
 
 using namespace facebook::jsi;
 using namespace std;
 
-#define LOG_TAG "PerfettoJSI"
+#define LOG_TAG "PerfettoUnifiedJSI"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
 
 class PerfettoLLMHostObject : public HostObject {
@@ -20,7 +18,7 @@ public:
             return Function::createFromHostFunction(
                 runtime, PropNameID::forAscii(runtime, "initialize"), 0,
                 [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
-                    bool success = PerfettoLLMTracer::getInstance().initialize();
+                    bool success = PerfettoDVFSController::getInstance().initialize();
                     return Value(success);
                 });
         }
@@ -31,7 +29,7 @@ public:
                 [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
                     if (count > 0 && arguments[0].isString()) {
                         string categories = arguments[0].getString(runtime).utf8(runtime);
-                        bool success = PerfettoLLMTracer::getInstance().startTrace(categories);
+                        bool success = PerfettoDVFSController::getInstance().startTrace(categories);
                         return Value(success);
                     }
                     return Value(false);
@@ -42,7 +40,7 @@ public:
             return Function::createFromHostFunction(
                 runtime, PropNameID::forAscii(runtime, "stopTrace"), 0,
                 [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
-                    bool success = PerfettoLLMTracer::getInstance().stopTrace();
+                    bool success = PerfettoDVFSController::getInstance().stopTrace();
                     return Value(success);
                 });
         }
@@ -51,7 +49,7 @@ public:
             return Function::createFromHostFunction(
                 runtime, PropNameID::forAscii(runtime, "isTracing"), 0,
                 [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
-                    bool tracing = PerfettoLLMTracer::getInstance().isTracing();
+                    bool tracing = PerfettoDVFSController::getInstance().isTracing();
                     return Value(tracing);
                 });
         }
@@ -63,7 +61,7 @@ public:
                     if (count >= 2 && arguments[0].isString() && arguments[1].isNumber()) {
                         string modelName = arguments[0].getString(runtime).utf8(runtime);
                         int contextLength = (int)arguments[1].getNumber();
-                        PerfettoLLMTracer::getInstance().traceInferenceStart(modelName, contextLength);
+                        PerfettoDVFSController::getInstance().traceInferenceStart(modelName, contextLength);
                     }
                     return Value::undefined();
                 });
@@ -73,7 +71,7 @@ public:
             return Function::createFromHostFunction(
                 runtime, PropNameID::forAscii(runtime, "traceInferenceEnd"), 0,
                 [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
-                    PerfettoLLMTracer::getInstance().traceInferenceEnd();
+                    PerfettoDVFSController::getInstance().traceInferenceEnd();
                     return Value::undefined();
                 });
         }
@@ -84,7 +82,7 @@ public:
                 [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
                     if (count > 0 && arguments[0].isNumber()) {
                         int tokenCount = (int)arguments[0].getNumber();
-                        PerfettoLLMTracer::getInstance().tracePrefillStart(tokenCount);
+                        PerfettoDVFSController::getInstance().tracePrefillStart(tokenCount);
                     }
                     return Value::undefined();
                 });
@@ -94,7 +92,7 @@ public:
             return Function::createFromHostFunction(
                 runtime, PropNameID::forAscii(runtime, "tracePrefillEnd"), 0,
                 [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
-                    PerfettoLLMTracer::getInstance().tracePrefillEnd();
+                    PerfettoDVFSController::getInstance().tracePrefillEnd();
                     return Value::undefined();
                 });
         }
@@ -103,7 +101,7 @@ public:
             return Function::createFromHostFunction(
                 runtime, PropNameID::forAscii(runtime, "traceDecodeStart"), 0,
                 [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
-                    PerfettoLLMTracer::getInstance().traceDecodeStart();
+                    PerfettoDVFSController::getInstance().traceDecodeStart();
                     return Value::undefined();
                 });
         }
@@ -112,7 +110,7 @@ public:
             return Function::createFromHostFunction(
                 runtime, PropNameID::forAscii(runtime, "traceDecodeEnd"), 0,
                 [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
-                    PerfettoLLMTracer::getInstance().traceDecodeEnd();
+                    PerfettoDVFSController::getInstance().traceDecodeEnd();
                     return Value::undefined();
                 });
         }
@@ -124,7 +122,7 @@ public:
                     if (count >= 2 && arguments[0].isString() && arguments[1].isNumber()) {
                         string token = arguments[0].getString(runtime).utf8(runtime);
                         int tokenId = (int)arguments[1].getNumber();
-                        PerfettoLLMTracer::getInstance().traceTokenGenerated(token, tokenId);
+                        PerfettoDVFSController::getInstance().traceTokenGenerated(token, tokenId);
                     }
                     return Value::undefined();
                 });
@@ -134,7 +132,7 @@ public:
             return Function::createFromHostFunction(
                 runtime, PropNameID::forAscii(runtime, "getCurrentCpuUsage"), 0,
                 [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
-                    double cpu = PerfettoLLMTracer::getInstance().getCurrentCpuUsage();
+                    double cpu = PerfettoDVFSController::getInstance().getCurrentCpuUsage();
                     return Value(cpu);
                 });
         }
@@ -143,7 +141,7 @@ public:
             return Function::createFromHostFunction(
                 runtime, PropNameID::forAscii(runtime, "getProcessCpuUsage"), 0,
                 [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
-                    double cpu = PerfettoLLMTracer::getInstance().getProcessCpuUsage();
+                    double cpu = PerfettoDVFSController::getInstance().getProcessCpuUsage();
                     return Value(cpu);
                 });
         }
@@ -152,7 +150,7 @@ public:
             return Function::createFromHostFunction(
                 runtime, PropNameID::forAscii(runtime, "getCurrentMemoryUsage"), 0,
                 [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
-                    long memory = PerfettoLLMTracer::getInstance().getCurrentMemoryUsage();
+                    long memory = PerfettoDVFSController::getInstance().getCurrentMemoryUsage();
                     return Value((double)memory);
                 });
         }
@@ -161,7 +159,7 @@ public:
             return Function::createFromHostFunction(
                 runtime, PropNameID::forAscii(runtime, "getProcessMemoryUsage"), 0,
                 [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
-                    long memory = PerfettoLLMTracer::getInstance().getProcessMemoryUsage();
+                    long memory = PerfettoDVFSController::getInstance().getProcessMemoryUsage();
                     return Value((double)memory);
                 });
         }
@@ -170,7 +168,7 @@ public:
             return Function::createFromHostFunction(
                 runtime, PropNameID::forAscii(runtime, "startContinuousMonitoring"), 0,
                 [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
-                    PerfettoLLMTracer::getInstance().startContinuousMonitoring();
+                    PerfettoDVFSController::getInstance().startContinuousMonitoring();
                     return Value::undefined();
                 });
         }
@@ -179,7 +177,7 @@ public:
             return Function::createFromHostFunction(
                 runtime, PropNameID::forAscii(runtime, "stopContinuousMonitoring"), 0,
                 [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
-                    PerfettoLLMTracer::getInstance().stopContinuousMonitoring();
+                    PerfettoDVFSController::getInstance().stopContinuousMonitoring();
                     return Value::undefined();
                 });
         }
@@ -189,7 +187,7 @@ public:
             return Function::createFromHostFunction(
                 runtime, PropNameID::forAscii(runtime, "getProcessId"), 0,
                 [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
-                    int pid = PerfettoLLMTracer::getInstance().getProcessId();
+                    int pid = PerfettoDVFSController::getInstance().getProcessId();
                     return Value(pid);
                 });
         }
@@ -198,7 +196,7 @@ public:
             return Function::createFromHostFunction(
                 runtime, PropNameID::forAscii(runtime, "getCpuCoreCount"), 0,
                 [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
-                    int cores = PerfettoLLMTracer::getInstance().getCpuCoreCount();
+                    int cores = PerfettoDVFSController::getInstance().getCpuCoreCount();
                     return Value(cores);
                 });
         }
@@ -207,7 +205,7 @@ public:
             return Function::createFromHostFunction(
                 runtime, PropNameID::forAscii(runtime, "getClockTicksPerSecond"), 0,
                 [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
-                    long ticks = PerfettoLLMTracer::getInstance().getClockTicksPerSecond();
+                    long ticks = PerfettoDVFSController::getInstance().getClockTicksPerSecond();
                     return Value((double)ticks);
                 });
         }
@@ -216,7 +214,7 @@ public:
             return Function::createFromHostFunction(
                 runtime, PropNameID::forAscii(runtime, "getSystemUptime"), 0,
                 [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
-                    double uptime = PerfettoLLMTracer::getInstance().getSystemUptime();
+                    double uptime = PerfettoDVFSController::getInstance().getSystemUptime();
                     return Value(uptime);
                 });
         }
@@ -225,7 +223,7 @@ public:
             return Function::createFromHostFunction(
                 runtime, PropNameID::forAscii(runtime, "getProcessVmSize"), 0,
                 [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
-                    long vmsize = PerfettoLLMTracer::getInstance().getProcessVmSize();
+                    long vmsize = PerfettoDVFSController::getInstance().getProcessVmSize();
                     return Value((double)vmsize);
                 });
         }
@@ -235,7 +233,7 @@ public:
             return Function::createFromHostFunction(
                 runtime, PropNameID::forAscii(runtime, "getEnhancedCpuMetrics"), 0,
                 [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
-                    auto metrics = PerfettoLLMTracer::getInstance().getEnhancedCpuMetrics();
+                    auto metrics = PerfettoDVFSController::getInstance().getEnhancedCpuMetrics();
                     
                     auto obj = Object(runtime);
                     obj.setProperty(runtime, "overallUsage", Value(metrics.overall_usage));
@@ -296,7 +294,7 @@ public:
             return Function::createFromHostFunction(
                 runtime, PropNameID::forAscii(runtime, "getEnhancedBatteryMetrics"), 0,
                 [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
-                    auto metrics = PerfettoLLMTracer::getInstance().getEnhancedBatteryMetrics();
+                    auto metrics = PerfettoDVFSController::getInstance().getEnhancedBatteryMetrics();
                     
                     auto obj = Object(runtime);
                     obj.setProperty(runtime, "capacityPercent", Value(metrics.capacity_percent));
@@ -325,7 +323,7 @@ public:
             return Function::createFromHostFunction(
                 runtime, PropNameID::forAscii(runtime, "getEnhancedProcessMetrics"), 0,
                 [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
-                    auto metrics = PerfettoLLMTracer::getInstance().getEnhancedProcessMetrics();
+                    auto metrics = PerfettoDVFSController::getInstance().getEnhancedProcessMetrics();
                     
                     auto obj = Object(runtime);
                     obj.setProperty(runtime, "pid", Value(metrics.pid));
@@ -343,7 +341,7 @@ public:
             return Function::createFromHostFunction(
                 runtime, PropNameID::forAscii(runtime, "getEnhancedThermalMetrics"), 0,
                 [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
-                    auto metrics = PerfettoLLMTracer::getInstance().getEnhancedThermalMetrics();
+                    auto metrics = PerfettoDVFSController::getInstance().getEnhancedThermalMetrics();
                     
                     auto obj = Object(runtime);
                     obj.setProperty(runtime, "zoneName", String::createFromUtf8(runtime, metrics.zone_name));
@@ -379,7 +377,7 @@ public:
             return Function::createFromHostFunction(
                 runtime, PropNameID::forAscii(runtime, "getExtendedSystemInfo"), 0,
                 [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
-                    auto& tracer = PerfettoLLMTracer::getInstance();
+                    auto& tracer = PerfettoDVFSController::getInstance();
                     
                     auto obj = Object(runtime);
                     obj.setProperty(runtime, "processId", Value(tracer.getProcessId()));
@@ -397,7 +395,7 @@ public:
             return Function::createFromHostFunction(
                 runtime, PropNameID::forAscii(runtime, "getEnhancedSystemInfo"), 0,
                 [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
-                    auto& tracer = PerfettoLLMTracer::getInstance();
+                    auto& tracer = PerfettoDVFSController::getInstance();
                     
                     // Get all enhanced metrics
                     auto cpuMetrics = tracer.getEnhancedCpuMetrics();
@@ -534,8 +532,8 @@ public:
                     if (count > 0 && arguments[0].isString()) {
                         string sessionId = arguments[0].getString(runtime).utf8(runtime);
                         
-                        // Call academic controller to start real Perfetto session
-                        bool success = AcademicPerfettoController::getInstance().startAcademicSession(sessionId);
+                        // Call unified controller to start academic DVFS session
+                        bool success = PerfettoDVFSController::getInstance().startAcademicDVFSSession(sessionId);
                         
                         auto obj = Object(runtime);
                         obj.setProperty(runtime, "sessionId", String::createFromUtf8(runtime, sessionId));
@@ -553,19 +551,18 @@ public:
         if (name == "exportAcademicDVFSData") {
             return Function::createFromHostFunction(
                 runtime, PropNameID::forAscii(runtime, "exportAcademicDVFSData"), 0,
-[](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
-                    // Call academic controller to export real Perfetto DVFS data
+                [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
+                    // Call unified controller to export academic DVFS data
                     try {
-                        AcademicExportData data = AcademicPerfettoController::getInstance().stopAndExport();
+                        AcademicExportData data = PerfettoDVFSController::getInstance().exportAcademicDVFSData();
                         
-                        // Convert to JSON using the parser's exportToJSON method
-                        PerfettoTraceParser parser;
-                        string jsonResult = parser.exportToJSON(data);
+                        // Convert to JSON using the unified controller's exportToJSON method
+                        string jsonResult = PerfettoDVFSController::getInstance().exportToJSON(data);
                         
                         return String::createFromUtf8(runtime, jsonResult);
                     } catch (const std::exception& e) {
                         // Return error structure on failure
-                        string errorJson = "{\"error\":\"Failed to export academic DVFS data\",\"sessionInfo\":{\"dataSource\":\"perfetto_dvfs_only\",\"snapshotFallback\":false},\"inferences\":[],\"analysis\":{}}";
+                        string errorJson = "{\"error\":\"Failed to export academic DVFS data\",\"sessionInfo\":{\"dataSource\":\"perfetto_dvfs_unified\",\"snapshotFallback\":false},\"inferences\":[],\"analysis\":{}}";
                         return String::createFromUtf8(runtime, errorJson);
                     }
                 });
@@ -583,8 +580,8 @@ public:
                         int tokenCount = (int)arguments[2].getNumber();
                         double timestamp = arguments[3].getNumber();
                         
-                        // Call academic controller to mark inference phase in Perfetto trace
-                        AcademicPerfettoController::getInstance().markInferencePhase(phase, modelName, tokenCount, timestamp);
+                        // Call unified controller to mark inference phase for DVFS
+                        PerfettoDVFSController::getInstance().markInferencePhaseForDVFS(phase, modelName, tokenCount, timestamp);
                         
                         auto obj = Object(runtime);
                         obj.setProperty(runtime, "phase", String::createFromUtf8(runtime, phase));
@@ -602,10 +599,10 @@ public:
         if (name == "getCurrentPerfettoSnapshot") {
             return Function::createFromHostFunction(
                 runtime, PropNameID::forAscii(runtime, "getCurrentPerfettoSnapshot"), 0,
-[](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
-                    // Call academic controller to get real Perfetto snapshot
+                [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
+                    // Call unified controller to get Perfetto snapshot
                     try {
-                        SystemSnapshot snapshot = AcademicPerfettoController::getInstance().getCurrentPerfettoSnapshot();
+                        SystemSnapshot snapshot = PerfettoDVFSController::getInstance().getCurrentPerfettoSnapshot();
                         
                         auto obj = Object(runtime);
                         obj.setProperty(runtime, "timestamp", Value((double)snapshot.timestamp));

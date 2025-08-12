@@ -12,11 +12,11 @@ public class PerfettoLLMModule extends ReactContextBaseJavaModule {
     
     static {
         try {
-            System.loadLibrary("perfetto_llm_native");
+            System.loadLibrary("perfetto_dvfs_native");
             libraryLoaded = true;
-            System.out.println("✅ perfetto_llm_native library loaded successfully");
+            System.out.println("✅ perfetto_dvfs_native library loaded successfully");
         } catch (UnsatisfiedLinkError e) {
-            System.err.println("❌ Failed to load perfetto_llm_native library: " + e.getMessage());
+            System.err.println("❌ Failed to load perfetto_dvfs_native library: " + e.getMessage());
             libraryLoaded = false;
         }
     }

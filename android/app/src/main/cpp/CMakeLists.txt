@@ -41,15 +41,12 @@ add_library(
     ${PERFETTO_SDK_PATH}/perfetto.cc
 )
 
-# Perfetto LLM library using JSI with trace parser and academic controller
+# Unified Perfetto DVFS library with consolidated functionality
 add_library(
-    perfetto_llm_native
+    perfetto_dvfs_native
     SHARED
     ${JSI_LIB_PATH}
-    perfetto_config.cpp
-    perfetto_llm_integration.cpp
-    perfetto_trace_parser.cpp
-    academic_perfetto_controller.cpp
+    perfetto_dvfs_controller.cpp  # Single unified file
     jsi_bridge.cpp
 )
 
@@ -61,9 +58,9 @@ set_target_properties(
     POSITION_INDEPENDENT_CODE ON
 )
 
-# Configure C++17 for Perfetto module
+# Configure C++17 for unified Perfetto DVFS module
 set_target_properties(
-    perfetto_llm_native PROPERTIES
+    perfetto_dvfs_native PROPERTIES
     CXX_STANDARD 17
     CXX_EXTENSIONS OFF
     POSITION_INDEPENDENT_CODE ON
@@ -75,15 +72,15 @@ target_link_libraries(hnsw_native
     hnsw_lib
 )
 
-# Link libraries for Perfetto (JSI approach)
-target_link_libraries(perfetto_llm_native
+# Link libraries for unified Perfetto DVFS (JSI approach)
+target_link_libraries(perfetto_dvfs_native
     ${log-lib}
     android
     perfetto_sdk
 )
 
 # Add Android API level definition for trace features
-target_compile_definitions(perfetto_llm_native PRIVATE
+target_compile_definitions(perfetto_dvfs_native PRIVATE
     ANDROID_API_LEVEL=${ANDROID_PLATFORM_LEVEL}
 )
 
@@ -96,7 +93,7 @@ target_include_directories(perfetto_sdk PRIVATE
     ${PERFETTO_SDK_PATH}/include
 )
 
-target_include_directories(perfetto_llm_native PRIVATE
+target_include_directories(perfetto_dvfs_native PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${PERFETTO_SDK_PATH}/include
     "${NODE_MODULES_DIR}/react-native/ReactCommon/jsi"

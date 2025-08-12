@@ -20,10 +20,8 @@ class MainApplication : Application(), ReactApplication {
                 PackageList(this).packages.apply {
                     // Add your custom HNSW package here
                     add(HNSWPackage())
-                    // Add Perfetto tracing package
+                    // Add unified Perfetto DVFS package (includes all LLM + Academic functionality)
                     add(PerfettoLLMPackage())
-                    // Add NEW Perfetto Academic Package - NO FALLBACKS
-                    add(PerfettoAcademicPackage())
                 }
 
             override fun getJSMainModuleName(): String = "index"
