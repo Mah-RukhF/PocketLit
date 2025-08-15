@@ -55,7 +55,18 @@ class RAGService {
       console.log("✅ RAG Service initialized successfully");
 
       // Preload popular chunks in background
-      setTimeout(() => this._preloadPopularChunks(), 2000);
+      this.preloadingPromise = new Promise((resolve, reject) => {
+        setTimeout(async () => {
+          try {
+            await this._preloadPopularChunks();
+            console.log("🎯 RAG preloading promise resolved");
+            resolve();
+          } catch (error) {
+            console.error("❌ RAG preloading promise rejected:", error);
+            reject(error);
+          }
+        }, 2000);
+      });
 
       return true;
     } catch (error) {
@@ -640,6 +651,22 @@ class RAGService {
       console.log(`✅ Preloading complete: ${this.metadataCache.size} chunks cached`);
     } catch (error) {
       console.error('❌ Failed to preload popular chunks:', error);
+    }
+  }
+
+  async waitForPreloadingComplete() {
+    console.log("🔍 waitForPreloadingComplete called, promise exists:", !!this.preloadingPromise);
+    if (this.preloadingPromise) {
+      console.log("⏳ Waiting for preloading promise to resolve...");
+      try {
+        await this.preloadingPromise;
+        console.log("✅ Preloading promise resolved successfully");
+      } catch (error) {
+        console.error("❌ Preloading promise rejected:", error);
+        throw error;
+      }
+    } else {
+      console.warn("⚠️ No preloading promise found, skipping wait");
     }
   }
 

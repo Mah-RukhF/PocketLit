@@ -12,7 +12,16 @@ using namespace std;
 class PerfettoLLMHostObject : public HostObject {
 public:
     Value get(Runtime& runtime, const PropNameID& propName) override {
-        auto name = propName.utf8(runtime);
+        try {
+            auto name = propName.utf8(runtime);
+            
+            // DEFENSIVE: Verify PerfettoDVFSController is still accessible before each method call
+            try {
+                auto& controller = PerfettoDVFSController::getInstance();
+            } catch (const std::exception& e) {
+                LOGI("ERROR: PerfettoDVFSController not accessible in get(): %s", e.what());
+                return Value::undefined();
+            }
         
         if (name == "initialize") {
             return Function::createFromHostFunction(
@@ -128,14 +137,6 @@ public:
                 });
         }
 
-        if (name == "getCurrentCpuUsage") {
-            return Function::createFromHostFunction(
-                runtime, PropNameID::forAscii(runtime, "getCurrentCpuUsage"), 0,
-                [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
-                    double cpu = PerfettoDVFSController::getInstance().getCurrentCpuUsage();
-                    return Value(cpu);
-                });
-        }
 
         if (name == "getProcessCpuUsage") {
             return Function::createFromHostFunction(
@@ -236,7 +237,6 @@ public:
                     auto metrics = PerfettoDVFSController::getInstance().getEnhancedCpuMetrics();
                     
                     auto obj = Object(runtime);
-                    obj.setProperty(runtime, "overallUsage", Value(metrics.overall_usage));
                     obj.setProperty(runtime, "processUsage", Value(metrics.process_usage));
                     obj.setProperty(runtime, "cores", Value(metrics.cores));
                     obj.setProperty(runtime, "frequencyKhz", Value((double)metrics.frequency_khz));
@@ -407,7 +407,6 @@ public:
                     
                     // CPU metrics
                     auto cpuObj = Object(runtime);
-                    cpuObj.setProperty(runtime, "usage", Value(cpuMetrics.overall_usage));
                     cpuObj.setProperty(runtime, "processUsage", Value(cpuMetrics.process_usage));
                     cpuObj.setProperty(runtime, "cores", Value(cpuMetrics.cores));
                     cpuObj.setProperty(runtime, "frequency", Value((double)cpuMetrics.frequency_khz));
@@ -548,6 +547,22 @@ public:
                 });
         }
 
+        if (name == "stopAcademicDVFSSession") {
+            return Function::createFromHostFunction(
+                runtime, PropNameID::forAscii(runtime, "stopAcademicDVFSSession"), 0,
+                [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
+                    // Call unified controller to stop academic DVFS session
+                    bool success = PerfettoDVFSController::getInstance().stopAcademicDVFSSession();
+                    
+                    auto obj = Object(runtime);
+                    obj.setProperty(runtime, "success", Value(success));
+                    obj.setProperty(runtime, "perfettoOnly", Value(true));
+                    obj.setProperty(runtime, "timestamp", Value((double)std::time(nullptr) * 1000));
+                    
+                    return obj;
+                });
+        }
+
         if (name == "exportAcademicDVFSData") {
             return Function::createFromHostFunction(
                 runtime, PropNameID::forAscii(runtime, "exportAcademicDVFSData"), 0,
@@ -610,7 +625,6 @@ public:
                         
                         // Convert CPU data
                         auto cpuObj = Object(runtime);
-                        cpuObj.setProperty(runtime, "usage", Value(snapshot.cpu.usage));
                         cpuObj.setProperty(runtime, "processUsage", Value(snapshot.cpu.process_usage));
                         cpuObj.setProperty(runtime, "cores", Value(snapshot.cpu.cores));
                         obj.setProperty(runtime, "cpu", std::move(cpuObj));
@@ -664,14 +678,188 @@ public:
                 });
         }
 
-        return Value::undefined();
+        // CPU BASELINE PRE-WARMING - Eliminates race conditions
+        if (name == "warmupCpuBaselines") {
+            return Function::createFromHostFunction(
+                runtime, PropNameID::forAscii(runtime, "warmupCpuBaselines"), 0,
+                [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
+                    bool success = PerfettoDVFSController::getInstance().warmupCpuBaselines();
+                    return Value(success);
+                });
+        }
+
+        // GLOBAL CPU BASELINE MANAGEMENT - New approach for setting global baseline values
+        if (name == "setGlobalCpuBaseline") {
+            return Function::createFromHostFunction(
+                runtime, PropNameID::forAscii(runtime, "setGlobalCpuBaseline"), 1,
+                [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
+                    if (count != 1 || !arguments[0].isNumber()) {
+                        throw JSError(runtime, "setGlobalCpuBaseline expects 1 number argument (processCpuBaseline)");
+                    }
+                    
+                    double processCpuBaseline = arguments[0].asNumber();
+                    bool success = PerfettoDVFSController::getInstance().setGlobalCpuBaseline(processCpuBaseline);
+                    return Value(success);
+                });
+        }
+
+        // DVFS CPU DATA COLLECTION METHODS - Critical for Mobile AI Research
+        if (name == "getCpuCoreCountDynamic") {
+            return Function::createFromHostFunction(
+                runtime, PropNameID::forAscii(runtime, "getCpuCoreCountDynamic"), 0,
+                [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
+                    int coreCount = PerfettoDVFSController::getInstance().getCpuCoreCountDynamic();
+                    return Value(coreCount);
+                });
+        }
+
+        if (name == "getCpuFrequencies") {
+            return Function::createFromHostFunction(
+                runtime, PropNameID::forAscii(runtime, "getCpuFrequencies"), 0,
+                [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
+                    std::vector<uint64_t> frequencies = PerfettoDVFSController::getInstance().getCpuFrequencies();
+                    
+                    // Convert to JavaScript array
+                    auto jsArray = Array(runtime, frequencies.size());
+                    for (size_t i = 0; i < frequencies.size(); i++) {
+                        jsArray.setValueAtIndex(runtime, i, Value((double)frequencies[i]));
+                    }
+                    return jsArray;
+                });
+        }
+
+        if (name == "getDVFSMetrics") {
+            return Function::createFromHostFunction(
+                runtime, PropNameID::forAscii(runtime, "getDVFSMetrics"), 0,
+                [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
+                    auto dvfsData = PerfettoDVFSController::getInstance().getDVFSMetrics();
+                    
+                    auto obj = Object(runtime);
+                    obj.setProperty(runtime, "coreCount", Value(dvfsData.core_count));
+                    obj.setProperty(runtime, "activeCores", Value(dvfsData.active_cores));
+                    obj.setProperty(runtime, "avgFrequencyKhz", Value((double)dvfsData.avg_frequency_khz));
+                    obj.setProperty(runtime, "timestamp", Value((double)dvfsData.timestamp));
+                    obj.setProperty(runtime, "valid", Value(dvfsData.valid));
+                    obj.setProperty(runtime, "errorMessage", String::createFromUtf8(runtime, dvfsData.error_message));
+                    
+                    // Convert frequencies array
+                    auto freqArray = Array(runtime, dvfsData.frequencies_khz.size());
+                    for (size_t i = 0; i < dvfsData.frequencies_khz.size(); i++) {
+                        freqArray.setValueAtIndex(runtime, i, Value((double)dvfsData.frequencies_khz[i]));
+                    }
+                    obj.setProperty(runtime, "frequencies", std::move(freqArray));
+                    
+                    // Convert cores online array
+                    auto onlineArray = Array(runtime, dvfsData.cores_online.size());
+                    for (size_t i = 0; i < dvfsData.cores_online.size(); i++) {
+                        onlineArray.setValueAtIndex(runtime, i, Value(dvfsData.cores_online[i]));
+                    }
+                    obj.setProperty(runtime, "coresOnline", std::move(onlineArray));
+                    
+                    // Convert core IDs array
+                    auto idsArray = Array(runtime, dvfsData.core_ids.size());
+                    for (size_t i = 0; i < dvfsData.core_ids.size(); i++) {
+                        idsArray.setValueAtIndex(runtime, i, Value(dvfsData.core_ids[i]));
+                    }
+                    obj.setProperty(runtime, "coreIds", std::move(idsArray));
+                    
+                    return obj;
+                });
+        }
+
+        if (name == "validateDVFSCapability") {
+            return Function::createFromHostFunction(
+                runtime, PropNameID::forAscii(runtime, "validateDVFSCapability"), 0,
+                [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
+                    bool isValid = PerfettoDVFSController::getInstance().validateDVFSCapability();
+                    
+                    auto obj = Object(runtime);
+                    obj.setProperty(runtime, "dvfsAvailable", Value(isValid));
+                    obj.setProperty(runtime, "timestamp", Value((double)std::chrono::duration_cast<std::chrono::milliseconds>(
+                        std::chrono::system_clock::now().time_since_epoch()).count()));
+                    obj.setProperty(runtime, "criticalForAcademicResearch", Value(true));
+                    obj.setProperty(runtime, "failFastOnUnavailable", Value(true));
+                    
+                    // Add validation details
+                    if (isValid) {
+                        auto dvfsData = PerfettoDVFSController::getInstance().getDVFSMetrics();
+                        obj.setProperty(runtime, "coreCount", Value(dvfsData.core_count));
+                        obj.setProperty(runtime, "activeCores", Value(dvfsData.active_cores));
+                        obj.setProperty(runtime, "avgFrequencyKhz", Value((double)dvfsData.avg_frequency_khz));
+                        obj.setProperty(runtime, "validationStatus", String::createFromUtf8(runtime, "DVFS_FULLY_AVAILABLE"));
+                    } else {
+                        obj.setProperty(runtime, "validationStatus", String::createFromUtf8(runtime, "DVFS_UNAVAILABLE"));
+                        obj.setProperty(runtime, "academicResearchImpacted", Value(true));
+                    }
+                    
+                    return obj;
+                });
+        }
+
+            return Value::undefined();
+            
+        } catch (const std::exception& e) {
+            LOGI("ERROR: Exception in PerfettoLLMHostObject::get(): %s", e.what());
+            return Value::undefined();
+        } catch (...) {
+            LOGI("ERROR: Unknown exception in PerfettoLLMHostObject::get()");
+            return Value::undefined();
+        }
     }
 };
 
 extern "C" JNIEXPORT void JNICALL
 Java_com_smartva_PerfettoLLMModule_installJSIBindings(JNIEnv *env, jobject thiz, jlong jsiPtr) {
-    auto runtime = reinterpret_cast<Runtime*>(jsiPtr);
-    auto hostObject = make_shared<PerfettoLLMHostObject>();
-    runtime->global().setProperty(*runtime, "PerfettoLLMTracer", Object::createFromHostObject(*runtime, hostObject));
-    LOGI("PerfettoLLMTracer JSI bindings installed");
+    // CRITICAL: Add defensive checks to prevent native crashes
+    if (jsiPtr == 0) {
+        LOGI("ERROR: JSI runtime pointer is null, cannot install bindings");
+        return;
+    }
+    
+    try {
+        // Validate runtime pointer before casting
+        auto runtime = reinterpret_cast<Runtime*>(jsiPtr);
+        if (!runtime) {
+            LOGI("ERROR: Runtime cast failed, invalid JSI pointer");
+            return;
+        }
+        
+        // Pre-check PerfettoDVFSController availability
+        try {
+            // Test the singleton access before creating host object
+            auto& controller = PerfettoDVFSController::getInstance();
+            LOGI("PerfettoDVFSController singleton accessible");
+        } catch (const std::exception& e) {
+            LOGI("ERROR: PerfettoDVFSController not available: %s", e.what());
+            return;
+        }
+        
+        // Create host object with exception handling
+        std::shared_ptr<PerfettoLLMHostObject> hostObject;
+        try {
+            hostObject = make_shared<PerfettoLLMHostObject>();
+            if (!hostObject) {
+                LOGI("ERROR: Failed to create PerfettoLLMHostObject");
+                return;
+            }
+        } catch (const std::exception& e) {
+            LOGI("ERROR: Exception creating host object: %s", e.what());
+            return;
+        }
+        
+        // Install JSI bindings with exception handling
+        try {
+            runtime->global().setProperty(*runtime, "PerfettoLLMTracer", 
+                                        Object::createFromHostObject(*runtime, hostObject));
+            LOGI("✅ PerfettoLLMTracer JSI bindings installed successfully");
+        } catch (const std::exception& e) {
+            LOGI("ERROR: Exception installing JSI bindings: %s", e.what());
+            return;
+        }
+        
+    } catch (const std::exception& e) {
+        LOGI("FATAL ERROR: Exception during JSI binding installation: %s", e.what());
+    } catch (...) {
+        LOGI("FATAL ERROR: Unknown exception during JSI binding installation");
+    }
 }

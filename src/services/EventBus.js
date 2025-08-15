@@ -1,0 +1,326 @@
+// EventBus - Decoupled communication layer for React Native services
+// Eliminates circular dependencies by providing publish/subscribe pattern
+
+import { EventTypes, validateEventData } from '../types/events.js';
+
+class EventBus {
+  constructor() {
+    this.listeners = new Map(); // eventType -> Set of listener functions
+    this.eventHistory = new Map(); // eventType -> array of recent events
+    this.maxHistorySize = 100; // Prevent memory leaks
+    this.isDestroyed = false;
+    
+    // Performance monitoring
+    this.stats = {
+      eventsPublished: 0,
+      eventsDelivered: 0,
+      listenersAdded: 0,
+      listenersRemoved: 0,
+      validationErrors: 0
+    };
+
+    console.log('📡 EventBus initialized');
+  }
+
+  /**
+   * Subscribe to an event type
+   * @param {string} eventType - Event type from EventTypes
+   * @param {function} listener - Callback function to handle events
+   * @param {object} options - Optional configuration
+   * @returns {function} Unsubscribe function
+   */
+  subscribe(eventType, listener, options = {}) {
+    if (this.isDestroyed) {
+      console.warn('⚠️ EventBus: Cannot subscribe after destruction');
+      return () => {};
+    }
+
+    if (typeof listener !== 'function') {
+      throw new Error('EventBus: Listener must be a function');
+    }
+
+    // Check if event type is valid by looking for it in EventTypes values
+    const validEventTypes = Object.values(EventTypes);
+    if (!validEventTypes.includes(eventType)) {
+      console.warn(`⚠️ EventBus: Unknown event type: ${eventType}`);
+    }
+
+    // Initialize listeners set for this event type
+    if (!this.listeners.has(eventType)) {
+      this.listeners.set(eventType, new Set());
+    }
+
+    const listenersSet = this.listeners.get(eventType);
+    
+    // Wrap listener with error handling and optional features
+    const wrappedListener = async (eventData) => {
+      try {
+        // Call original listener
+        if (options.async) {
+          await listener(eventData);
+        } else {
+          listener(eventData);
+        }
+      } catch (error) {
+        console.error(`❌ EventBus: Error in listener for ${eventType}:`, error);
+        
+        // Publish error event if requested
+        if (options.publishErrors) {
+          this.publish(EventTypes.NATIVE_ERROR, {
+            source: 'EventBus',
+            eventType,
+            error: error.message,
+            timestamp: Date.now()
+          });
+        }
+      }
+    };
+
+    // Store reference for unsubscription
+    wrappedListener._original = listener;
+    
+    listenersSet.add(wrappedListener);
+    this.stats.listenersAdded++;
+
+    console.log(`📡 EventBus: Subscribed to ${eventType} (${listenersSet.size} listeners)`);
+
+    // Return unsubscribe function
+    return () => {
+      if (listenersSet.has(wrappedListener)) {
+        listenersSet.delete(wrappedListener);
+        this.stats.listenersRemoved++;
+        console.log(`📡 EventBus: Unsubscribed from ${eventType} (${listenersSet.size} listeners)`);
+        
+        // Clean up empty listener sets
+        if (listenersSet.size === 0) {
+          this.listeners.delete(eventType);
+        }
+      }
+    };
+  }
+
+  /**
+   * Subscribe to an event and automatically unsubscribe after first event
+   * @param {string} eventType - Event type from EventTypes
+   * @param {function} listener - Callback function
+   * @returns {function} Unsubscribe function
+   */
+  once(eventType, listener) {
+    let unsubscribe = null;
+    
+    const onceListener = (eventData) => {
+      if (unsubscribe) {
+        unsubscribe();
+      }
+      listener(eventData);
+    };
+
+    unsubscribe = this.subscribe(eventType, onceListener);
+    return unsubscribe;
+  }
+
+  /**
+   * Publish an event to all subscribers
+   * @param {string} eventType - Event type from EventTypes
+   * @param {object} eventData - Event payload
+   * @param {object} options - Optional configuration
+   */
+  publish(eventType, eventData = {}, options = {}) {
+    if (this.isDestroyed) {
+      console.warn('⚠️ EventBus: Cannot publish after destruction');
+      return;
+    }
+
+    // Validate event data
+    if (options.validate !== false) {
+      const validation = validateEventData(eventType, eventData);
+      if (!validation.valid) {
+        console.error(`❌ EventBus: Invalid event data for ${eventType}:`, validation.error);
+        this.stats.validationErrors++;
+        
+        if (options.strictValidation) {
+          throw new Error(`EventBus validation failed: ${validation.error}`);
+        }
+      }
+    }
+
+    // Add metadata
+    const enrichedEventData = {
+      ...eventData,
+      _eventType: eventType,
+      _timestamp: eventData.timestamp || Date.now(),
+      _publishedAt: Date.now()
+    };
+
+    // Store in history
+    if (!this.eventHistory.has(eventType)) {
+      this.eventHistory.set(eventType, []);
+    }
+    
+    const history = this.eventHistory.get(eventType);
+    history.push(enrichedEventData);
+    
+    // Limit history size to prevent memory leaks
+    if (history.length > this.maxHistorySize) {
+      history.splice(0, history.length - this.maxHistorySize);
+    }
+
+    this.stats.eventsPublished++;
+
+    // Deliver to listeners
+    const listeners = this.listeners.get(eventType);
+    if (listeners && listeners.size > 0) {
+      let deliveredCount = 0;
+      
+      // Use setImmediate to prevent blocking
+      setImmediate(() => {
+        listeners.forEach((listener) => {
+          try {
+            listener(enrichedEventData);
+            deliveredCount++;
+          } catch (error) {
+            console.error(`❌ EventBus: Error delivering ${eventType}:`, error);
+          }
+        });
+        
+        this.stats.eventsDelivered += deliveredCount;
+        
+        if (options.debug) {
+          console.log(`📡 EventBus: ${eventType} delivered to ${deliveredCount} listeners`);
+        }
+      });
+      
+      console.log(`📡 EventBus: Published ${eventType} to ${listeners.size} listeners`);
+    } else {
+      console.log(`📡 EventBus: Published ${eventType} (no listeners)`);
+    }
+  }
+
+  /**
+   * Get recent events of a specific type
+   * @param {string} eventType - Event type to retrieve
+   * @param {number} count - Number of recent events to return
+   * @returns {array} Array of recent events
+   */
+  getRecentEvents(eventType, count = 10) {
+    const history = this.eventHistory.get(eventType);
+    if (!history) {
+      return [];
+    }
+    
+    return history.slice(-count);
+  }
+
+  /**
+   * Get all listeners for an event type
+   * @param {string} eventType - Event type
+   * @returns {number} Number of listeners
+   */
+  getListenerCount(eventType) {
+    const listeners = this.listeners.get(eventType);
+    return listeners ? listeners.size : 0;
+  }
+
+  /**
+   * Get EventBus statistics
+   * @returns {object} Statistics object
+   */
+  getStats() {
+    return {
+      ...this.stats,
+      activeEventTypes: this.listeners.size,
+      totalListeners: Array.from(this.listeners.values()).reduce((sum, set) => sum + set.size, 0),
+      historySize: Array.from(this.eventHistory.values()).reduce((sum, arr) => sum + arr.length, 0)
+    };
+  }
+
+  /**
+   * Clear event history to free memory
+   * @param {string} eventType - Optional specific event type to clear
+   */
+  clearHistory(eventType = null) {
+    if (eventType) {
+      this.eventHistory.delete(eventType);
+      console.log(`📡 EventBus: Cleared history for ${eventType}`);
+    } else {
+      this.eventHistory.clear();
+      console.log('📡 EventBus: Cleared all event history');
+    }
+  }
+
+  /**
+   * Remove all listeners for an event type
+   * @param {string} eventType - Event type to clear
+   */
+  removeAllListeners(eventType = null) {
+    if (eventType) {
+      const listeners = this.listeners.get(eventType);
+      if (listeners) {
+        this.stats.listenersRemoved += listeners.size;
+        this.listeners.delete(eventType);
+        console.log(`📡 EventBus: Removed all listeners for ${eventType}`);
+      }
+    } else {
+      const totalListeners = Array.from(this.listeners.values()).reduce((sum, set) => sum + set.size, 0);
+      this.listeners.clear();
+      this.stats.listenersRemoved += totalListeners;
+      console.log('📡 EventBus: Removed all listeners');
+    }
+  }
+
+  /**
+   * Wait for a specific event with timeout
+   * @param {string} eventType - Event type to wait for
+   * @param {number} timeout - Timeout in milliseconds
+   * @returns {Promise} Promise that resolves with event data
+   */
+  waitForEvent(eventType, timeout = 5000) {
+    return new Promise((resolve, reject) => {
+      let timeoutId = null;
+      let unsubscribe = null;
+
+      // Set up timeout
+      timeoutId = setTimeout(() => {
+        if (unsubscribe) unsubscribe();
+        reject(new Error(`EventBus: Timeout waiting for ${eventType}`));
+      }, timeout);
+
+      // Subscribe to event
+      unsubscribe = this.once(eventType, (eventData) => {
+        if (timeoutId) clearTimeout(timeoutId);
+        resolve(eventData);
+      });
+    });
+  }
+
+  /**
+   * Destroy the EventBus and clean up resources
+   */
+  destroy() {
+    console.log('📡 EventBus: Destroying...');
+    
+    this.removeAllListeners();
+    this.clearHistory();
+    this.isDestroyed = true;
+    
+    console.log('📡 EventBus: Destroyed with stats:', this.getStats());
+  }
+
+  /**
+   * Debug utility to log current state
+   */
+  debug() {
+    console.log('📡 EventBus Debug:', {
+      stats: this.getStats(),
+      eventTypes: Array.from(this.listeners.keys()),
+      recentEvents: Array.from(this.eventHistory.keys()).map(type => ({
+        type,
+        count: this.eventHistory.get(type).length
+      }))
+    });
+  }
+}
+
+// Export singleton instance
+const eventBus = new EventBus();
+export default eventBus;

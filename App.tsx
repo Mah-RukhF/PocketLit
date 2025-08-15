@@ -1,4 +1,4 @@
-// App.tsx - Simplified and Clean
+// App.tsx - Event-driven architecture with AcademicSessionManager
 import React, { useState, useRef, useEffect } from "react";
 import {
   SafeAreaView,
@@ -24,6 +24,7 @@ import axios from 'axios/dist/browser/axios.cjs';
 // Import our modular components and services
 import RAGService from './src/services/RAGService';
 import PerfettoLLMTracer from './src/services/PerfettoLLMTracer';
+import SystemMetricsCollector from './src/services/SystemMetricsCollector';
 import ConversationPage from './src/components/ConversationPage';
 import ModelSelectionPage from './src/components/ModelSelectionPage';
 import {
@@ -37,6 +38,12 @@ import ACADEMIC_EXPERIMENT_CONFIG, {
   generateExperimentId,
   validateExperimentConfig
 } from './src/config/ExperimentConfig';
+
+// Import new event-driven architecture services
+import EventBus from './src/services/EventBus';
+import AcademicSessionManager from './src/services/AcademicSessionManager';
+import { EventTypes } from './src/types/events';
+import CPUBaselineManager from './src/services/CPUBaselineManager';
 
 type Message = {
   role: "user" | "assistant" | "system";
@@ -104,6 +111,7 @@ function App(): React.JSX.Element {
   // RAG state
   const [ragEnabled, setRagEnabled] = useState<boolean>(true);
   const [isLoadingRAG, setIsLoadingRAG] = useState<boolean>(false);
+  const [isInitializingBaseline, setIsInitializingBaseline] = useState<boolean>(false);
   const [ragStats, setRagStats] = useState(RAGService.getStats());
   const [customDocCount, setCustomDocCount] = useState<number | null>(null);
 
@@ -122,66 +130,104 @@ function App(): React.JSX.Element {
     currentQuery?: string;
     estimatedTimeRemaining?: string;
   } | null>(null);
-  const [experimentResults, setExperimentResults] = useState<any[]>([]);
 
   // Refs
   const scrollViewRef = useRef<ScrollView>(null);
   const scrollPositionRef = useRef(0);
   const contentHeightRef = useRef(0);
 
-  // Initialize Perfetto on app start
+  // Initialize Perfetto with proper JSI timing and coordination
   useEffect(() => {
-    const initializePerfetto = async () => {
-      console.log('🔧 Testing Perfetto foundation...');
+    const initializePerfettoWithProperTiming = async () => {
+      console.log('🔧 Perfetto initialization with JSI timing safety...');
       
-      // Wait for React Native to be fully ready
+      // CRITICAL: Wait for React Native JSI runtime to be fully ready
+      // This delay ensures JSI runtime is stable before native binding installation
       setTimeout(async () => {
         try {
-          const status = PerfettoLLMTracer.getStatus();
-          console.log('📊 Initial Perfetto status:', status);
+          console.log('🚀 JSI runtime ready, initializing PerfettoNativeInterface...');
           
           const initialized = await PerfettoLLMTracer.initialize();
           console.log('✅ Perfetto initialized:', initialized);
           
           if (initialized) {
+            // Publish initialization success for service coordination
+            EventBus.publish(EventTypes.NATIVE_INITIALIZED, {
+              source: 'App_JSIReady',
+              timestamp: Date.now(),
+              ready: true
+            });
+            
             const finalStatus = PerfettoLLMTracer.getStatus();
-            console.log('📊 Final Perfetto status:', finalStatus);
+            console.log('📊 Perfetto status after JSI-safe initialization:', finalStatus);
             
-            // Quick test
-            const traceStarted = await PerfettoLLMTracer.startTrace(['llm', 'test']);
-            console.log('✅ Trace started:', traceStarted);
+            // Quick verification test (moved inside success block)
+            setTimeout(async () => {
+              try {
+                const traceStarted = await PerfettoLLMTracer.startTrace(['llm', 'test']);
+                console.log('✅ Test trace started:', traceStarted);
+                
+                if (traceStarted) {
+                  PerfettoLLMTracer.traceInferenceStart('test_model', 512);
+                  PerfettoLLMTracer.tracePrefillStart(10);
+                  PerfettoLLMTracer.tracePrefillEnd();
+                  PerfettoLLMTracer.traceInferenceEnd();
+                  
+                  setTimeout(async () => {
+                    const traceStopped = await PerfettoLLMTracer.stopTrace();
+                    console.log('✅ Test trace stopped:', traceStopped);
+                  }, 1000);
+                }
+              } catch (testError) {
+                console.warn('⚠️ Perfetto test failed (non-critical):', testError);
+              }
+            }, 500);
             
-            if (traceStarted) {
-              PerfettoLLMTracer.traceInferenceStart('test_model', 512);
-              PerfettoLLMTracer.tracePrefillStart(10);
-              PerfettoLLMTracer.tracePrefillEnd();
-              PerfettoLLMTracer.traceInferenceEnd();
-              
-              setTimeout(async () => {
-                const traceStopped = await PerfettoLLMTracer.stopTrace();
-                console.log('✅ Trace stopped:', traceStopped);
-              }, 1000);
-            }
+          } else {
+            throw new Error('PerfettoLLMTracer initialization returned false');
           }
+          
         } catch (error) {
-          console.error('❌ Error testing Perfetto:', error);
+          console.error('❌ Perfetto initialization failed after JSI ready:', error);
+          
+          // Publish failure event so dependent services can handle gracefully
+          EventBus.publish(EventTypes.NATIVE_ERROR, {
+            source: 'App_JSIReady',
+            timestamp: Date.now(),
+            error: (error as Error).message
+          });
         }
-      }, 2000);
+      }, 2000); // RESTORED: Critical 2-second delay for JSI runtime stability
     };
     
-    initializePerfetto();
+    initializePerfettoWithProperTiming();
   }, []);
 
   // Initialize app
   useEffect(() => {
-    // Reset academic tracking state on app start to prevent stale sessions
-    PerformanceMonitor.resetAcademicTracking();
+    // Reset academic tracking state using AcademicSessionManager (event-driven)
+    AcademicSessionManager.resetAcademicTracking();
     initializeApp();
+    
+    // Setup event listeners for academic session events
+    const unsubscribeSessionStarted = EventBus.subscribe(EventTypes.SESSION_STARTED, (data: any) => {
+      console.log('🎓 Academic session started:', data.sessionId);
+    });
+    
+    const unsubscribeSessionExported = EventBus.subscribe(EventTypes.SESSION_EXPORTED, (data: any) => {
+      console.log('📊 Academic session exported:', data.exportPath);
+    });
+    
     return () => {
+      // Cleanup
+      unsubscribeSessionStarted();
+      unsubscribeSessionExported();
+      
       if (context) {
         releaseAllLlama();
       }
       RAGService.clearCaches();
+      EventBus.destroy();
     };
   }, []);
 
@@ -218,14 +264,75 @@ function App(): React.JSX.Element {
         console.log("✅ RAG system initialized successfully");
         setRagStats(RAGService.getStats());
         
-        // Test the system
-        setTimeout(async () => {
-          try {
+        // ENHANCED: Initialize DVFS-based CPU baselines after RAG initialization (Ticket-006)
+        // Wait for RAG preloading to complete before starting CPU baselines
+        console.log("⏳ Waiting for RAG preloading to complete...");
+        await RAGService.waitForPreloadingComplete();
+        console.log("✅ RAG preloading complete - now initializing CPU baselines...");
+        
+        // Test the system after baseline initialization
+        try {
             await testRAGSystem();
           } catch (error) {
             console.warn("RAG test failed:", error);
+          };
+
+        // Initialize CPU baselines after RAG system fully completes to avoid interference
+        console.log("🔥 Initializing CPU baselines after RAG system completion...");
+        setIsInitializingBaseline(true);
+        
+        try {
+          const baselineSuccess = await CPUBaselineManager.initialize();
+          
+          if (baselineSuccess) {
+            console.log("✅ CPU baselines established successfully after RAG initialization");
+            console.log("📊 CPU baseline summary:", CPUBaselineManager.getBaselineValues());
+            
+            // Initialize SystemMetricsCollector now that baselines are ready
+            console.log("🔧 Initializing SystemMetricsCollector with ready baselines...");
+            const metricsSuccess = await SystemMetricsCollector.initialize(PerfettoLLMTracer.nativeInterface);
+            
+            if (metricsSuccess) {
+              console.log("✅ SystemMetricsCollector initialized with stable baselines");
+            } else {
+              console.warn("⚠️ SystemMetricsCollector initialization failed");
+            }
+            
+            // Publish success event
+            EventBus.publish(EventTypes.SYSTEM_INITIALIZED, {
+              service: 'AppStartup',
+              cpuBaselinesEstablished: true,
+              ragInitialized: true,
+              metricsCollectorReady: !!metricsSuccess,
+              timestamp: Date.now()
+            });
+          } else {
+            console.warn("⚠️ CPU baseline establishment failed - system will continue with degraded performance monitoring");
+            
+            // Publish warning event
+            EventBus.publish(EventTypes.SYSTEM_ERROR, {
+              type: 'baseline_warning',
+              service: 'AppStartup',
+              message: 'CPU baseline establishment failed during app startup',
+              impact: 'Performance monitoring may be unreliable',
+              timestamp: Date.now()
+            });
           }
-        }, 1000);
+        } catch (baselineError) {
+          console.error("❌ Error during CPU baseline initialization:", baselineError);
+          
+          // Publish error event
+          EventBus.publish(EventTypes.SYSTEM_ERROR, {
+            type: 'baseline_error',
+            service: 'AppStartup',
+            message: 'CPU baseline initialization threw an error',
+            error: (baselineError as Error).message,
+            timestamp: Date.now()
+          });
+        } finally {
+          setIsInitializingBaseline(false);
+        }
+
       } else {
         throw new Error("RAG initialization returned false");
       }
@@ -346,21 +453,26 @@ function App(): React.JSX.Element {
   const forceMemoryCleanup = async () => {
     try {
       console.log("🧹 Starting aggressive memory cleanup...");
-      PerformanceMonitor.recordMemoryEvent('CLEANUP_START');
+      // Publish memory event to EventBus for academic correlation
+      EventBus.publish(EventTypes.MEMORY_EVENT, {
+        eventType: 'CLEANUP_START',
+        timestamp: Date.now()
+      });
 
       // 1. Release all Llama contexts
       if (context) {
         console.log("🦙 Releasing Llama context...");
-        PerformanceMonitor.recordMemoryEvent('LLAMA_RELEASE_START');
+        EventBus.publish(EventTypes.MEMORY_EVENT, {
+          eventType: 'LLAMA_RELEASE_START',
+          timestamp: Date.now()
+        });
         await releaseAllLlama();
         setContext(null);
         setConversation(INITIAL_CONVERSATION);
-        PerformanceMonitor.recordMemoryEvent('LLAMA_RELEASE_COMPLETE');
-
-        const releaseDelta = PerformanceMonitor.getMemoryEventDelta(-2, -1);
-        if (releaseDelta) {
-          console.log(`🦙 Llama release freed: ${releaseDelta.processChange}`);
-        }
+        EventBus.publish(EventTypes.MEMORY_EVENT, {
+          eventType: 'LLAMA_RELEASE_COMPLETE',
+          timestamp: Date.now()
+        });
       }
 
       // 2. Don't clear RAG caches as requested - keep ONNX model loaded
@@ -375,11 +487,18 @@ function App(): React.JSX.Element {
       // 4. Small delay to allow cleanup to complete
       await new Promise(resolve => setTimeout(resolve, 1000));
 
-      PerformanceMonitor.recordMemoryEvent('CLEANUP_COMPLETE');
+      EventBus.publish(EventTypes.MEMORY_EVENT, {
+        eventType: 'CLEANUP_COMPLETE',
+        timestamp: Date.now()
+      });
       console.log("✅ Memory cleanup completed");
     } catch (error) {
       console.warn("⚠️ Error during memory cleanup:", error);
-      PerformanceMonitor.recordMemoryEvent('CLEANUP_ERROR', null, { error: error.message });
+      EventBus.publish(EventTypes.MEMORY_EVENT, {
+        eventType: 'CLEANUP_ERROR',
+        timestamp: Date.now(),
+        additionalData: { error: (error as Error).message }
+      });
     }
   };
 
@@ -389,21 +508,22 @@ function App(): React.JSX.Element {
       const destPath = `${RNFS.DocumentDirectoryPath}/${modelName}`;
 
       // Record memory before any operations
-      PerformanceMonitor.recordMemoryEvent('MODEL_LOAD_START', modelName);
+      EventBus.publish(EventTypes.MEMORY_EVENT, {
+        eventType: 'MODEL_LOAD_START',
+        modelName,
+        timestamp: Date.now()
+      });
 
       // Aggressive memory cleanup before loading new model
       console.log('🧹 Starting memory cleanup before model load...');
       await forceMemoryCleanup();
 
-      // Record memory after cleanup
-      PerformanceMonitor.recordMemoryEvent('CLEANUP_COMPLETE', modelName);
-      const cleanupDelta = PerformanceMonitor.getMemoryEventDelta(-2, -1);
-      if (cleanupDelta) {
-        console.log(`🧹 Cleanup freed: ${cleanupDelta.processChange} process memory`);
-      }
-
       console.log(`🦙 Loading model: ${modelName}`);
-      PerformanceMonitor.recordMemoryEvent('MODEL_INIT_START', modelName);
+      EventBus.publish(EventTypes.MEMORY_EVENT, {
+        eventType: 'MODEL_INIT_START',
+        modelName,
+        timestamp: Date.now()
+      });
 
       const llamaContext = await initLlama({
         model: destPath,
@@ -415,18 +535,19 @@ function App(): React.JSX.Element {
       // Set state AND return context
       setContext(llamaContext);
 
-      // Record successful load and show memory impact
-      PerformanceMonitor.recordMemoryEvent('MODEL_LOAD_SUCCESS', modelName);
-      const loadDelta = PerformanceMonitor.getMemoryEventDelta(-2, -1);
-      if (loadDelta) {
-        console.log(`🦙 Model load used: ${loadDelta.processChange} process memory`);
-      }
-
-      // Show total memory usage for this load cycle
-      const totalDelta = PerformanceMonitor.getMemoryEventDelta(-4, -1); // From start to success
-      if (totalDelta) {
-        console.log(`📊 Total memory change: ${totalDelta.processChange} (${totalDelta.timeElapsed})`);
-      }
+      // Record successful load
+      EventBus.publish(EventTypes.MODEL_LOADED, {
+        modelName,
+        timestamp: Date.now()
+      });
+      
+      EventBus.publish(EventTypes.MEMORY_EVENT, {
+        eventType: 'MODEL_LOAD_SUCCESS',
+        modelName,
+        timestamp: Date.now()
+      });
+      
+      console.log(`🦙 Model loaded successfully: ${modelName}`);
 
       // Only show popup in normal usage, not during academic experiments
       if (!silentMode) {
@@ -437,7 +558,18 @@ function App(): React.JSX.Element {
       return { success: true, context: llamaContext };
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
-      PerformanceMonitor.recordMemoryEvent('MODEL_LOAD_ERROR', modelName, { error: errorMessage });
+      EventBus.publish(EventTypes.MEMORY_EVENT, {
+        eventType: 'MODEL_LOAD_ERROR',
+        modelName,
+        timestamp: Date.now(),
+        additionalData: { error: errorMessage }
+      });
+      
+      EventBus.publish(EventTypes.MODEL_ERROR, {
+        modelName,
+        timestamp: Date.now(),
+        error: errorMessage
+      });
       
       // Only show popup in normal usage, not during academic experiments
       if (!silentMode) {
@@ -456,39 +588,46 @@ function App(): React.JSX.Element {
       const modelName = selectedGGUF || 'unknown_model';
       
       // Record memory before release
-      PerformanceMonitor.recordMemoryEvent("MODEL_UNLOAD_START", modelName);
+      EventBus.publish(EventTypes.MEMORY_EVENT, {
+        eventType: "MODEL_UNLOAD_START",
+        modelName,
+        timestamp: Date.now()
+      });
 
       // 1. Release model with proper async handling
       console.log("🦙 Calling releaseAllLlama()...");
-      releaseAllLlama(); // Make it async
+      releaseAllLlama();
       setContext(null);
 
-      // Record memory after release and GC
-      PerformanceMonitor.recordMemoryEvent("MODEL_UNLOAD_SUCCESS", modelName);
-
-      const delta = PerformanceMonitor.getMemoryEventDelta(-2, -1);
-      console.log("🧠 Memory freed by model unload:", delta?.processChange);
-
-      if (delta && Math.abs(parseFloat(delta.processChange)) > 50) {
-        console.log("✅ Model memory released successfully:", delta.processChange);
-      } else {
-        console.warn("⚠️ Limited memory released:", delta?.processChange || "0 MB");
-        console.warn("   This could indicate:");
-        console.warn("   - Model is still cached in llama.rn");
-        console.warn("   - Memory fragmentation");
-        console.warn("   - OS not reporting freed memory immediately");
-      }
-
-      // 5. Get total memory usage analysis
-      const memoryAnalysis = PerformanceMonitor.getMemoryLeakAnalysis();
-      if (memoryAnalysis.leakSuspected) {
-        console.warn("⚠️ Memory leak detected:", memoryAnalysis.recommendation);
-      }
+      // Record memory after release
+      EventBus.publish(EventTypes.MEMORY_EVENT, {
+        eventType: "MODEL_UNLOAD_SUCCESS",
+        modelName,
+        timestamp: Date.now()
+      });
+      
+      EventBus.publish(EventTypes.MODEL_UNLOADED, {
+        modelName,
+        timestamp: Date.now()
+      });
+      
+      console.log("✅ Model unloaded successfully:", modelName);
 
     } catch (err) {
       console.error("❌ Error during model release:", err);
       const errorMessage = err instanceof Error ? err.message : String(err);
-      PerformanceMonitor.recordMemoryEvent("MODEL_UNLOAD_ERROR", selectedGGUF || 'unknown_model', { error: errorMessage });
+      EventBus.publish(EventTypes.MEMORY_EVENT, {
+        eventType: "MODEL_UNLOAD_ERROR",
+        modelName: selectedGGUF || 'unknown_model',
+        timestamp: Date.now(),
+        additionalData: { error: errorMessage }
+      });
+      
+      EventBus.publish(EventTypes.MODEL_ERROR, {
+        modelName: selectedGGUF || 'unknown_model',
+        timestamp: Date.now(),
+        error: errorMessage
+      });
     }
 
     // Reset UI state
@@ -518,8 +657,7 @@ function App(): React.JSX.Element {
     quantLevel: string, 
     config: any, 
     startingCount: number, 
-    totalExperiments: number, 
-    startTime: number,
+    totalExperiments: number,
     checkCancelled: () => boolean = () => false
   ) => {
     const experiments: any[] = [];
@@ -621,10 +759,10 @@ function App(): React.JSX.Element {
         PerfettoLLMTracer.traceInferenceEnd();
         
         // Get fresh system metrics at end of inference
-        const endSystemMetrics = PerfettoLLMTracer.getSystemStats();
+        const endSystemMetrics = SystemMetricsCollector.collectSystemMetrics();
         
-        // Record comprehensive inference data for academic analysis
-        await PerformanceMonitor.recordInference({
+        // Record inference data via AcademicSessionManager (event-driven)
+        await AcademicSessionManager.recordInference({
           experimentId,
           model,
           quantLevel,
@@ -694,13 +832,12 @@ function App(): React.JSX.Element {
     }
 
     setIsExperimentRunning(true);
-    setExperimentResults([]);
     setExperimentCancelled(false); // Reset cancel flag
     
     try {
-      // Start academic session
+      // Start academic session using AcademicSessionManager (event-driven architecture)
       console.log('🔬 Starting academic performance session...');
-      await PerformanceMonitor.startAcademicSession(
+      await AcademicSessionManager.startAcademicSession(
         `academic_experiment_${Date.now()}`,
         'experiment'
       );
@@ -709,8 +846,6 @@ function App(): React.JSX.Element {
       const results: any[] = [];
       let completedExperiments = 0;
       const totalExperiments = config.models.length * config.quantizationLevels.length * 2; // 2 reps per config
-      const startTime = Date.now();
-
       console.log(`📊 Simple experiment plan: ${config.models.length} models × ${config.quantizationLevels.length} quantizations × 2 repetitions = ${totalExperiments} tests`);
 
       // Simple sequential processing - one model at a time (real-world usage)
@@ -747,8 +882,7 @@ function App(): React.JSX.Element {
               quantLevel, 
               config, 
               completedExperiments, 
-              totalExperiments, 
-              startTime,
+              totalExperiments,
               () => experimentCancelled // Pass cancellation check function
             );
             
@@ -763,11 +897,12 @@ function App(): React.JSX.Element {
         }
       }
 
-      // Export comprehensive results
+      // Export academic session results using AcademicSessionManager
       console.log('📊 Exporting experiment results...');
-      const exportResult = await PerformanceMonitor.exportAcademicSession();
+      const exportResult = await AcademicSessionManager.exportAcademicSession();
+      console.log('📊 Export result received:', exportResult);
       
-      setExperimentResults(results);
+      // Results are handled by AcademicSessionManager via EventBus architecture
       setIsExperimentRunning(false);
       setExperimentProgress(null);
 
@@ -1259,6 +1394,14 @@ function App(): React.JSX.Element {
               <ActivityIndicator size="large" color="#2563EB" />
             </View>
           )}
+
+          {isInitializingBaseline && (
+            <View style={styles.ragLoadingCard}>
+              <Text style={styles.subtitle}>Establishing DVFS-based CPU baselines...</Text>
+              <Text style={styles.caption}>Preparing advanced frequency monitoring for academic research accuracy</Text>
+              <ActivityIndicator size="large" color="#16A34A" />
+            </View>
+          )}
         </ScrollView>
 
         {/* Bottom Input Area */}
@@ -1355,6 +1498,12 @@ const styles = StyleSheet.create({
     color: "#334155",
     marginBottom: 16,
     marginTop: 16,
+  },
+  caption: {
+    fontSize: 14,
+    color: "#64748B",
+    marginBottom: 12,
+    textAlign: "center",
   },
   userBubble: {
     alignSelf: "flex-end",

@@ -1,0 +1,195 @@
+// Event type definitions for service communication
+// This eliminates circular dependencies by providing a shared event contract
+
+export const EventTypes = {
+  // Academic Session Events
+  SESSION_STARTED: 'session:started',
+  SESSION_STOPPED: 'session:stopped', 
+  SESSION_EXPORTED: 'session:exported',
+  SESSION_ERROR: 'session:error',
+
+  // Inference Events
+  INFERENCE_STARTED: 'inference:started',
+  INFERENCE_COMPLETED: 'inference:completed',
+  INFERENCE_ERROR: 'inference:error',
+
+  // Phase Events
+  PREFILL_STARTED: 'phase:prefill:started',
+  PREFILL_COMPLETED: 'phase:prefill:completed', 
+  DECODE_STARTED: 'phase:decode:started',
+  DECODE_COMPLETED: 'phase:decode:completed',
+
+  // Token Events
+  TOKEN_GENERATED: 'token:generated',
+
+  // System Metrics Events
+  METRICS_COLLECTED: 'metrics:collected',
+  MEMORY_EVENT: 'memory:event',
+
+  // System Events
+  SYSTEM_INITIALIZED: 'system:initialized',
+  SYSTEM_ERROR: 'system:error',
+
+  // Native Interface Events
+  NATIVE_INITIALIZED: 'native:initialized',
+  NATIVE_ERROR: 'native:error',
+
+  // Model Events
+  MODEL_LOADED: 'model:loaded',
+  MODEL_UNLOADED: 'model:unloaded',
+  MODEL_ERROR: 'model:error'
+};
+
+// Event validation schemas
+export const EventSchemas = {
+  [EventTypes.SESSION_STARTED]: {
+    required: ['sessionId', 'sessionType', 'timestamp'],
+    optional: ['metadata']
+  },
+
+  [EventTypes.SESSION_STOPPED]: {
+    required: ['sessionId', 'timestamp'],
+    optional: ['reason', 'metadata']
+  },
+
+  [EventTypes.SESSION_EXPORTED]: {
+    required: ['sessionId', 'exportPath', 'timestamp'],
+    optional: ['metadata']
+  },
+
+  [EventTypes.INFERENCE_STARTED]: {
+    required: ['inferenceId', 'modelName', 'contextLength', 'timestamp'],
+    optional: ['metadata']
+  },
+
+  [EventTypes.INFERENCE_COMPLETED]: {
+    required: ['inferenceId', 'duration', 'tokenCount', 'timestamp'],
+    optional: ['metrics', 'metadata']
+  },
+
+  [EventTypes.PREFILL_STARTED]: {
+    required: ['inferenceId', 'tokenCount', 'timestamp'],
+    optional: ['metadata']
+  },
+
+  [EventTypes.PREFILL_COMPLETED]: {
+    required: ['inferenceId', 'duration', 'tokenCount', 'tokensPerSecond', 'timestamp'],
+    optional: ['systemMetrics', 'metadata']
+  },
+
+  [EventTypes.DECODE_STARTED]: {
+    required: ['inferenceId', 'timestamp'],
+    optional: ['metadata']
+  },
+
+  [EventTypes.DECODE_COMPLETED]: {
+    required: ['inferenceId', 'duration', 'tokenCount', 'tokensPerSecond', 'timestamp'],
+    optional: ['systemMetrics', 'metadata']
+  },
+
+  [EventTypes.TOKEN_GENERATED]: {
+    required: ['inferenceId', 'token', 'tokenId', 'timestamp'],
+    optional: ['systemMetrics', 'metadata']
+  },
+
+  [EventTypes.METRICS_COLLECTED]: {
+    required: ['timestamp', 'metrics'],
+    optional: ['source', 'metadata']
+  },
+
+  [EventTypes.MEMORY_EVENT]: {
+    required: ['eventType', 'timestamp'],
+    optional: ['modelName', 'additionalData', 'metadata']
+  },
+
+  [EventTypes.SYSTEM_INITIALIZED]: {
+    required: ['service', 'timestamp'],
+    optional: ['nativeInterfaceReady', 'metricsCollectorReady', 'cpuBaselinesWarmed', 'metadata']
+  },
+
+  [EventTypes.SYSTEM_ERROR]: {
+    required: ['type', 'service', 'timestamp'],
+    optional: ['message', 'error', 'stack', 'data', 'metadata']
+  },
+
+  [EventTypes.MODEL_LOADED]: {
+    required: ['modelName', 'timestamp'],
+    optional: ['modelPath', 'metadata']
+  },
+
+  [EventTypes.MODEL_UNLOADED]: {
+    required: ['modelName', 'timestamp'],
+    optional: ['metadata']
+  },
+
+  [EventTypes.NATIVE_INITIALIZED]: {
+    required: ['source', 'timestamp'],
+    optional: ['attempts', 'bindingsInstalled', 'metadata']
+  },
+
+  [EventTypes.NATIVE_ERROR]: {
+    required: ['source', 'error', 'timestamp'],
+    optional: ['operation', 'attempt', 'metadata']
+  }
+};
+
+// Helper function to validate event data
+export function validateEventData(eventType, data) {
+  const schema = EventSchemas[eventType];
+  if (!schema) {
+    return { valid: false, error: `Unknown event type: ${eventType}` };
+  }
+
+  // Check required fields
+  for (const field of schema.required) {
+    if (!(field in data)) {
+      return { valid: false, error: `Missing required field: ${field}` };
+    }
+  }
+
+  return { valid: true };
+}
+
+// Event data interfaces for TypeScript-like documentation
+export const EventInterfaces = {
+  SessionEvent: {
+    sessionId: 'string',
+    sessionType: 'string', // 'experiment' | 'auto'
+    timestamp: 'number',
+    metadata: 'object?'
+  },
+
+  InferenceEvent: {
+    inferenceId: 'string',
+    modelName: 'string',
+    contextLength: 'number',
+    timestamp: 'number',
+    metadata: 'object?'
+  },
+
+  PhaseEvent: {
+    inferenceId: 'string',
+    duration: 'number?',
+    tokenCount: 'number',
+    tokensPerSecond: 'number?',
+    timestamp: 'number',
+    systemMetrics: 'object?',
+    metadata: 'object?'
+  },
+
+  TokenEvent: {
+    inferenceId: 'string',
+    token: 'string',
+    tokenId: 'number',
+    timestamp: 'number',
+    systemMetrics: 'object?',
+    metadata: 'object?'
+  },
+
+  MetricsEvent: {
+    timestamp: 'number',
+    metrics: 'object',
+    source: 'string?',
+    metadata: 'object?'
+  }
+};

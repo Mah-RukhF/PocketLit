@@ -121,7 +121,6 @@ struct SystemSnapshot {
     uint64_t timestamp;
     
     struct {
-        double usage;
         double process_usage;
         std::vector<double> frequencies_khz;
         int cores;
@@ -203,6 +202,13 @@ private:
 
     CpuState prev_system_cpu;
     CpuState prev_process_cpu;
+    
+    // Global baseline values set during app startup
+    struct {
+        double process_cpu_baseline = 0.0;
+        bool is_set = false;
+        uint64_t timestamp = 0;
+    } global_baseline;
 
     // Private constructor for singleton
     PerfettoDVFSController() = default;
@@ -234,15 +240,15 @@ public:
 
     // Academic session (from AcademicPerfettoController)
     bool startAcademicDVFSSession(const std::string& session_id);
+    bool stopAcademicDVFSSession();
     AcademicExportData exportAcademicDVFSData();
     void markInferencePhaseForDVFS(const std::string& phase, 
                                   const std::string& model_name,
                                   int token_count,
                                   double timestamp);
 
-    // All metric collection (KEEP ALL - needed for correlation)
+    // All metric collection (System CPU removed due to app permissions)
     struct EnhancedCpuMetrics {
-        double overall_usage;
         double process_usage;
         int cores;
         uint64_t frequency_khz;
@@ -335,8 +341,7 @@ public:
     EnhancedProcessMetrics getEnhancedProcessMetrics();
     EnhancedThermalMetrics getEnhancedThermalMetrics();
 
-    // Real-time metrics
-    double getCurrentCpuUsage();
+    // Real-time metrics (System CPU removed due to app permission restrictions)
     double getProcessCpuUsage();
     long getCurrentMemoryUsage();
     long getProcessMemoryUsage();
@@ -355,12 +360,40 @@ public:
     void recordCpuUsage(double cpu_percent);
     void recordMemoryUsage(long memory_bytes);
     void recordSystemMetrics();
+    
+    // EVENT-DRIVEN METRICS COLLECTION - Addresses timing issues and improves reliability
+    void recordSystemMetricsEventDriven(const std::string& phase);
+    
+    // CPU BASELINE PRE-WARMING - Eliminates race conditions by establishing CPU baselines early
+    bool warmupCpuBaselines(); // Deprecated - kept for backward compatibility during transition
+    
+    // GLOBAL CPU BASELINE MANAGEMENT - New approach for global baseline values
+    bool setGlobalCpuBaseline(double processCpuBaseline);
 
     // Additional system info methods for academic research
     int getProcessId();
     int getCpuCoreCount();
     long getClockTicksPerSecond();
     double getSystemUptime();
+
+    // DVFS CPU Data Collection Methods - Critical for Mobile AI Research
+    struct DVFSCpuData {
+        int core_count;
+        std::vector<uint64_t> frequencies_khz;
+        std::vector<bool> cores_online;
+        std::vector<int> core_ids;
+        uint64_t avg_frequency_khz;
+        int active_cores;
+        uint64_t timestamp;
+        bool valid;
+        std::string error_message;
+    };
+
+    // Core DVFS methods - fail fast if DVFS data unavailable
+    int getCpuCoreCountDynamic();  // Read from /sys/devices/system/cpu/possible 
+    std::vector<uint64_t> getCpuFrequencies();  // Read current frequencies for all cores
+    DVFSCpuData getDVFSMetrics();  // Return comprehensive DVFS data structure
+    bool validateDVFSCapability();  // Verify DVFS data accessibility - fail fast
 
     // Continuous monitoring
     void startContinuousMonitoring();

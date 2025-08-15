@@ -10,6 +10,7 @@
 #define LOG_TAG "PerfettoDVFSController"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, __VA_ARGS__)
+#define LOGW(...) __android_log_print(ANDROID_LOG_WARN, LOG_TAG, __VA_ARGS__)
 
 // Define trace categories (from perfetto_config.cpp)
 PERFETTO_DEFINE_CATEGORIES(
@@ -43,8 +44,7 @@ bool PerfettoDVFSController::initialize() {
     try {
         initializePerfetto();
         
-        // Initialize CPU baselines
-        readSystemCpuStats(prev_system_cpu);
+        // Initialize process CPU baseline only
         readProcessCpuStats(prev_process_cpu);
 
         LOGI("Unified Perfetto DVFS Controller initialized successfully");
@@ -59,11 +59,11 @@ bool PerfettoDVFSController::initialize() {
 void PerfettoDVFSController::initializePerfetto() {
     perfetto::TracingInitArgs args;
     
-    // Use both in-process and system backends for academic research
-    args.backends |= perfetto::kInProcessBackend;
-    args.backends |= perfetto::kSystemBackend;
+    // Use ONLY in-process backend for app-level tracing (no system permissions required)
+    args.backends = perfetto::kInProcessBackend;
     
     perfetto::Tracing::Initialize(args);
+    LOGI("Perfetto initialized with in-process backend only");
 }
 
 // Start trace (from PerfettoLLMTracer::startTrace)
@@ -76,11 +76,11 @@ bool PerfettoDVFSController::startTrace(const std::string& categories) {
     LOGI("Starting unified Perfetto trace with categories: %s", categories.c_str());
     
     try {
-        // Start academic trace session with enhanced configuration
+        // Start academic trace session with app-level configuration
         session_ = startAcademicTrace();
         is_tracing.store(true);
         
-        LOGI("Unified Perfetto trace started successfully");
+        LOGI("Unified Perfetto trace started successfully (in-process backend)");
         return true;
     } catch (const std::exception& e) {
         LOGE("Failed to start trace: %s", e.what());
@@ -88,14 +88,14 @@ bool PerfettoDVFSController::startTrace(const std::string& categories) {
     }
 }
 
-// Inline academic trace start (from perfetto_config.h)
+// Inline academic trace start (from perfetto_config.h) - APP-LEVEL ONLY
 std::unique_ptr<perfetto::TracingSession> PerfettoDVFSController::startAcademicTrace() {
     perfetto::TraceConfig cfg;
     
-    // Set up 100MB buffer for extended captures
-    cfg.add_buffers()->set_size_kb(100 * 1024);  // 100MB
+    // Set up 50MB buffer for app-level captures (reduced from 100MB)
+    cfg.add_buffers()->set_size_kb(50 * 1024);  // 50MB
     
-    // 1. Enable track event data source with LLM categories
+    // ONLY Enable track event data source with LLM categories (app-level tracing)
     auto* track_ds_cfg = cfg.add_data_sources()->mutable_config();
     track_ds_cfg->set_name("track_event");
     
@@ -110,70 +110,35 @@ std::unique_ptr<perfetto::TracingSession> PerfettoDVFSController::startAcademicT
     std::string serialized_config = track_event_cfg.SerializeAsString();
     track_ds_cfg->set_track_event_config_raw(serialized_config);
     
-    // 2. Enable Android system stats data source
-    auto* sys_stats_cfg = cfg.add_data_sources()->mutable_config();
-    sys_stats_cfg->set_name("android.sys_stats");
+    LOGI("Academic trace configured with app-level track events only");
     
-    perfetto::protos::gen::SysStatsConfig sys_stats_config;
-    sys_stats_config.set_stat_period_ms(500);
-    sys_stats_config.add_stat_counters(perfetto::protos::gen::SysStatsConfig::STAT_CPU_TIMES);
-    sys_stats_config.add_stat_counters(perfetto::protos::gen::SysStatsConfig::STAT_IRQ_COUNTS);
-    sys_stats_config.add_stat_counters(perfetto::protos::gen::SysStatsConfig::STAT_SOFTIRQ_COUNTS);
-    sys_stats_config.add_stat_counters(perfetto::protos::gen::SysStatsConfig::STAT_FORK_COUNT);
+    // REMOVED: All system-level data sources that require system permissions:
+    // - android.sys_stats (requires system permissions)
+    // - android.process_stats (requires system permissions) 
+    // - linux.system_info (requires system permissions)
+    // - android.power (requires system permissions)
+    // - linux.sys_stats (requires system permissions)
+    //
+    // Instead, we use our custom metrics collection via /proc filesystem
+    // and manual trace events for DVFS correlation
     
-    std::string sys_stats_serialized = sys_stats_config.SerializeAsString();
-    sys_stats_cfg->set_sys_stats_config_raw(sys_stats_serialized);
-    
-    // 3. Enable process stats data source
-    auto* proc_stats_cfg = cfg.add_data_sources()->mutable_config();
-    proc_stats_cfg->set_name("android.process_stats");
-    
-    perfetto::protos::gen::ProcessStatsConfig proc_stats_config;
-    proc_stats_config.set_proc_stats_poll_ms(250);
-    proc_stats_config.add_quirks(perfetto::protos::gen::ProcessStatsConfig::DISABLE_INITIAL_DUMP);
-    
-    std::string proc_stats_serialized = proc_stats_config.SerializeAsString();
-    proc_stats_cfg->set_process_stats_config_raw(proc_stats_serialized);
-    
-    // 4. Enable Linux system events
-    auto* linux_cfg = cfg.add_data_sources()->mutable_config();
-    linux_cfg->set_name("linux.system_info");
-    
-    // 5. Enable battery stats
-    auto* battery_cfg = cfg.add_data_sources()->mutable_config();
-    battery_cfg->set_name("android.power");
-    
-    perfetto::protos::gen::AndroidPowerConfig battery_config;
-    battery_config.set_battery_poll_ms(1000);
-    battery_config.add_battery_counters(perfetto::protos::gen::AndroidPowerConfig::BATTERY_COUNTER_CAPACITY_PERCENT);
-    battery_config.add_battery_counters(perfetto::protos::gen::AndroidPowerConfig::BATTERY_COUNTER_CURRENT);
-    battery_config.add_battery_counters(perfetto::protos::gen::AndroidPowerConfig::BATTERY_COUNTER_VOLTAGE);
-    
-    std::string battery_serialized = battery_config.SerializeAsString();
-    battery_cfg->set_android_power_config_raw(battery_serialized);
-    
-    // 6. Enable memory info data source
-    auto* meminfo_cfg = cfg.add_data_sources()->mutable_config();
-    meminfo_cfg->set_name("linux.sys_stats");
-    
-    perfetto::protos::gen::SysStatsConfig meminfo_config;
-    meminfo_config.set_meminfo_period_ms(500);
-    meminfo_config.add_meminfo_counters(perfetto::protos::gen::MEMINFO_MEM_TOTAL);
-    meminfo_config.add_meminfo_counters(perfetto::protos::gen::MEMINFO_MEM_FREE);
-    meminfo_config.add_meminfo_counters(perfetto::protos::gen::MEMINFO_MEM_AVAILABLE);
-    meminfo_config.add_meminfo_counters(perfetto::protos::gen::MEMINFO_BUFFERS);
-    meminfo_config.add_meminfo_counters(perfetto::protos::gen::MEMINFO_CACHED);
-    meminfo_config.add_meminfo_counters(perfetto::protos::gen::MEMINFO_ACTIVE);
-    
-    std::string meminfo_serialized = meminfo_config.SerializeAsString();
-    meminfo_cfg->set_sys_stats_config_raw(meminfo_serialized);
-    
-    // Start tracing session
-    auto tracing_session = perfetto::Tracing::NewTrace();
-    tracing_session->Setup(cfg);
-    tracing_session->StartBlocking();
-    
-    return tracing_session;
+    // Start tracing session with in-process backend only
+    try {
+        auto tracing_session = perfetto::Tracing::NewTrace(perfetto::kInProcessBackend);
+        if (!tracing_session) {
+            LOGE("Failed to create Perfetto trace session");
+            return nullptr;
+        }
+        
+        tracing_session->Setup(cfg);
+        tracing_session->StartBlocking();
+        
+        LOGI("Academic trace session started successfully (in-process only)");
+        return tracing_session;
+    } catch (const std::exception& e) {
+        LOGE("Exception starting Perfetto trace session: %s", e.what());
+        return nullptr;
+    }
 }
 
 // Stop trace (from PerfettoLLMTracer::stopTrace)
@@ -223,26 +188,68 @@ bool PerfettoDVFSController::startAcademicDVFSSession(const std::string& session
     }
     
     try {
+        // Re-initialize Perfetto with in-process backend only
         initializePerfetto();
         
-        // Create enhanced academic session
+        // Create enhanced academic session with app-level tracing
         session_ = startAcademicTrace();
         
         if (!session_) {
-            LOGE("Failed to start academic session");
+            LOGE("Failed to start academic session - check Perfetto configuration");
             return false;
         }
         
         is_academic_mode.store(true);
         session_id_ = session_id;
         
-        LOGI("Unified academic DVFS session started successfully");
+        LOGI("Unified academic DVFS session started successfully (app-level only)");
         return true;
         
     } catch (const std::exception& e) {
         LOGE("Academic session failed: %s", e.what());
         session_.reset();
         is_academic_mode.store(false);
+        return false;
+    }
+}
+
+// Stop academic DVFS session
+bool PerfettoDVFSController::stopAcademicDVFSSession() {
+    LOGI("Stopping academic DVFS session: %s", session_id_.c_str());
+    
+    if (!is_academic_mode.load()) {
+        LOGI("No active academic session to stop");
+        return true; // Already stopped, consider success
+    }
+    
+    try {
+        // CRITICAL: Stop continuous monitoring first to prevent further logging
+        LOGI("Stopping continuous monitoring for academic session...");
+        stopContinuousMonitoring();
+        
+        // Stop the trace session
+        if (session_) {
+            session_->StopBlocking();
+            LOGI("Perfetto trace session stopped");
+        }
+        
+        // Clean up
+        session_.reset();
+        is_academic_mode.store(false);
+        is_tracing.store(false);  // CRITICAL: Stop tracing flag
+        session_id_.clear();
+        
+        LOGI("Academic DVFS session stopped successfully - all monitoring ceased");
+        return true;
+        
+    } catch (const std::exception& e) {
+        LOGE("Failed to stop academic session: %s", e.what());
+        // Force cleanup even on error
+        stopContinuousMonitoring();
+        session_.reset();
+        is_academic_mode.store(false);
+        is_tracing.store(false);
+        session_id_.clear();
         return false;
     }
 }
@@ -324,6 +331,21 @@ void PerfettoDVFSController::markInferencePhaseForDVFS(const std::string& phase,
 void PerfettoDVFSController::traceInferenceStart(const std::string& model_name, int context_length) {
     if (!is_tracing.load()) return;
     
+    // Smart auto-session logic: 
+    // - Only auto-start for regular inference (no academic experiment running)
+    // - If academic experiment is active, use that session (don't interfere)
+    if (!is_academic_mode.load()) {
+        std::string auto_session_id = "auto_inference_" + std::to_string(std::time(nullptr));
+        bool started = startAcademicDVFSSession(auto_session_id);
+        if (started) {
+            LOGI("Auto-started DVFS session for regular inference: %s", auto_session_id.c_str());
+        } else {
+            LOGE("Failed to auto-start DVFS session for regular inference");
+        }
+    } else {
+        LOGI("Using existing academic DVFS session: %s", session_id_.c_str());
+    }
+    
     inference_start_time = std::chrono::steady_clock::now();
     
     TRACE_EVENT_BEGIN("llm_inference", "LLM_Inference", "model_name", model_name, "context_length", context_length);
@@ -339,6 +361,20 @@ void PerfettoDVFSController::traceInferenceEnd() {
     
     TRACE_EVENT_END("llm_inference", "duration_us", duration);
     LOGI("Completed inference: duration_us=%lld", (long long)duration);
+    
+    // Smart auto-stop logic:
+    // - Only auto-stop sessions that were auto-started (regular inference)
+    // - Leave academic experiment sessions running (manually managed)
+    if (is_academic_mode.load() && session_id_.find("auto_inference_") == 0) {
+        bool stopped = stopAcademicDVFSSession();
+        if (stopped) {
+            LOGI("Auto-stopped DVFS session for regular inference: %s", session_id_.c_str());
+        } else {
+            LOGE("Failed to auto-stop DVFS session for regular inference: %s", session_id_.c_str());
+        }
+    } else if (is_academic_mode.load()) {
+        LOGI("Keeping academic experiment session active: %s", session_id_.c_str());
+    }
 }
 
 void PerfettoDVFSController::tracePrefillStart(int token_count) {
@@ -349,8 +385,11 @@ void PerfettoDVFSController::tracePrefillStart(int token_count) {
     TRACE_EVENT_BEGIN("llm_inference", "LLM_Prefill_Phase", "token_count", token_count);
     LOGI("Starting prefill phase: token_count=%d", token_count);
 
+    // EVENT-DRIVEN APPROACH: Synchronous collection at phase transition
+    recordSystemMetricsEventDriven("prefill_start");
+    
+    // Continue background monitoring but with event-driven primary collection
     startContinuousMonitoring();
-    recordSystemMetrics();
 }
 
 void PerfettoDVFSController::tracePrefillEnd() {
@@ -360,9 +399,11 @@ void PerfettoDVFSController::tracePrefillEnd() {
     auto duration = std::chrono::duration_cast<std::chrono::microseconds>(
         end_time - prefill_start_time).count();
     
+    // EVENT-DRIVEN APPROACH: Synchronous collection at phase transition
+    recordSystemMetricsEventDriven("prefill_end");
+    
     TRACE_EVENT_END("llm_inference", "duration_us", duration);
     LOGI("Completed prefill: duration_us=%lld", (long long)duration);
-    recordSystemMetrics();
 }
 
 void PerfettoDVFSController::traceDecodeStart() {
@@ -372,7 +413,9 @@ void PerfettoDVFSController::traceDecodeStart() {
     
     TRACE_EVENT_BEGIN("llm_inference", "LLM_Decode_Phase");
     LOGI("Starting decode phase");
-    recordSystemMetrics();
+    
+    // EVENT-DRIVEN APPROACH: Synchronous collection at phase transition
+    recordSystemMetricsEventDriven("decode_start");
 }
 
 void PerfettoDVFSController::traceDecodeEnd() {
@@ -382,21 +425,28 @@ void PerfettoDVFSController::traceDecodeEnd() {
     auto duration = std::chrono::duration_cast<std::chrono::microseconds>(
         end_time - decode_start_time).count();
     
+    // EVENT-DRIVEN APPROACH: Synchronous collection at phase transition
+    recordSystemMetricsEventDriven("decode_end");
+    
     TRACE_EVENT_END("llm_inference", "duration_us", duration);
     LOGI("Completed decode: duration_us=%lld", (long long)duration);
-    recordSystemMetrics();
 }
 
 void PerfettoDVFSController::traceTokenGenerated(const std::string& token, int token_id) {
     if (!is_tracing.load()) return;
     
+    // EVENT-DRIVEN: Sample metrics every 10 tokens to reduce overhead but maintain correlation
+    if (token_id % 10 == 0) {
+        recordSystemMetricsEventDriven("token_" + std::to_string(token_id));
+    }
+    
     TRACE_EVENT_INSTANT("llm_inference", "Token_Generated", 
                        "token_id", token_id, 
                        "token", token,
-                       "system_cpu", getCurrentCpuUsage(),
+                       "process_cpu", getProcessCpuUsage(),
                        "process_memory_mb", getProcessMemoryUsage() / (1024 * 1024));
     
-    if (token_id % 5 == 0) {
+    if (token_id % 10 == 0) {
         LOGI("Token generated - ID: %d, Token: %s", token_id, token.c_str());
     }
 }
@@ -405,12 +455,12 @@ void PerfettoDVFSController::traceTokenGenerated(const std::string& token, int t
 void PerfettoDVFSController::recordCpuUsage(double cpu_percent) {
     if (!is_tracing.load()) return;
 
-    TRACE_EVENT_INSTANT("llm_system", "CPU_Usage", "system_cpu_percent", cpu_percent);
+    // System CPU usage collection removed due to app permission restrictions
     
     double process_cpu = getProcessCpuUsage();
     TRACE_EVENT_INSTANT("llm_system", "Process_CPU_Usage", "process_cpu_percent", process_cpu);
     
-    LOGI("System CPU: %.2f%%, Process CPU: %.2f%%", cpu_percent, process_cpu);
+    LOGI("Process CPU: %.2f%%", process_cpu);
 }
 
 void PerfettoDVFSController::recordMemoryUsage(long memory_bytes) {
@@ -432,8 +482,9 @@ void PerfettoDVFSController::recordMemoryUsage(long memory_bytes) {
 void PerfettoDVFSController::recordSystemMetrics() {
     if (!is_tracing.load()) return;
     
-    double cpuUsage = getCurrentCpuUsage();
-    recordCpuUsage(cpuUsage);
+    // System CPU usage collection removed - only record process CPU
+    double processCpuUsage = getProcessCpuUsage();
+    recordCpuUsage(processCpuUsage); // This now only records process CPU
     
     long memoryUsage = getCurrentMemoryUsage();
     recordMemoryUsage(memoryUsage);
@@ -505,34 +556,49 @@ bool PerfettoDVFSController::readProcessCpuStats(CpuState& state) {
     }
 }
 
-// Real-time metrics (from PerfettoLLMTracer)
-double PerfettoDVFSController::getCurrentCpuUsage() {
-    CpuState current_state;
-    if (!readSystemCpuStats(current_state)) {
-        return 0.0;
-    }
-
-    if (!prev_system_cpu.valid) {
-        prev_system_cpu = current_state;
-        return 0.0;
-    }
-
-    long total_diff = current_state.total_time - prev_system_cpu.total_time;
-    long idle_diff = current_state.idle_time - prev_system_cpu.idle_time;
-
-    double cpu_percent = 0.0;
-    if (total_diff > 0) {
-        cpu_percent = 100.0 * (total_diff - idle_diff) / total_diff;
-        cpu_percent = std::max(0.0, std::min(100.0, cpu_percent));
-    }
-
-    prev_system_cpu = current_state;
-    return cpu_percent;
-}
+// System CPU usage collection removed due to app permission restrictions
+// Only process CPU usage is now collected
 
 double PerfettoDVFSController::getProcessCpuUsage() {
+    // DVFS-FIRST APPROACH: Validate DVFS capability before falling back to process CPU
+    static bool dvfs_capability_checked = false;
+    static bool dvfs_available = false;
+    
+    if (!dvfs_capability_checked) {
+        dvfs_available = validateDVFSCapability();
+        dvfs_capability_checked = true;
+        
+        if (dvfs_available) {
+            LOGI("✅ DVFS capability validated - enhanced CPU metrics available for mobile AI research");
+        } else {
+            LOGE("❌ DVFS capability validation failed - falling back to limited process CPU metrics");
+            LOGE("❌ WARNING: Academic research value severely compromised without DVFS data");
+        }
+    }
+    
+    // FAIL FAST: If this is an academic session and DVFS is not available, fail completely
+    if (is_academic_mode.load() && !dvfs_available) {
+        LOGE("❌ CRITICAL: Academic session requires DVFS data but DVFS is unavailable");
+        LOGE("❌ Returning -1.0 to indicate critical failure for academic research");
+        return -1.0; // Signal complete failure for academic use
+    }
+    
+    // Check if global baseline is available - warn if not set
+    if (!global_baseline.is_set) {
+        static bool baseline_warning_logged = false;
+        if (!baseline_warning_logged) {
+            LOGW("⚠️ Global CPU baseline not set - using fallback calculation method");
+            LOGW("⚠️ Consider calling setGlobalCpuBaseline() during app startup for more reliable results");
+            baseline_warning_logged = true;
+        }
+    }
+    
     CpuState current_state;
     if (!readProcessCpuStats(current_state)) {
+        // If DVFS is available, we can still provide meaningful data through getDVFSMetrics()
+        if (dvfs_available) {
+            LOGW("⚠️ Process CPU stats unavailable but DVFS data available - recommend using getDVFSMetrics()");
+        }
         return 0.0;
     }
 
@@ -554,14 +620,26 @@ double PerfettoDVFSController::getProcessCpuUsage() {
     long cpu_time_diff = (current_state.process_utime + current_state.process_stime) -
                         (prev_process_cpu.process_utime + prev_process_cpu.process_stime);
 
+    // Use dynamic core count if DVFS is available, otherwise fall back to sysconf
+    long num_cores = 1;
+    if (dvfs_available) {
+        int dvfs_core_count = getCpuCoreCountDynamic();
+        if (dvfs_core_count > 0) {
+            num_cores = dvfs_core_count;
+        } else {
+            num_cores = sysconf(_SC_NPROCESSORS_ONLN);
+        }
+    } else {
+        num_cores = sysconf(_SC_NPROCESSORS_ONLN);
+    }
+    
+    if (num_cores <= 0) {
+        num_cores = 1;
+    }
+
     static long clock_ticks_per_sec = sysconf(_SC_CLK_TCK);
     if (clock_ticks_per_sec <= 0) {
         clock_ticks_per_sec = 100;
-    }
-
-    static long num_cores = sysconf(_SC_NPROCESSORS_ONLN);
-    if (num_cores <= 0) {
-        num_cores = 1;
     }
 
     double cpu_time_sec = (double)cpu_time_diff / clock_ticks_per_sec;
@@ -569,6 +647,15 @@ double PerfettoDVFSController::getProcessCpuUsage() {
     cpu_percent = cpu_percent / num_cores;
 
     prev_process_cpu = current_state;
+    
+    // Log recommendation for academic use
+    if (is_academic_mode.load() && dvfs_available) {
+        static int log_counter = 0;
+        if (log_counter++ % 50 == 0) { // Log every 50th call to avoid spam
+            LOGI("📊 Academic mode: Process CPU=%.2f%% (recommend getDVFSMetrics() for comprehensive data)", cpu_percent);
+        }
+    }
+    
     return std::max(0.0, std::min(100.0, cpu_percent));
 }
 
@@ -703,6 +790,300 @@ double PerfettoDVFSController::getSystemUptime() {
     return 0.0;
 }
 
+// DVFS CPU Data Collection Methods - Critical for Mobile AI Research
+// Zero tolerance for incomplete or missing DVFS data - fail fast with clear error messages
+
+int PerfettoDVFSController::getCpuCoreCountDynamic() {
+    LOGI("🔍 Reading dynamic CPU core count from /sys/devices/system/cpu/possible");
+    
+    try {
+        // Read from /sys/devices/system/cpu/possible to get actual core count
+        std::ifstream possible_file("/sys/devices/system/cpu/possible");
+        if (!possible_file.is_open()) {
+            LOGE("❌ CRITICAL: Cannot access /sys/devices/system/cpu/possible - DVFS data unavailable");
+            return -1; // Fail fast
+        }
+        
+        std::string possible_cores;
+        std::getline(possible_file, possible_cores);
+        possible_file.close();
+        
+        if (possible_cores.empty()) {
+            LOGE("❌ CRITICAL: Empty response from /sys/devices/system/cpu/possible - DVFS data unavailable");
+            return -1; // Fail fast
+        }
+        
+        // Parse format like "0-7" or "0,1,2,3,4,5,6,7"
+        int core_count = 0;
+        if (possible_cores.find('-') != std::string::npos) {
+            // Range format: "0-7"
+            size_t dash_pos = possible_cores.find('-');
+            if (dash_pos != std::string::npos) {
+                int start = std::stoi(possible_cores.substr(0, dash_pos));
+                int end = std::stoi(possible_cores.substr(dash_pos + 1));
+                core_count = end - start + 1;
+            }
+        } else if (possible_cores.find(',') != std::string::npos) {
+            // List format: "0,1,2,3,4,5,6,7"
+            std::istringstream iss(possible_cores);
+            std::string core;
+            while (std::getline(iss, core, ',')) {
+                core_count++;
+            }
+        } else {
+            // Single core: "0"
+            core_count = 1;
+        }
+        
+        if (core_count <= 0 || core_count > 32) { // Sanity check
+            LOGE("❌ CRITICAL: Invalid core count %d from /sys/devices/system/cpu/possible - DVFS data invalid", core_count);
+            return -1; // Fail fast
+        }
+        
+        LOGI("✅ Dynamic CPU core count: %d cores (from %s)", core_count, possible_cores.c_str());
+        return core_count;
+        
+    } catch (const std::exception& e) {
+        LOGE("❌ CRITICAL: Exception reading CPU core count: %s - DVFS data unavailable", e.what());
+        return -1; // Fail fast
+    }
+}
+
+std::vector<uint64_t> PerfettoDVFSController::getCpuFrequencies() {
+    LOGI("🔍 Reading CPU frequencies from /sys/devices/system/cpu/cpuX/cpufreq/scaling_cur_freq");
+    
+    std::vector<uint64_t> frequencies;
+    
+    try {
+        int core_count = getCpuCoreCountDynamic();
+        if (core_count <= 0) {
+            LOGE("❌ CRITICAL: Cannot determine core count - DVFS frequency data unavailable");
+            return frequencies; // Return empty vector - fail fast
+        }
+        
+        frequencies.reserve(core_count);
+        int successful_reads = 0;
+        
+        for (int core = 0; core < core_count; core++) {
+            std::string freq_path = "/sys/devices/system/cpu/cpu" + std::to_string(core) + "/cpufreq/scaling_cur_freq";
+            std::ifstream freq_file(freq_path);
+            
+            if (freq_file.is_open()) {
+                uint64_t frequency = 0;
+                freq_file >> frequency;
+                freq_file.close();
+                
+                if (frequency > 0) {
+                    frequencies.push_back(frequency);
+                    successful_reads++;
+                    LOGI("✅ Core %d frequency: %lu kHz", core, (unsigned long)frequency);
+                } else {
+                    // Core might be offline - try to determine if this is expected
+                    std::string online_path = "/sys/devices/system/cpu/cpu" + std::to_string(core) + "/online";
+                    std::ifstream online_file(online_path);
+                    bool core_online = true; // Default for cpu0 which doesn't have online file
+                    
+                    if (online_file.is_open()) {
+                        int online_status = 0;
+                        online_file >> online_status;
+                        core_online = (online_status == 1);
+                        online_file.close();
+                    }
+                    
+                    if (core_online) {
+                        LOGW("⚠️ Core %d online but frequency is 0 - potential DVFS issue", core);
+                    } else {
+                        LOGI("ℹ️ Core %d offline (frequency unavailable)", core);
+                    }
+                    
+                    frequencies.push_back(0); // Include offline cores as 0 for consistency
+                }
+            } else {
+                LOGE("❌ Cannot access frequency for core %d at %s", core, freq_path.c_str());
+                frequencies.push_back(0); // Include failed reads as 0
+            }
+        }
+        
+        // CRITICAL: Require at least one successful frequency read
+        if (successful_reads == 0) {
+            LOGE("❌ CRITICAL: No CPU frequencies readable - DVFS data completely unavailable");
+            frequencies.clear(); // Return empty vector - fail fast
+            return frequencies;
+        }
+        
+        if (successful_reads < core_count) {
+            LOGW("⚠️ Only %d/%d CPU frequencies readable - some cores offline or inaccessible", 
+                 successful_reads, core_count);
+        }
+        
+        LOGI("✅ CPU frequencies read successfully: %d/%d cores", successful_reads, core_count);
+        return frequencies;
+        
+    } catch (const std::exception& e) {
+        LOGE("❌ CRITICAL: Exception reading CPU frequencies: %s - DVFS data unavailable", e.what());
+        frequencies.clear();
+        return frequencies; // Return empty vector - fail fast
+    }
+}
+
+PerfettoDVFSController::DVFSCpuData PerfettoDVFSController::getDVFSMetrics() {
+    LOGI("📊 Collecting comprehensive DVFS CPU metrics");
+    
+    DVFSCpuData dvfs_data = {};
+    dvfs_data.timestamp = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count();
+    dvfs_data.valid = false;
+    
+    try {
+        // 1. Get dynamic core count
+        dvfs_data.core_count = getCpuCoreCountDynamic();
+        if (dvfs_data.core_count <= 0) {
+            dvfs_data.error_message = "Cannot determine CPU core count from /sys/devices/system/cpu/possible";
+            LOGE("❌ CRITICAL: %s", dvfs_data.error_message.c_str());
+            return dvfs_data; // Fail fast
+        }
+        
+        // 2. Get frequencies for all cores
+        dvfs_data.frequencies_khz = getCpuFrequencies();
+        if (dvfs_data.frequencies_khz.empty()) {
+            dvfs_data.error_message = "Cannot read CPU frequencies from /sys/devices/system/cpu/cpuX/cpufreq/scaling_cur_freq";
+            LOGE("❌ CRITICAL: %s", dvfs_data.error_message.c_str());
+            return dvfs_data; // Fail fast
+        }
+        
+        // 3. Determine which cores are online and populate core IDs
+        dvfs_data.cores_online.reserve(dvfs_data.core_count);
+        dvfs_data.core_ids.reserve(dvfs_data.core_count);
+        dvfs_data.active_cores = 0;
+        uint64_t total_active_frequency = 0;
+        
+        for (int core = 0; core < dvfs_data.core_count; core++) {
+            dvfs_data.core_ids.push_back(core);
+            
+            // Check if core is online
+            std::string online_path = "/sys/devices/system/cpu/cpu" + std::to_string(core) + "/online";
+            std::ifstream online_file(online_path);
+            bool core_online = true; // Default for cpu0 which doesn't have online file
+            
+            if (core == 0) {
+                // CPU0 is always online and doesn't have an online file
+                core_online = true;
+            } else if (online_file.is_open()) {
+                int online_status = 0;
+                online_file >> online_status;
+                core_online = (online_status == 1);
+                online_file.close();
+            }
+            
+            dvfs_data.cores_online.push_back(core_online);
+            
+            // Count active cores and calculate average frequency
+            if (core_online && core < static_cast<int>(dvfs_data.frequencies_khz.size()) && 
+                dvfs_data.frequencies_khz[core] > 0) {
+                dvfs_data.active_cores++;
+                total_active_frequency += dvfs_data.frequencies_khz[core];
+            }
+        }
+        
+        // 4. Calculate average frequency (only from active cores)
+        if (dvfs_data.active_cores > 0) {
+            dvfs_data.avg_frequency_khz = total_active_frequency / dvfs_data.active_cores;
+        } else {
+            dvfs_data.error_message = "No active CPU cores with valid frequencies detected";
+            LOGE("❌ CRITICAL: %s", dvfs_data.error_message.c_str());
+            return dvfs_data; // Fail fast
+        }
+        
+        // 5. Final validation - require meaningful DVFS data
+        if (dvfs_data.active_cores == 0 || dvfs_data.avg_frequency_khz == 0) {
+            dvfs_data.error_message = "DVFS data validation failed - no meaningful frequency data";
+            LOGE("❌ CRITICAL: %s", dvfs_data.error_message.c_str());
+            return dvfs_data; // Fail fast
+        }
+        
+        dvfs_data.valid = true;
+        dvfs_data.error_message = "";
+        
+        LOGI("✅ DVFS metrics collected successfully:");
+        LOGI("   📊 Cores: %d total, %d active", dvfs_data.core_count, dvfs_data.active_cores);
+        LOGI("   📊 Average frequency: %lu kHz", (unsigned long)dvfs_data.avg_frequency_khz);
+        LOGI("   📊 Frequency range: %lu - %lu kHz", 
+             (unsigned long)*std::min_element(dvfs_data.frequencies_khz.begin(), dvfs_data.frequencies_khz.end()),
+             (unsigned long)*std::max_element(dvfs_data.frequencies_khz.begin(), dvfs_data.frequencies_khz.end()));
+        
+        return dvfs_data;
+        
+    } catch (const std::exception& e) {
+        dvfs_data.error_message = std::string("Exception in getDVFSMetrics: ") + e.what();
+        LOGE("❌ CRITICAL: %s", dvfs_data.error_message.c_str());
+        return dvfs_data; // Fail fast
+    }
+}
+
+bool PerfettoDVFSController::validateDVFSCapability() {
+    LOGI("🔍 Validating DVFS capability - Zero tolerance for missing data");
+    
+    try {
+        // 1. Test CPU core count accessibility
+        int core_count = getCpuCoreCountDynamic();
+        if (core_count <= 0) {
+            LOGE("❌ DVFS VALIDATION FAILED: Cannot read CPU core count");
+            return false;
+        }
+        
+        // 2. Test frequency data accessibility for at least one core
+        std::vector<uint64_t> frequencies = getCpuFrequencies();
+        if (frequencies.empty()) {
+            LOGE("❌ DVFS VALIDATION FAILED: Cannot read any CPU frequencies");
+            return false;
+        }
+        
+        // 3. Ensure at least one core has meaningful frequency data
+        bool has_valid_frequency = false;
+        for (uint64_t freq : frequencies) {
+            if (freq > 0) {
+                has_valid_frequency = true;
+                break;
+            }
+        }
+        
+        if (!has_valid_frequency) {
+            LOGE("❌ DVFS VALIDATION FAILED: No cores have valid frequency data");
+            return false;
+        }
+        
+        // 4. Test comprehensive DVFS data collection
+        DVFSCpuData dvfs_data = getDVFSMetrics();
+        if (!dvfs_data.valid) {
+            LOGE("❌ DVFS VALIDATION FAILED: Comprehensive DVFS data collection failed: %s", 
+                 dvfs_data.error_message.c_str());
+            return false;
+        }
+        
+        // 5. Final validation - ensure academic research requirements are met
+        if (dvfs_data.active_cores == 0 || dvfs_data.avg_frequency_khz == 0 || 
+            dvfs_data.core_count != static_cast<int>(dvfs_data.frequencies_khz.size())) {
+            LOGE("❌ DVFS VALIDATION FAILED: Academic research requirements not met");
+            LOGE("   Active cores: %d, Avg frequency: %lu kHz, Core count consistency: %s", 
+                 dvfs_data.active_cores, (unsigned long)dvfs_data.avg_frequency_khz,
+                 (dvfs_data.core_count == static_cast<int>(dvfs_data.frequencies_khz.size())) ? "OK" : "FAILED");
+            return false;
+        }
+        
+        LOGI("✅ DVFS VALIDATION PASSED: All requirements met for mobile AI research");
+        LOGI("   ✅ Core count: %d", dvfs_data.core_count);
+        LOGI("   ✅ Active cores: %d", dvfs_data.active_cores);
+        LOGI("   ✅ Average frequency: %lu kHz", (unsigned long)dvfs_data.avg_frequency_khz);
+        LOGI("   ✅ Data consistency: Complete");
+        
+        return true;
+        
+    } catch (const std::exception& e) {
+        LOGE("❌ DVFS VALIDATION FAILED: Exception during validation: %s", e.what());
+        return false;
+    }
+}
+
 // Enhanced metrics (consolidated from PerfettoLLMTracer)
 PerfettoDVFSController::EnhancedCpuMetrics PerfettoDVFSController::getEnhancedCpuMetrics() {
     EnhancedCpuMetrics metrics = {};
@@ -711,7 +1092,7 @@ PerfettoDVFSController::EnhancedCpuMetrics PerfettoDVFSController::getEnhancedCp
     ).count();
     
     try {
-        metrics.overall_usage = getCurrentCpuUsage();
+        // System CPU usage collection removed due to app permission restrictions
         metrics.process_usage = getProcessCpuUsage();
         metrics.cores = sysconf(_SC_NPROCESSORS_ONLN);
         
@@ -790,6 +1171,196 @@ PerfettoDVFSController::EnhancedThermalMetrics PerfettoDVFSController::getEnhanc
     return metrics;
 }
 
+// EVENT-DRIVEN METRICS COLLECTION - Solves timing issues
+void PerfettoDVFSController::recordSystemMetricsEventDriven(const std::string& phase) {
+    if (!is_tracing.load()) return;
+    
+    LOGI("📊 Event-driven metrics collection for phase: %s", phase.c_str());
+    
+    try {
+        // Collect all metrics synchronously at the exact moment of phase transition
+        uint64_t timestamp = std::chrono::duration_cast<std::chrono::nanoseconds>(
+            std::chrono::system_clock::now().time_since_epoch()).count();
+        
+        // 1. PROCESS CPU - Immediate collection to avoid timing issues
+        CpuState current_process_cpu;
+        double process_cpu = 0.0;
+        
+        if (readProcessCpuStats(current_process_cpu)) {
+            if (prev_process_cpu.valid) {
+                auto time_diff_ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+                    current_process_cpu.timestamp - prev_process_cpu.timestamp).count();
+                
+                if (time_diff_ms > 0) {
+                    double time_diff_sec = time_diff_ms / 1000.0;
+                    long cpu_time_diff = (current_process_cpu.process_utime + current_process_cpu.process_stime) -
+                                        (prev_process_cpu.process_utime + prev_process_cpu.process_stime);
+                    
+                    static long clock_ticks_per_sec = sysconf(_SC_CLK_TCK);
+                    if (clock_ticks_per_sec <= 0) clock_ticks_per_sec = 100;
+                    
+                    static long num_cores = sysconf(_SC_NPROCESSORS_ONLN);
+                    if (num_cores <= 0) num_cores = 1;
+                    
+                    double cpu_time_sec = (double)cpu_time_diff / clock_ticks_per_sec;
+                    process_cpu = (cpu_time_sec / time_diff_sec) * 100.0 / num_cores;
+                    process_cpu = std::max(0.0, std::min(100.0, process_cpu));
+                }
+            }
+            prev_process_cpu = current_process_cpu;
+        }
+        
+        // 2. SYSTEM CPU COLLECTION REMOVED - App permission restrictions prevent access
+        // Only process CPU is now collected
+        
+        // 3. DVFS DATA COLLECTION - CPU Frequencies
+        std::vector<uint64_t> cpu_frequencies;
+        int num_cores = sysconf(_SC_NPROCESSORS_ONLN);
+        
+        for (int core = 0; core < num_cores; core++) {
+            std::string freq_path = "/sys/devices/system/cpu/cpu" + std::to_string(core) + "/cpufreq/scaling_cur_freq";
+            std::ifstream freq_file(freq_path);
+            if (freq_file.is_open()) {
+                uint64_t frequency;
+                freq_file >> frequency;
+                cpu_frequencies.push_back(frequency);
+                freq_file.close();
+            }
+        }
+        
+        // 4. THERMAL DATA for DVFS correlation
+        float thermal_temp = 0.0;
+        std::ifstream thermal_file("/sys/class/thermal/thermal_zone0/temp");
+        if (thermal_file.is_open()) {
+            int temp_millidegrees;
+            thermal_file >> temp_millidegrees;
+            thermal_temp = temp_millidegrees / 1000.0f;
+            thermal_file.close();
+        }
+        
+        // 5. MEMORY METRICS
+        long current_memory = getCurrentMemoryUsage();
+        long process_memory = getProcessMemoryUsage();
+        
+        // PERFETTO TRACE EVENTS with enhanced data (System CPU removed)
+        TRACE_EVENT_INSTANT("llm_dvfs", "EventDriven_Metrics", 
+                           "phase", phase,
+                           "process_cpu_percent", process_cpu,
+                           "thermal_temp_c", thermal_temp,
+                           "system_memory_mb", current_memory / (1024 * 1024),
+                           "process_memory_mb", process_memory / (1024 * 1024),
+                           "timestamp_ns", timestamp);
+        
+        // Log CPU frequencies for DVFS analysis
+        if (!cpu_frequencies.empty()) {
+            uint64_t avg_frequency = 0;
+            for (uint64_t freq : cpu_frequencies) {
+                avg_frequency += freq;
+            }
+            avg_frequency /= cpu_frequencies.size();
+            
+            TRACE_EVENT_INSTANT("llm_dvfs", "CPU_Frequencies",
+                               "phase", phase,
+                               "avg_frequency_khz", avg_frequency,
+                               "num_cores", (int)cpu_frequencies.size(),
+                               "core0_freq", cpu_frequencies.size() > 0 ? cpu_frequencies[0] : 0,
+                               "timestamp_ns", timestamp);
+        }
+        
+        // Log detailed timing for academic analysis (System CPU removed)
+        LOGI("📊 Event-driven collection [%s]: Process CPU=%.2f%%, "
+             "Thermal=%.1f°C, Avg Freq=%llu kHz", 
+             phase.c_str(), process_cpu, thermal_temp,
+             cpu_frequencies.empty() ? 0ULL : cpu_frequencies[0]);
+        
+    } catch (const std::exception& e) {
+        LOGE("❌ Event-driven metrics collection failed for phase %s: %s", 
+             phase.c_str(), e.what());
+    }
+}
+
+// CPU BASELINE PRE-WARMING - Solves race condition by establishing CPU baselines early
+bool PerfettoDVFSController::warmupCpuBaselines() {
+    LOGI("🔥 Pre-warming Process CPU baselines to eliminate race conditions");
+    
+    try {
+        // Multiple readings to establish stable baselines
+        for (int attempt = 0; attempt < 3; attempt++) {
+            CpuState temp_process_cpu;
+            
+            // Read process CPU stats
+            if (readProcessCpuStats(temp_process_cpu)) {
+                prev_process_cpu = temp_process_cpu;
+                LOGI("✅ Process CPU baseline established (attempt %d): utime=%ld, stime=%ld", 
+                     attempt + 1, temp_process_cpu.process_utime, temp_process_cpu.process_stime);
+            } else {
+                LOGE("❌ Failed to read process CPU stats on attempt %d", attempt + 1);
+            }
+            
+            // Small delay between readings to ensure different timestamps
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        }
+        
+        // Only require process CPU baseline to be valid
+        if (prev_process_cpu.valid) {
+            LOGI("🔥 CPU baseline pre-warming completed successfully - race condition eliminated");
+            
+            // Test collection to ensure everything works
+            double test_process_cpu = getProcessCpuUsage();
+            
+            LOGI("🧪 Baseline test collection - Process CPU: %.2f%%", 
+                 test_process_cpu);
+            
+            return true;
+        } else {
+            LOGE("❌ CPU baseline pre-warming failed - process CPU baseline not valid");
+            return false;
+        }
+        
+    } catch (const std::exception& e) {
+        LOGE("❌ Exception during CPU baseline pre-warming: %s", e.what());
+        return false;
+    }
+}
+
+// GLOBAL CPU BASELINE MANAGEMENT - New approach for setting global baseline values
+bool PerfettoDVFSController::setGlobalCpuBaseline(double processCpuBaseline) {
+    LOGI("📊 Setting global CPU baseline - Process CPU: %.2f%%", processCpuBaseline);
+    
+    try {
+        // Validate input
+        if (processCpuBaseline < 0.0 || processCpuBaseline > 100.0) {
+            LOGE("❌ Invalid CPU baseline value: %.2f%% (must be 0-100)", processCpuBaseline);
+            return false;
+        }
+        
+        // Store global baseline values
+        global_baseline.process_cpu_baseline = processCpuBaseline;
+        global_baseline.is_set = true;
+        global_baseline.timestamp = std::chrono::duration_cast<std::chrono::milliseconds>(
+            std::chrono::steady_clock::now().time_since_epoch()).count();
+        
+        // Ensure we have some initial CPU state for calculations
+        if (!prev_process_cpu.valid) {
+            LOGI("📊 Initializing CPU state for global baseline usage");
+            CpuState initial_state;
+            if (readProcessCpuStats(initial_state)) {
+                prev_process_cpu = initial_state;
+                LOGI("✅ Initial CPU state established for baseline calculations");
+            } else {
+                LOGW("⚠️ Failed to read initial CPU state - baseline set but may need warmup");
+            }
+        }
+        
+        LOGI("✅ Global CPU baseline set successfully - Process CPU: %.2f%%", processCpuBaseline);
+        return true;
+        
+    } catch (const std::exception& e) {
+        LOGE("❌ Exception during global CPU baseline setting: %s", e.what());
+        return false;
+    }
+}
+
 // Continuous monitoring
 void PerfettoDVFSController::startContinuousMonitoring() {
     if (continuous_monitoring.load()) {
@@ -818,8 +1389,15 @@ void PerfettoDVFSController::continuousMonitoringLoop() {
     LOGI("Continuous monitoring loop started");
 
     while (continuous_monitoring.load()) {
-        if (is_tracing.load()) {
+        // CRITICAL: Only record metrics if we have an active session
+        // This prevents continuous logging after academic sessions end
+        if (is_tracing.load() && is_academic_mode.load()) {
             recordSystemMetrics();
+        } else if (is_tracing.load() && !is_academic_mode.load()) {
+            // If tracing but no academic session, this is likely an orphaned trace
+            LOGI("Stopping orphaned continuous monitoring - no academic session active");
+            stopContinuousMonitoring();
+            break;
         }
 
         std::this_thread::sleep_for(std::chrono::milliseconds(500));
@@ -840,8 +1418,7 @@ SystemSnapshot PerfettoDVFSController::getCurrentPerfettoSnapshot() {
     }
     
     try {
-        // Populate snapshot with real-time data
-        snapshot.cpu.usage = getCurrentCpuUsage();
+        // Populate snapshot with real-time data (System CPU collection removed)
         snapshot.cpu.process_usage = getProcessCpuUsage();
         snapshot.cpu.cores = getCpuCoreCount();
         
