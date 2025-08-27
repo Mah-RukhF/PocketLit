@@ -31,8 +31,23 @@ export const EventTypes = {
   SYSTEM_ERROR: 'system:error',
 
   // Native Interface Events
+  JSI_READY: 'native:jsi:ready',
+  PERFETTO_READY: 'native:perfetto:ready',
   NATIVE_INITIALIZED: 'native:initialized',
   NATIVE_ERROR: 'native:error',
+
+  // RAG System Events
+  RAG_READY: 'rag:ready',
+  RAG_TEST_COMPLETE: 'rag:test:complete',
+  RAG_TEST_FAILED: 'rag:test:failed',
+
+  // CPU Baseline Events
+  CPU_BASELINE_READY: 'cpu:baseline:ready',
+  CPU_BASELINE_FAILED: 'cpu:baseline:failed',
+
+  // System Metrics Events (extended)
+  SYSTEM_COLLECTOR_READY: 'system:collector:ready',
+  SYSTEM_FULLY_READY: 'system:fully:ready',
 
   // Model Events
   MODEL_LOADED: 'model:loaded',
@@ -130,6 +145,51 @@ export const EventSchemas = {
   [EventTypes.NATIVE_ERROR]: {
     required: ['source', 'error', 'timestamp'],
     optional: ['operation', 'attempt', 'metadata']
+  },
+
+  [EventTypes.JSI_READY]: {
+    required: ['timestamp'],
+    optional: ['jsiBridge', 'turboModules', 'metadata']
+  },
+
+  [EventTypes.PERFETTO_READY]: {
+    required: ['initialized', 'timestamp'],
+    optional: ['status', 'bindingsInstalled', 'metadata']
+  },
+
+  [EventTypes.RAG_READY]: {
+    required: ['initialized', 'timestamp'],
+    optional: ['ragStats', 'documentCount', 'metadata']
+  },
+
+  [EventTypes.RAG_TEST_COMPLETE]: {
+    required: ['testResults', 'timestamp'],
+    optional: ['documentsRetrieved', 'queryTime', 'metadata']
+  },
+
+  [EventTypes.RAG_TEST_FAILED]: {
+    required: ['error', 'timestamp'],
+    optional: ['testQuery', 'metadata']
+  },
+
+  [EventTypes.CPU_BASELINE_READY]: {
+    required: ['baselines', 'timestamp'],
+    optional: ['baselineValues', 'dvfsEnabled', 'metadata']
+  },
+
+  [EventTypes.CPU_BASELINE_FAILED]: {
+    required: ['error', 'timestamp'],
+    optional: ['reason', 'metadata']
+  },
+
+  [EventTypes.SYSTEM_COLLECTOR_READY]: {
+    required: ['initialized', 'timestamp'],
+    optional: ['nativeInterface', 'baselineAvailable', 'metadata']
+  },
+
+  [EventTypes.SYSTEM_FULLY_READY]: {
+    required: ['allSystemsOnline', 'timestamp'],
+    optional: ['systemSummary', 'metadata']
   }
 };
 

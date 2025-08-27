@@ -53,6 +53,7 @@ class PerfettoNativeInterface {
     }
   }
 
+
   /**
    * Internal initialization logic
    */
@@ -75,22 +76,22 @@ class PerfettoNativeInterface {
       this.initializationAttempts++;
       console.log(`🔧 Initialization attempt ${this.initializationAttempts}/${this.maxInitializationAttempts}`);
 
-      // Step 1: Install JSI bindings with crash protection
-      if (!this.bindingsInstalled) {
+      // Step 1: Install JSI bindings with proven approach
+      /* if (!this.bindingsInstalled) {
         console.log('📦 Installing JSI bindings...');
         try {
           await this.llmModule.installBindingsManually();
           this.bindingsInstalled = true;
           console.log('✅ JSI bindings installed successfully');
           
-          // Brief delay to allow native initialization
+          // Conservative delay to allow native initialization (proven necessary)
           await new Promise(resolve => setTimeout(resolve, 500));
           
         } catch (bindingError) {
           console.error('❌ JSI binding installation failed:', bindingError);
           throw new Error(`JSI binding installation failed: ${bindingError.message}`);
         }
-      }
+      } */
 
       // Step 2: Access JSI global object with safety checks
       if (!this.nativeTracer) {
@@ -494,6 +495,28 @@ class PerfettoNativeInterface {
     }
   }
 
+  getCurrentMemoryUsage() {
+    if (!this.nativeTracer) return NaN;
+    try {
+      const memoryUsage = this.nativeTracer.getCurrentMemoryUsage();
+      return (memoryUsage !== undefined && memoryUsage !== null) ? memoryUsage : NaN;
+    } catch (error) {
+      console.warn('⚠️ Error getting memory usage:', error);
+      return NaN;
+    }
+  }
+
+  getProcessMemoryUsage() {
+    if (!this.nativeTracer) return NaN;
+    try {
+      const processMemory = this.nativeTracer.getProcessMemoryUsage();
+      return (processMemory !== undefined && processMemory !== null) ? processMemory : NaN;
+    } catch (error) {
+      console.warn('⚠️ Error getting process memory usage:', error);
+      return NaN;
+    }
+  }
+
   /**
    * Get process CPU usage - UPDATED to use DVFS data (Ticket-002)
    * Maintains backward compatibility by returning CPU percentage
@@ -518,84 +541,6 @@ class PerfettoNativeInterface {
       // Don't fallback to old method - enforce DVFS requirement
       console.warn('⚠️ DVFS data required for CPU usage - returning NaN');
       return NaN;
-    }
-  }
-
-  // ===============================
-  // LEGACY SYSTEM METRICS
-  // ===============================
-
-  getCurrentMemoryUsage() {
-    if (!this.nativeTracer) return NaN;
-    try {
-      const memoryUsage = this.nativeTracer.getCurrentMemoryUsage();
-      return (memoryUsage !== undefined && memoryUsage !== null) ? memoryUsage : NaN;
-    } catch (error) {
-      console.warn('⚠️ Error getting memory usage:', error);
-      return NaN;
-    }
-  }
-
-  getProcessMemoryUsage() {
-    if (!this.nativeTracer) return NaN;
-    try {
-      const processMemory = this.nativeTracer.getProcessMemoryUsage();
-      return (processMemory !== undefined && processMemory !== null) ? processMemory : NaN;
-    } catch (error) {
-      console.warn('⚠️ Error getting process memory usage:', error);
-      return NaN;
-    }
-  }
-
-  // ===============================
-  // ENHANCED METRICS
-  // ===============================
-
-  getEnhancedCpuMetrics() {
-    if (!this.nativeTracer?.getEnhancedCpuMetrics) {
-      return { valid: false, reason: 'method_not_available' };
-    }
-    try {
-      return this.nativeTracer.getEnhancedCpuMetrics();
-    } catch (error) {
-      console.warn('⚠️ Error getting enhanced CPU metrics:', error);
-      return { valid: false, error: error.message };
-    }
-  }
-
-  getEnhancedBatteryMetrics() {
-    if (!this.nativeTracer?.getEnhancedBatteryMetrics) {
-      return { valid: false, reason: 'method_not_available' };
-    }
-    try {
-      return this.nativeTracer.getEnhancedBatteryMetrics();
-    } catch (error) {
-      console.warn('⚠️ Error getting enhanced battery metrics:', error);
-      return { valid: false, error: error.message };
-    }
-  }
-
-  getEnhancedProcessMetrics() {
-    if (!this.nativeTracer?.getEnhancedProcessMetrics) {
-      return { valid: false, reason: 'method_not_available' };
-    }
-    try {
-      return this.nativeTracer.getEnhancedProcessMetrics();
-    } catch (error) {
-      console.warn('⚠️ Error getting enhanced process metrics:', error);
-      return { valid: false, error: error.message };
-    }
-  }
-
-  getEnhancedThermalMetrics() {
-    if (!this.nativeTracer?.getEnhancedThermalMetrics) {
-      return { valid: false, reason: 'method_not_available' };
-    }
-    try {
-      return this.nativeTracer.getEnhancedThermalMetrics();
-    } catch (error) {
-      console.warn('⚠️ Error getting enhanced thermal metrics:', error);
-      return { valid: false, error: error.message };
     }
   }
 
@@ -797,6 +742,14 @@ class PerfettoNativeInterface {
   // ===============================
   // STATUS AND DEBUGGING
   // ===============================
+
+  /**
+   * Check if the interface is ready for use
+   * @returns {boolean} True if fully initialized and ready
+   */
+  isReady() {
+    return this.isInitialized && this.bindingsInstalled && !!this.nativeTracer;
+  }
 
   /**
    * Get interface status - UPDATED with DVFS capability info (Ticket-002)

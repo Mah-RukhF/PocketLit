@@ -289,7 +289,7 @@ class PerfettoLLMTracer {
     }
   }
 
-  tracePrefillEnd() {
+  async tracePrefillEnd() {
     try {
       if (!this.isTracing()) {
         return;
@@ -305,7 +305,7 @@ class PerfettoLLMTracer {
       this.nativeInterface.tracePrefillEnd();
       
       // Get current system metrics
-      const systemMetrics = SystemMetricsCollector.collectSystemMetrics();
+      const systemMetrics = await SystemMetricsCollector.collectSystemMetrics();
       
       console.log(`📊 TRACE: Prefill ended - ${this.phaseMetrics.prefill.tokens} tokens in ${duration}ms (${tokensPerSecond.toFixed(2)} tok/s)`);
       
@@ -356,7 +356,7 @@ class PerfettoLLMTracer {
     }
   }
 
-  traceDecodeEnd() {
+  async traceDecodeEnd() {
     try {
       if (!this.isTracing()) {
         return;
@@ -372,7 +372,7 @@ class PerfettoLLMTracer {
       this.nativeInterface.traceDecodeEnd();
       
       // Get current system metrics
-      const systemMetrics = SystemMetricsCollector.collectSystemMetrics();
+      const systemMetrics = await SystemMetricsCollector.collectSystemMetrics();
       
       console.log(`📊 TRACE: Decode ended - ${this.phaseMetrics.decode.tokens} tokens in ${duration}ms (${tokensPerSecond.toFixed(2)} tok/s)`);
       
@@ -394,7 +394,7 @@ class PerfettoLLMTracer {
     }
   }
 
-  traceTokenGenerated(token, tokenId) {
+  async traceTokenGenerated(token, tokenId) {
     try {
       if (!this.isTracing()) {
         return;
@@ -407,7 +407,7 @@ class PerfettoLLMTracer {
       const timestamp = Date.now();
       
       // Get system metrics for token
-      const systemMetrics = SystemMetricsCollector.collectSystemMetrics();
+      const systemMetrics = await SystemMetricsCollector.collectSystemMetrics();
       
       // Call native tracer
       this.nativeInterface.traceTokenGenerated(token, tokenId);
@@ -434,144 +434,6 @@ class PerfettoLLMTracer {
       
     } catch (error) {
       console.warn('⚠️ Error tracing token generation:', error);
-    }
-  }
-
-  // REMOVED: System CPU usage collection disabled due to app permission restrictions
-
-  getProcessCpuUsage() {
-    console.warn('⚠️ PerfettoLLMTracer.getProcessCpuUsage() is deprecated');
-    return this.nativeInterface.getProcessCpuUsage();
-  }
-
-  getCurrentMemoryUsage() {
-    console.warn('⚠️ PerfettoLLMTracer.getCurrentMemoryUsage() is deprecated');
-    return this.nativeInterface.getCurrentMemoryUsage();
-  }
-
-  getProcessMemoryUsage() {
-    console.warn('⚠️ PerfettoLLMTracer.getProcessMemoryUsage() is deprecated');
-    return this.nativeInterface.getProcessMemoryUsage();
-  }
-
-  startContinuousMonitoring() {
-    console.warn('⚠️ PerfettoLLMTracer.startContinuousMonitoring() is deprecated - use SystemMetricsCollector');
-    return this.nativeInterface.startContinuousMonitoring();
-  }
-
-  stopContinuousMonitoring() {
-    console.warn('⚠️ PerfettoLLMTracer.stopContinuousMonitoring() is deprecated - use SystemMetricsCollector');
-    return this.nativeInterface.stopContinuousMonitoring();
-  }
-
-  // DEPRECATED: Use SystemMetricsCollector instead
-  // Kept for backward compatibility
-  getSystemStats() {
-    console.warn('⚠️ PerfettoLLMTracer.getSystemStats() is deprecated - use SystemMetricsCollector');
-    return SystemMetricsCollector.collectSystemMetrics();
-  }
-
-  // Enhanced system information from Perfetto (academic research)
-  getExtendedSystemInfo() {
-    try {
-      return {
-        processId: this.nativeTracer?.getProcessId?.() || null,
-        cpuCores: this.nativeTracer?.getCpuCoreCount?.() || null,
-        clockTicksPerSecond: this.nativeTracer?.getClockTicksPerSecond?.() || null,
-        systemUptime: this.nativeTracer?.getSystemUptime?.() || null,
-        processVirtualMemory: this.nativeTracer?.getProcessVmSize?.() || null
-      };
-    } catch (error) {
-      console.warn('⚠️ Error getting extended system info:', error.message);
-      return {
-        processId: null,
-        cpuCores: null,
-        clockTicksPerSecond: null,
-        systemUptime: null,
-        processVirtualMemory: null
-      };
-    }
-  }
-
-  // DEPRECATED: Use PerfettoNativeInterface directly
-  getEnhancedCpuMetrics() {
-    console.warn('⚠️ PerfettoLLMTracer.getEnhancedCpuMetrics() is deprecated');
-    return this.nativeInterface.getEnhancedCpuMetrics();
-  }
-
-  getEnhancedBatteryMetrics() {
-    console.warn('⚠️ PerfettoLLMTracer.getEnhancedBatteryMetrics() is deprecated');
-    return this.nativeInterface.getEnhancedBatteryMetrics();
-  }
-
-  getEnhancedProcessMetrics() {
-    console.warn('⚠️ PerfettoLLMTracer.getEnhancedProcessMetrics() is deprecated');
-    return this.nativeInterface.getEnhancedProcessMetrics();
-  }
-
-  getEnhancedThermalMetrics() {
-    console.warn('⚠️ PerfettoLLMTracer.getEnhancedThermalMetrics() is deprecated');
-    return this.nativeInterface.getEnhancedThermalMetrics();
-  }
-
-  // Enhanced system information with rich performance data (Perfetto-based)
-  getEnhancedSystemInfo() {
-    try {
-      const cpuMetrics = this.getEnhancedCpuMetrics();
-      const batteryMetrics = this.getEnhancedBatteryMetrics();
-      const processMetrics = this.getEnhancedProcessMetrics();
-      const thermalMetrics = this.getEnhancedThermalMetrics();
-      
-      return {
-        cpu: {
-          processUsage: cpuMetrics.valid ? cpuMetrics.processUsage : null,
-          cores: cpuMetrics.valid ? cpuMetrics.cores : null,
-          frequency: cpuMetrics.valid ? cpuMetrics.frequencyKhz : null,
-          // Convert nanoseconds to milliseconds for easier handling
-          userTicks: cpuMetrics.valid && cpuMetrics.userNs ? (cpuMetrics.userNs / 1000000) : null,
-          systemTicks: cpuMetrics.valid && cpuMetrics.systemNs ? (cpuMetrics.systemNs / 1000000) : null,
-          idleTicks: cpuMetrics.valid && cpuMetrics.idleNs ? (cpuMetrics.idleNs / 1000000) : null,
-          iowaitTicks: cpuMetrics.valid && cpuMetrics.iowaitNs ? (cpuMetrics.iowaitNs / 1000000) : null,
-          irqTicks: cpuMetrics.valid && cpuMetrics.irqNs ? (cpuMetrics.irqNs / 1000000) : null,
-          softirqTicks: cpuMetrics.valid && cpuMetrics.softirqNs ? (cpuMetrics.softirqNs / 1000000) : null,
-          timestamp: cpuMetrics.timestamp
-        },
-        battery: {
-          level: batteryMetrics.valid ? batteryMetrics.capacityPercent : null,
-          currentDraw: batteryMetrics.valid ? batteryMetrics.currentUa : null,
-          charge: batteryMetrics.valid ? batteryMetrics.chargeUah : null,
-          voltage: batteryMetrics.valid ? batteryMetrics.voltageUv : null,
-          status: batteryMetrics.valid ? batteryMetrics.status : 'unknown',
-          // Calculate power consumption in watts (approximation)
-          powerConsumption: (batteryMetrics.valid && batteryMetrics.currentUa && batteryMetrics.voltageUv) 
-            ? (Math.abs(batteryMetrics.currentUa) * batteryMetrics.voltageUv / 1000000000000) : null,
-          timestamp: batteryMetrics.timestamp
-        },
-        process: {
-          pid: processMetrics.valid ? processMetrics.pid : null,
-          name: processMetrics.valid ? processMetrics.name : 'Unknown',
-          threadCount: processMetrics.valid ? processMetrics.numThreads : null,
-          oomScore: processMetrics.valid ? processMetrics.oomScoreAdj : null,
-          timestamp: processMetrics.timestamp
-        },
-        thermal: {
-          temperature: thermalMetrics.valid ? thermalMetrics.temperature : null,
-          zone: thermalMetrics.valid ? thermalMetrics.zoneName : 'unknown',
-          state: thermalMetrics.valid ? thermalMetrics.thermalState : 'unknown',
-          timestamp: thermalMetrics.timestamp
-        },
-        // Overall validity check
-        valid: cpuMetrics.valid || batteryMetrics.valid || processMetrics.valid || thermalMetrics.valid
-      };
-    } catch (error) {
-      console.warn('⚠️ Error getting enhanced system info:', error.message);
-      return {
-        cpu: { processUsage: null, cores: null, frequency: null, userTicks: null, systemTicks: null, idleTicks: null },
-        battery: { level: null, currentDraw: null, charge: null, voltage: null, status: 'unknown', powerConsumption: null },
-        process: { pid: null, name: 'Unknown', threadCount: null, oomScore: null },
-        thermal: { temperature: null, zone: 'unknown', state: 'unknown' },
-        valid: false
-      };
     }
   }
 
@@ -602,9 +464,9 @@ class PerfettoLLMTracer {
       console.log('🎓 Starting academic LLM inference tracing');
       
       // Enhanced callback that includes Perfetto events
-      const enhancedCallback = (token) => {
+      const enhancedCallback = async (token) => {
         // Generate token ID based on current count
-        this.traceTokenGenerated(token, this.tokenCount);
+        await this.traceTokenGenerated(token, this.tokenCount);
         
         // Call original callback if provided
         if (tokenCallback) {

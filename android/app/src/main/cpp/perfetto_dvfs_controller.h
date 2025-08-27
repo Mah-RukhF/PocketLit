@@ -9,6 +9,7 @@
 #include <atomic>
 #include <chrono>
 #include <thread>
+#include <jni.h>
 
 // Forward declarations for Perfetto - definitions in .cpp file
 
@@ -209,6 +210,17 @@ private:
         bool is_set = false;
         uint64_t timestamp = 0;
     } global_baseline;
+    
+    // Cache for latest battery values (direct filesystem reads)
+    struct {
+        float capacity_percent = 0.0f;
+        int64_t current_ua = 0;
+        uint64_t voltage_uv = 0;
+        int64_t charge_uah = 0;
+        uint64_t last_trace_timestamp = 0;
+        bool has_valid_data = false;
+        std::string status = "Unknown";
+    } latest_battery_data;
 
     // Private constructor for singleton
     PerfettoDVFSController() = default;
@@ -220,6 +232,12 @@ private:
     void continuousMonitoringLoop();
     bool readSystemCpuStats(CpuState& state);
     bool readProcessCpuStats(CpuState& state);
+    
+    // NOTE: Removed obsolete trace-based battery methods - using direct filesystem reads only
+    
+    // Direct filesystem battery data collection - no tracing dependency
+    void updateLatestBatteryDataDirect();
+    bool validateBatteryDataFreshness(uint64_t timestamp_ns, uint64_t max_age_ms = 500);
     
     // Inline configuration setup (from perfetto_config.h)
     void initializePerfetto();
@@ -408,5 +426,8 @@ public:
     // JSON export (needed by JSI bridge)
     std::string exportToJSON(const AcademicExportData& export_data);
 };
+
+// JNI helper function for BatteryManager integration
+void setBatteryManagerJNIContext(JNIEnv* env, jobject moduleInstance);
 
 #endif // PERFETTO_DVFS_CONTROLLER_H

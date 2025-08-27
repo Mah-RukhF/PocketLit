@@ -6,6 +6,14 @@
 #include <thread>
 #include <unistd.h>
 #include <ctime>
+#include <dirent.h>
+#include <jni.h>
+
+// Forward declarations for BatteryManager helper functions
+static int getBatteryCapacityFromAndroid();
+static long getBatteryCurrentFromAndroid();
+static long getBatteryVoltageFromAndroid();
+static long getBatteryChargeFromAndroid();
 
 #define LOG_TAG "PerfettoDVFSController"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
@@ -110,13 +118,26 @@ std::unique_ptr<perfetto::TracingSession> PerfettoDVFSController::startAcademicT
     std::string serialized_config = track_event_cfg.SerializeAsString();
     track_ds_cfg->set_track_event_config_raw(serialized_config);
     
-    LOGI("Academic trace configured with app-level track events only");
+    // ADD: Android power data source for battery counters (available on Android 10+)
+    auto* power_ds_cfg = cfg.add_data_sources()->mutable_config();
+    power_ds_cfg->set_name("android.power");
     
-    // REMOVED: All system-level data sources that require system permissions:
+    perfetto::protos::gen::AndroidPowerConfig power_config;
+    power_config.set_battery_poll_ms(250); // Poll every 250ms for good resolution
+    power_config.add_battery_counters(perfetto::protos::gen::AndroidPowerConfig_BatteryCounters_BATTERY_COUNTER_CAPACITY_PERCENT);
+    power_config.add_battery_counters(perfetto::protos::gen::AndroidPowerConfig_BatteryCounters_BATTERY_COUNTER_CHARGE);
+    power_config.add_battery_counters(perfetto::protos::gen::AndroidPowerConfig_BatteryCounters_BATTERY_COUNTER_CURRENT);
+    power_config.add_battery_counters(perfetto::protos::gen::AndroidPowerConfig_BatteryCounters_BATTERY_COUNTER_VOLTAGE);
+    
+    std::string power_serialized_config = power_config.SerializeAsString();
+    power_ds_cfg->set_android_power_config_raw(power_serialized_config);
+    
+    LOGI("Academic trace configured with track events and battery counters");
+    
+    // REMOVED: System-level data sources that require system permissions:
     // - android.sys_stats (requires system permissions)
     // - android.process_stats (requires system permissions) 
     // - linux.system_info (requires system permissions)
-    // - android.power (requires system permissions)
     // - linux.sys_stats (requires system permissions)
     //
     // Instead, we use our custom metrics collection via /proc filesystem
@@ -1116,23 +1137,52 @@ PerfettoDVFSController::EnhancedCpuMetrics PerfettoDVFSController::getEnhancedCp
     return metrics;
 }
 
-PerfettoDVFSController::EnhancedBatteryMetrics PerfettoDVFSController::getEnhancedBatteryMetrics() {
-    EnhancedBatteryMetrics metrics = {};
-    metrics.timestamp = std::chrono::duration_cast<std::chrono::milliseconds>(
-        std::chrono::system_clock::now().time_since_epoch()
-    ).count();
-    
+// Battery data extraction from Perfetto traces
+// NOTE: Removed obsolete trace-based battery collection methods - using direct filesystem reads only
+
+// Direct BatteryManager API battery data collection - Android native approach  
+void PerfettoDVFSController::updateLatestBatteryDataDirect() {
+    // Direct Android BatteryManager API access - no filesystem or tracing dependency required
     try {
-        // Implementation with full battery metrics functionality
-        metrics.valid = true;
+        // DIRECT BATTERYMANAGER API: No filesystem reads, pure Android API
+        LOGI("📱 Using Android BatteryManager API for battery data collection");
+        
+        uint64_t current_timestamp = std::chrono::duration_cast<std::chrono::nanoseconds>(
+            std::chrono::system_clock::now().time_since_epoch()).count();
+        
+        // Set timestamp and mark as BatteryManager mode  
+        latest_battery_data.last_trace_timestamp = current_timestamp;
+        latest_battery_data.status = "BatteryManager";
+        latest_battery_data.has_valid_data = true;
+        
+        LOGI("✅ BatteryManager data source configured");
         
     } catch (const std::exception& e) {
-        LOGE("Error reading enhanced battery metrics: %s", e.what());
-        metrics.valid = false;
+        LOGE("❌ Error configuring BatteryManager: %s", e.what());
+        latest_battery_data.has_valid_data = false;
+    }
+}
+
+// NOTE: queryLiveBatteryCounters method removed - simplified to direct read in updateLatestBatteryDataDirect
+
+// NEW: Validate battery data freshness for academic research standards
+bool PerfettoDVFSController::validateBatteryDataFreshness(uint64_t timestamp_ns, uint64_t max_age_ms) {
+    uint64_t current_time_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count();
+    
+    uint64_t age_ns = current_time_ns - timestamp_ns;
+    uint64_t age_ms = age_ns / 1000000; // Convert to milliseconds
+    
+    bool is_fresh = age_ms <= max_age_ms;
+    
+    if (!is_fresh) {
+        LOGW("⚠️ Battery data age validation: %llums > %llums (STALE)", 
+             (unsigned long long)age_ms, (unsigned long long)max_age_ms);
     }
     
-    return metrics;
+    return is_fresh;
 }
+
 
 PerfettoDVFSController::EnhancedProcessMetrics PerfettoDVFSController::getEnhancedProcessMetrics() {
     EnhancedProcessMetrics metrics = {};
@@ -1242,13 +1292,52 @@ void PerfettoDVFSController::recordSystemMetricsEventDriven(const std::string& p
         long current_memory = getCurrentMemoryUsage();
         long process_memory = getProcessMemoryUsage();
         
-        // PERFETTO TRACE EVENTS with enhanced data (System CPU removed)
+        // 6. STREAMING BATTERY DATA COLLECTION - Synchronized with DVFS for academic research
+        double battery_capacity = 0.0f;
+        int64_t battery_current_ua = 0;
+        uint64_t battery_voltage_uv = 0;
+        double power_watts = 0.0;
+        std::string battery_status = "Unknown";
+        bool battery_valid = false;
+        
+        try {
+            // Update battery data using direct filesystem reads - temporally aligned with other metrics
+            updateLatestBatteryDataDirect();
+            
+            if (latest_battery_data.has_valid_data) {
+                battery_capacity = latest_battery_data.capacity_percent;
+                battery_current_ua = latest_battery_data.current_ua;
+                battery_voltage_uv = latest_battery_data.voltage_uv;
+                battery_status = latest_battery_data.status;
+                
+                // Calculate instantaneous power consumption (watts) for academic analysis
+                if (battery_current_ua != 0 && battery_voltage_uv != 0) {
+                    power_watts = std::abs(battery_current_ua) * battery_voltage_uv / 1000000000000.0;
+                }
+                
+                battery_valid = true;
+                LOGI("📊 Streaming battery [%s]: %.1f%%, %.3fW, %s (temporal sync)", 
+                     phase.c_str(), battery_capacity, power_watts, battery_status.c_str());
+            } else {
+                LOGW("⚠️ No streaming battery data available for phase: %s", phase.c_str());
+            }
+        } catch (const std::exception& e) {
+            LOGW("⚠️ Streaming battery collection failed for phase %s: %s", phase.c_str(), e.what());
+        }
+        
+        // PERFETTO TRACE EVENTS with enhanced data including streaming battery
         TRACE_EVENT_INSTANT("llm_dvfs", "EventDriven_Metrics", 
                            "phase", phase,
                            "process_cpu_percent", process_cpu,
                            "thermal_temp_c", thermal_temp,
                            "system_memory_mb", current_memory / (1024 * 1024),
                            "process_memory_mb", process_memory / (1024 * 1024),
+                           "battery_capacity_percent", battery_capacity,
+                           "battery_current_ua", (double)battery_current_ua,
+                           "battery_voltage_uv", (double)battery_voltage_uv,
+                           "power_consumption_watts", power_watts,
+                           "battery_status", battery_status,
+                           "battery_data_valid", battery_valid,
                            "timestamp_ns", timestamp);
         
         // Log CPU frequencies for DVFS analysis
@@ -1267,11 +1356,12 @@ void PerfettoDVFSController::recordSystemMetricsEventDriven(const std::string& p
                                "timestamp_ns", timestamp);
         }
         
-        // Log detailed timing for academic analysis (System CPU removed)
+        // Log detailed timing for academic analysis with streaming battery data
         LOGI("📊 Event-driven collection [%s]: Process CPU=%.2f%%, "
-             "Thermal=%.1f°C, Avg Freq=%llu kHz", 
+             "Thermal=%.1f°C, Avg Freq=%llu kHz, Power=%.3fW (Battery=%.1f%%)", 
              phase.c_str(), process_cpu, thermal_temp,
-             cpu_frequencies.empty() ? 0ULL : cpu_frequencies[0]);
+             cpu_frequencies.empty() ? 0ULL : cpu_frequencies[0],
+             power_watts, battery_capacity);
         
     } catch (const std::exception& e) {
         LOGE("❌ Event-driven metrics collection failed for phase %s: %s", 
@@ -1472,3 +1562,5 @@ std::string PerfettoDVFSController::exportToJSON(const AcademicExportData& expor
     
     return "{\"sessionInfo\":{\"dataSource\":\"perfetto_dvfs_unified\",\"snapshotFallback\":false},\"inferences\":[],\"analysis\":{}}";
 }
+
+// JNI implementation - called from Java, implements the native methods

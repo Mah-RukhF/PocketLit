@@ -77,6 +77,7 @@ target_link_libraries(perfetto_dvfs_native
     ${log-lib}
     android
     perfetto_sdk
+    jnigraphics  # For JNI support
 )
 
 # Add Android API level definition for trace features

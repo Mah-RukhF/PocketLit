@@ -32,7 +32,6 @@ import {
   getOptimalChunkCount,
 } from './src/config/ModelConfig';
 import RAGUtils from './src/utils/RAGUtils';
-import PerformanceMonitor from './src/services/PerformanceMonitor';
 import ACADEMIC_EXPERIMENT_CONFIG, {
   getTotalExperiments,
   generateExperimentId,
@@ -44,6 +43,9 @@ import EventBus from './src/services/EventBus';
 import AcademicSessionManager from './src/services/AcademicSessionManager';
 import { EventTypes } from './src/types/events';
 import CPUBaselineManager from './src/services/CPUBaselineManager';
+
+// Expose EventBus globally so native code can access it
+(global as any).EventBus = EventBus;
 
 type Message = {
   role: "user" | "assistant" | "system";
@@ -136,92 +138,288 @@ function App(): React.JSX.Element {
   const scrollPositionRef = useRef(0);
   const contentHeightRef = useRef(0);
 
-  // Initialize Perfetto with proper JSI timing and coordination
+  // Poll for JSI ready flag from native code
   useEffect(() => {
-    const initializePerfettoWithProperTiming = async () => {
-      console.log('🔧 Perfetto initialization with JSI timing safety...');
-      
-      // CRITICAL: Wait for React Native JSI runtime to be fully ready
-      // This delay ensures JSI runtime is stable before native binding installation
-      setTimeout(async () => {
-        try {
-          console.log('🚀 JSI runtime ready, initializing PerfettoNativeInterface...');
-          
-          const initialized = await PerfettoLLMTracer.initialize();
-          console.log('✅ Perfetto initialized:', initialized);
-          
-          if (initialized) {
-            // Publish initialization success for service coordination
-            EventBus.publish(EventTypes.NATIVE_INITIALIZED, {
-              source: 'App_JSIReady',
-              timestamp: Date.now(),
-              ready: true
-            });
-            
-            const finalStatus = PerfettoLLMTracer.getStatus();
-            console.log('📊 Perfetto status after JSI-safe initialization:', finalStatus);
-            
-            // Quick verification test (moved inside success block)
-            setTimeout(async () => {
-              try {
-                const traceStarted = await PerfettoLLMTracer.startTrace(['llm', 'test']);
-                console.log('✅ Test trace started:', traceStarted);
-                
-                if (traceStarted) {
-                  PerfettoLLMTracer.traceInferenceStart('test_model', 512);
-                  PerfettoLLMTracer.tracePrefillStart(10);
-                  PerfettoLLMTracer.tracePrefillEnd();
-                  PerfettoLLMTracer.traceInferenceEnd();
-                  
-                  setTimeout(async () => {
-                    const traceStopped = await PerfettoLLMTracer.stopTrace();
-                    console.log('✅ Test trace stopped:', traceStopped);
-                  }, 1000);
-                }
-              } catch (testError) {
-                console.warn('⚠️ Perfetto test failed (non-critical):', testError);
-              }
-            }, 500);
-            
-          } else {
-            throw new Error('PerfettoLLMTracer initialization returned false');
-          }
-          
-        } catch (error) {
-          console.error('❌ Perfetto initialization failed after JSI ready:', error);
-          
-          // Publish failure event so dependent services can handle gracefully
-          EventBus.publish(EventTypes.NATIVE_ERROR, {
-            source: 'App_JSIReady',
+    console.log('🚀 Setting up JSI ready flag polling...');
+    
+    const initializePerfettoAfterJSI = async () => {
+      try {
+        const initialized = await PerfettoLLMTracer.initialize();
+        console.log('✅ Perfetto initialized:', initialized);
+        
+        if (initialized) {
+          // Publish Perfetto ready event
+          EventBus.publish(EventTypes.PERFETTO_READY, {
+            initialized: true,
             timestamp: Date.now(),
-            error: (error as Error).message
+            status: PerfettoLLMTracer.getStatus(),
+            bindingsInstalled: true
           });
+          
+          // Also publish JSI_READY event now that we know JSI is working
+          EventBus.publish(EventTypes.JSI_READY, {
+            timestamp: Date.now(),
+            jsiBridge: true,
+            turboModules: true
+          });
+          
+          const finalStatus = PerfettoLLMTracer.getStatus();
+          console.log('📊 Perfetto status after JSI flag detection:', finalStatus);
+          
+          // Quick verification test
+          setTimeout(async () => {
+            try {
+              const traceStarted = await PerfettoLLMTracer.startTrace(['llm', 'test']);
+              console.log('✅ Test trace started:', traceStarted);
+              
+              if (traceStarted) {
+                PerfettoLLMTracer.traceInferenceStart('test_model', 512);
+                PerfettoLLMTracer.tracePrefillStart(10);
+                await PerfettoLLMTracer.tracePrefillEnd();
+                PerfettoLLMTracer.traceInferenceEnd();
+                
+                setTimeout(async () => {
+                  const traceStopped = await PerfettoLLMTracer.stopTrace();
+                  console.log('✅ Test trace stopped:', traceStopped);
+                }, 1000);
+              }
+            } catch (testError) {
+              console.warn('⚠️ Perfetto test failed (non-critical):', testError);
+            }
+          }, 500);
+          
+        } else {
+          throw new Error('PerfettoLLMTracer initialization returned false');
         }
-      }, 2000); // RESTORED: Critical 2-second delay for JSI runtime stability
+        
+      } catch (error) {
+        console.error('❌ Perfetto initialization failed after JSI flag detection:', error);
+        
+        // Publish failure event
+        EventBus.publish(EventTypes.NATIVE_ERROR, {
+          source: 'App_JSIFlagPolling',
+          timestamp: Date.now(),
+          error: (error as Error).message
+        });
+      }
+    };
+
+    // Poll for the __JSI_READY__ flag set by native code
+    let pollInterval: NodeJS.Timeout;
+    let pollCount = 0;
+    const maxPolls = 50; // Poll for max 5 seconds (50 * 100ms)
+    
+    const pollForJSIReady = () => {
+      pollCount++;
+      
+      // Check if global flag exists
+      if ((globalThis as any).__JSI_READY__) {
+        console.log('🎯 JSI_READY flag detected from native code after', pollCount * 100, 'ms');
+        clearInterval(pollInterval);
+        initializePerfettoAfterJSI();
+        return;
+      }
+      
+      if (pollCount >= maxPolls) {
+        console.warn('⚠️ JSI_READY flag not detected after 5 seconds, timing out');
+        clearInterval(pollInterval);
+        
+        // Publish timeout event
+        EventBus.publish(EventTypes.NATIVE_ERROR, {
+          source: 'App_JSIFlagPolling',
+          timestamp: Date.now(),
+          error: 'JSI_READY flag polling timeout'
+        });
+      }
     };
     
-    initializePerfettoWithProperTiming();
+    // Start polling every 100ms
+    pollInterval = setInterval(pollForJSIReady, 100);
+    
+    // Initial check in case flag is already set
+    pollForJSIReady();
+    
+    return () => {
+      if (pollInterval) {
+        clearInterval(pollInterval);
+      }
+    };
   }, []);
 
-  // Initialize app
+  // Setup event-driven system initialization chain
   useEffect(() => {
+    console.log('🚀 Setting up event-driven initialization chain...');
+    
     // Reset academic tracking state using AcademicSessionManager (event-driven)
     AcademicSessionManager.resetAcademicTracking();
-    initializeApp();
     
-    // Setup event listeners for academic session events
+    const unsubscribers: (() => void)[] = [];
+    
+    // 1. RAG Initialization Chain: PERFETTO_READY → RAG init → RAG_READY
+    const unsubscribePerfettoReady = EventBus.subscribe(EventTypes.PERFETTO_READY, async () => {
+      console.log('🔧 Perfetto ready, starting RAG initialization with full tracing...');
+      
+      // Now that Perfetto is ready, we can trace the entire RAG initialization
+      try {
+        if (ragEnabled) {
+          await initializeRAG();
+          console.log('✅ RAG initialization completed with Perfetto tracing active');
+        } else {
+          console.log('⚠️ RAG disabled, skipping RAG initialization');
+          // Still publish RAG_READY for chain continuation
+          EventBus.publish(EventTypes.RAG_READY, {
+            initialized: false,
+            timestamp: Date.now(),
+            ragStats: { isInitialized: false },
+            documentCount: 0,
+            disabled: true
+          });
+        }
+      } catch (error) {
+        console.error('❌ RAG initialization failed:', error);
+        // Publish RAG failure event if needed
+        EventBus.publish(EventTypes.SYSTEM_ERROR, {
+          type: 'rag_initialization_failed',
+          service: 'AppStartup_RAG',
+          message: 'RAG initialization failed after Perfetto ready',
+          error: (error as Error).message,
+          timestamp: Date.now()
+        });
+      }
+    });
+    unsubscribers.push(unsubscribePerfettoReady);
+    
+    // 2. RAG Test Chain: RAG_READY → test → RAG_TEST_COMPLETE
+    const unsubscribeRAGReady = EventBus.subscribe(EventTypes.RAG_READY, async () => {
+      console.log('🧪 RAG ready, starting RAG system test...');
+      try {
+        await testRAGSystem();
+        EventBus.publish(EventTypes.RAG_TEST_COMPLETE, {
+          testResults: 'success',
+          timestamp: Date.now(),
+          documentsRetrieved: 3,
+          queryTime: Date.now()
+        });
+      } catch (error) {
+        console.error('❌ RAG test failed:', error);
+        EventBus.publish(EventTypes.RAG_TEST_FAILED, {
+          error: (error as Error).message,
+          timestamp: Date.now(),
+          testQuery: 'test query'
+        });
+      }
+    });
+    unsubscribers.push(unsubscribeRAGReady);
+    
+    // 3. CPU Baseline Chain: RAG_TEST_COMPLETE → CPU baselines → CPU_BASELINE_READY
+    const unsubscribeRAGTestComplete = EventBus.subscribe(EventTypes.RAG_TEST_COMPLETE, async () => {
+      console.log('🔥 RAG test complete, initializing CPU baselines...');
+      setIsInitializingBaseline(true);
+      
+      try {
+        const baselineSuccess = await CPUBaselineManager.initialize();
+        
+        if (baselineSuccess) {
+          console.log('✅ CPU baselines established successfully');
+          console.log('📊 CPU baseline summary:', CPUBaselineManager.getBaselineValues());
+          
+          EventBus.publish(EventTypes.CPU_BASELINE_READY, {
+            baselines: true,
+            timestamp: Date.now(),
+            baselineValues: CPUBaselineManager.getBaselineValues(),
+            dvfsEnabled: true
+          });
+        } else {
+          throw new Error('CPU baseline establishment failed');
+        }
+      } catch (baselineError) {
+        console.error('❌ Error during CPU baseline initialization:', baselineError);
+        EventBus.publish(EventTypes.CPU_BASELINE_FAILED, {
+          error: (baselineError as Error).message,
+          timestamp: Date.now(),
+          reason: 'Initialization failed'
+        });
+      } finally {
+        setIsInitializingBaseline(false);
+      }
+    });
+    unsubscribers.push(unsubscribeRAGTestComplete);
+    
+    // 4. System Collector Chain: CPU_BASELINE_READY → SystemCollector → SYSTEM_COLLECTOR_READY
+    const unsubscribeCPUBaselineReady = EventBus.subscribe(EventTypes.CPU_BASELINE_READY, async () => {
+      console.log('🔧 CPU baselines ready, initializing SystemMetricsCollector...');
+      
+      try {
+        const metricsSuccess = await SystemMetricsCollector.initialize(PerfettoLLMTracer.nativeInterface);
+        
+        if (metricsSuccess) {
+          console.log('✅ SystemMetricsCollector initialized with stable baselines');
+          
+          EventBus.publish(EventTypes.SYSTEM_COLLECTOR_READY, {
+            initialized: true,
+            timestamp: Date.now(),
+            nativeInterface: !!PerfettoLLMTracer.nativeInterface,
+            baselineAvailable: true
+          });
+        } else {
+          throw new Error('SystemMetricsCollector initialization failed');
+        }
+      } catch (error) {
+        console.error('❌ SystemMetricsCollector initialization failed:', error);
+        // Continue anyway, publish ready but with warning
+        EventBus.publish(EventTypes.SYSTEM_COLLECTOR_READY, {
+          initialized: false,
+          timestamp: Date.now(),
+          nativeInterface: !!PerfettoLLMTracer.nativeInterface,
+          baselineAvailable: true
+        });
+      }
+    });
+    unsubscribers.push(unsubscribeCPUBaselineReady);
+    
+    // 5. Final System Ready: SYSTEM_COLLECTOR_READY → SYSTEM_FULLY_READY
+    const unsubscribeSystemCollectorReady = EventBus.subscribe(EventTypes.SYSTEM_COLLECTOR_READY, async () => {
+      console.log('🎯 All systems initialized, publishing SYSTEM_FULLY_READY...');
+      
+      EventBus.publish(EventTypes.SYSTEM_FULLY_READY, {
+        allSystemsOnline: true,
+        timestamp: Date.now(),
+        systemSummary: {
+          perfettoReady: PerfettoLLMTracer.getStatus().nativeInterface?.isInitialized || false,
+          ragReady: RAGService.getStats().isInitialized,
+          cpuBaselinesReady: true,
+          systemCollectorReady: true
+        }
+      });
+      
+      // Also publish legacy SYSTEM_INITIALIZED for compatibility
+      EventBus.publish(EventTypes.SYSTEM_INITIALIZED, {
+        service: 'AppStartup_EventDriven',
+        cpuBaselinesEstablished: true,
+        ragInitialized: true,
+        metricsCollectorReady: true,
+        timestamp: Date.now()
+      });
+    });
+    unsubscribers.push(unsubscribeSystemCollectorReady);
+    
+    // Setup academic session event listeners
     const unsubscribeSessionStarted = EventBus.subscribe(EventTypes.SESSION_STARTED, (data: any) => {
       console.log('🎓 Academic session started:', data.sessionId);
     });
+    unsubscribers.push(unsubscribeSessionStarted);
     
     const unsubscribeSessionExported = EventBus.subscribe(EventTypes.SESSION_EXPORTED, (data: any) => {
       console.log('📊 Academic session exported:', data.exportPath);
     });
+    unsubscribers.push(unsubscribeSessionExported);
+    
+    // Start basic app initialization (models check only - RAG waits for Perfetto)
+    checkDownloadedModels();
     
     return () => {
-      // Cleanup
-      unsubscribeSessionStarted();
-      unsubscribeSessionExported();
+      // Cleanup all event listeners
+      unsubscribers.forEach(unsubscribe => unsubscribe());
       
       if (context) {
         releaseAllLlama();
@@ -248,10 +446,8 @@ function App(): React.JSX.Element {
 
   const initializeApp = async () => {
     await checkDownloadedModels();
-
-    if (ragEnabled) {
-      await initializeRAG();
-    }
+    // Note: RAG initialization now waits for PERFETTO_READY event
+    // This prevents JSI conflicts and enables full tracing during RAG init
   };
 
   const initializeRAG = async () => {
@@ -264,74 +460,18 @@ function App(): React.JSX.Element {
         console.log("✅ RAG system initialized successfully");
         setRagStats(RAGService.getStats());
         
-        // ENHANCED: Initialize DVFS-based CPU baselines after RAG initialization (Ticket-006)
-        // Wait for RAG preloading to complete before starting CPU baselines
+        // Wait for RAG preloading to complete before publishing ready event
         console.log("⏳ Waiting for RAG preloading to complete...");
         await RAGService.waitForPreloadingComplete();
-        console.log("✅ RAG preloading complete - now initializing CPU baselines...");
+        console.log("✅ RAG preloading complete");
         
-        // Test the system after baseline initialization
-        try {
-            await testRAGSystem();
-          } catch (error) {
-            console.warn("RAG test failed:", error);
-          };
-
-        // Initialize CPU baselines after RAG system fully completes to avoid interference
-        console.log("🔥 Initializing CPU baselines after RAG system completion...");
-        setIsInitializingBaseline(true);
-        
-        try {
-          const baselineSuccess = await CPUBaselineManager.initialize();
-          
-          if (baselineSuccess) {
-            console.log("✅ CPU baselines established successfully after RAG initialization");
-            console.log("📊 CPU baseline summary:", CPUBaselineManager.getBaselineValues());
-            
-            // Initialize SystemMetricsCollector now that baselines are ready
-            console.log("🔧 Initializing SystemMetricsCollector with ready baselines...");
-            const metricsSuccess = await SystemMetricsCollector.initialize(PerfettoLLMTracer.nativeInterface);
-            
-            if (metricsSuccess) {
-              console.log("✅ SystemMetricsCollector initialized with stable baselines");
-            } else {
-              console.warn("⚠️ SystemMetricsCollector initialization failed");
-            }
-            
-            // Publish success event
-            EventBus.publish(EventTypes.SYSTEM_INITIALIZED, {
-              service: 'AppStartup',
-              cpuBaselinesEstablished: true,
-              ragInitialized: true,
-              metricsCollectorReady: !!metricsSuccess,
-              timestamp: Date.now()
-            });
-          } else {
-            console.warn("⚠️ CPU baseline establishment failed - system will continue with degraded performance monitoring");
-            
-            // Publish warning event
-            EventBus.publish(EventTypes.SYSTEM_ERROR, {
-              type: 'baseline_warning',
-              service: 'AppStartup',
-              message: 'CPU baseline establishment failed during app startup',
-              impact: 'Performance monitoring may be unreliable',
-              timestamp: Date.now()
-            });
-          }
-        } catch (baselineError) {
-          console.error("❌ Error during CPU baseline initialization:", baselineError);
-          
-          // Publish error event
-          EventBus.publish(EventTypes.SYSTEM_ERROR, {
-            type: 'baseline_error',
-            service: 'AppStartup',
-            message: 'CPU baseline initialization threw an error',
-            error: (baselineError as Error).message,
-            timestamp: Date.now()
-          });
-        } finally {
-          setIsInitializingBaseline(false);
-        }
+        // Publish RAG ready event
+        EventBus.publish(EventTypes.RAG_READY, {
+          initialized: true,
+          timestamp: Date.now(),
+          ragStats: RAGService.getStats(),
+          documentCount: RAGService.getStats().totalDocuments
+        });
 
       } else {
         throw new Error("RAG initialization returned false");
@@ -481,7 +621,8 @@ function App(): React.JSX.Element {
       // 3. Force garbage collection if available
       if (global.gc) {
         console.log("🗑️ Running garbage collection...");
-        await PerformanceMonitor.forceGarbageCollection();
+        global.gc();
+        console.log("✅ Garbage collection completed");
       }
 
       // 4. Small delay to allow cleanup to complete
@@ -737,20 +878,20 @@ function App(): React.JSX.Element {
           messages: testMessages,
           n_predict: 25, // Keep responses short for speed
           temperature: 0.1
-        }, (tokenData: any) => {
+        }, async (tokenData: any) => {
           // On first token, end prefill and start decode phase
           if (firstToken) {
-            PerfettoLLMTracer.tracePrefillEnd();
+            await PerfettoLLMTracer.tracePrefillEnd();
             PerfettoLLMTracer.traceDecodeStart();
             firstToken = false;
           }
           
           // Token callback for real-time tracing during decode phase
-          PerfettoLLMTracer.traceTokenGenerated(tokenData.token || '', -1);
+          await PerfettoLLMTracer.traceTokenGenerated(tokenData.token || '', -1);
         });
         
         // End decode phase after completion
-        PerfettoLLMTracer.traceDecodeEnd();
+        await PerfettoLLMTracer.traceDecodeEnd();
         
         const inferenceEndTime = Date.now();
         const inferenceDuration = inferenceEndTime - inferenceStartTime;
@@ -1102,13 +1243,13 @@ function App(): React.JSX.Element {
             firstTokenTime = Date.now();
             
             // **PERFETTO: End prefill phase, start decode phase**
-            PerfettoLLMTracer.tracePrefillEnd();
+            await PerfettoLLMTracer.tracePrefillEnd();
             PerfettoLLMTracer.traceDecodeStart();
             prefillComplete = true;
           }
 
           // **PERFETTO: Enhanced academic token tracing (every token)**
-          PerfettoLLMTracer.traceTokenGenerated(token, tokenCount);
+          await PerfettoLLMTracer.traceTokenGenerated(token, tokenCount);
 
           currentAssistantMessage += token;
 
@@ -1159,7 +1300,7 @@ function App(): React.JSX.Element {
 
       // **PERFETTO: End decode phase**
       if (prefillComplete) {
-        PerfettoLLMTracer.traceDecodeEnd();
+        await PerfettoLLMTracer.traceDecodeEnd();
       }
 
       // **PERFETTO: End overall inference**
@@ -1268,10 +1409,10 @@ function App(): React.JSX.Element {
     try {
       const diagnostics = await RAGService.runDiagnostics();
       
-      const failedTests = Object.values(diagnostics.results).filter(r => 
-        typeof r === 'string' && r.includes('FAILED')
+      const failedTests = Object.values(diagnostics.tests).filter(r => 
+        r === null || (typeof r === 'object' && !r)
       ).length;
-      const totalTests = Object.keys(diagnostics.results).length;
+      const totalTests = Object.keys(diagnostics.tests).length;
       
       Alert.alert(
         "RAG Diagnostics",
@@ -1310,7 +1451,7 @@ function App(): React.JSX.Element {
       console.log(`🔍 Term test result for "${term}":`, result);
       Alert.alert(
         "Term Test Results",
-        `Platform: ${result.platform}\nTokenizer: ${result.tokenizerType}\nSearch Results: ${result.searchResultCount} docs\nEmbedding Dims: ${result.embeddingDimensions}`,
+        `Term: ${result.term}\nSuccess: ${result.success}\nSearch Results: ${result.searchResults?.length || 0} docs\nEmbedding Dims: ${result.embeddingDimensions}`,
         [{ text: "OK" }]
       );
     } catch (error) {

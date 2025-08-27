@@ -1,5 +1,21 @@
 // AcademicSessionManager - Dedicated service for academic experiment lifecycle
 // Extracted from PerformanceMonitor to eliminate circular dependencies
+//
+// POWER DATA COLLECTION SYSTEM:
+// This manager collects power metrics from systemMetrics.battery structure
+// with automatic unit conversions for academic analysis:
+//
+// Battery Data Structure:
+// - level: Battery percentage (0-100)
+// - currentDraw: Current in microamps (uA) → converted to milliamps (mA) ÷1000
+// - voltage: Voltage in microvolts (uV) → converted to millivolts (mV) ÷1000  
+// - charge: Charge in microamp-hours (uAh) → converted to milliamp-hours (mAh) ÷1000
+// - status: Battery status string ('charging', 'discharging', etc.)
+// - powerConsumption: Power in watts (W) → converted to milliwatts (mW) ×1000
+// - timestamp: Measurement timestamp
+//
+// Power calculations: powerMw = (currentMa × voltageMv) ÷ 1000
+// Or uses existing powerConsumption field if available: powerMw = powerConsumption × 1000
 
 import EventBus from './EventBus.js';
 import { EventTypes } from '../types/events.js';
@@ -13,25 +29,9 @@ class AcademicSessionManager {
     this.sessionStartTime = null;
     this.sessionMetadata = null;
     
-    // Academic data collection
+    // Academic data collection - New unified three-tier structure
     this.currentAcademicSession = null;
-    this.academicMetrics = {
-      systemCorrelation: {
-        cpuUsageByPhase: { prefill: [], decode: [] },
-        memoryUsageByPhase: { prefill: [], decode: [] },
-        // ENHANCED: DVFS data collection for academic research (Ticket-005)
-        dvfsDataByPhase: { prefill: [], decode: [] }
-      }
-    };
-    
-    // DVFS tracking for academic analysis (Ticket-005)
-    this.dvfsAnalysis = {
-      frequencyTimeline: [], // Track frequency changes over time
-      thermalEvents: [], // Track thermal throttling events
-      scalingPatterns: [], // Track scaling behavior patterns
-      peakFrequencies: { prefill: 0, decode: 0 },
-      throttlingDetected: false
-    };
+    this.academicMetrics = this._initializeAcademicMetricsStructure();
     
     // Inference tracking
     this.activeInferences = new Map(); // inferenceId -> inference data
@@ -41,6 +41,292 @@ class AcademicSessionManager {
     this.setupEventListeners();
     
     console.log('🎓 AcademicSessionManager initialized');
+  }
+
+  /**
+   * Initialize the new three-tier academic metrics structure
+   * Replaces scattered dvfsAnalysis and powerAnalysis objects
+   * @returns {object} Initialized academic metrics structure
+   */
+  _initializeAcademicMetricsStructure() {
+    return {
+      // Raw measurements organized by phase
+      byPhase: {
+        prefill: {
+          cpu: [],
+          memory: [],
+          dvfs: [],
+          power: [],
+          thermal: []
+        },
+        decode: {
+          cpu: [],
+          memory: [],
+          dvfs: [],
+          power: [],
+          thermal: []
+        }
+      },
+      
+      // Timeline data for transition analysis
+      timelines: {
+        frequencyChanges: [],
+        batteryDrain: [],
+        thermalEvents: [],
+        scalingPatterns: []
+      },
+      
+      // Computed aggregates
+      summary: {
+        peakMetrics: {
+          prefill: { cpu: 0, memory: 0, power: 0, frequency: 0 },
+          decode: { cpu: 0, memory: 0, power: 0, frequency: 0 }
+        },
+        averageMetrics: {
+          prefill: { cpu: 0, memory: 0, power: 0, frequency: 0 },
+          decode: { cpu: 0, memory: 0, power: 0, frequency: 0 }
+        },
+        totalEnergyConsumed: 0,
+        inferenceCount: 0
+      }
+    };
+  }
+
+  /**
+   * Helper function to add metrics to the correct phase bucket
+   * @param {string} phase - 'prefill' or 'decode'
+   * @param {string} metricType - 'cpu', 'memory', 'dvfs', 'power', or 'thermal'
+   * @param {object} dataPoint - The data point to add
+   */
+  _addPhaseMetric(phase, metricType, dataPoint) {
+    if (!['prefill', 'decode'].includes(phase)) {
+      console.warn(`⚠️ Invalid phase: ${phase}. Must be 'prefill' or 'decode'`);
+      return;
+    }
+    
+    if (!['cpu', 'memory', 'dvfs', 'power', 'thermal'].includes(metricType)) {
+      console.warn(`⚠️ Invalid metric type: ${metricType}`);
+      return;
+    }
+    
+    if (!this.academicMetrics.byPhase[phase][metricType]) {
+      this.academicMetrics.byPhase[phase][metricType] = [];
+    }
+    
+    this.academicMetrics.byPhase[phase][metricType].push({
+      ...dataPoint,
+      timestamp: dataPoint.timestamp || Date.now()
+    });
+  }
+  
+  /**
+   * Helper function to add timeline events with chronological ordering
+   * @param {string} eventType - 'frequencyChanges', 'batteryDrain', 'thermalEvents', or 'scalingPatterns'
+   * @param {object} data - The event data to add
+   */
+  _addTimelineEvent(eventType, data) {
+    if (!['frequencyChanges', 'batteryDrain', 'thermalEvents', 'scalingPatterns'].includes(eventType)) {
+      console.warn(`⚠️ Invalid timeline event type: ${eventType}`);
+      return;
+    }
+    
+    const timeline = this.academicMetrics.timelines[eventType];
+    const eventWithTimestamp = {
+      ...data,
+      timestamp: data.timestamp || Date.now()
+    };
+    
+    // Insert in chronological order
+    let insertIndex = timeline.length;
+    for (let i = timeline.length - 1; i >= 0; i--) {
+      if (timeline[i].timestamp <= eventWithTimestamp.timestamp) {
+        insertIndex = i + 1;
+        break;
+      }
+    }
+    
+    timeline.splice(insertIndex, 0, eventWithTimestamp);
+  }
+  
+  /**
+   * Helper function to update phase summary metrics
+   * @param {string} phase - 'prefill' or 'decode'
+   * @param {object} newMetrics - New metrics to incorporate into summary
+   */
+  _updatePhaseSummary(phase, newMetrics) {
+    if (!['prefill', 'decode'].includes(phase)) {
+      console.warn(`⚠️ Invalid phase for summary update: ${phase}`);
+      return;
+    }
+    
+    const phaseData = this.academicMetrics.byPhase[phase];
+    const summary = this.academicMetrics.summary;
+    
+    // Update peak metrics
+    if (newMetrics.cpu !== undefined && newMetrics.cpu > summary.peakMetrics[phase].cpu) {
+      summary.peakMetrics[phase].cpu = newMetrics.cpu;
+    }
+    if (newMetrics.memory !== undefined && newMetrics.memory > summary.peakMetrics[phase].memory) {
+      summary.peakMetrics[phase].memory = newMetrics.memory;
+    }
+    if (newMetrics.power !== undefined && newMetrics.power > summary.peakMetrics[phase].power) {
+      summary.peakMetrics[phase].power = newMetrics.power;
+    }
+    if (newMetrics.frequency !== undefined && newMetrics.frequency > summary.peakMetrics[phase].frequency) {
+      summary.peakMetrics[phase].frequency = newMetrics.frequency;
+    }
+    
+    // Recalculate averages from all phase data
+    this._recalculateAverages(phase);
+  }
+  
+  /**
+   * Recalculate average metrics for a phase from all collected data
+   * @param {string} phase - 'prefill' or 'decode'
+   * @private
+   */
+  _recalculateAverages(phase) {
+    const phaseData = this.academicMetrics.byPhase[phase];
+    const averages = this.academicMetrics.summary.averageMetrics[phase];
+    
+    // Calculate CPU average
+    if (phaseData.cpu.length > 0) {
+      averages.cpu = phaseData.cpu.reduce((sum, item) => sum + (item.value || item.cpu || 0), 0) / phaseData.cpu.length;
+    }
+    
+    // Calculate memory average
+    if (phaseData.memory.length > 0) {
+      averages.memory = phaseData.memory.reduce((sum, item) => sum + (item.value || item.memory || 0), 0) / phaseData.memory.length;
+    }
+    
+    // Calculate power average
+    if (phaseData.power.length > 0) {
+      averages.power = phaseData.power.reduce((sum, item) => sum + (item.powerMw || item.power || 0), 0) / phaseData.power.length;
+      
+      // Update total energy consumption
+      this._updateTotalEnergyConsumption(phase);
+    }
+    
+    // Calculate frequency average from DVFS data
+    if (phaseData.dvfs.length > 0) {
+      averages.frequency = phaseData.dvfs.reduce((sum, item) => sum + (item.avgFrequencyKhz || item.frequency || 0), 0) / phaseData.dvfs.length;
+    }
+  }
+  
+  /**
+   * Update total energy consumption from power data
+   * @param {string} phase - Phase that was updated
+   * @private
+   */
+  _updateTotalEnergyConsumption(phase) {
+    const phaseData = this.academicMetrics.byPhase[phase];
+    
+    if (phaseData.power.length < 2) return;
+    
+    // Calculate energy consumption for this phase by integrating power over time
+    let phaseEnergy = 0;
+    for (let i = 1; i < phaseData.power.length; i++) {
+      const prevPoint = phaseData.power[i - 1];
+      const currPoint = phaseData.power[i];
+      const timeDelta = (currPoint.timestamp - prevPoint.timestamp) / 1000; // Convert to seconds
+      const avgPower = (prevPoint.powerMw + currPoint.powerMw) / 2;
+      phaseEnergy += avgPower * timeDelta; // mW * s = mJ
+    }
+    
+    // Update summary (replace previous calculation for this phase)
+    const otherPhases = ['prefill', 'decode'].filter(p => p !== phase);
+    let otherPhasesEnergy = 0;
+    
+    for (const otherPhase of otherPhases) {
+      const otherData = this.academicMetrics.byPhase[otherPhase];
+      if (otherData.power.length >= 2) {
+        let otherEnergy = 0;
+        for (let i = 1; i < otherData.power.length; i++) {
+          const prevPoint = otherData.power[i - 1];
+          const currPoint = otherData.power[i];
+          const timeDelta = (currPoint.timestamp - prevPoint.timestamp) / 1000;
+          const avgPower = (prevPoint.powerMw + currPoint.powerMw) / 2;
+          otherEnergy += avgPower * timeDelta;
+        }
+        otherPhasesEnergy += otherEnergy;
+      }
+    }
+    
+    this.academicMetrics.summary.totalEnergyConsumed = phaseEnergy + otherPhasesEnergy;
+  }
+  
+  /**
+   * Summarize metrics for a specific phase
+   * @param {string} phase - 'prefill' or 'decode'
+   * @returns {object} Phase summary
+   * @private
+   */
+  _summarizePhaseMetrics(phase) {
+    const phaseData = this.academicMetrics.byPhase[phase];
+    const summary = this.academicMetrics.summary;
+    
+    return {
+      dataPoints: {
+        cpu: phaseData.cpu.length,
+        memory: phaseData.memory.length,
+        dvfs: phaseData.dvfs.length,
+        power: phaseData.power.length,
+        thermal: phaseData.thermal.length
+      },
+      averages: summary.averageMetrics[phase],
+      peaks: summary.peakMetrics[phase],
+      timeline: {
+        firstTimestamp: this._getFirstTimestamp(phaseData),
+        lastTimestamp: this._getLastTimestamp(phaseData)
+      }
+    };
+  }
+  
+  /**
+   * Calculate energy per token from total energy and inference count
+   * @returns {number} Energy per token in mJ
+   * @private
+   */
+  _calculateEnergyPerToken() {
+    const totalTokens = this.completedInferences.reduce((sum, inf) => sum + (inf.tokenCount || 0), 0);
+    if (totalTokens === 0) return 0;
+    return this.academicMetrics.summary.totalEnergyConsumed / totalTokens;
+  }
+  
+  /**
+   * Get first timestamp from phase data
+   * @param {object} phaseData - Phase data object
+   * @returns {number|null} First timestamp
+   * @private
+   */
+  _getFirstTimestamp(phaseData) {
+    const allTimestamps = [];
+    
+    Object.values(phaseData).forEach(metricArray => {
+      if (Array.isArray(metricArray) && metricArray.length > 0) {
+        allTimestamps.push(metricArray[0].timestamp);
+      }
+    });
+    
+    return allTimestamps.length > 0 ? Math.min(...allTimestamps) : null;
+  }
+  
+  /**
+   * Get last timestamp from phase data
+   * @param {object} phaseData - Phase data object
+   * @returns {number|null} Last timestamp
+   * @private
+   */
+  _getLastTimestamp(phaseData) {
+    const allTimestamps = [];
+    
+    Object.values(phaseData).forEach(metricArray => {
+      if (Array.isArray(metricArray) && metricArray.length > 0) {
+        allTimestamps.push(metricArray[metricArray.length - 1].timestamp);
+      }
+    });
+    
+    return allTimestamps.length > 0 ? Math.max(...allTimestamps) : null;
   }
 
   setupEventListeners() {
@@ -68,6 +354,182 @@ class AcademicSessionManager {
     EventBus.subscribe(EventTypes.METRICS_COLLECTED, (data) => {
       this.handleSystemMetrics(data);
     });
+  }
+  
+  /**
+   * Helper function to determine current inference phase
+   * @returns {string|null} Current phase ('prefill' or 'decode') or null
+   * @private
+   */
+  _getCurrentInferencePhase() {
+    // Look through active inferences to find current phase
+    for (const [inferenceId, inference] of this.activeInferences) {
+      if (inference.currentPhase) {
+        return inference.currentPhase;
+      }
+      // Fallback: determine phase based on timing
+      if (inference.phases.prefill && !inference.phases.decode) {
+        return 'decode'; // Prefill done, in decode phase
+      } else if (!inference.phases.prefill) {
+        return 'prefill'; // Still in prefill phase
+      }
+    }
+    return null;
+  }
+  
+  /**
+   * Store metrics for the current inference phase
+   * @param {string} phase - Current phase
+   * @param {object} metrics - Metrics to store
+   * @param {number} timestamp - Timestamp
+   * @private
+   */
+  _storePhaseMetrics(phase, metrics, timestamp) {
+    // Store CPU metrics
+    if (metrics.processCpu !== undefined && !isNaN(metrics.processCpu)) {
+      this._addPhaseMetric(phase, 'cpu', {
+        value: metrics.processCpu,
+        timestamp
+      });
+    }
+    
+    // Store memory metrics
+    if (metrics.systemMemory !== undefined && !isNaN(metrics.systemMemory)) {
+      this._addPhaseMetric(phase, 'memory', {
+        type: 'system',
+        value: metrics.systemMemory,
+        timestamp
+      });
+    }
+    if (metrics.processMemory !== undefined && !isNaN(metrics.processMemory)) {
+      this._addPhaseMetric(phase, 'memory', {
+        type: 'process',
+        value: metrics.processMemory,
+        timestamp
+      });
+    }
+    
+    // Store DVFS metrics
+    if (metrics.dvfs && metrics.dvfs.valid) {
+      this._addPhaseMetric(phase, 'dvfs', {
+        ...metrics.dvfs,
+        timestamp
+      });
+      
+      // Add to frequency timeline
+      this._addTimelineEvent('frequencyChanges', {
+        avgFrequency: metrics.dvfs.avgFrequencyKhz,
+        activeCores: metrics.dvfs.activeCores,
+        phase,
+        timestamp
+      });
+    }
+    
+    // Store power metrics
+    if (metrics.battery) {
+      const battery = metrics.battery;
+      if (battery.currentDraw !== null && battery.voltage !== null) {
+        const powerMw = (Math.abs(battery.currentDraw) * battery.voltage) / 1000000000; // uA * uV to mW
+        
+        this._addPhaseMetric(phase, 'power', {
+          level: battery.level,
+          currentMa: battery.currentDraw / 1000, // uA to mA
+          voltageMv: battery.voltage / 1000, // uV to mV
+          powerMw,
+          status: battery.status,
+          timestamp
+        });
+        
+        // Add to battery timeline
+        this._addTimelineEvent('batteryDrain', {
+          level: battery.level,
+          powerMw,
+          phase,
+          timestamp
+        });
+      }
+    }
+    
+    /*
+    // Store thermal metrics
+    if (metrics.enhanced && metrics.enhanced.thermal && metrics.enhanced.thermal.temperature !== null) {
+      this._addPhaseMetric(phase, 'thermal', {
+        temperature: metrics.enhanced.thermal.temperature,
+        zone: metrics.enhanced.thermal.zone,
+        state: metrics.enhanced.thermal.state,
+        timestamp
+      });
+      
+      // Add thermal events for significant temperature changes
+      const lastThermal = this.academicMetrics.timelines.thermalEvents[this.academicMetrics.timelines.thermalEvents.length - 1];
+      if (!lastThermal || Math.abs(metrics.enhanced.thermal.temperature - lastThermal.temperature) > 5) {
+        this._addTimelineEvent('thermalEvents', {
+          temperature: metrics.enhanced.thermal.temperature,
+          zone: metrics.enhanced.thermal.zone,
+          phase,
+          timestamp
+        });
+      }
+    }
+    */
+  }
+  
+  /**
+   * Store metrics as timeline data when no active phase
+   * @param {object} metrics - Metrics to store
+   * @param {number} timestamp - Timestamp
+   * @private
+   */
+  _storeTimelineMetrics(metrics, timestamp) {
+    // Store DVFS timeline data
+    if (metrics.dvfs && metrics.dvfs.valid) {
+      this._addTimelineEvent('frequencyChanges', {
+        avgFrequency: metrics.dvfs.avgFrequencyKhz,
+        activeCores: metrics.dvfs.activeCores,
+        phase: 'idle',
+        timestamp
+      });
+    }
+    
+    // Store battery timeline data
+    if (metrics.battery) {
+      const battery = metrics.battery;
+      if (battery.level !== null) {
+        this._addTimelineEvent('batteryDrain', {
+          level: battery.level,
+          phase: 'idle',
+          timestamp
+        });
+      }
+    }
+  }
+  
+  /**
+   * Extract summary metrics from raw metrics for peak/average calculation
+   * @param {object} metrics - Raw metrics
+   * @returns {object|null} Summary metrics or null
+   * @private
+   */
+  _extractSummaryMetrics(metrics) {
+    const summary = {};
+    
+    if (metrics.processCpu !== undefined && !isNaN(metrics.processCpu)) {
+      summary.cpu = metrics.processCpu;
+    }
+    
+    if (metrics.processMemory !== undefined && !isNaN(metrics.processMemory)) {
+      summary.memory = metrics.processMemory;
+    }
+    
+    if (metrics.battery && metrics.battery.currentDraw !== null && metrics.battery.voltage !== null) {
+      summary.power = (Math.abs(metrics.battery.currentDraw) * metrics.battery.voltage) / 1000000000; // mW
+    }
+    
+    if (metrics.dvfs && metrics.dvfs.valid && metrics.dvfs.avgFrequencyKhz) {
+      summary.frequency = metrics.dvfs.avgFrequencyKhz;
+    }
+    
+    return Object.keys(summary).length > 0 ? summary : null;
   }
 
   /**
@@ -154,7 +616,7 @@ class AcademicSessionManager {
     this.sessionStartTime = Date.now();
     this.sessionMetadata = metadata;
     
-    // Initialize academic session data
+    // Initialize academic session data with new unified structure
     this.currentAcademicSession = {
       sessionId,
       sessionType,
@@ -162,40 +624,12 @@ class AcademicSessionManager {
       endTime: null,
       metadata,
       inferences: [],
-      systemCorrelation: {
-        cpuUsageByPhase: { prefill: [], decode: [] },
-        memoryUsageByPhase: { prefill: [], decode: [] },
-        // ENHANCED: DVFS data collection for academic research (Ticket-005)
-        dvfsDataByPhase: { prefill: [], decode: [] }
-      },
-      // DVFS analysis for academic insights (Ticket-005)
-      dvfsAnalysis: {
-        frequencyTimeline: [],
-        thermalEvents: [],
-        scalingPatterns: [],
-        peakFrequencies: { prefill: 0, decode: 0 },
-        throttlingDetected: false
-      }
+      // Reference to the new unified academic metrics structure
+      academicMetrics: this.academicMetrics
     };
     
-    // Reset metrics
-    this.academicMetrics = {
-      systemCorrelation: {
-        cpuUsageByPhase: { prefill: [], decode: [] },
-        memoryUsageByPhase: { prefill: [], decode: [] },
-        // ENHANCED: DVFS data collection for academic research (Ticket-005)
-        dvfsDataByPhase: { prefill: [], decode: [] }
-      }
-    };
-    
-    // Reset DVFS analysis (Ticket-005)
-    this.dvfsAnalysis = {
-      frequencyTimeline: [],
-      thermalEvents: [],
-      scalingPatterns: [],
-      peakFrequencies: { prefill: 0, decode: 0 },
-      throttlingDetected: false
-    };
+    // Reset metrics with new structure
+    this.academicMetrics = this._initializeAcademicMetricsStructure();
     
     // Clear previous data
     this.activeInferences.clear();
@@ -342,7 +776,7 @@ class AcademicSessionManager {
   }
 
   /**
-   * Format academic data for export
+   * Format academic data for export using new unified structure
    */
   async formatAcademicExport() {
     const session = this.currentAcademicSession;
@@ -355,7 +789,8 @@ class AcademicSessionManager {
         startTime: session.startTime,
         endTime: endTime,
         duration: endTime - session.startTime,
-        dataSource: 'academic_session_manager',
+        dataSource: 'academic_session_manager_v2',
+        schemaVersion: '2.0.0',
         metadata: session.metadata || {}
       },
       
@@ -366,22 +801,67 @@ class AcademicSessionManager {
         phases: inference.phases || { prefill: {}, decode: {} }
       })),
       
-      performanceData: {
-        sessionId: session.sessionId,
-        academicMetrics: {
-          totalInferences: this.completedInferences.length,
-          
-          // Phase analysis
-          prefillMetrics: this.analyzePrefillData(),
-          decodeMetrics: this.analyzeDecodeData(),
-          
-          // System correlation data
-          systemCorrelation: this.academicMetrics.systemCorrelation,
-          
-          // ENHANCED: DVFS analysis for academic research (Ticket-005)
-          dvfsAnalysis: this.analyzeDVFSPatterns(),
-          
-          summary: this.generateSummary()
+      // NEW: Export the organized academic metrics structure
+      academicMetrics: {
+        // Raw measurements organized by phase
+        byPhase: this.academicMetrics.byPhase,
+        
+        // Timeline data for transition analysis
+        timelines: this.academicMetrics.timelines,
+        
+        // Computed aggregates
+        summary: this.academicMetrics.summary,
+        
+        // Analysis derived from new structure
+        analysis: {
+          sessionSummary: this._generateSessionSummary(),
+          dataQuality: this._assessDataQuality()
+        }
+      },
+      
+      // Derived analysis from new structure
+      analysisResults: {
+        powerAnalysis: {
+          phaseComparison: {
+            prefill: this._summarizePhaseMetrics('prefill'),
+            decode: this._summarizePhaseMetrics('decode')
+          },
+          energyEfficiency: {
+            totalEnergyConsumed: this.academicMetrics.summary.totalEnergyConsumed,
+            energyPerToken: this._calculateEnergyPerToken(),
+            peakPowerByPhase: {
+              prefill: this.academicMetrics.summary.peakMetrics.prefill.power,
+              decode: this.academicMetrics.summary.peakMetrics.decode.power
+            }
+          },
+          timeline: this.academicMetrics.timelines.batteryDrain
+        },
+        
+        dvfsAnalysis: {
+          frequencyPatterns: this.academicMetrics.timelines.frequencyChanges,
+          thermalEvents: this.academicMetrics.timelines.thermalEvents,
+          scalingPatterns: this.academicMetrics.timelines.scalingPatterns,
+          phaseComparison: {
+            prefill: {
+              averageFrequency: this.academicMetrics.summary.averageMetrics.prefill.frequency,
+              peakFrequency: this.academicMetrics.summary.peakMetrics.prefill.frequency
+            },
+            decode: {
+              averageFrequency: this.academicMetrics.summary.averageMetrics.decode.frequency,
+              peakFrequency: this.academicMetrics.summary.peakMetrics.decode.frequency
+            }
+          }
+        },
+        
+        performanceCorrelation: {
+          cpuByPhase: {
+            prefill: this.academicMetrics.byPhase.prefill.cpu,
+            decode: this.academicMetrics.byPhase.decode.cpu
+          },
+          memoryByPhase: {
+            prefill: this.academicMetrics.byPhase.prefill.memory,
+            decode: this.academicMetrics.byPhase.decode.memory
+          }
         }
       },
       
@@ -392,355 +872,576 @@ class AcademicSessionManager {
         dataQuality: {
           totalInferences: this.completedInferences.length,
           successfulInferences: this.completedInferences.filter(i => i.success !== false).length,
-          systemCorrelationPoints: this.getTotalCorrelationPoints()
+          systemCorrelationPoints: this.getTotalCorrelationPoints(),
+          powerDataQuality: this._assessPowerDataQualityFromNewStructure(),
+          nullValueIncidents: this.nullValueIncidents ? this.nullValueIncidents.length : 0
         }
       }
     };
   }
 
   /**
-   * Analyze prefill phase data
+   * Get data quality assessment from new structure
+   * @private
    */
-  analyzePrefillData() {
-    const prefillData = this.completedInferences
-      .map(inf => inf.phases?.prefill)
-      .filter(phase => phase && phase.duration);
-    
-    if (prefillData.length === 0) return {};
-    
-    const totalTokens = prefillData.reduce((sum, phase) => sum + (phase.tokens || 0), 0);
-    const totalTime = prefillData.reduce((sum, phase) => sum + (phase.duration || 0), 0);
-    const avgTps = prefillData.reduce((sum, phase) => sum + (phase.tokensPerSecond || 0), 0) / prefillData.length;
+  _assessDataQuality() {
+    const byPhase = this.academicMetrics.byPhase;
     
     return {
-      totalTokens,
-      totalTime,
-      averageTokensPerSecond: avgTps,
-      measurements: prefillData.length,
-      systemCorrelationPoints: this.academicMetrics.systemCorrelation.cpuUsageByPhase.prefill.length
+      totalDataPoints: this.getTotalCorrelationPoints(),
+      phaseDataPoints: {
+        prefill: {
+          cpu: byPhase.prefill.cpu.length,
+          memory: byPhase.prefill.memory.length,
+          dvfs: byPhase.prefill.dvfs.length,
+          power: byPhase.prefill.power.length,
+          thermal: byPhase.prefill.thermal.length
+        },
+        decode: {
+          cpu: byPhase.decode.cpu.length,
+          memory: byPhase.decode.memory.length,
+          dvfs: byPhase.decode.dvfs.length,
+          power: byPhase.decode.power.length,
+          thermal: byPhase.decode.thermal.length
+        }
+      },
+      timelineEvents: {
+        frequencyChanges: this.academicMetrics.timelines.frequencyChanges.length,
+        batteryDrain: this.academicMetrics.timelines.batteryDrain.length,
+        thermalEvents: this.academicMetrics.timelines.thermalEvents.length,
+        scalingPatterns: this.academicMetrics.timelines.scalingPatterns.length
+      },
+      completenessScore: this._calculateCompletenessScore()
     };
   }
 
   /**
-   * Analyze decode phase data
+   * Calculate completeness score based on data availability
+   * @returns {number} Score from 0-100
+   * @private
    */
-  analyzeDecodeData() {
-    const decodeData = this.completedInferences
-      .map(inf => inf.phases?.decode)
-      .filter(phase => phase && phase.duration);
+  _calculateCompletenessScore() {
+    const byPhase = this.academicMetrics.byPhase;
+    const expectedMetrics = ['cpu', 'memory', 'dvfs', 'power', 'thermal'];
+    const phases = ['prefill', 'decode'];
     
-    if (decodeData.length === 0) return {};
+    let totalExpected = expectedMetrics.length * phases.length;
+    let totalPresent = 0;
     
-    const totalTokens = decodeData.reduce((sum, phase) => sum + (phase.tokens || 0), 0);
-    const totalTime = decodeData.reduce((sum, phase) => sum + (phase.duration || 0), 0);
-    const avgTps = decodeData.reduce((sum, phase) => sum + (phase.tokensPerSecond || 0), 0) / decodeData.length;
+    phases.forEach(phase => {
+      expectedMetrics.forEach(metric => {
+        if (byPhase[phase][metric].length > 0) {
+          totalPresent++;
+        }
+      });
+    });
+    
+    return Math.round((totalPresent / totalExpected) * 100);
+  }
+  
+  /**
+   * Assess power data quality from new structure
+   * @private
+   */
+  _assessPowerDataQualityFromNewStructure() {
+    const prefillPower = this.academicMetrics.byPhase.prefill.power;
+    const decodePower = this.academicMetrics.byPhase.decode.power;
+    const batteryTimeline = this.academicMetrics.timelines.batteryDrain;
+    
+    const totalDataPoints = prefillPower.length + decodePower.length;
+    const validPowerReadings = prefillPower.filter(p => p.powerMw > 0).length + 
+                              decodePower.filter(p => p.powerMw > 0).length;
     
     return {
-      totalTokens,
-      totalTime,
-      averageTokensPerSecond: avgTps,
-      measurements: decodeData.length,
-      systemCorrelationPoints: this.academicMetrics.systemCorrelation.cpuUsageByPhase.decode.length
+      totalDataPoints,
+      validPowerReadings,
+      dataQualityScore: totalDataPoints > 0 ? Math.round((validPowerReadings / totalDataPoints) * 100) : 0,
+      batteryTimelineEvents: batteryTimeline.length,
+      phaseBreakdown: {
+        prefillDataPoints: prefillPower.length,
+        decodeDataPoints: decodePower.length
+      }
     };
   }
 
   /**
-   * Generate session summary
+   * Generate session summary using new structure
    */
-  generateSummary() {
+  _generateSessionSummary() {
+    const totalTokens = this.completedInferences.reduce((sum, inf) => sum + (inf.tokenCount || 0), 0);
+    const totalDuration = this.completedInferences.reduce((sum, inf) => sum + (inf.duration || 0), 0);
+    
     return {
-      totalInferences: this.completedInferences.length,
-      totalTokensProcessed: this.completedInferences.reduce((sum, inf) => sum + (inf.tokens || 0), 0),
-      averageInferenceDuration: this.completedInferences.length > 0 ? 
-        this.completedInferences.reduce((sum, inf) => sum + (inf.duration || 0), 0) / this.completedInferences.length : 0,
-      systemCorrelationDataPoints: this.getTotalCorrelationPoints(),
-      sessionDuration: Date.now() - this.sessionStartTime
+      totalInferences: this.academicMetrics.summary.inferenceCount,
+      totalTokensProcessed: totalTokens,
+      averageInferenceDuration: this.completedInferences.length > 0 ? totalDuration / this.completedInferences.length : 0,
+      totalDataPoints: this.getTotalCorrelationPoints(),
+      sessionDuration: Date.now() - this.sessionStartTime,
+      energyMetrics: {
+        totalEnergyConsumed: this.academicMetrics.summary.totalEnergyConsumed,
+        energyPerToken: totalTokens > 0 ? this.academicMetrics.summary.totalEnergyConsumed / totalTokens : 0
+      },
+      performanceMetrics: {
+        averageCpuUsage: {
+          prefill: this.academicMetrics.summary.averageMetrics.prefill.cpu,
+          decode: this.academicMetrics.summary.averageMetrics.decode.cpu
+        },
+        peakCpuUsage: {
+          prefill: this.academicMetrics.summary.peakMetrics.prefill.cpu,
+          decode: this.academicMetrics.summary.peakMetrics.decode.cpu
+        }
+      }
     };
   }
 
   /**
-   * Get total correlation data points - ENHANCED with DVFS data (Ticket-005)
+   * Get total correlation data points using new structure
    */
   getTotalCorrelationPoints() {
-    const cpu = this.academicMetrics.systemCorrelation.cpuUsageByPhase;
-    const memory = this.academicMetrics.systemCorrelation.memoryUsageByPhase;
-    const dvfs = this.academicMetrics.systemCorrelation.dvfsDataByPhase;
+    const byPhase = this.academicMetrics.byPhase;
     
-    return (cpu.prefill.length + cpu.decode.length + 
-            memory.prefill.length + memory.decode.length +
-            dvfs.prefill.length + dvfs.decode.length);
+    return (
+      byPhase.prefill.cpu.length + byPhase.decode.cpu.length +
+      byPhase.prefill.memory.length + byPhase.decode.memory.length +
+      byPhase.prefill.dvfs.length + byPhase.decode.dvfs.length +
+      byPhase.prefill.power.length + byPhase.decode.power.length +
+      byPhase.prefill.thermal.length + byPhase.decode.thermal.length
+    );
   }
 
   /**
-   * Analyze DVFS frequency patterns for academic insights (Ticket-005)
-   * @returns {Object} Comprehensive DVFS analysis
+   * Analyze DVFS patterns using new structure
+   * @returns {Object} DVFS analysis from new structure
    */
-  analyzeDVFSPatterns() {
-    const analysis = {
-      frequencyAnalysis: this._analyzeFrequencyTimeline(),
-      thermalAnalysis: this._analyzeThermalBehavior(),
-      scalingEfficiency: this._analyzeScalingEfficiency(),
-      phaseComparison: this._comparePrefillDecodeFrequencies(),
-      academicInsights: this._generateDVFSAcademicInsights()
-    };
+  _analyzeDVFSFromNewStructure() {
+    const frequencyTimeline = this.academicMetrics.timelines.frequencyChanges;
+    const thermalEvents = this.academicMetrics.timelines.thermalEvents;
+    const summary = this.academicMetrics.summary;
     
-    console.log('📊 DVFS Academic Analysis:', analysis);
-    return analysis;
-  }
-
-  /**
-   * Analyze frequency timeline for patterns and trends (Ticket-005)
-   * @private
-   */
-  _analyzeFrequencyTimeline() {
-    if (this.dvfsAnalysis.frequencyTimeline.length === 0) {
-      return { 
-        trend: 'no_data', 
-        peakFrequency: 0, 
-        averageFrequency: 0,
-        frequencyStability: 0,
-        scalingEvents: 0
+    if (frequencyTimeline.length === 0) {
+      return {
+        frequencyAnalysis: { trend: 'no_data', dataPoints: 0 },
+        thermalAnalysis: { throttlingDetected: false, thermalEvents: 0 },
+        phaseComparison: {
+          prefillFrequency: 0,
+          decodeFrequency: 0,
+          frequencyDifference: 0
+        }
       };
     }
     
-    const timeline = this.dvfsAnalysis.frequencyTimeline;
-    const frequencies = timeline.map(entry => entry.avgFrequency);
+    // Simple frequency analysis
+    const frequencies = frequencyTimeline.map(f => f.avgFrequency);
+    const avgFreq = frequencies.reduce((a, b) => a + b, 0) / frequencies.length;
+    const peakFreq = Math.max(...frequencies);
     
-    // Calculate trend (increasing, decreasing, stable)
-    let trend = 'stable';
-    if (timeline.length > 1) {
-      const firstHalf = frequencies.slice(0, Math.floor(frequencies.length / 2));
-      const secondHalf = frequencies.slice(Math.floor(frequencies.length / 2));
+    return {
+      frequencyAnalysis: {
+        trend: frequencies.length > 1 ? 'variable' : 'static',
+        averageFrequency: Math.round(avgFreq),
+        peakFrequency: Math.round(peakFreq),
+        dataPoints: frequencyTimeline.length
+      },
+      thermalAnalysis: {
+        throttlingDetected: thermalEvents.length > 0,
+        thermalEvents: thermalEvents.length,
+        thermalDataPoints: this.academicMetrics.byPhase.prefill.thermal.length + this.academicMetrics.byPhase.decode.thermal.length
+      },
+      phaseComparison: {
+        prefillFrequency: summary.averageMetrics.prefill.frequency,
+        decodeFrequency: summary.averageMetrics.decode.frequency,
+        frequencyDifference: summary.averageMetrics.decode.frequency - summary.averageMetrics.prefill.frequency
+      }
+    };
+  }
+  
+  /**
+   * Find thermal threshold temperature
+   * @private
+   */
+  _findThermalThreshold(sortedData) {
+    if (sortedData.length < 5) return 0;
+    
+    // Look for significant power increase (>20%) as temperature rises
+    for (let i = 2; i < sortedData.length - 2; i++) {
+      const beforePower = sortedData.slice(0, i).reduce((sum, d) => sum + d.powerConsumptionMw, 0) / i;
+      const afterPower = sortedData.slice(i).reduce((sum, d) => sum + d.powerConsumptionMw, 0) / (sortedData.length - i);
       
-      const firstAvg = firstHalf.reduce((a, b) => a + b, 0) / firstHalf.length;
-      const secondAvg = secondHalf.reduce((a, b) => a + b, 0) / secondHalf.length;
-      
-      const changePct = ((secondAvg - firstAvg) / firstAvg) * 100;
-      
-      if (changePct > 5) {
-        trend = 'increasing';
-      } else if (changePct < -5) {
-        trend = 'decreasing';
+      if (afterPower > beforePower * 1.2) {
+        return sortedData[i].temperature;
       }
     }
     
-    // Calculate statistics
-    const peakFrequency = Math.max(...frequencies);
-    const averageFrequency = frequencies.reduce((a, b) => a + b, 0) / frequencies.length;
-    
-    // Calculate frequency stability (lower variance = more stable)
-    const variance = frequencies.reduce((sum, freq) => sum + Math.pow(freq - averageFrequency, 2), 0) / frequencies.length;
-    const stability = Math.max(0, 100 - (Math.sqrt(variance) / averageFrequency) * 100);
-    
-    // Count significant scaling events (frequency changes > 10%)
-    let scalingEvents = 0;
-    for (let i = 1; i < frequencies.length; i++) {
-      const change = Math.abs((frequencies[i] - frequencies[i-1]) / frequencies[i-1]) * 100;
-      if (change > 10) {
-        scalingEvents++;
-      }
-    }
-    
-    return {
-      trend,
-      peakFrequency: Math.round(peakFrequency),
-      averageFrequency: Math.round(averageFrequency),
-      frequencyStability: Math.round(stability * 100) / 100,
-      scalingEvents,
-      dataPoints: timeline.length
-    };
+    return 0; // No clear threshold found
   }
-
+  
   /**
-   * Analyze thermal throttling behavior (Ticket-005)
+   * Calculate power increase rate per degree Celsius
    * @private
    */
-  _analyzeThermalBehavior() {
-    const thermalEvents = this.dvfsAnalysis.thermalEvents;
-    const timeline = this.dvfsAnalysis.frequencyTimeline;
+  _calculatePowerIncreaseRate(sortedData) {
+    if (sortedData.length < 2) return 0;
     
-    if (timeline.length === 0) {
-      return {
-        throttlingDetected: false,
-        throttlingEvents: 0,
-        maxFrequencyDrop: 0,
-        thermalStability: 100
-      };
-    }
+    const tempRange = sortedData[sortedData.length - 1].temperature - sortedData[0].temperature;
+    const powerRange = sortedData[sortedData.length - 1].powerConsumptionMw - sortedData[0].powerConsumptionMw;
     
-    // Detect throttling events (significant frequency drops)
-    let throttlingEvents = 0;
-    let maxFrequencyDrop = 0;
-    
-    for (let i = 1; i < timeline.length; i++) {
-      const prevFreq = timeline[i-1].avgFrequency;
-      const currFreq = timeline[i].avgFrequency;
-      const drop = ((prevFreq - currFreq) / prevFreq) * 100;
-      
-      // Consider >15% frequency drop as potential throttling
-      if (drop > 15) {
-        throttlingEvents++;
-        maxFrequencyDrop = Math.max(maxFrequencyDrop, drop);
-      }
-    }
-    
-    // Calculate thermal stability (inverse of throttling frequency)
-    const thermalStability = timeline.length > 0 ? 
-      Math.max(0, 100 - (throttlingEvents / timeline.length) * 100) : 100;
-    
-    return {
-      throttlingDetected: throttlingEvents > 0,
-      throttlingEvents,
-      maxFrequencyDrop: Math.round(maxFrequencyDrop * 100) / 100,
-      thermalStability: Math.round(thermalStability * 100) / 100,
-      thermalEventCount: thermalEvents.length
-    };
+    return tempRange > 0 ? powerRange / tempRange : 0;
   }
-
+  
   /**
-   * Analyze scaling efficiency patterns (Ticket-005)
+   * Generate power-specific academic insights using new structure
    * @private
    */
-  _analyzeScalingEfficiency() {
-    const patterns = this.dvfsAnalysis.scalingPatterns;
-    
-    if (patterns.length === 0) {
-      return {
-        efficiency: 0,
-        responsiveness: 0,
-        adaptability: 0
-      };
-    }
-    
-    // Calculate average efficiency across all patterns
-    const efficiencies = patterns.map(p => p.efficiency || 0);
-    const avgEfficiency = efficiencies.reduce((a, b) => a + b, 0) / efficiencies.length;
-    
-    // Analyze responsiveness (how quickly scaling responds to workload)
-    const responsiveness = patterns.filter(p => p.scalingActive).length / patterns.length * 100;
-    
-    // Analyze adaptability (variety of scaling patterns)
-    const uniquePatterns = new Set(patterns.map(p => p.pattern));
-    const adaptability = (uniquePatterns.size / 4) * 100; // 4 possible patterns
-    
-    return {
-      efficiency: Math.round(avgEfficiency * 100) / 100,
-      responsiveness: Math.round(responsiveness * 100) / 100,
-      adaptability: Math.round(adaptability * 100) / 100,
-      patternCount: patterns.length
-    };
-  }
-
-  /**
-   * Compare DVFS behavior between prefill and decode phases (Ticket-005)
-   * @private
-   */
-  _comparePrefillDecodeFrequencies() {
-    const prefillData = this.academicMetrics.systemCorrelation.dvfsDataByPhase.prefill;
-    const decodeData = this.academicMetrics.systemCorrelation.dvfsDataByPhase.decode;
-    
-    if (prefillData.length === 0 && decodeData.length === 0) {
-      return {
-        prefillAvgFreq: 0,
-        decodeAvgFreq: 0,
-        phaseSpeedupRatio: 1,
-        prefillPeakFreq: 0,
-        decodePeakFreq: 0,
-        dataQuality: 'no_data'
-      };
-    }
-    
-    // Calculate averages for each phase
-    const prefillFreqs = prefillData.map(d => d.avgFrequency).filter(f => f > 0);
-    const decodeFreqs = decodeData.map(d => d.avgFrequency).filter(f => f > 0);
-    
-    const prefillAvgFreq = prefillFreqs.length > 0 ? 
-      prefillFreqs.reduce((a, b) => a + b, 0) / prefillFreqs.length : 0;
-    const decodeAvgFreq = decodeFreqs.length > 0 ? 
-      decodeFreqs.reduce((a, b) => a + b, 0) / decodeFreqs.length : 0;
-    
-    // Calculate peak frequencies
-    const prefillPeakFreq = prefillFreqs.length > 0 ? Math.max(...prefillFreqs) : 0;
-    const decodePeakFreq = decodeFreqs.length > 0 ? Math.max(...decodeFreqs) : 0;
-    
-    // Calculate speedup ratio (decode should typically be faster)
-    const phaseSpeedupRatio = prefillAvgFreq > 0 ? decodeAvgFreq / prefillAvgFreq : 1;
-    
-    // Assess data quality
-    let dataQuality = 'good';
-    if (prefillData.length === 0 || decodeData.length === 0) {
-      dataQuality = 'partial';
-    } else if (prefillData.length < 3 || decodeData.length < 3) {
-      dataQuality = 'limited';
-    }
-    
-    return {
-      prefillAvgFreq: Math.round(prefillAvgFreq),
-      decodeAvgFreq: Math.round(decodeAvgFreq),
-      phaseSpeedupRatio: Math.round(phaseSpeedupRatio * 100) / 100,
-      prefillPeakFreq: Math.round(prefillPeakFreq),
-      decodePeakFreq: Math.round(decodePeakFreq),
-      dataQuality,
-      prefillSamples: prefillData.length,
-      decodeSamples: decodeData.length
-    };
-  }
-
-  /**
-   * Generate DVFS-specific academic insights (Ticket-005)
-   * @private
-   */
-  _generateDVFSAcademicInsights() {
+  _generatePowerAcademicInsights() {
     const insights = [];
-    const timeline = this.dvfsAnalysis.frequencyTimeline;
-    const thermalEvents = this.dvfsAnalysis.thermalEvents;
+    const summary = this.academicMetrics.summary;
+    const batteryTimeline = this.academicMetrics.timelines.batteryDrain;
     
-    // Insight 1: Frequency utilization efficiency
-    if (timeline.length > 0) {
-      const avgFreq = timeline.reduce((sum, entry) => sum + entry.avgFrequency, 0) / timeline.length;
-      const maxObservedFreq = Math.max(...timeline.map(entry => entry.maxFrequency || entry.avgFrequency));
-      const utilization = (avgFreq / maxObservedFreq) * 100;
+    // Insight 1: Power consumption patterns
+    const prefillPower = summary.averageMetrics.prefill.power;
+    const decodePower = summary.averageMetrics.decode.power;
+    const prefillPeak = summary.peakMetrics.prefill.power;
+    const decodePeak = summary.peakMetrics.decode.power;
+    
+    if (prefillPower > 0 || decodePower > 0) {
+      const avgPower = (prefillPower + decodePower) / 2;
+      const peakPower = Math.max(prefillPeak, decodePeak);
       
-      if (utilization > 80) {
-        insights.push(`High CPU frequency utilization (${utilization.toFixed(1)}%) indicates intensive computational workload`);
-      } else if (utilization < 40) {
-        insights.push(`Low CPU frequency utilization (${utilization.toFixed(1)}%) suggests power-efficient operation`);
-      }
-    }
-    
-    // Insight 2: Thermal behavior
-    if (thermalEvents.length > 0) {
-      insights.push(`Thermal throttling detected in ${thermalEvents.length} events - mobile device thermal management active`);
-    } else if (timeline.length > 10) {
-      insights.push('No thermal throttling detected - device maintained stable performance under load');
-    }
-    
-    // Insight 3: Scaling patterns
-    const patterns = this.dvfsAnalysis.scalingPatterns;
-    if (patterns.length > 0) {
-      const aggressiveScaling = patterns.filter(p => p.pattern === 'aggressive').length;
-      const totalPatterns = patterns.length;
-      
-      if (aggressiveScaling / totalPatterns > 0.5) {
-        insights.push('Aggressive CPU scaling detected - device prioritizing performance over power efficiency');
+      if (peakPower > avgPower * 2) {
+        insights.push(`High power variability detected - peak draw (${peakPower.toFixed(1)}mW) is ${(peakPower / avgPower).toFixed(1)}x average`);
       } else {
-        insights.push('Conservative CPU scaling detected - device balancing performance and power consumption');
+        insights.push(`Stable power consumption - peak draw only ${((peakPower / avgPower - 1) * 100).toFixed(1)}% above average`);
       }
     }
     
-    // Insight 4: Phase-specific behavior
-    const phaseComparison = this._comparePrefillDecodeFrequencies();
-    if (phaseComparison.dataQuality === 'good') {
-      if (phaseComparison.phaseSpeedupRatio > 1.1) {
-        insights.push(`Decode phase shows ${((phaseComparison.phaseSpeedupRatio - 1) * 100).toFixed(1)}% higher frequency than prefill - CPU scaling responds to workload changes`);
-      } else if (phaseComparison.phaseSpeedupRatio < 0.9) {
-        insights.push('Prefill phase shows higher CPU frequency than decode - possibly due to memory-intensive operations');
+    // Insight 2: Phase-specific behavior
+    if (prefillPower > 0 && decodePower > 0) {
+      const powerRatio = decodePower / prefillPower;
+      if (powerRatio > 1.2) {
+        insights.push(`Decode phase consumes ${((powerRatio - 1) * 100).toFixed(1)}% more power than prefill - likely due to higher computational intensity`);
+      } else if (powerRatio < 0.8) {
+        insights.push(`Prefill phase consumes ${((1 / powerRatio - 1) * 100).toFixed(1)}% more power than decode - possibly due to memory-intensive operations`);
       }
+    }
+    
+    // Insight 3: Total energy consumption
+    if (summary.totalEnergyConsumed > 1000) {
+      insights.push(`Significant battery impact - ${summary.totalEnergyConsumed.toFixed(1)}mJ consumed during session`);
+    }
+    
+    // Insight 4: Battery timeline activity
+    if (batteryTimeline.length > 0) {
+      insights.push(`Battery monitoring captured ${batteryTimeline.length} data points across inference phases`);
     }
     
     return insights;
   }
+  
+  /**
+   * Calculate correlation coefficient between two arrays
+   * @private
+   */
+  _calculateCorrelationCoefficient(x, y) {
+    if (x.length !== y.length || x.length === 0) return 0;
+    
+    const n = x.length;
+    const sumX = x.reduce((a, b) => a + b, 0);
+    const sumY = y.reduce((a, b) => a + b, 0);
+    const sumXY = x.reduce((sum, xi, i) => sum + xi * y[i], 0);
+    const sumXX = x.reduce((sum, xi) => sum + xi * xi, 0);
+    const sumYY = y.reduce((sum, yi) => sum + yi * yi, 0);
+    
+    const numerator = n * sumXY - sumX * sumY;
+    const denominator = Math.sqrt((n * sumXX - sumX * sumX) * (n * sumYY - sumY * sumY));
+    
+    return denominator === 0 ? 0 : numerator / denominator;
+  }
+  
+  /**
+   * Extract power metrics from battery system metrics data
+   * 
+   * Performs unit conversions and validates data quality:
+   * - currentDraw (uA) ÷ 1000 = currentMa (mA)
+   * - voltage (uV) ÷ 1000 = voltageMv (mV)
+   * - powerConsumption (W) × 1000 = powerConsumptionMw (mW)
+   * - charge (uAh) ÷ 1000 = chargeMah (mAh)
+   * 
+   * Expected battery structure:
+   * {
+   *   level: number,           // Battery percentage (0-100)
+   *   currentDraw: number,     // Current in microamps (uA)
+   *   voltage: number,         // Voltage in microvolts (uV)
+   *   charge: number,          // Charge in microamp-hours (uAh)
+   *   status: string,          // Battery status ('charging', 'discharging', etc.)
+   *   powerConsumption: number, // Power in watts (W) - already calculated
+   *   timestamp: number        // Measurement timestamp
+   * }
+   * 
+   * @param {Object} powerData - Battery metrics from battery
+   * @param {Object} [thermalData] - Thermal metrics from enhanced.thermal
+   * @param {number} [thermalData.temperature] - Temperature in Celsius
+   * @param {number} timestamp - Timestamp of the metrics
+   * @private
+   */
+  _extractPowerMetrics(powerData, thermalData = {}, timestamp) {
+    if (!powerData) return;
+    
+    // STRICT: Validate all required battery metrics for fast-fail debugging
+    const requiredFields = ['level', 'currentDraw', 'voltage', 'charge', 'status', 'powerConsumption'];
+    const missingFields = requiredFields.filter(field => powerData[field] === undefined || powerData[field] === null);
+    
+    if (missingFields.length > 0) {
+      console.error('❌ MISSING BATTERY FIELDS:', missingFields);
+      console.error('❌ Raw powerData:', powerData);
+      return; // Fast fail on missing required fields
+    }
+    
+    // STRICT: Require valid powerConsumption for fast-fail debugging
+    if (!powerData.powerConsumption || isNaN(powerData.powerConsumption) || powerData.powerConsumption <= 0) {
+      console.error('❌ POWER DATA COLLECTION FAILURE: powerConsumption is null/invalid:', {
+        powerConsumption: powerData.powerConsumption,
+        currentDraw: powerData.currentDraw,
+        voltage: powerData.voltage,
+        level: powerData.level,
+        status: powerData.status,
+        rawPowerData: powerData
+      });
+      return; // Fast fail - don't process invalid power data
+    }
+    
+    // Convert units - powerConsumption (W) to mW
+    const batteryCurrentMa = (powerData.currentDraw || 0) / 1000;
+    const batteryVoltageMv = (powerData.voltage || 0) / 1000;
+    const powerConsumptionMw = powerData.powerConsumption * 1000;
+    
+    // Add to battery timeline using new structure
+    this._addTimelineEvent('batteryDrain', {
+      batteryCurrentMa,
+      batteryVoltageMv,
+      powerConsumptionMw,
+      level: powerData.level || 0,
+      charge: (powerData.charge || 0) / 1000, // Convert uAh to mAh
+      status: powerData.status || 'unknown',
+      temperature: thermalData.temperature || 0,
+      cumulativeEnergyMj: this.academicMetrics.summary.totalEnergyConsumed,
+      timestamp
+    });
+    
+    // Record thermal-power correlation using new structure
+    if (thermalData.temperature) {
+      // Store as thermal data with power correlation
+      this._addPhaseMetric('decode', 'thermal', {
+        temperature: thermalData.temperature,
+        powerConsumptionMw,
+        correlation: this._calculateThermalPowerCorrelation(thermalData.temperature, powerConsumptionMw),
+        timestamp
+      });
+    }
+    
+    console.log('🔋 Battery metrics extracted (STRICT MODE):', {
+      powerMw: powerConsumptionMw.toFixed(2),
+      currentMa: batteryCurrentMa.toFixed(2),
+      voltageMv: batteryVoltageMv.toFixed(2),
+      level: powerData.level,
+      status: powerData.status,
+      temperature: thermalData.temperature || 'N/A'
+    });
+  }
+  
+  /**
+   * Analyze phase-specific power consumption
+   * @param {string} phase - 'prefill' or 'decode'
+   * @private
+   */
+  _analyzePhaseSpecificPower(phase) {
+    const phaseData = this.academicMetrics.byPhase[phase].power;
+    
+    if (phaseData.length === 0) {
+      return {
+        averagePowerMw: 0,
+        peakPowerMw: 0,
+        totalEnergyMj: 0,
+        powerEfficiency: 0,
+        measurements: 0
+      };
+    }
+    
+    const powers = phaseData.map(d => d.powerMw || d.powerConsumptionMw || 0);
+    const averagePowerMw = powers.reduce((a, b) => a + b, 0) / powers.length;
+    const peakPowerMw = Math.max(...powers);
+    
+    // Calculate total energy for this phase (estimate based on timeline)
+    let totalEnergyMj = 0;
+    if (phaseData.length > 1) {
+      for (let i = 1; i < phaseData.length; i++) {
+        const timeDelta = (phaseData[i].timestamp - phaseData[i-1].timestamp) / 1000; // seconds
+        const avgPower = (powers[i] + powers[i-1]) / 2;
+        totalEnergyMj += avgPower * timeDelta; // mW * s = mJ
+      }
+    }
+    
+    return {
+      averagePowerMw: Math.round(averagePowerMw * 100) / 100,
+      peakPowerMw: Math.round(peakPowerMw * 100) / 100,
+      totalEnergyMj: Math.round(totalEnergyMj * 1000) / 1000,
+      powerEfficiency: 0, // Cannot calculate without token data in new structure
+      measurements: phaseData.length
+    };
+  }
+  
+  /**
+   * Calculate thermal-power correlation for a single measurement
+   * @private
+   */
+  _calculateThermalPowerCorrelation(temperature, powerMw) {
+    // Simple correlation based on expected thermal behavior
+    // Higher temperatures should correlate with higher power consumption
+    const baselinePower = 1000; // mW
+    const baselineTemp = 30; // Celsius
+    
+    const expectedPower = baselinePower + (temperature - baselineTemp) * 50; // 50mW per degree
+    const correlation = powerMw > 0 ? Math.min(1, expectedPower / powerMw) : 0;
+    
+    return Math.max(0, correlation); // Ensure positive correlation
+  }
 
+  /**
+   * Collect power data during inference phases
+   * 
+   * Uses battery structure from systemMetrics with automatic unit conversions:
+   * - currentDraw (microamps) ÷ 1000 → currentMa (milliamps)
+   * - voltage (microvolts) ÷ 1000 → voltageMv (millivolts) 
+   * - charge (microamp-hours) ÷ 1000 → chargeMah (milliamp-hours)
+   * - powerConsumption (watts) × 1000 → powerConsumptionMw (milliwatts)
+   * 
+   * @param {string} phase - 'prefill' or 'decode'
+   * @param {Object} systemMetrics - System metrics containing battery data
+   * @param {Object} systemMetrics.battery - Battery metrics structure
+   * @param {number} systemMetrics.battery.level - Battery percentage (0-100)
+   * @param {number} systemMetrics.battery.currentDraw - Current in microamps (uA)
+   * @param {number} systemMetrics.battery.voltage - Voltage in microvolts (uV)
+   * @param {number} systemMetrics.battery.charge - Charge in microamp-hours (uAh)
+   * @param {string} systemMetrics.battery.status - Battery status ('charging', 'discharging', etc.)
+   * @param {number} systemMetrics.battery.powerConsumption - Power consumption in watts (W)
+   * @param {number} systemMetrics.battery.timestamp - Measurement timestamp
+   * @param {Object} [systemMetrics.thermal] - Optional thermal data
+   * @param {number} [systemMetrics.thermal.temperature] - Temperature in Celsius
+   * @param {Object} phaseData - Phase-specific data (tokens, duration, etc.)
+   * @param {number} [phaseData.tokens] - Number of tokens processed
+   * @param {number} [phaseData.duration] - Phase duration in milliseconds
+   * @param {number} [phaseData.tokensPerSecond] - Processing rate
+   */
+  collectPowerForPhase(phase, systemMetrics, phaseData = {}) {
+    if (!this.isAcademicTracking) {
+      return;
+    }
+    
+    if (!systemMetrics || !systemMetrics.battery) {
+      console.warn(`⚠️ No enhanced battery data available for ${phase} phase`);
+      return;
+    }
+    
+    const powerData = systemMetrics.battery;
+    const thermalData = systemMetrics.thermal || {};
+    const timestamp = Date.now();
+    
+    // STRICT: Require valid powerConsumption for fast-fail debugging
+    if (!powerData.powerConsumption || isNaN(powerData.powerConsumption) || powerData.powerConsumption <= 0) {
+      console.error(`❌ POWER DATA COLLECTION FAILURE in ${phase} phase: powerConsumption is null/invalid:`, {
+        phase,
+        powerConsumption: powerData.powerConsumption,
+        currentDraw: powerData.currentDraw,
+        voltage: powerData.voltage,
+        level: powerData.level,
+        status: powerData.status,
+        rawPowerData: powerData
+      });
+      return; // Fast fail - don't process invalid power data
+    }
+    
+    // Convert units - powerConsumption (W) to mW
+    const batteryCurrentMa = (powerData.currentDraw || 0) / 1000;
+    const batteryVoltageMv = (powerData.voltage || 0) / 1000;
+    const powerConsumptionMw = powerData.powerConsumption * 1000;
+    
+    // Calculate energy per token if token data is available
+    const tokensPerSecond = phaseData.tokensPerSecond || 0;
+    const energyPerTokenMj = tokensPerSecond > 0 ? (powerConsumptionMw / tokensPerSecond) : 0;
+    
+    // Record power data for this phase
+    const powerEntry = {
+      phase,
+      timestamp,
+      batteryCurrentMa,
+      batteryVoltageMv,
+      powerConsumptionMw,
+      level: powerData.level || 0,
+      charge: (powerData.charge || 0) / 1000, // Convert uAh to mAh
+      status: powerData.status || 'unknown',
+      temperature: thermalData.temperature || 0,
+      tokens: phaseData.tokens || 0,
+      duration: phaseData.duration || 0,
+      tokensPerSecond,
+      energyPerTokenMj
+    };
+    
+    // Add to phase-specific power data using new structure
+    this._addPhaseMetric(phase, 'power', powerEntry);
+    
+    // Update battery timeline using new structure
+    this._addTimelineEvent('batteryDrain', {
+      phase,
+      batteryCurrentMa,
+      batteryVoltageMv,
+      powerConsumptionMw,
+      cumulativeEnergyMj: this.academicMetrics.summary.totalEnergyConsumed + (powerConsumptionMw * (phaseData.duration || 0) / 1000),
+      timestamp
+    });
+    
+    // Update total energy consumption using new structure
+    if (phaseData.duration) {
+      const energyMj = (powerConsumptionMw * phaseData.duration) / 1000;
+      this.academicMetrics.summary.totalEnergyConsumed += energyMj;
+    }
+    
+    // Update peak power draw using new structure
+    if (powerConsumptionMw > this.academicMetrics.summary.peakMetrics[phase].power) {
+      this.academicMetrics.summary.peakMetrics[phase].power = powerConsumptionMw;
+    }
+    
+    // Record thermal-power correlation using new structure
+    if (thermalData.temperature) {
+      this._addPhaseMetric(phase, 'thermal', {
+        temperature: thermalData.temperature,
+        powerConsumptionMw,
+        correlation: this._calculateThermalPowerCorrelation(thermalData.temperature, powerConsumptionMw),
+        timestamp
+      });
+    }
+    
+    // Record energy per token using timeline structure
+    if (energyPerTokenMj > 0) {
+      this._addTimelineEvent('scalingPatterns', {
+        phase,
+        energyPerTokenMj,
+        tokensPerSecond,
+        powerConsumptionMw,
+        type: 'energy_efficiency',
+        timestamp
+      });
+    }
+    
+    console.log(`🔋 Battery data collected for ${phase} phase (STRICT MODE):`, {
+      powerMw: powerConsumptionMw.toFixed(2),
+      currentMa: batteryCurrentMa.toFixed(2),
+      voltageMv: batteryVoltageMv.toFixed(2),
+      level: powerData.level,
+      status: powerData.status,
+      temperature: thermalData.temperature,
+      tokens: phaseData.tokens
+    });
+  }
+  
   /**
    * Collect DVFS data during inference phases (Ticket-005)
    * @param {string} phase - 'prefill' or 'decode'
@@ -775,33 +1476,33 @@ class AcademicSessionManager {
       tokensPerSecond: phaseData.tokensPerSecond || 0
     };
     
-    // Add to phase-specific DVFS data
-    this.academicMetrics.systemCorrelation.dvfsDataByPhase[phase].push(dvfsEntry);
+    // Add to phase-specific DVFS data using new structure
+    this._addPhaseMetric(phase, 'dvfs', dvfsEntry);
     
-    // Update frequency timeline
-    this.dvfsAnalysis.frequencyTimeline.push({
-      timestamp,
+    // Update frequency timeline using new structure
+    this._addTimelineEvent('frequencyChanges', {
       phase,
       avgFrequency: dvfsData.avgFrequencyKhz,
       maxFrequency: Math.max(...dvfsData.frequenciesKhz),
       minFrequency: Math.min(...dvfsData.frequenciesKhz),
-      activeCores: dvfsData.activeCores
+      activeCores: dvfsData.activeCores,
+      timestamp
     });
     
-    // Update peak frequencies for each phase
-    if (dvfsData.avgFrequencyKhz > this.dvfsAnalysis.peakFrequencies[phase]) {
-      this.dvfsAnalysis.peakFrequencies[phase] = dvfsData.avgFrequencyKhz;
+    // Update peak frequencies using new structure
+    if (dvfsData.avgFrequencyKhz > this.academicMetrics.summary.peakMetrics[phase].frequency) {
+      this.academicMetrics.summary.peakMetrics[phase].frequency = dvfsData.avgFrequencyKhz;
     }
     
     // Detect thermal throttling
     this._detectThermalThrottling(dvfsData, timestamp, phase);
     
-    // Record scaling patterns
+    // Record scaling patterns using new structure
     if (dvfsData.scalingActivity) {
-      this.dvfsAnalysis.scalingPatterns.push({
-        timestamp,
+      this._addTimelineEvent('scalingPatterns', {
         phase,
-        ...dvfsData.scalingActivity
+        ...dvfsData.scalingActivity,
+        timestamp
       });
     }
     
@@ -821,7 +1522,7 @@ class AcademicSessionManager {
    * @private
    */
   _detectThermalThrottling(dvfsData, timestamp, phase) {
-    const timeline = this.dvfsAnalysis.frequencyTimeline;
+    const timeline = this.academicMetrics.timelines.frequencyChanges;
     
     // Need at least 2 data points to detect throttling
     if (timeline.length < 2) {
@@ -838,16 +1539,15 @@ class AcademicSessionManager {
     // Detect significant frequency drops (potential throttling)
     if (frequencyDrop > 15) { // 15% drop threshold
       const thermalEvent = {
-        timestamp,
         phase,
         frequencyDrop: Math.round(frequencyDrop * 100) / 100,
         previousFreq: Math.round(previousFreq),
         currentFreq: Math.round(currentFreq),
-        severity: frequencyDrop > 30 ? 'severe' : frequencyDrop > 25 ? 'moderate' : 'mild'
+        severity: frequencyDrop > 30 ? 'severe' : frequencyDrop > 25 ? 'moderate' : 'mild',
+        timestamp
       };
       
-      this.dvfsAnalysis.thermalEvents.push(thermalEvent);
-      this.dvfsAnalysis.throttlingDetected = true;
+      this._addTimelineEvent('thermalEvents', thermalEvent);
       
       console.warn(`🌡️ Thermal throttling detected: ${frequencyDrop.toFixed(1)}% frequency drop (${phase} phase)`);
       
@@ -909,6 +1609,29 @@ class AcademicSessionManager {
     console.log(`🔬 Academic session tracking inference: ${inferenceId}`);
   }
 
+  handleInferenceStarted(data) {
+    if (!this.isAcademicTracking) return;
+    
+    const inferenceData = {
+      inferenceId: data.inferenceId,
+      modelName: data.modelName,
+      contextLength: data.contextLength,
+      startTime: data.timestamp,
+      currentPhase: 'prefill', // Start with prefill phase
+      phases: {
+        prefill: null,
+        decode: null
+      },
+      endTime: null,
+      duration: null,
+      tokenCount: null,
+      metrics: null
+    };
+    
+    this.activeInferences.set(data.inferenceId, inferenceData);
+    console.log(`📊 Started tracking inference: ${data.inferenceId}`);
+  }
+  
   handleInferenceCompleted(data) {
     if (!this.isAcademicTracking) return;
     
@@ -918,6 +1641,7 @@ class AcademicSessionManager {
       inferenceData.duration = data.duration;
       inferenceData.tokenCount = data.tokenCount;
       inferenceData.metrics = data.metrics;
+      inferenceData.currentPhase = null; // Clear phase
       
       // Move to completed
       this.completedInferences.push(inferenceData);
@@ -927,6 +1651,11 @@ class AcademicSessionManager {
       if (this.currentAcademicSession) {
         this.currentAcademicSession.inferences.push(inferenceData);
       }
+      
+      // Update summary inference count
+      this.academicMetrics.summary.inferenceCount = this.completedInferences.length;
+      
+      console.log(`✅ Completed tracking inference: ${data.inferenceId} (${this.completedInferences.length} total)`);
     }
   }
 
@@ -941,35 +1670,23 @@ class AcademicSessionManager {
         tokensPerSecond: data.tokensPerSecond,
         systemMetrics: data.systemMetrics
       };
+      
+      // Mark current phase for ongoing metrics collection
+      inferenceData.currentPhase = 'decode'; // Prefill complete, now in decode
     }
     
-    // Add to system correlation
+    // Store final prefill metrics in new structure
     if (data.systemMetrics) {
-      this.academicMetrics.systemCorrelation.cpuUsageByPhase.prefill.push({
-        phase: 'prefill_complete',
-        tokens: data.tokenCount,
-        duration: data.duration,
-        // systemCpu removed due to app permission restrictions
-        processCpu: data.systemMetrics.processCpu,
-        timestamp: data.timestamp
-      });
+      this._storePhaseMetrics('prefill', data.systemMetrics, data.timestamp);
       
-      this.academicMetrics.systemCorrelation.memoryUsageByPhase.prefill.push({
-        phase: 'prefill_complete',
-        tokens: data.tokenCount,
-        duration: data.duration,
-        systemMemory: data.systemMetrics.systemMemory,
-        processMemory: data.systemMetrics.processMemory,
-        timestamp: data.timestamp
-      });
-      
-      // ENHANCED: Collect DVFS data for prefill phase (Ticket-005)
-      this.collectDVFSForPhase('prefill', data.systemMetrics, {
-        tokens: data.tokenCount,
-        duration: data.duration,
-        tokensPerSecond: data.tokensPerSecond
-      });
+      // Update summary with prefill completion data
+      const summaryMetrics = this._extractSummaryMetrics(data.systemMetrics);
+      if (summaryMetrics) {
+        this._updatePhaseSummary('prefill', summaryMetrics);
+      }
     }
+    
+    console.log(`📊 Prefill completed: ${data.tokenCount} tokens in ${data.duration}ms (${data.tokensPerSecond.toFixed(2)} t/s)`);
   }
 
   handleDecodeCompleted(data) {
@@ -983,42 +1700,95 @@ class AcademicSessionManager {
         tokensPerSecond: data.tokensPerSecond,
         systemMetrics: data.systemMetrics
       };
+      
+      // Clear current phase as inference is complete
+      inferenceData.currentPhase = null;
     }
     
-    // ENHANCED: Collect DVFS data for decode phase (Ticket-005)
+    // Store final decode metrics in new structure
     if (data.systemMetrics) {
-      this.collectDVFSForPhase('decode', data.systemMetrics, {
-        tokens: data.tokenCount,
-        duration: data.duration,
-        tokensPerSecond: data.tokensPerSecond
-      });
+      this._storePhaseMetrics('decode', data.systemMetrics, data.timestamp);
+      
+      // Update summary with decode completion data
+      const summaryMetrics = this._extractSummaryMetrics(data.systemMetrics);
+      if (summaryMetrics) {
+        this._updatePhaseSummary('decode', summaryMetrics);
+      }
     }
+    
+    console.log(`📊 Decode completed: ${data.tokenCount} tokens in ${data.duration}ms (${data.tokensPerSecond.toFixed(2)} t/s)`);
   }
 
   handleTokenGenerated(data) {
     if (!this.isAcademicTracking) return;
+
+    console.log('Token Metrics data:', data);
     
-    // Add to system correlation for decode phase
+    // Store token-level metrics using new structure (decode phase)
     if (data.systemMetrics) {
-      this.academicMetrics.systemCorrelation.cpuUsageByPhase.decode.push({
-        tokenId: data.tokenId,
-        // systemCpu removed due to app permission restrictions
-        processCpu: data.systemMetrics.processCpu,
-        timestamp: data.timestamp
-      });
+      // Store CPU metrics
+      if (data.systemMetrics.processCpu !== undefined) {
+        this._addPhaseMetric('decode', 'cpu', {
+          tokenId: data.tokenId,
+          value: data.systemMetrics.processCpu,
+          timestamp: data.timestamp
+        });
+      }
       
-      this.academicMetrics.systemCorrelation.memoryUsageByPhase.decode.push({
-        tokenId: data.tokenId,
-        systemMemory: data.systemMetrics.systemMemory,
-        processMemory: data.systemMetrics.processMemory,
-        timestamp: data.timestamp
-      });
+      // Store memory metrics
+      if (data.systemMetrics.systemMemory !== undefined) {
+        this._addPhaseMetric('decode', 'memory', {
+          tokenId: data.tokenId,
+          type: 'system',
+          value: data.systemMetrics.systemMemory,
+          timestamp: data.timestamp
+        });
+      }
+      if (data.systemMetrics.processMemory !== undefined) {
+        this._addPhaseMetric('decode', 'memory', {
+          tokenId: data.tokenId,
+          type: 'process',
+          value: data.systemMetrics.processMemory,
+          timestamp: data.timestamp
+        });
+      }
+
+      // Store DVFS metrics
+      if (data.systemMetrics.dvfs && data.systemMetrics.dvfs.valid) {
+        this._addPhaseMetric('decode', 'dvfs', {
+          tokenId: data.tokenId,
+          ...data.systemMetrics.dvfs,
+          timestamp: data.timestamp
+        });
+      }
+    
+      // Store power metrics
+      if (data.systemMetrics.battery) {
+        const battery = data.systemMetrics.battery;
+        if (battery.currentDraw !== null && battery.voltage !== null) {
+          const powerMw = (Math.abs(battery.currentDraw) * battery.voltage) / 1000000000; // uA * uV to mW
+          
+          this._addPhaseMetric('decode', 'power', {
+            tokenId: data.tokenId,
+            level: battery.level,
+            currentMa: battery.currentDraw / 1000, // uA to mA
+            voltageMv: battery.voltage / 1000, // uV to mV
+            powerMw,
+            status: battery.status,
+            timestamp: data.timestamp
+          });
+        }
+      }
+
       
-      // ENHANCED: Collect DVFS data during token generation in decode phase (Ticket-005)
-      this.collectDVFSForPhase('decode', data.systemMetrics, {
-        tokens: 1, // Single token
-        tokenId: data.tokenId
-      });
+      // Store DVFS and power data using new structure
+      //this._storePhaseMetrics('decode', data.systemMetrics, data.timestamp);
+      
+      // Update summary with token-level data
+      const summaryMetrics = this._extractSummaryMetrics(data.systemMetrics);
+      if (summaryMetrics) {
+        this._updatePhaseSummary('decode', summaryMetrics);
+      }
     }
   }
 
@@ -1029,7 +1799,7 @@ class AcademicSessionManager {
       return;
     }
     
-    // ENHANCED NULL/NaN VALUE REPORTING: Check metrics quality
+    // NULL/NaN VALUE REPORTING: Check metrics quality
     if (data.metrics) {
       const qualityReport = this.analyzeMetricsQuality(data.metrics);
       
@@ -1040,6 +1810,11 @@ class AcademicSessionManager {
         this.logNullValueReport(qualityReport, data);
       } else {
         console.log('📊 Academic session collecting valid metrics for correlation');
+      }
+      
+      // Extract and store power metrics if available
+      if (data.metrics.battery) {
+        this._extractPowerMetrics(data.metrics.battery, data.metrics.thermal, data.timestamp);
       }
     } else {
       console.log('📊 Academic session collecting metrics for correlation (no metrics data)');
@@ -1059,7 +1834,14 @@ class AcademicSessionManager {
       nanFields: [],
       validFields: [],
       totalFields: 0,
-      validPercentage: 0
+      validPercentage: 0,
+      powerDataQuality: {
+        hasPowerData: false,
+        batteryFieldsValid: 0,
+        batteryFieldsTotal: 0,
+        missingBatteryFields: [],
+        powerCalculationValid: false
+      }
     };
 
     const checkField = (value, fieldName) => {
@@ -1076,29 +1858,63 @@ class AcademicSessionManager {
       }
     };
 
-    // Check CPU fields (systemCpu removed due to app permission restrictions)
+    // Check CPU field
     if (metrics.processCpu !== undefined) checkField(metrics.processCpu, 'processCpu');
     
     // Check memory fields
     if (metrics.systemMemory !== undefined) checkField(metrics.systemMemory, 'systemMemory');
     if (metrics.processMemory !== undefined) checkField(metrics.processMemory, 'processMemory');
     
-    // Check enhanced metrics if available
-    if (metrics.enhanced) {
-      if (metrics.enhanced.cpu) {
-        checkField(metrics.enhanced.cpu.processUsage, 'enhanced.cpu.processUsage');
-        checkField(metrics.enhanced.cpu.frequency, 'enhanced.cpu.frequency');
-      }
-      
-      if (metrics.enhanced.battery) {
-        checkField(metrics.enhanced.battery.level, 'enhanced.battery.level');
-        checkField(metrics.enhanced.battery.currentDraw, 'enhanced.battery.currentDraw');
-      }
-      
-      if (metrics.enhanced.thermal) {
-        checkField(metrics.enhanced.thermal.temperature, 'enhanced.thermal.temperature');
-      }
+    // Check DVFS fields
+    if (metrics.dvfs) {
+      checkField(metrics.dvfs.coreCount, 'dvfs.coreCount');
+      checkField(metrics.dvfs.frequenciesKhz, 'dvfs.frequenciesKhz');
+      checkField(metrics.dvfs.avgFrequencyKhz, 'dvfs.avgFrequencyKhz');
+      checkField(metrics.dvfs.activeCores, 'dvfs.activeCores');
+      checkField(metrics.dvfs.coresOnline, 'dvfs.coresOnline');
+      checkField(metrics.dvfs.timestamp, 'dvfs.timestamp');
+      checkField(metrics.dvfs.valid, 'dvfs.valid');
+      checkField(metrics.dvfs.frequencyVariance, 'dvfs.frequencyVariance');
+      checkField(metrics.dvfs.coreUtilization, 'dvfs.coreUtilization');
+      checkField(metrics.dvfs.scalingActivity, 'dvfs.scalingActivity');
     }
+      
+    if (metrics.battery) {
+      report.powerDataQuality.hasPowerData = true;
+      
+      // Check all battery fields
+      const batteryFields = [
+        'level', 'currentDraw', 'voltage', 'charge', 'status', 'powerConsumption'
+      ];
+      
+      batteryFields.forEach(field => {
+        const value = metrics.battery[field];
+        report.powerDataQuality.batteryFieldsTotal++;
+        
+        if (value === null || value === undefined) {
+          report.powerDataQuality.missingBatteryFields.push(field);
+        } else if (typeof value === 'number' && !isNaN(value)) {
+          report.powerDataQuality.batteryFieldsValid++;
+        } else if (typeof value === 'string' && value.length > 0) {
+          report.powerDataQuality.batteryFieldsValid++;
+        }
+        
+        checkField(value, `battery.${field}`);
+      });
+      
+      // STRICT: Validate power calculation components - require powerConsumption
+      const powerConsumption = metrics.battery.powerConsumption;
+        
+      // Power calculation is only valid if we have valid powerConsumption field
+      report.powerDataQuality.powerCalculationValid = 
+        powerConsumption && typeof powerConsumption === 'number' && !isNaN(powerConsumption) && powerConsumption > 0;
+    }
+    
+    /*
+    if (metrics.thermal) {
+      checkField(metrics.thermal.temperature, 'thermal.temperature');
+    }
+    */
 
     // Calculate validity percentage
     report.validPercentage = report.totalFields > 0 ? 
@@ -1259,23 +2075,7 @@ class AcademicSessionManager {
     // Clear data
     this.activeInferences.clear();
     this.completedInferences = [];
-    this.academicMetrics = {
-      systemCorrelation: {
-        cpuUsageByPhase: { prefill: [], decode: [] },
-        memoryUsageByPhase: { prefill: [], decode: [] },
-        // ENHANCED: DVFS data collection for academic research (Ticket-005)
-        dvfsDataByPhase: { prefill: [], decode: [] }
-      }
-    };
-    
-    // Reset DVFS analysis (Ticket-005)
-    this.dvfsAnalysis = {
-      frequencyTimeline: [],
-      thermalEvents: [],
-      scalingPatterns: [],
-      peakFrequencies: { prefill: 0, decode: 0 },
-      throttlingDetected: false
-    };
+    this.academicMetrics = this._initializeAcademicMetricsStructure();
     
     console.log('✅ Academic tracking state reset complete');
   }

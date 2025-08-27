@@ -1,6 +1,7 @@
 #include <jsi/jsi.h>
 #include <jni.h>  // Add this line for JNIEXPORT and JNICALL
 #include <android/log.h>
+#include <chrono>  // For timestamp generation
 #include "perfetto_dvfs_controller.h"
 
 using namespace facebook::jsi;
@@ -290,34 +291,6 @@ public:
                 });
         }
 
-        if (name == "getEnhancedBatteryMetrics") {
-            return Function::createFromHostFunction(
-                runtime, PropNameID::forAscii(runtime, "getEnhancedBatteryMetrics"), 0,
-                [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
-                    auto metrics = PerfettoDVFSController::getInstance().getEnhancedBatteryMetrics();
-                    
-                    auto obj = Object(runtime);
-                    obj.setProperty(runtime, "capacityPercent", Value(metrics.capacity_percent));
-                    obj.setProperty(runtime, "currentUa", Value((double)metrics.current_ua));
-                    obj.setProperty(runtime, "chargeUah", Value((double)metrics.charge_uah));
-                    obj.setProperty(runtime, "voltageUv", Value((double)metrics.voltage_uv));
-                    obj.setProperty(runtime, "status", String::createFromUtf8(runtime, metrics.status));
-                    
-                    // Enhanced battery fields
-                    obj.setProperty(runtime, "healthPercent", Value(metrics.health_percent));
-                    obj.setProperty(runtime, "technology", String::createFromUtf8(runtime, metrics.technology));
-                    obj.setProperty(runtime, "cycleCount", Value(metrics.cycle_count));
-                    obj.setProperty(runtime, "tempCelsius", Value(metrics.temp_celsius));
-                    obj.setProperty(runtime, "designCapacityUah", Value(metrics.design_capacity_uah));
-                    obj.setProperty(runtime, "present", Value(metrics.present));
-                    obj.setProperty(runtime, "chargeType", String::createFromUtf8(runtime, metrics.charge_type));
-                    
-                    obj.setProperty(runtime, "timestamp", Value((double)metrics.timestamp));
-                    obj.setProperty(runtime, "valid", Value(metrics.valid));
-                    
-                    return obj;
-                });
-        }
 
         if (name == "getEnhancedProcessMetrics") {
             return Function::createFromHostFunction(
@@ -399,7 +372,6 @@ public:
                     
                     // Get all enhanced metrics
                     auto cpuMetrics = tracer.getEnhancedCpuMetrics();
-                    auto batteryMetrics = tracer.getEnhancedBatteryMetrics();
                     auto processMetrics = tracer.getEnhancedProcessMetrics();
                     auto thermalMetrics = tracer.getEnhancedThermalMetrics();
                     
@@ -456,28 +428,15 @@ public:
                     cpuObj.setProperty(runtime, "timestamp", Value((double)cpuMetrics.timestamp));
                     obj.setProperty(runtime, "cpu", std::move(cpuObj));
                     
-                    // Battery metrics
+                    // Battery metrics - removed (handled by React Native bridge)
                     auto batteryObj = Object(runtime);
-                    batteryObj.setProperty(runtime, "level", Value(batteryMetrics.capacity_percent));
-                    batteryObj.setProperty(runtime, "currentDraw", Value((double)batteryMetrics.current_ua));
-                    batteryObj.setProperty(runtime, "charge", Value((double)batteryMetrics.charge_uah));
-                    batteryObj.setProperty(runtime, "voltage", Value((double)batteryMetrics.voltage_uv));
-                    batteryObj.setProperty(runtime, "status", String::createFromUtf8(runtime, batteryMetrics.status));
-                    
-                    // Enhanced battery health and state info
-                    batteryObj.setProperty(runtime, "healthPercent", Value(batteryMetrics.health_percent));
-                    batteryObj.setProperty(runtime, "technology", String::createFromUtf8(runtime, batteryMetrics.technology));
-                    batteryObj.setProperty(runtime, "cycleCount", Value(batteryMetrics.cycle_count));
-                    batteryObj.setProperty(runtime, "tempCelsius", Value(batteryMetrics.temp_celsius));
-                    batteryObj.setProperty(runtime, "designCapacityUah", Value(batteryMetrics.design_capacity_uah));
-                    batteryObj.setProperty(runtime, "present", Value(batteryMetrics.present));
-                    batteryObj.setProperty(runtime, "chargeType", String::createFromUtf8(runtime, batteryMetrics.charge_type));
-                    
-                    // Calculate power consumption in watts
-                    double powerWatts = (batteryMetrics.current_ua && batteryMetrics.voltage_uv) ? 
-                        (std::abs(batteryMetrics.current_ua) * batteryMetrics.voltage_uv / 1000000000000.0) : 0.0;
-                    batteryObj.setProperty(runtime, "powerConsumption", Value(powerWatts));
-                    batteryObj.setProperty(runtime, "timestamp", Value((double)batteryMetrics.timestamp));
+                    batteryObj.setProperty(runtime, "level", Value(0.0));
+                    batteryObj.setProperty(runtime, "currentDraw", Value(0.0));
+                    batteryObj.setProperty(runtime, "charge", Value(0.0));
+                    batteryObj.setProperty(runtime, "voltage", Value(0.0));
+                    batteryObj.setProperty(runtime, "status", String::createFromUtf8(runtime, "NotAvailable"));
+                    batteryObj.setProperty(runtime, "valid", Value(false));
+                    batteryObj.setProperty(runtime, "note", String::createFromUtf8(runtime, "Use SystemMetricsCollector for battery data"));
                     obj.setProperty(runtime, "battery", std::move(batteryObj));
                     
                     // Process metrics
@@ -516,7 +475,7 @@ public:
                     obj.setProperty(runtime, "thermal", std::move(thermalObj));
                     
                     // Overall validity
-                    bool valid = cpuMetrics.valid || batteryMetrics.valid || processMetrics.valid || thermalMetrics.valid;
+                    bool valid = cpuMetrics.valid || processMetrics.valid || thermalMetrics.valid;
                     obj.setProperty(runtime, "valid", Value(valid));
                     
                     return obj;
@@ -808,6 +767,27 @@ public:
     }
 };
 
+// Function to notify JavaScript that JSI is ready using direct EventBus access
+void notifyJSIReady(Runtime& runtime) {
+    try {
+        LOGI("🚀 Setting global JSI ready flag and publishing JSI_READY event...");
+        
+        auto global = runtime.global();
+        
+        // Set simple global flag (keeping existing functionality)
+        global.setProperty(runtime, "__JSI_READY__", Value(true));
+        
+        LOGI("✅ JSI ready flag set and event publishing attempted");
+        
+    } catch (const std::exception& e) {
+        LOGI("⚠️ Failed to set JSI ready flag: %s", e.what());
+        // Don't throw - this is non-critical for core functionality
+    } catch (...) {
+        LOGI("⚠️ Unknown error setting JSI ready flag");
+        // Don't throw - this is non-critical for core functionality
+    }
+}
+
 extern "C" JNIEXPORT void JNICALL
 Java_com_smartva_PerfettoLLMModule_installJSIBindings(JNIEnv *env, jobject thiz, jlong jsiPtr) {
     // CRITICAL: Add defensive checks to prevent native crashes
@@ -852,6 +832,10 @@ Java_com_smartva_PerfettoLLMModule_installJSIBindings(JNIEnv *env, jobject thiz,
             runtime->global().setProperty(*runtime, "PerfettoLLMTracer", 
                                         Object::createFromHostObject(*runtime, hostObject));
             LOGI("✅ PerfettoLLMTracer JSI bindings installed successfully");
+            
+            // NOW JSI is truly ready for binding installation - notify JavaScript
+            notifyJSIReady(*runtime);
+            
         } catch (const std::exception& e) {
             LOGI("ERROR: Exception installing JSI bindings: %s", e.what());
             return;

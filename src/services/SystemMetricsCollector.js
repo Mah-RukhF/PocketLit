@@ -4,18 +4,20 @@
 import EventBus from './EventBus';
 import { EventTypes } from '../types/events';
 import CPUBaselineManager from './CPUBaselineManager';
+import { NativeModules } from 'react-native';
+
+const { PerfettoLLMModule } = NativeModules;
 
 class SystemMetricsCollector {
   constructor() {
     this.isInitialized = false;
     this.nativeInterface = null; // Will be set by PerfettoNativeInterface
-    this.metricsHistory = [];
-    this.maxHistorySize = 1000;
     
     // Collection state
     this.isCollecting = false;
     this.collectionInterval = null;
     this.collectionFrequency = 1000; // 1 second default
+    this.isCollectingMetrics = false; // Overlap protection flag
     
     // Warning flags
     this.baselineWarningShown = false;
@@ -35,10 +37,10 @@ class SystemMetricsCollector {
     
     if (this.isInitialized) {
       // Wait briefly for CPU baselines to be established
-      console.log('⏳ SystemMetricsCollector: Waiting for CPU baselines...');
-      const baselinesReady = await this._waitForBaselines(5000); // Wait up to 5 seconds
+      // console.log('⏳ SystemMetricsCollector: Waiting for CPU baselines...');
+      // const baselinesReady = await this._waitForBaselines(5000); // Wait up to 5 seconds
       
-      if (baselinesReady && CPUBaselineManager.isReady()) {
+      if (CPUBaselineManager.isReady()) {
         console.log('✅ SystemMetricsCollector initialized - global CPU baselines are ready');
       } else {
         console.warn('⚠️ SystemMetricsCollector initialized but global CPU baselines not ready');
@@ -94,8 +96,16 @@ class SystemMetricsCollector {
     return false;
   }
 
-
-
+  /**
+   * Get collector statistics
+   */
+  getStats() {
+    return {
+      isInitialized: this.isInitialized,
+      isCollecting: this.isCollecting,
+      collectionFrequency: this.collectionFrequency,
+    };
+  }
 
   /**
    * Start continuous metrics collection
@@ -137,22 +147,48 @@ class SystemMetricsCollector {
     }
 
     this.isCollecting = false;
-    console.log('🛑 SystemMetricsCollector: Stopped continuous metrics collection');
     
-    // Publish final metrics collection stopped event
-    EventBus.publish(EventTypes.METRICS_COLLECTED, {
-      timestamp: Date.now(),
-      metrics: null,
-      source: 'SystemMetricsCollector',
-      status: 'collection_stopped'
-    });
+    // Wait for any in-progress collection to complete
+    if (this.isCollectingMetrics) {
+      console.log('⏳ SystemMetricsCollector: Waiting for in-progress collection to complete...');
+      const maxWait = 5000; // 5 second timeout
+      const startWait = Date.now();
+      
+      const waitForCompletion = () => {
+        if (!this.isCollectingMetrics || (Date.now() - startWait) > maxWait) {
+          console.log('🛑 SystemMetricsCollector: Stopped continuous metrics collection');
+          
+          // Publish final metrics collection stopped event
+          EventBus.publish(EventTypes.METRICS_COLLECTED, {
+            timestamp: Date.now(),
+            metrics: null,
+            source: 'SystemMetricsCollector',
+            status: 'collection_stopped'
+          });
+        } else {
+          setTimeout(waitForCompletion, 100);
+        }
+      };
+      
+      waitForCompletion();
+    } else {
+      console.log('🛑 SystemMetricsCollector: Stopped continuous metrics collection');
+      
+      // Publish final metrics collection stopped event
+      EventBus.publish(EventTypes.METRICS_COLLECTED, {
+        timestamp: Date.now(),
+        metrics: null,
+        source: 'SystemMetricsCollector',
+        status: 'collection_stopped'
+      });
+    }
   }
 
   /**
    * Collect current system metrics with retry logic and validation
    * @returns {object} Current system metrics
    */
-  collectSystemMetrics() {
+  async collectSystemMetrics() {
     if (!this.isInitialized || !this.nativeInterface) {
       console.warn('⚠️ SystemMetricsCollector: Cannot collect metrics - not initialized');
       return this.getEmptyMetrics();
@@ -166,152 +202,95 @@ class SystemMetricsCollector {
       }
     }
 
-    return this.collectSystemMetricsWithRetry(3); // 3 attempts
-  }
-
-  /**
-   * Collect system metrics with retry logic - ENHANCED with DVFS data (Ticket-004)
-   * @param {number} maxAttempts - Maximum number of retry attempts
-   * @returns {object} Current system metrics with DVFS data
-   */
-  collectSystemMetricsWithRetry(maxAttempts = 3) {
-    let lastError = null;
+    const timestamp = Date.now();
+        
+    // Collect basic metrics with validation (REMOVED: System CPU collection due to app permissions)
+    // const processCpu = this.nativeInterface.getProcessCpuUsage?.() || NaN;
+    const systemMemoryBytes = this.nativeInterface.getCurrentMemoryUsage?.() || NaN;
+    const processMemoryBytes = this.nativeInterface.getProcessMemoryUsage?.() || NaN;
     
-    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-      try {
-        const timestamp = Date.now();
-        
-        // Collect basic metrics with validation (REMOVED: System CPU collection due to app permissions)
-        const processCpu = this.nativeInterface.getProcessCpuUsage?.() || NaN;
-        const systemMemoryBytes = this.nativeInterface.getCurrentMemoryUsage?.() || NaN;
-        const processMemoryBytes = this.nativeInterface.getProcessMemoryUsage?.() || NaN;
-        
-        // ENHANCED: Collect DVFS metrics with strict validation (Ticket-004)
-        let dvfsMetrics = null;
-        let dvfsValid = false;
-        try {
-          dvfsMetrics = this.nativeInterface.getDVFSMetrics();
-          dvfsValid = this.validateDVFSValues(dvfsMetrics, attempt, timestamp);
-        } catch (dvfsError) {
-          this.logDVFSValidationFailure(dvfsError, attempt, timestamp);
-          console.error(`❌ DVFS collection failed on attempt ${attempt}:`, dvfsError.message);
-          
-          // FAIL-FAST: If DVFS becomes unavailable during runtime, fail the entire collection
-          if (dvfsError.message.includes('DVFS data collection impossible') || 
-              dvfsError.message.includes('device does not support DVFS')) {
-            throw new Error(`DVFS capability lost during runtime: ${dvfsError.message}`);
-          }
-        }
-        
-        // ENHANCED VALIDATION: Check for null/invalid CPU values with detailed logging
-        const processCpuValid = this.validateSingleCpuValue(processCpu, 'process');
-        const memoryValuesValid = this.validateMemoryValues(systemMemoryBytes, processMemoryBytes);
-        
-        // DETAILED ERROR LOGGING: Log specific validation failures
-        if (!processCpuValid) {
-          this.logCpuValidationFailure('process', processCpu, attempt, timestamp);
-        }
-        
-        // Enhanced metrics structure with DVFS data and backward compatibility (Ticket-004)
-        const metrics = {
-          timestamp,
-          // BACKWARD COMPATIBILITY: Maintain original CPU percentage for existing consumers
-          processCpu: processCpuValid ? processCpu : 
-                     (dvfsValid ? this.convertDVFSToCpuPercent(dvfsMetrics) : NaN),
-          systemMemory: memoryValuesValid && !isNaN(systemMemoryBytes) ? systemMemoryBytes / (1024 * 1024) : NaN,
-          processMemory: memoryValuesValid && !isNaN(processMemoryBytes) ? processMemoryBytes / (1024 * 1024) : NaN,
-          
-          // NEW: Rich DVFS data for academic research (Ticket-004)
-          dvfs: dvfsValid ? {
-            coreCount: dvfsMetrics.coreCount,
-            frequenciesKhz: dvfsMetrics.frequencies,
-            avgFrequencyKhz: dvfsMetrics.avgFrequencyKhz,
-            activeCores: dvfsMetrics.activeCores,
-            coresOnline: dvfsMetrics.coresOnline,
-            timestamp: dvfsMetrics.timestamp,
-            valid: dvfsMetrics.valid,
-            // Additional computed metrics for research
-            frequencyVariance: this._calculateFrequencyVariance(dvfsMetrics.frequencies),
-            coreUtilization: dvfsMetrics.activeCores / dvfsMetrics.coreCount,
-            scalingActivity: this._analyzeScalingActivity(dvfsMetrics)
-          } : null,
-          
-          valid: processCpuValid || memoryValuesValid || dvfsValid,
-          attempt: attempt,
-          retried: attempt > 1,
-          
-          // DEBUG INFO: Include raw values for debugging
-          debug: {
-            rawProcessCpu: processCpu,
-            processCpuValid,
-            dvfsValid,
-            dvfsError: dvfsValid ? null : 'DVFS collection failed',
-            validationTimestamp: timestamp
-          }
-        };
-
-        // If we got valid metrics (including DVFS), return immediately
-        if (processCpuValid || memoryValuesValid || dvfsValid) {
-          if (attempt > 1) {
-            console.log(`✅ SystemMetricsCollector: Metrics validated after ${attempt} attempts`);
-          }
-          
-          // Add to history
-          this.addToHistory(metrics);
-          return metrics;
-        }
-        
-        // If values are invalid but this isn't the last attempt, retry
-        if (attempt < maxAttempts) {
-          console.warn(`⚠️ SystemMetricsCollector: Invalid values on attempt ${attempt}, retrying... (processCpu: ${processCpu}, dvfs: ${dvfsValid ? 'valid' : 'invalid'})`);
-          
-          // Small delay before retry to allow CPU baseline to stabilize
-          if (attempt === 1) {
-            // On first retry, try warming up CPU baselines
-            try {
-              if (this.nativeInterface.warmupCpuBaselines?.()) {
-                console.log('🔥 CPU baselines warmed up during retry');
-              }
-            } catch (warmupError) {
-              console.warn('⚠️ CPU baseline warmup failed during retry:', warmupError);
-            }
-          }
-          
-          // Small synchronous delay (busy wait for very short time)
-          const start = Date.now();
-          while (Date.now() - start < (10 * attempt)) {
-            // Busy wait for a few milliseconds
-          }
-          continue;
-        }
-        
-        // Last attempt - return whatever we have with warning
-        console.warn(`❌ SystemMetricsCollector: Failed to get valid metrics after ${maxAttempts} attempts`);
-        console.warn(`📊 Final attempt results: CPU=${processCpuValid}, Memory=${memoryValuesValid}, DVFS=${dvfsValid}`);
-        
-        // Add to history even if invalid for debugging
-        this.addToHistory(metrics);
-        return metrics;
-        
-      } catch (error) {
-        lastError = error;
-        console.warn(`⚠️ SystemMetricsCollector: Error on attempt ${attempt}:`, error);
-        
-        // If this is the last attempt, return error metrics
-        if (attempt === maxAttempts) {
-          break;
-        }
-        
-        // Small synchronous delay before retry
-        const start = Date.now();
-        while (Date.now() - start < (20 * attempt)) {
-          // Busy wait
-        }
+    // ENHANCED: Collect DVFS metrics with strict validation (Ticket-004)
+    let dvfsMetrics = null;
+    let dvfsValid = false;
+    try {
+      dvfsMetrics = this.nativeInterface.getDVFSMetrics();
+       dvfsValid = this.validateDVFSValues(dvfsMetrics, 1, timestamp);
+    } catch (dvfsError) {
+      this.logDVFSValidationFailure(dvfsError, 1, timestamp);
+      console.error(`❌ DVFS collection failed on attempt 1:`, dvfsError.message);
+      
+      // FAIL-FAST: If DVFS becomes unavailable during runtime, fail the entire collection
+      if (dvfsError.message.includes('DVFS data collection impossible') || 
+          dvfsError.message.includes('device does not support DVFS')) {
+        throw new Error(`DVFS capability lost during runtime: ${dvfsError.message}`);
       }
     }
+
+    const processCpu = this.nativeInterface._convertDVFSToApproximateCpuPercentage(dvfsMetrics);
+
+    // Battery metrics collection via React Native bridge (correct layer)
+    const batteryMetrics = await this._collectBatteryDataAsync();
+        
+    // ENHANCED VALIDATION: Check for null/invalid CPU values with detailed logging
+    const processCpuValid = this.validateSingleCpuValue(processCpu, 'process');
+    const memoryValuesValid = this.validateMemoryValues(systemMemoryBytes, processMemoryBytes);
     
-    console.error('❌ SystemMetricsCollector: All collection attempts failed:', lastError);
-    return this.getEmptyMetrics();
+    // DETAILED ERROR LOGGING: Log specific validation failures
+    if (!processCpuValid) {
+      this.logCpuValidationFailure('process', processCpu, 1, timestamp);
+    }
+    
+    // Enhanced metrics structure with DVFS data and backward compatibility (Ticket-004)
+    const metrics = {
+      timestamp,
+      // BACKWARD COMPATIBILITY: Maintain original CPU percentage for existing consumers
+      processCpu: dvfsValid ? this.convertDVFSToCpuPercent(dvfsMetrics) : NaN,
+      systemMemory: memoryValuesValid && !isNaN(systemMemoryBytes) ? systemMemoryBytes / (1024 * 1024) : NaN,
+      processMemory: memoryValuesValid && !isNaN(processMemoryBytes) ? processMemoryBytes / (1024 * 1024) : NaN,
+          
+      // NEW: Rich DVFS data for academic research (Ticket-004)
+      dvfs: dvfsValid ? {
+        coreCount: dvfsMetrics.coreCount,
+        frequenciesKhz: dvfsMetrics.frequencies,
+        avgFrequencyKhz: dvfsMetrics.avgFrequencyKhz,
+        activeCores: dvfsMetrics.activeCores,
+        coresOnline: dvfsMetrics.coresOnline,
+        timestamp: dvfsMetrics.timestamp,
+        valid: dvfsMetrics.valid,
+        // Additional computed metrics for research
+        frequencyVariance: this._calculateFrequencyVariance(dvfsMetrics.frequencies),
+        coreUtilization: dvfsMetrics.activeCores / dvfsMetrics.coreCount,
+        scalingActivity: this._analyzeScalingActivity(dvfsMetrics)
+      } : null,
+
+      battery: {
+          level: batteryMetrics.valid ? batteryMetrics.capacityPercent : null,
+          currentDraw: batteryMetrics.valid ? batteryMetrics.currentUa : null,
+          charge: batteryMetrics.valid ? batteryMetrics.chargeUah : null,
+          voltage: batteryMetrics.valid ? batteryMetrics.voltageUv : null,
+          status: batteryMetrics.valid ? batteryMetrics.status : 'unknown',
+          powerConsumption: (batteryMetrics.valid && batteryMetrics.currentUa && batteryMetrics.voltageUv) 
+            ? (Math.abs(batteryMetrics.currentUa) * batteryMetrics.voltageUv / 1000000000000) : null
+      },
+
+      thermal:{},
+
+      valid: processCpuValid || memoryValuesValid || dvfsValid || batteryMetrics.valid,
+      
+      // DEBUG INFO: Include raw values for debugging
+      debug: {
+        rawProcessCpu: processCpu,
+        processCpuValid,
+        dvfsValid,
+        dvfsError: dvfsValid ? null : 'DVFS collection failed',
+        validationTimestamp: timestamp
+      }
+    };
+
+    console.log('🔍 Collect system metrics:', metrics);
+
+    return metrics;
+
   }
 
   /**
@@ -594,85 +573,37 @@ class SystemMetricsCollector {
   }
 
   /**
-   * Collect enhanced system metrics if available
-   * @returns {object} Enhanced system metrics
-   */
-  collectEnhancedMetrics() {
-    if (!this.isInitialized || !this.nativeInterface) {
-      return this.getEmptyEnhancedMetrics();
-    }
-
-    try {
-      // Collect enhanced metrics if available
-      const cpuMetrics = this.nativeInterface.getEnhancedCpuMetrics?.() || { valid: false };
-      const batteryMetrics = this.nativeInterface.getEnhancedBatteryMetrics?.() || { valid: false };
-      const processMetrics = this.nativeInterface.getEnhancedProcessMetrics?.() || { valid: false };
-      const thermalMetrics = this.nativeInterface.getEnhancedThermalMetrics?.() || { valid: false };
-      
-      const enhancedMetrics = {
-        timestamp: Date.now(),
-        cpu: {
-          processUsage: cpuMetrics.valid ? cpuMetrics.processUsage : null,
-          cores: cpuMetrics.valid ? cpuMetrics.cores : null,
-          frequency: cpuMetrics.valid ? cpuMetrics.frequencyKhz : null,
-          userTicks: cpuMetrics.valid && cpuMetrics.userNs ? (cpuMetrics.userNs / 1000000) : null,
-          systemTicks: cpuMetrics.valid && cpuMetrics.systemNs ? (cpuMetrics.systemNs / 1000000) : null,
-          idleTicks: cpuMetrics.valid && cpuMetrics.idleNs ? (cpuMetrics.idleNs / 1000000) : null,
-          timestamp: cpuMetrics.timestamp
-        },
-        battery: {
-          level: batteryMetrics.valid ? batteryMetrics.capacityPercent : null,
-          currentDraw: batteryMetrics.valid ? batteryMetrics.currentUa : null,
-          charge: batteryMetrics.valid ? batteryMetrics.chargeUah : null,
-          voltage: batteryMetrics.valid ? batteryMetrics.voltageUv : null,
-          status: batteryMetrics.valid ? batteryMetrics.status : 'unknown',
-          powerConsumption: (batteryMetrics.valid && batteryMetrics.currentUa && batteryMetrics.voltageUv) 
-            ? (Math.abs(batteryMetrics.currentUa) * batteryMetrics.voltageUv / 1000000000000) : null,
-          timestamp: batteryMetrics.timestamp
-        },
-        process: {
-          pid: processMetrics.valid ? processMetrics.pid : null,
-          name: processMetrics.valid ? processMetrics.name : 'Unknown',
-          threadCount: processMetrics.valid ? processMetrics.numThreads : null,
-          oomScore: processMetrics.valid ? processMetrics.oomScoreAdj : null,
-          timestamp: processMetrics.timestamp
-        },
-        thermal: {
-          temperature: thermalMetrics.valid ? thermalMetrics.temperature : null,
-          zone: thermalMetrics.valid ? thermalMetrics.zoneName : 'unknown',
-          state: thermalMetrics.valid ? thermalMetrics.thermalState : 'unknown',
-          timestamp: thermalMetrics.timestamp
-        },
-        valid: cpuMetrics.valid || batteryMetrics.valid || processMetrics.valid || thermalMetrics.valid
-      };
-
-      return enhancedMetrics;
-    } catch (error) {
-      console.warn('⚠️ SystemMetricsCollector: Error collecting enhanced metrics:', error);
-      return this.getEmptyEnhancedMetrics();
-    }
-  }
-
-  /**
-   * Collect and publish metrics via EventBus
+   * Collect and publish metrics via EventBus with overlap protection
    */
   async collectAndPublishMetrics() {
+    // Prevent overlapping collections
+    if (this.isCollectingMetrics) {
+      console.warn('⚠️ SystemMetricsCollector: Metrics collection already in progress, skipping...');
+      return;
+    }
+    
+    this.isCollectingMetrics = true;
+    const collectionStartTime = Date.now();
+    
     try {
-      const basicMetrics = await this.collectSystemMetrics();
-      const enhancedMetrics = this.collectEnhancedMetrics();
+      const collectedMetrics = await this.collectSystemMetrics();
+      const collectionDuration = Date.now() - collectionStartTime;
       
-      const combinedMetrics = {
-        ...basicMetrics,
-        enhanced: enhancedMetrics,
-        source: 'SystemMetricsCollector'
-      };
-      
+      console.log(`Published Metrics (${collectionDuration}ms):`, collectedMetrics);
+
       // Publish metrics event
       EventBus.publish(EventTypes.METRICS_COLLECTED, {
-        timestamp: combinedMetrics.timestamp,
-        metrics: combinedMetrics,
-        source: 'SystemMetricsCollector'
+        timestamp: collectedMetrics.timestamp,
+        metrics: collectedMetrics,
+        source: 'SystemMetricsCollector',
+        collectionDuration
       });
+      
+      // Warn if collection is taking too long relative to interval
+      if (collectionDuration > this.collectionFrequency * 0.8) {
+        console.warn(`⚠️ SystemMetricsCollector: Slow collection detected (${collectionDuration}ms), consider increasing interval from ${this.collectionFrequency}ms`);
+      }
+      
     } catch (error) {
       console.error('❌ SystemMetricsCollector: Error in collectAndPublishMetrics:', error);
       
@@ -681,87 +612,11 @@ class SystemMetricsCollector {
         timestamp: Date.now(),
         metrics: this.getEmptyMetrics(),
         source: 'SystemMetricsCollector',
-        error: error.message
+        error: error.message,
+        collectionDuration: Date.now() - collectionStartTime
       });
-    }
-  }
-
-  /**
-   * Get metrics for specific timestamp or most recent
-   * @param {number} timestamp - Optional timestamp to find metrics for
-   * @returns {object} Metrics data
-   */
-  getMetricsAt(timestamp = null) {
-    if (this.metricsHistory.length === 0) {
-      return this.getEmptyMetrics();
-    }
-
-    if (timestamp === null) {
-      return this.metricsHistory[this.metricsHistory.length - 1];
-    }
-
-    // Find closest metrics to timestamp
-    let closest = this.metricsHistory[0];
-    let minDiff = Math.abs(closest.timestamp - timestamp);
-
-    for (const metrics of this.metricsHistory) {
-      const diff = Math.abs(metrics.timestamp - timestamp);
-      if (diff < minDiff) {
-        minDiff = diff;
-        closest = metrics;
-      }
-    }
-
-    return closest;
-  }
-
-  /**
-   * Get metrics history
-   * @param {number} count - Number of recent metrics to return
-   * @returns {array} Array of metrics
-   */
-  getMetricsHistory(count = 100) {
-    return this.metricsHistory.slice(-count);
-  }
-
-  /**
-   * Calculate metrics delta between two points
-   * @param {number} startTimestamp - Start timestamp
-   * @param {number} endTimestamp - End timestamp  
-   * @returns {object} Metrics delta
-   */
-  getMetricsDelta(startTimestamp, endTimestamp) {
-    const startMetrics = this.getMetricsAt(startTimestamp);
-    const endMetrics = this.getMetricsAt(endTimestamp);
-
-    if (!startMetrics.valid || !endMetrics.valid) {
-      return { valid: false, reason: 'Invalid metrics data' };
-    }
-
-    return {
-      valid: true,
-      duration: endMetrics.timestamp - startMetrics.timestamp,
-      cpuDelta: {
-        processCpu: endMetrics.processCpu - startMetrics.processCpu
-      },
-      memoryDelta: {
-        systemMemory: endMetrics.systemMemory - startMetrics.systemMemory,
-        processMemory: endMetrics.processMemory - startMetrics.processMemory
-      },
-      startMetrics,
-      endMetrics
-    };
-  }
-
-  /**
-   * Add metrics to history with size management
-   */
-  addToHistory(metrics) {
-    this.metricsHistory.push(metrics);
-    
-    // Limit history size to prevent memory leaks
-    if (this.metricsHistory.length > this.maxHistorySize) {
-      this.metricsHistory = this.metricsHistory.slice(-this.maxHistorySize);
+    } finally {
+      this.isCollectingMetrics = false;
     }
   }
 
@@ -775,134 +630,6 @@ class SystemMetricsCollector {
       systemMemory: NaN,
       processMemory: NaN,
       valid: false
-    };
-  }
-
-  /**
-   * Get empty enhanced metrics structure
-   */
-  getEmptyEnhancedMetrics() {
-    return {
-      timestamp: Date.now(),
-      cpu: { processUsage: null, cores: null, frequency: null },
-      battery: { level: null, currentDraw: null, charge: null, voltage: null, status: 'unknown' },
-      process: { pid: null, name: 'Unknown', threadCount: null, oomScore: null },
-      thermal: { temperature: null, zone: 'unknown', state: 'unknown' },
-      valid: false
-    };
-  }
-
-  /**
-   * Clear metrics history
-   */
-  clearHistory() {
-    this.metricsHistory = [];
-    console.log('📊 SystemMetricsCollector: History cleared');
-  }
-
-  /**
-   * Get collector statistics including validation failure analysis
-   */
-  getStats() {
-    const validationStats = this.getValidationFailureStats();
-    
-    return {
-      isInitialized: this.isInitialized,
-      isCollecting: this.isCollecting,
-      collectionFrequency: this.collectionFrequency,
-      historySize: this.metricsHistory.length,
-      maxHistorySize: this.maxHistorySize,
-      lastCollection: this.metricsHistory.length > 0 ? 
-        this.metricsHistory[this.metricsHistory.length - 1].timestamp : null,
-      validationFailures: validationStats,
-      note: 'System CPU collection removed due to app permission restrictions'
-    };
-  }
-
-  /**
-   * Get validation failure statistics for debugging - ENHANCED with DVFS stats (Ticket-004)
-   */
-  getValidationFailureStats() {
-    const cpuStats = this._getCpuValidationStats();
-    const dvfsStats = this._getDvfsValidationStats();
-    
-    return {
-      cpu: cpuStats,
-      dvfs: dvfsStats,
-      summary: {
-        totalCpuFailures: cpuStats.totalFailures,
-        totalDvfsFailures: dvfsStats.totalFailures,
-        lastCpuFailure: cpuStats.lastFailureTimestamp,
-        lastDvfsFailure: dvfsStats.lastFailureTimestamp
-      }
-    };
-  }
-
-  /**
-   * Get CPU validation failure statistics
-   * @private
-   */
-  _getCpuValidationStats() {
-    if (!this.validationFailures || this.validationFailures.length === 0) {
-      return {
-        totalFailures: 0,
-        processCpuFailures: 0,
-        recentFailures: [],
-        patterns: {}
-      };
-    }
-
-    const totalFailures = this.validationFailures.length;
-    const processCpuFailures = this.validationFailures.filter(f => f.type === 'process').length;
-    const recentFailures = this.validationFailures.slice(-10); // Last 10 failures
-
-    // Analyze failure patterns
-    const patterns = {};
-    this.validationFailures.forEach(failure => {
-      const key = `${failure.type}_${failure.valueType}_${failure.isNull ? 'null' : failure.isUndefined ? 'undefined' : failure.isNaN ? 'nan' : 'other'}`;
-      patterns[key] = (patterns[key] || 0) + 1;
-    });
-
-    return {
-      totalFailures,
-      processCpuFailures,
-      recentFailures,
-      patterns,
-      lastFailureTimestamp: this.validationFailures.length > 0 ? 
-        this.validationFailures[this.validationFailures.length - 1].timestamp : null
-    };
-  }
-
-  /**
-   * Get DVFS validation failure statistics (Ticket-004)
-   * @private
-   */
-  _getDvfsValidationStats() {
-    if (!this.dvfsValidationFailures || this.dvfsValidationFailures.length === 0) {
-      return {
-        totalFailures: 0,
-        recentFailures: [],
-        patterns: {},
-        lastFailureTimestamp: null
-      };
-    }
-
-    const totalFailures = this.dvfsValidationFailures.length;
-    const recentFailures = this.dvfsValidationFailures.slice(-5); // Last 5 DVFS failures
-
-    // Analyze DVFS failure patterns
-    const patterns = {};
-    this.dvfsValidationFailures.forEach(failure => {
-      const key = failure.type || 'unknown';
-      patterns[key] = (patterns[key] || 0) + 1;
-    });
-
-    return {
-      totalFailures,
-      recentFailures,
-      patterns,
-      lastFailureTimestamp: this.dvfsValidationFailures.length > 0 ? 
-        this.dvfsValidationFailures[this.dvfsValidationFailures.length - 1].timestamp : null
     };
   }
 
@@ -1058,12 +785,48 @@ class SystemMetricsCollector {
     console.log('🧹 SystemMetricsCollector: Destroying...');
     
     this.stopContinuousCollection();
-    this.clearHistory();
     
+    // Reset state
     this.isInitialized = false;
     this.nativeInterface = null;
+    this.isCollectingMetrics = false;
     
     console.log('✅ SystemMetricsCollector: Destroyed');
+  }
+
+  /**
+   * Private helper to collect battery data via React Native bridge
+   * @returns {Promise<object>} Battery metrics in expected format
+   */
+  async _collectBatteryDataAsync() {
+    try {
+      console.log('🔋 Collecting battery data via React Native bridge...');
+      
+      if (!PerfettoLLMModule?.getBatteryMetrics) {
+        console.warn('⚠️ PerfettoLLMModule.getBatteryMetrics not available');
+        return { valid: false };
+      }
+
+      const batteryData = await PerfettoLLMModule.getBatteryMetrics();
+      
+      // Convert to expected format for compatibility with existing code
+      const formattedMetrics = {
+        valid: batteryData.valid || false,
+        capacityPercent: batteryData.capacity || 0,
+        currentUa: batteryData.current || 0,
+        voltageUv: batteryData.voltage || 0,
+        chargeUah: batteryData.charge || 0,
+        status: batteryData.status || 'unknown',
+        timestamp: batteryData.timestamp || Date.now()
+      };
+
+      console.log(`✅ Battery data collected: ${formattedMetrics.capacityPercent}%, ${formattedMetrics.currentUa}µA, ${formattedMetrics.voltageUv}µV`);
+      return formattedMetrics;
+
+    } catch (error) {
+      console.error('❌ Error collecting battery data via React Native bridge:', error);
+      return { valid: false };
+    }
   }
 }
 

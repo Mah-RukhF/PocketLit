@@ -4,10 +4,11 @@
 import { EventTypes, validateEventData } from '../types/events.js';
 
 class EventBus {
-  constructor() {
+  constructor(maxHistory = 1000) {
     this.listeners = new Map(); // eventType -> Set of listener functions
     this.eventHistory = new Map(); // eventType -> array of recent events
-    this.maxHistorySize = 100; // Prevent memory leaks
+    this.maxHistorySize = maxHistory; // Prevent memory leaks
+    this.historyCleanupInterval = 5 * 60 * 1000; // 5 minutes in milliseconds
     this.isDestroyed = false;
     
     // Performance monitoring
@@ -19,7 +20,60 @@ class EventBus {
       validationErrors: 0
     };
 
+    // Start periodic cleanup of old events
+    this.startHistoryCleanup();
+    
     console.log('📡 EventBus initialized');
+  }
+
+  /**
+   * Start periodic cleanup of old events from history
+   */
+  startHistoryCleanup() {
+    if (this.cleanupTimer) {
+      clearInterval(this.cleanupTimer);
+    }
+    
+    this.cleanupTimer = setInterval(() => {
+      this.cleanupOldEvents();
+    }, this.historyCleanupInterval);
+  }
+
+  /**
+   * Remove events older than 5 minutes and enforce size limits
+   */
+  cleanupOldEvents() {
+    if (this.isDestroyed) return;
+    
+    const fiveMinutesAgo = Date.now() - this.historyCleanupInterval;
+    let totalEventsRemoved = 0;
+    
+    for (const [eventType, events] of this.eventHistory.entries()) {
+      const originalLength = events.length;
+      
+      // Remove old events (older than 5 minutes)
+      const recentEvents = events.filter(event => event._publishedAt > fiveMinutesAgo);
+      
+      // Also enforce max size limit
+      if (recentEvents.length > this.maxHistorySize) {
+        recentEvents.splice(0, recentEvents.length - this.maxHistorySize);
+      }
+      
+      // Update the history array
+      if (recentEvents.length !== originalLength) {
+        this.eventHistory.set(eventType, recentEvents);
+        totalEventsRemoved += (originalLength - recentEvents.length);
+      }
+      
+      // Remove empty event type entries
+      if (recentEvents.length === 0) {
+        this.eventHistory.delete(eventType);
+      }
+    }
+    
+    if (totalEventsRemoved > 0) {
+      console.log(`📡 EventBus: Cleaned up ${totalEventsRemoved} old events`);
+    }
   }
 
   /**
@@ -298,6 +352,12 @@ class EventBus {
    */
   destroy() {
     console.log('📡 EventBus: Destroying...');
+    
+    // Clear cleanup timer
+    if (this.cleanupTimer) {
+      clearInterval(this.cleanupTimer);
+      this.cleanupTimer = null;
+    }
     
     this.removeAllListeners();
     this.clearHistory();
