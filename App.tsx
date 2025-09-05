@@ -786,13 +786,250 @@ function App(): React.JSX.Element {
     }
   };
 
+  // Phase 2: App.tsx cleanup functions for experiment runner fix
+  
+  /**
+   * Light cleanup between experiments to reset only inference state
+   * Preserves academic session, continuous monitoring, and tracing for sequential experiments
+   */
+  const experimentCleanup = async () => {
+    console.log('🧹 Starting experiment cleanup - reset only PerfettoLLMTracer inference state');
+    
+    try {
+      // Import only PerfettoLLMTracer 
+      const { default: PerfettoLLMTracer } = await import('./src/services/PerfettoLLMTracer.js');
+      
+      // SURGICAL FIX: Reset only PerfettoLLMTracer inference tracking state
+      // This clears currentInference/tokenCount so next experiment can start fresh
+      // But preserves: academic session, continuous monitoring, event listeners, traces
+      
+      console.log('🔄 Resetting PerfettoLLMTracer inference state...');
+      
+      // Manual reset of just the inference tracking state
+      PerfettoLLMTracer.currentInference = null;
+      PerfettoLLMTracer.tokenCount = 0;
+      PerfettoLLMTracer.phaseMetrics = {
+        prefill: { tokens: 0, startTime: null, endTime: null },
+        decode: { tokens: 0, startTime: null, endTime: null }
+      };
+      
+      console.log('✅ Experiment cleanup completed - inference state reset, all monitoring preserved');
+      
+    } catch (error) {
+      const errorMessage = `Experiment cleanup failed: ${error instanceof Error ? error.message : String(error)}`;
+      console.error('❌', errorMessage);
+      throw new Error(errorMessage);
+    }
+  };
+
+  /**
+   * Verify all services are in clean state before starting experiment
+   * Throws descriptive errors if any service has stale state (fast-fail strategy)
+   */
+  const verifyExperimentPreconditions = async (modelName: string) => {
+    console.log(`🔍 Verifying experiment preconditions for model: ${modelName}`);
+    
+    try {
+      // Import services dynamically to avoid circular dependencies
+      const { default: AcademicSessionManager } = await import('./src/services/AcademicSessionManager.js');
+      const { default: PerfettoLLMTracer } = await import('./src/services/PerfettoLLMTracer.js');
+      
+      // Check academic session manager state
+      const academicClean = AcademicSessionManager.verifyCleanState();
+      if (!academicClean) {
+        const sessionInfo = AcademicSessionManager.getSessionInfo();
+        throw new Error(`AcademicSessionManager has dirty state: ${JSON.stringify(sessionInfo)}`);
+      }
+      
+      // Check perfetto tracer state
+      const tracingClean = PerfettoLLMTracer.verifyTracingState();
+      if (!tracingClean) {
+        const tracerStatus = PerfettoLLMTracer.getStatus();
+        throw new Error(`PerfettoLLMTracer has dirty state: ${JSON.stringify(tracerStatus)}`);
+      }
+      
+      // Check model file exists
+      const modelExists = downloadedModels.some(model => model.includes(modelName));
+      if (!modelExists) {
+        throw new Error(`Model ${modelName} not found in downloaded models: ${downloadedModels.join(', ')}`);
+      }
+      
+      // Check global context is clean (should be null before experiment)
+      if (context !== null) {
+        throw new Error(`Global context is not null - previous model not properly cleaned up`);
+      }
+      
+      console.log('✅ All experiment preconditions verified');
+      return true;
+      
+    } catch (error) {
+      const errorMessage = `Experiment precondition check failed: ${error instanceof Error ? error.message : String(error)}`;
+      console.error('❌', errorMessage);
+      throw new Error(errorMessage);
+    }
+  };
+
+  /**
+   * Load model with experiment-specific validation using global context management
+   * Returns loaded context and verifies successful load (fast-fail strategy)
+   */
+  const loadModelForExperiment = async (modelFile: string) => {
+    console.log(`🦙 Loading model for experiment: ${modelFile}`);
+    
+    try {
+      // Use existing loadModel function but return local context directly
+      const loadResult = await loadModel(modelFile, true); // silent mode = true
+      
+      if (!loadResult.success || !loadResult.context) {
+        throw new Error(`Model load failed: ${modelFile} - ${loadResult.error || 'Context is null'}`);
+      }
+      
+      console.log(`✅ Model ${modelFile} loaded successfully for experiment`);
+      
+      // Always return the local context directly - no global state dependency
+      return {
+        success: true,
+        context: loadResult.context, // Return the actual loaded context
+        modelFile
+      };
+      
+    } catch (error) {
+      const errorMessage = `Experiment model load failed: ${error instanceof Error ? error.message : String(error)}`;
+      console.error('❌', errorMessage);
+      throw new Error(errorMessage);
+    }
+  };
+
+  /**
+   * Run single experiment inference using local context consistently
+   * Uses direct service calls with no global state dependency
+   * Returns immediately when inference completes or throws on failure
+   */
+  const runExperimentInference = async (
+    localContext: any,
+    testQuery: any,
+    experimentId: string,
+    model: string,
+    contextConfig: { tokens: number, ragChunks: number, label: string }
+  ) => {
+    console.log(`💭 Running inference for ${experimentId}...`);
+    
+    try {
+      // Build messages with controlled RAG
+      const testMessages = [
+        { role: "system", content: "You are a helpful financial assistant. Provide concise responses." },
+        { role: "user", content: testQuery.query }
+      ];
+
+      // Handle RAG if needed - explicit control based on config
+      if (contextConfig.ragChunks > 0) {
+        console.log(`📚 RAG: Retrieving exactly ${contextConfig.ragChunks} chunks for ${contextConfig.label}`);
+        
+        try {
+          // Force retrieve exact number of chunks for reproducible experiments
+          const ragResults = await RAGService.querySimilarDocuments(
+            testQuery.query,
+            contextConfig.ragChunks
+          );
+          
+          if (!ragResults.documents || ragResults.documents.length === 0) {
+            throw new Error(`RAG failed to retrieve ${contextConfig.ragChunks} chunks for ${experimentId}`);
+          }
+          
+          // Apply relevance ranking like normal chat does - with null checks
+          console.log(`📚 RAG: Documents before ranking:`, ragResults.documents?.length || 0);
+          
+          if (!ragResults.documents || !Array.isArray(ragResults.documents)) {
+            throw new Error(`RAG documents is not an array: ${typeof ragResults.documents}`);
+          }
+          
+          const rankedDocs = RAGUtils.rankDocumentsByRelevance(testQuery.query, ragResults.documents);
+          console.log(`📚 RAG: Documents after ranking:`, rankedDocs?.length || 0);
+          
+          const ragContext = RAGUtils.formatRetrievedContext(rankedDocs);
+          console.log(`📚 RAG: Context formatted, length:`, ragContext?.length || 0);
+          
+          // Use enhanced system message like normal chat does
+          const enhancedSystemMessage = RAGUtils.createEnhancedSystemMessage(
+            testMessages[0].content, 
+            ragContext
+          );
+          testMessages[0] = enhancedSystemMessage;
+          
+          console.log(`📚 RAG: Retrieved ${rankedDocs.length} chunks (${ragContext.length} chars) for ${experimentId}`);
+        } catch (ragError) {
+          console.error(`❌ RAG retrieval failed for ${experimentId}:`, ragError);
+          throw new Error(`RAG retrieval failed for ${experimentId}: ${ragError.message}`);
+        }
+      } else {
+        if (contextConfig.ragChunks > 0) {
+          console.warn(`⚠️ RAG requested but not available - ragEnabled: ${ragEnabled}, initialized: ${RAGService.getStats().isInitialized}`);
+        }
+        console.log(`⚡ No RAG: Running baseline inference without context for ${experimentId}`);
+      }
+
+      // Start comprehensive academic tracing
+      PerfettoLLMTracer.traceInferenceStart(model, contextConfig.tokens, experimentId, testMessages);
+      
+      // Start prefill phase tracing (estimate context tokens)
+      const estimatedPrefillTokens = testMessages.reduce((acc, msg) => 
+        acc + (msg.content?.length || 0), 0) / 4; // Rough token estimate
+      PerfettoLLMTracer.tracePrefillStart(Math.floor(estimatedPrefillTokens));
+      
+      const inferenceStartTime = Date.now();
+      let firstToken = true;
+      let currentAssistantMessage = "";
+      
+      // Run inference with token-level streaming for academic research
+      const inference = await localContext.completion({
+        messages: testMessages,
+        n_predict: ACADEMIC_EXPERIMENT_CONFIG.maxTokensPerInference,
+        temperature: 0.1
+      }, async (tokenData: any) => {
+        // On first token, end prefill and start decode phase
+        if (firstToken) {
+          await PerfettoLLMTracer.tracePrefillEnd();
+          PerfettoLLMTracer.traceDecodeStart();
+          firstToken = false;
+        }
+        
+        // Token callback for real-time tracing during decode phase
+        await PerfettoLLMTracer.traceTokenGenerated(tokenData.token || '', -1);
+        currentAssistantMessage += tokenData.token;
+      });
+      
+      // End decode phase after completion
+      await PerfettoLLMTracer.traceDecodeEnd();
+      
+      const inferenceEndTime = Date.now();
+      const inferenceDuration = inferenceEndTime - inferenceStartTime;
+      
+      // End inference tracing
+      PerfettoLLMTracer.traceInferenceEnd(currentAssistantMessage);
+      
+      // Phase 3.3: No async EventBus waiting - return results immediately
+      console.log(`✅ Inference completed directly for ${experimentId}`);
+      
+      return {
+        text: inference.text || currentAssistantMessage,
+        tokens: inference.timings?.predicted_n || 0,
+        timings: inference.timings || {},
+        duration: inferenceDuration
+      };
+      
+    } catch (error) {
+      console.error(`❌ Inference failed for ${experimentId}:`, error);
+      throw error;
+    }
+  };
+
   // Cancel academic experiment
   const cancelAcademicExperiment = () => {
     console.log('🛑 User cancelled academic experiment');
     setExperimentCancelled(true);
   };
 
-  // Updated experiment logic to use returned context
+  // Fixed: Use consistent local context only - no global context dependency
   const runSimplifiedExperiments = async (
     model: string, 
     quantLevel: string, 
@@ -803,156 +1040,120 @@ function App(): React.JSX.Element {
   ) => {
     const experiments: any[] = [];
     let completedCount = startingCount;
-    let currentContext = null; // Store context locally for experiments
+    const modelFile = `${model}-${quantLevel}`;
 
     console.log(`🧪 Running simplified experiments for ${model} with ${quantLevel}`);
 
-    // Load model and get context directly
-    const modelFile = `${model}-${quantLevel}`;
-    console.log(`🦙 Loading ${modelFile}...`);
-    const loadResult = await loadModel(modelFile, true); // silent mode = true
-    
-    if (!loadResult.success || !loadResult.context) {
-      throw new Error(`Model load failed: ${modelFile} - ${loadResult.error || 'Context is null'}`);
-    }
+    // Use local context consistently - no global context dependency
+    let localContext = null;
 
-    currentContext = loadResult.context; // Use returned context directly
-    console.log(`✅ Model ${modelFile} loaded and ready`);
+    try {
+      // Load model and get local context
+      console.log(`🦙 Loading ${modelFile} for experiment...`);
+      const loadResult = await loadModelForExperiment(modelFile);
 
-    // Just test one context length and one query to keep it simple
-    const contextLength = config.contextLengths[0]; // Use first context length only
-    const testQuery = config.testQueries[0]; // Use first query only
-    
-    console.log(`📏 Testing context: ${contextLength}, query: "${testQuery.query.substring(0, 30)}..."`);
-
-    // Run only 2 repetitions for speed (user wants synchronous, simple approach)
-    for (let rep = 1; rep <= 2; rep++) {
-      // Check if experiment was cancelled before each rep
-      if (checkCancelled()) {
-        console.log('🛑 Inner experiment cancelled');
-        throw new Error('Experiment cancelled by user');
+      console.log(`🔍 DEBUG: About to start experiment logic for ${modelFile}`);
+      
+      if (!loadResult.success) {
+        throw new Error(`Model load failed: ${modelFile}`);
       }
       
-      const experimentId = generateExperimentId(model, quantLevel, contextLength, testQuery.id, rep);
-      completedCount++;
+      console.log(`🔍 DEBUG: About to start experiment logic for ${modelFile}`);
+
+      // Use the returned local context consistently
+      localContext = loadResult.context;
+      if (!localContext) {
+        throw new Error(`Local context not available after loading ${modelFile}`);
+      }
       
-      // Update progress synchronously
-      setExperimentProgress({
-        current: completedCount,
-        total: totalExperiments,
-        percentage: (completedCount / totalExperiments) * 100,
-        currentModel: model,
-        currentConfig: `${quantLevel}`,
-        currentQuery: testQuery.query.substring(0, 30) + "...",
-      });
+      console.log(`✅ Model ${modelFile} loaded and ready for experiments`);
 
-      console.log(`🔬 Experiment ${completedCount}/${totalExperiments}: ${experimentId}`);
+      // Test all contexts, queries, and repetitions as specified in config
+      for (const contextConfig of config.contextLengths) {
+        for (const testQuery of config.testQueries) {
+          for (let rep = 1; rep <= config.repetitionsPerConfig; rep++) {
+            // Check if experiment was cancelled before each experiment
+            if (checkCancelled()) {
+              console.log('🛑 Inner experiment cancelled');
+              throw new Error('Experiment cancelled by user');
+            }
+            
+            const experimentId = generateExperimentId(model, quantLevel, contextConfig, testQuery.id, rep);
+            completedCount++;
+            
+            // Update progress synchronously
+            setExperimentProgress({
+              current: completedCount,
+              total: totalExperiments,
+              percentage: (completedCount / totalExperiments) * 100,
+              currentModel: model,
+              currentConfig: `${quantLevel} | ${contextConfig.label}`,
+              currentQuery: testQuery.query.substring(0, 30) + "...",
+            });
 
-      try {
-        // Use the local context directly (not state)
-        if (!currentContext) {
-          throw new Error(`Context not available for ${model}`);
+            console.log(`🔬 Experiment ${completedCount}/${totalExperiments}: ${experimentId}`);
+            console.log(`📏 Testing context: ${contextConfig.label} (${contextConfig.tokens} tokens, ${contextConfig.ragChunks} RAG chunks)`);
+
+            try {
+              // Fixed: Use local context consistently throughout experiment
+              if (!localContext) {
+                throw new Error(`Local context not available for ${model}`);
+              }
+
+              // Run experiment inference with local context and RAG config
+              const experimentResult = await runExperimentInference(
+                localContext,
+                testQuery,
+                experimentId,
+                model,
+                contextConfig
+              );
+              
+              experiments.push({
+                experimentId,
+                model,
+                quantLevel,
+                contextConfig,
+                query: testQuery,
+                repetition: rep,
+                timestamp: Date.now(),
+                success: true,
+                result: experimentResult
+              });
+
+              console.log(`✅ Experiment completed: ${experimentId}`);
+
+            } catch (error) {
+              // Record failed experiment - fast fail, no graceful handling
+              const experimentResult = {
+                experimentId,
+                model,
+                quantLevel,
+                contextConfig,
+                query: testQuery,
+                repetition: rep,
+                timestamp: Date.now(),
+                success: false,
+                error: error instanceof Error ? error.message : String(error)
+              };
+              experiments.push(experimentResult);
+              console.error(`❌ Experiment failed: ${experimentId} - ${error}`);
+              throw error; // Fast fail - stop all experiments for this model
+            }
+          }
         }
-
-        // Simple inference test
-        const testMessages = [
-          { role: "system", content: "You are a helpful assistant." },
-          { role: "user", content: testQuery.query }
-        ];
-
-        console.log(`💭 Running inference for ${experimentId}...`);
-        
-        // Start comprehensive academic tracing
-        PerfettoLLMTracer.traceInferenceStart(model, contextLength);
-        
-        // Start prefill phase tracing (estimate context tokens)
-        const estimatedPrefillTokens = testMessages.reduce((acc, msg) => 
-          acc + (msg.content?.length || 0), 0) / 4; // Rough token estimate
-        PerfettoLLMTracer.tracePrefillStart(Math.floor(estimatedPrefillTokens));
-        
-        const inferenceStartTime = Date.now();
-        let firstToken = true;
-        
-        // Run inference with token-level streaming for academic research
-        const inference = await currentContext.completion({
-          messages: testMessages,
-          n_predict: 25, // Keep responses short for speed
-          temperature: 0.1
-        }, async (tokenData: any) => {
-          // On first token, end prefill and start decode phase
-          if (firstToken) {
-            await PerfettoLLMTracer.tracePrefillEnd();
-            PerfettoLLMTracer.traceDecodeStart();
-            firstToken = false;
-          }
-          
-          // Token callback for real-time tracing during decode phase
-          await PerfettoLLMTracer.traceTokenGenerated(tokenData.token || '', -1);
-        });
-        
-        // End decode phase after completion
-        await PerfettoLLMTracer.traceDecodeEnd();
-        
-        const inferenceEndTime = Date.now();
-        const inferenceDuration = inferenceEndTime - inferenceStartTime;
-        
-        // End inference tracing
-        PerfettoLLMTracer.traceInferenceEnd();
-        
-        // Get fresh system metrics at end of inference
-        const endSystemMetrics = SystemMetricsCollector.collectSystemMetrics();
-        
-        // Record inference data via AcademicSessionManager (event-driven)
-        await AcademicSessionManager.recordInference({
-          experimentId,
-          model,
-          quantLevel,
-          contextLength,
-          duration: inferenceDuration,
-          tokens: inference.timings?.predicted_n || 25,
-          prefillTokens: Math.floor(estimatedPrefillTokens),
-          decodeTokens: inference.timings?.predicted_n || 25,
-          systemMetrics: endSystemMetrics
-        });
-
-        // Record successful experiment
-        const experimentResult = {
-          experimentId,
-          model,
-          quantLevel,
-          contextLength,
-          query: testQuery,
-          repetition: rep,
-          timestamp: Date.now(),
-          success: true,
-          result: {
-            text: inference.text || '',
-            tokens: inference.timings?.predicted_n || 0,
-            timings: inference.timings || {}
-          }
-        };
-
-        experiments.push(experimentResult);
-        console.log(`✅ Experiment completed: ${experimentId}`);
-
-      } catch (error) {
-        // Record failed experiment
-        const experimentResult = {
-          experimentId,
-          model,
-          quantLevel,
-          contextLength,
-          query: testQuery,
-          repetition: rep,
-          timestamp: Date.now(),
-          success: false,
-          error: error instanceof Error ? error.message : String(error)
-        };
-        experiments.push(experimentResult);
-        console.error(`❌ Experiment failed: ${experimentId} - ${error}`);
       }
 
-      // No timeout - let each experiment run as long as needed
+    } finally {
+      // Phase 3.2: Use experimentCleanup for proper service reset
+      console.log(`🧹 Cleaning up after experiments for ${modelFile}...`);
+      try {
+        //await experimentCleanup();
+        //console.log(`✅ Experiment cleanup completed for ${modelFile}`);
+      } catch (cleanupError) {
+        console.error(`❌ Experiment cleanup failed for ${modelFile}:`, cleanupError);
+        // Continue anyway - let next experiment attempt with dirty state to fail fast
+      }
     }
 
     return {
@@ -976,6 +1177,7 @@ function App(): React.JSX.Element {
     setExperimentCancelled(false); // Reset cancel flag
     
     try {
+    
       // Start academic session using AcademicSessionManager (event-driven architecture)
       console.log('🔬 Starting academic performance session...');
       await AcademicSessionManager.startAcademicSession(
@@ -986,8 +1188,8 @@ function App(): React.JSX.Element {
       const config = ACADEMIC_EXPERIMENT_CONFIG;
       const results: any[] = [];
       let completedExperiments = 0;
-      const totalExperiments = config.models.length * config.quantizationLevels.length * 2; // 2 reps per config
-      console.log(`📊 Simple experiment plan: ${config.models.length} models × ${config.quantizationLevels.length} quantizations × 2 repetitions = ${totalExperiments} tests`);
+      const totalExperiments = getTotalExperiments();
+      console.log(`📊 Full RAG experiment plan: ${config.models.length} models × ${config.quantizationLevels.length} quantizations × ${config.contextLengths.length} contexts × ${config.testQueries.length} queries × ${config.repetitionsPerConfig} repetitions = ${totalExperiments} tests`);
 
       // Simple sequential processing - one model at a time (real-world usage)
       for (const model of config.models) {
@@ -1010,7 +1212,9 @@ function App(): React.JSX.Element {
           // Check if model exists
           if (!downloadedModels.includes(modelFile)) {
             console.warn(`⚠️ Model ${modelFile} not downloaded, skipping...`);
-            completedExperiments += 2; // Skip 2 repetitions
+            const skippedCount = config.contextLengths.length * config.testQueries.length * config.repetitionsPerConfig;
+            completedExperiments += skippedCount;
+            console.warn(`⚠️ Skipping ${skippedCount} experiments for unavailable model ${modelFile}`);
             continue;
           }
 
@@ -1032,16 +1236,36 @@ function App(): React.JSX.Element {
 
           } catch (modelError) {
             console.error(`❌ Failed to test model ${modelFile}:`, modelError);
-            // Skip 2 repetitions for this config
-            completedExperiments += 2;
+            // Skip all experiments for this model/quantization combination
+            const skippedCount = config.contextLengths.length * config.testQueries.length * config.repetitionsPerConfig;
+            completedExperiments += skippedCount;
+            console.error(`❌ Skipping ${skippedCount} experiments due to model failure: ${modelFile}`);
+            
+            // Phase 3.2: Cleanup after failure to prevent state pollution
+            try {
+              console.log('🧹 Cleaning up after model failure...');
+              await experimentCleanup();
+            } catch (cleanupError) {
+              console.error('❌ Cleanup after failure also failed:', cleanupError);
+              // Continue - let next experiment fail fast if state is dirty
+            }
           }
         }
       }
 
-      // Export academic session results using AcademicSessionManager
+      // CRITICAL FIX: Export academic session results BEFORE any cleanup
       console.log('📊 Exporting experiment results...');
       const exportResult = await AcademicSessionManager.exportAcademicSession();
       console.log('📊 Export result received:', exportResult);
+      
+      // CRITICAL FIX: Clean up AFTER export, not before
+      console.log('🧹 Performing final cleanup after successful export...');
+      try {
+        await experimentCleanup();
+        console.log('✅ Final cleanup completed');
+      } catch (cleanupError) {
+        console.warn('⚠️ Final cleanup failed (non-critical):', cleanupError);
+      }
       
       // Results are handled by AcademicSessionManager via EventBus architecture
       setIsExperimentRunning(false);

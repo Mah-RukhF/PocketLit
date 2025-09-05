@@ -8,6 +8,8 @@ import com.facebook.react.bridge.WritableMap;
 import com.facebook.react.bridge.Arguments;
 import android.os.BatteryManager;
 import android.content.Context;
+import android.os.PowerManager;
+import android.os.Build;
 
 public class PerfettoLLMModule extends ReactContextBaseJavaModule {
     
@@ -127,6 +129,10 @@ public class PerfettoLLMModule extends ReactContextBaseJavaModule {
             long charge = getBatteryChargeImpl();
             batteryData.putDouble("charge", (double)charge);
             
+            // Get battery temperature
+            double temperature = getBatteryTemperatureImpl();
+            batteryData.putDouble("temperature", temperature);
+            
             // Add metadata
             batteryData.putDouble("timestamp", System.currentTimeMillis());
             batteryData.putString("status", current > 0 ? "Charging" : "Discharging");
@@ -137,6 +143,39 @@ public class PerfettoLLMModule extends ReactContextBaseJavaModule {
         } catch (Exception e) {
             System.err.println("❌ Error getting battery metrics: " + e.getMessage());
             promise.reject("BATTERY_ERROR", e.getMessage());
+        }
+    }
+
+    @ReactMethod
+    public void getThermalMetrics(Promise promise) {
+        try {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                throw new RuntimeException("Thermal API requires API level 29+, current: " + Build.VERSION.SDK_INT);
+            }
+            
+            WritableMap thermalData = Arguments.createMap();
+            
+            PowerManager powerManager = (PowerManager) getReactApplicationContext().getSystemService(Context.POWER_SERVICE);
+            if (powerManager == null) {
+                throw new RuntimeException("PowerManager service not available");
+            }
+            
+            // Get current thermal status
+            int status = powerManager.getCurrentThermalStatus();
+            thermalData.putString("deviceStatus", getThermalStatusString(status));
+            
+            // Check if throttling is active (MODERATE or higher)
+            thermalData.putBoolean("throttlingActive", status >= PowerManager.THERMAL_STATUS_MODERATE);
+            
+            // Add metadata
+            thermalData.putDouble("timestamp", System.currentTimeMillis());
+            thermalData.putBoolean("valid", true);
+            
+            promise.resolve(thermalData);
+            
+        } catch (Exception e) {
+            System.err.println("❌ Error getting thermal metrics: " + e.getMessage());
+            promise.reject("THERMAL_ERROR", e.getMessage());
         }
     }
 
@@ -198,6 +237,47 @@ public class PerfettoLLMModule extends ReactContextBaseJavaModule {
         } catch (Exception e) {
             System.err.println("❌ Error reading battery charge: " + e.getMessage());
             return 0;
+        }
+    }
+
+    private double getBatteryTemperatureImpl() {
+        try {
+            // Battery temperature is available from the battery status intent
+            android.content.IntentFilter ifilter = new android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED);
+            android.content.Intent batteryStatus = getReactApplicationContext().registerReceiver(null, ifilter);
+            
+            if (batteryStatus != null) {
+                int temperature = batteryStatus.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, -1);
+                // Temperature is in tenths of degrees Celsius (e.g., 275 = 27.5°C)
+                // Convert to degrees Celsius
+                return temperature / 10.0;
+            }
+            return 0.0;
+        } catch (Exception e) {
+            System.err.println("❌ Error reading battery temperature: " + e.getMessage());
+            return 0.0;
+        }
+    }
+
+    // Helper method to convert thermal status int to string
+    private String getThermalStatusString(int status) {
+        switch(status) {
+            case PowerManager.THERMAL_STATUS_NONE:
+                return "THERMAL_STATUS_NONE";
+            case PowerManager.THERMAL_STATUS_LIGHT:
+                return "THERMAL_STATUS_LIGHT";
+            case PowerManager.THERMAL_STATUS_MODERATE:
+                return "THERMAL_STATUS_MODERATE";
+            case PowerManager.THERMAL_STATUS_SEVERE:
+                return "THERMAL_STATUS_SEVERE";
+            case PowerManager.THERMAL_STATUS_CRITICAL:
+                return "THERMAL_STATUS_CRITICAL";
+            case PowerManager.THERMAL_STATUS_EMERGENCY:
+                return "THERMAL_STATUS_EMERGENCY";
+            case PowerManager.THERMAL_STATUS_SHUTDOWN:
+                return "THERMAL_STATUS_SHUTDOWN";
+            default:
+                return "THERMAL_STATUS_UNKNOWN";
         }
     }
 }

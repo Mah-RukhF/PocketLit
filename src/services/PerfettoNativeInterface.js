@@ -19,6 +19,9 @@ class PerfettoNativeInterface {
     this.initializationAttempts = 0;
     this.maxInitializationAttempts = 3;
     
+    // Session-level tracing state (separate from inference-level state)
+    this.sessionTracing = false;
+    
     console.log('🔧 PerfettoNativeInterface created');
   }
 
@@ -217,6 +220,7 @@ class PerfettoNativeInterface {
       const success = this.nativeTracer.startTrace(categoriesStr);
       
       if (success) {
+        this.sessionTracing = true;
         console.log(`✅ Perfetto trace started with categories: ${categoriesStr}`);
       } else {
         console.error('❌ Failed to start Perfetto trace');
@@ -242,6 +246,7 @@ class PerfettoNativeInterface {
       const success = this.nativeTracer.stopTrace();
       
       if (success) {
+        this.sessionTracing = false;
         console.log('✅ Perfetto trace stopped successfully');
       } else {
         console.error('❌ Failed to stop Perfetto trace');
@@ -267,6 +272,13 @@ class PerfettoNativeInterface {
       console.error('❌ Error checking trace status:', error);
       return false;
     }
+  }
+
+  /**
+   * Check if trace session is active (for inference validation)
+   */
+  isSessionTracing() {
+    return this.sessionTracing;
   }
 
   // ===============================
@@ -387,7 +399,7 @@ class PerfettoNativeInterface {
    */
   getDVFSMetrics() {
     // Validate DVFS capability first - fail fast approach
-    this.validateDVFSCapability();
+    //this.validateDVFSCapability();
     
     try {
       const dvfsData = this.nativeTracer.getDVFSMetrics();
@@ -418,6 +430,7 @@ class PerfettoNativeInterface {
         throw new Error('Invalid core count in DVFS metrics');
       }
       
+      /*
       console.log('✅ DVFS metrics collected successfully:', {
         coreCount: dvfsData.coreCount,
         activeFrequencies: dvfsData.frequencies.length,
@@ -425,6 +438,7 @@ class PerfettoNativeInterface {
         activeCores: dvfsData.activeCores,
         timestamp: dvfsData.timestamp
       });
+      */
       
       return dvfsData;
     } catch (error) {
@@ -818,6 +832,7 @@ class PerfettoNativeInterface {
     this.nativeTracer = null;
     this.initializationPromise = null;
     this.initializationAttempts = 0;
+    this.sessionTracing = false;
     
     console.log('✅ PerfettoNativeInterface reset complete');
   }

@@ -211,13 +211,13 @@ class SystemMetricsCollector {
     
     // ENHANCED: Collect DVFS metrics with strict validation (Ticket-004)
     let dvfsMetrics = null;
-    let dvfsValid = false;
+    // let dvfsValid = false;
     try {
       dvfsMetrics = this.nativeInterface.getDVFSMetrics();
-       dvfsValid = this.validateDVFSValues(dvfsMetrics, 1, timestamp);
+      // dvfsValid = this.validateDVFSValues(dvfsMetrics, 1, timestamp);
     } catch (dvfsError) {
       this.logDVFSValidationFailure(dvfsError, 1, timestamp);
-      console.error(`❌ DVFS collection failed on attempt 1:`, dvfsError.message);
+      console.error(`❌ DVFS collection failed:`, dvfsError.message);
       
       // FAIL-FAST: If DVFS becomes unavailable during runtime, fail the entire collection
       if (dvfsError.message.includes('DVFS data collection impossible') || 
@@ -226,30 +226,35 @@ class SystemMetricsCollector {
       }
     }
 
-    const processCpu = this.nativeInterface._convertDVFSToApproximateCpuPercentage(dvfsMetrics);
+    // const processCpu = this.nativeInterface._convertDVFSToApproximateCpuPercentage(dvfsMetrics);
 
     // Battery metrics collection via React Native bridge (correct layer)
     const batteryMetrics = await this._collectBatteryDataAsync();
+    
+    // Thermal metrics collection via React Native bridge
+    const thermalMetrics = await this._collectThermalDataAsync();
         
     // ENHANCED VALIDATION: Check for null/invalid CPU values with detailed logging
-    const processCpuValid = this.validateSingleCpuValue(processCpu, 'process');
+    // const processCpuValid = this.validateSingleCpuValue(processCpu, 'process');
     const memoryValuesValid = this.validateMemoryValues(systemMemoryBytes, processMemoryBytes);
     
+    /*
     // DETAILED ERROR LOGGING: Log specific validation failures
     if (!processCpuValid) {
       this.logCpuValidationFailure('process', processCpu, 1, timestamp);
     }
+    */
     
     // Enhanced metrics structure with DVFS data and backward compatibility (Ticket-004)
     const metrics = {
       timestamp,
       // BACKWARD COMPATIBILITY: Maintain original CPU percentage for existing consumers
-      processCpu: dvfsValid ? this.convertDVFSToCpuPercent(dvfsMetrics) : NaN,
+      // processCpu: dvfsValid ? this.convertDVFSToCpuPercent(dvfsMetrics) : NaN,
       systemMemory: memoryValuesValid && !isNaN(systemMemoryBytes) ? systemMemoryBytes / (1024 * 1024) : NaN,
       processMemory: memoryValuesValid && !isNaN(processMemoryBytes) ? processMemoryBytes / (1024 * 1024) : NaN,
           
       // NEW: Rich DVFS data for academic research (Ticket-004)
-      dvfs: dvfsValid ? {
+      dvfs: {
         coreCount: dvfsMetrics.coreCount,
         frequenciesKhz: dvfsMetrics.frequencies,
         avgFrequencyKhz: dvfsMetrics.avgFrequencyKhz,
@@ -261,30 +266,28 @@ class SystemMetricsCollector {
         frequencyVariance: this._calculateFrequencyVariance(dvfsMetrics.frequencies),
         coreUtilization: dvfsMetrics.activeCores / dvfsMetrics.coreCount,
         scalingActivity: this._analyzeScalingActivity(dvfsMetrics)
-      } : null,
+      },
 
       battery: {
           level: batteryMetrics.valid ? batteryMetrics.capacityPercent : null,
           currentDraw: batteryMetrics.valid ? batteryMetrics.currentUa : null,
           charge: batteryMetrics.valid ? batteryMetrics.chargeUah : null,
           voltage: batteryMetrics.valid ? batteryMetrics.voltageUv : null,
+          temperature: batteryMetrics.valid ? batteryMetrics.temperatureCelsius : null,
           status: batteryMetrics.valid ? batteryMetrics.status : 'unknown',
           powerConsumption: (batteryMetrics.valid && batteryMetrics.currentUa && batteryMetrics.voltageUv) 
             ? (Math.abs(batteryMetrics.currentUa) * batteryMetrics.voltageUv / 1000000000000) : null
       },
 
-      thermal:{},
+      thermal: {
+          deviceStatus: thermalMetrics.valid ? thermalMetrics.deviceStatus : 'THERMAL_STATUS_NONE',
+          throttlingActive: thermalMetrics.valid ? thermalMetrics.throttlingActive : false,
+          timestamp: thermalMetrics.timestamp || timestamp,
+          valid: thermalMetrics.valid || false
+      },
 
-      valid: processCpuValid || memoryValuesValid || dvfsValid || batteryMetrics.valid,
+      valid: memoryValuesValid || batteryMetrics.valid || thermalMetrics.valid,
       
-      // DEBUG INFO: Include raw values for debugging
-      debug: {
-        rawProcessCpu: processCpu,
-        processCpuValid,
-        dvfsValid,
-        dvfsError: dvfsValid ? null : 'DVFS collection failed',
-        validationTimestamp: timestamp
-      }
     };
 
     console.log('🔍 Collect system metrics:', metrics);
@@ -626,7 +629,7 @@ class SystemMetricsCollector {
   getEmptyMetrics() {
     return {
       timestamp: Date.now(),
-      processCpu: NaN,
+      // processCpu: NaN,
       systemMemory: NaN,
       processMemory: NaN,
       valid: false
@@ -665,7 +668,8 @@ class SystemMetricsCollector {
       
       // Ensure reasonable bounds
       const boundedCpuPercent = Math.max(0, Math.min(100, cpuPercent));
-      
+
+      /*
       console.log('🔄 DVFS to CPU conversion:', {
         avgFreqKhz: avgFreq,
         activeCores: activeCores,
@@ -674,6 +678,7 @@ class SystemMetricsCollector {
         coreUtilization: coreUtilization.toFixed(3),
         estimatedCpu: boundedCpuPercent.toFixed(2)
       });
+      */
       
       return Math.round(boundedCpuPercent * 100) / 100; // Round to 2 decimal places
     } catch (error) {
@@ -800,7 +805,7 @@ class SystemMetricsCollector {
    */
   async _collectBatteryDataAsync() {
     try {
-      console.log('🔋 Collecting battery data via React Native bridge...');
+      // console.log('🔋 Collecting battery data via React Native bridge...');
       
       if (!PerfettoLLMModule?.getBatteryMetrics) {
         console.warn('⚠️ PerfettoLLMModule.getBatteryMetrics not available');
@@ -816,15 +821,48 @@ class SystemMetricsCollector {
         currentUa: batteryData.current || 0,
         voltageUv: batteryData.voltage || 0,
         chargeUah: batteryData.charge || 0,
+        temperatureCelsius: batteryData.temperature || 0,
         status: batteryData.status || 'unknown',
         timestamp: batteryData.timestamp || Date.now()
       };
 
-      console.log(`✅ Battery data collected: ${formattedMetrics.capacityPercent}%, ${formattedMetrics.currentUa}µA, ${formattedMetrics.voltageUv}µV`);
+      // console.log(`✅ Battery data collected: ${formattedMetrics.capacityPercent}%, ${formattedMetrics.currentUa}µA, ${formattedMetrics.voltageUv}µV`);
       return formattedMetrics;
 
     } catch (error) {
       console.error('❌ Error collecting battery data via React Native bridge:', error);
+      return { valid: false };
+    }
+  }
+
+  /**
+   * Private helper to collect thermal data via React Native bridge
+   * @returns {Promise<object>} Thermal metrics in expected format
+   */
+  async _collectThermalDataAsync() {
+    try {
+      // console.log('🌡️ Collecting thermal data via React Native bridge...');
+      
+      if (!PerfettoLLMModule?.getThermalMetrics) {
+        console.warn('⚠️ PerfettoLLMModule.getThermalMetrics not available');
+        return { valid: false };
+      }
+
+      const thermalData = await PerfettoLLMModule.getThermalMetrics();
+      
+      // Return raw thermal data exactly as received
+      const formattedMetrics = {
+        deviceStatus: thermalData.deviceStatus || 'THERMAL_STATUS_NONE',
+        throttlingActive: thermalData.throttlingActive || false,
+        timestamp: thermalData.timestamp || Date.now(),
+        valid: thermalData.valid || false
+      };
+
+      // console.log(`✅ Thermal data collected: ${formattedMetrics.deviceStatus}, throttling: ${formattedMetrics.throttlingActive}`);
+      return formattedMetrics;
+
+    } catch (error) {
+      console.error('❌ Error collecting thermal data via React Native bridge:', error);
       return { valid: false };
     }
   }

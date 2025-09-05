@@ -143,13 +143,14 @@ class PerfettoLLMTracer {
   }
 
   // Enhanced LLM-specific instrumentation methods - uses EventBus
-  traceInferenceStart(modelName, contextLength) {
+  traceInferenceStart(modelName, contextLength, experimentId, promptQuery) {
     try {
-      if (!this.isTracing()) {
+      if (!this.nativeInterface.isSessionTracing()) {
+        console.warn('⚠️ Trace session not active - start trace session first')
         return;
       }
       
-      const inferenceId = `${modelName}_${Date.now()}`;
+      const inferenceId = experimentId;
       const startTime = Date.now();
       
       // Initialize current inference for tracing
@@ -173,6 +174,7 @@ class PerfettoLLMTracer {
         inferenceId,
         modelName,
         contextLength,
+        promptQuery,
         timestamp: startTime,
         source: 'PerfettoLLMTracer'
       });
@@ -182,9 +184,10 @@ class PerfettoLLMTracer {
     }
   }
 
-  traceInferenceEnd() {
+  traceInferenceEnd(response) {
     try {
-      if (!this.isTracing()) {
+      if (!this.nativeInterface.isSessionTracing()) {
+        console.warn('⚠️ Trace session not active - start trace session first')
         return;
       }
       
@@ -211,11 +214,8 @@ class PerfettoLLMTracer {
           duration,
           tokenCount: this.tokenCount,
           tokensPerSecond,
+          response,
           timestamp: endTime,
-          metrics: {
-            modelName: this.currentInference.modelName,
-            contextLength: this.currentInference.contextLength
-          },
           source: 'PerfettoLLMTracer'
         });
       }
@@ -261,7 +261,8 @@ class PerfettoLLMTracer {
 
   tracePrefillStart(tokenCount) {
     try {
-      if (!this.isTracing()) {
+      if (!this.nativeInterface.isSessionTracing()) {
+        console.warn('⚠️ Trace session not active - start trace session first')
         return;
       }
       
@@ -291,7 +292,8 @@ class PerfettoLLMTracer {
 
   async tracePrefillEnd() {
     try {
-      if (!this.isTracing()) {
+      if (!this.nativeInterface.isSessionTracing()) {
+        console.warn('⚠️ Trace session not active - start trace session first')
         return;
       }
       
@@ -329,7 +331,8 @@ class PerfettoLLMTracer {
 
   traceDecodeStart() {
     try {
-      if (!this.isTracing()) {
+      if (!this.nativeInterface.isSessionTracing()) {
+        console.warn('⚠️ Trace session not active - start trace session first')
         return;
       }
       
@@ -358,7 +361,8 @@ class PerfettoLLMTracer {
 
   async traceDecodeEnd() {
     try {
-      if (!this.isTracing()) {
+      if (!this.nativeInterface.isSessionTracing()) {
+        console.warn('⚠️ Trace session not active - start trace session first')
         return;
       }
       
@@ -396,7 +400,8 @@ class PerfettoLLMTracer {
 
   async traceTokenGenerated(token, tokenId) {
     try {
-      if (!this.isTracing()) {
+      if (!this.nativeInterface.isSessionTracing()) {
+        console.warn('⚠️ Trace session not active - start trace session first')
         return;
       }
       
@@ -427,14 +432,20 @@ class PerfettoLLMTracer {
       
       // Log periodically for debugging
       if (this.tokenCount % 10 === 0) {
-        const cpuStr = isNaN(systemMetrics.processCpu) ? 'N/A' : `${systemMetrics.processCpu.toFixed(1)}%`;
+        //const cpuStr = isNaN(systemMetrics.processCpu) ? 'N/A' : `${systemMetrics.processCpu.toFixed(1)}%`;
         const memStr = isNaN(systemMetrics.processMemory) ? 'N/A' : `${systemMetrics.processMemory.toFixed(1)}MB`;
-        console.log(`📊 TRACE: Token ${this.tokenCount} generated - Process CPU: ${cpuStr}, Process MEM: ${memStr}`);
+        // console.log(`📊 TRACE: Token ${this.tokenCount} generated - Process CPU: ${cpuStr}, Process MEM: ${memStr}`);
+        console.log(`📊 TRACE: Token ${this.tokenCount} generated - Process MEM: ${memStr}`);
       }
       
     } catch (error) {
       console.warn('⚠️ Error tracing token generation:', error);
     }
+  }
+
+  // Get current inference ID for coordination with other services
+  getCurrentInferenceId() {
+    return this.currentInference?.inferenceId || null;
   }
 
   // Get tracing status for debugging
@@ -446,6 +457,7 @@ class PerfettoLLMTracer {
       // Inference tracking status
       currentInferenceActive: !!this.currentInference,
       totalTokensTracked: this.tokenCount,
+      currentInferenceId: this.getCurrentInferenceId(),
       
       // System services status
       systemMetricsCollector: SystemMetricsCollector.getStats(),
@@ -455,8 +467,8 @@ class PerfettoLLMTracer {
 
   // Academic LLM-specific wrapper methods
   async TraceLlamaRnInference(tokenCallback) {
-    if (!this.isTracing()) {
-      console.warn('⚠️ Academic tracing not active - start trace first');
+    if (!this.nativeInterface.isSessionTracing()) {
+      console.warn('⚠️ Academic trace session not active - start trace session first');
       return null;
     }
 
@@ -527,6 +539,64 @@ class PerfettoLLMTracer {
       });
       this.pendingTasks.clear();
     }
+  }
+
+  /**
+   * Hard reset for experiment cleanup (Phase 1)
+   * Resets currentInference to null, tokenCount to zero
+   * Clears phaseMetrics object completely
+   * Does NOT publish events during reset
+   */
+  hardReset() {
+    console.log('🔥 PerfettoLLMTracer: Performing hard reset for experiment cleanup');
+    
+    // Clean up any pending operations first
+    this.cleanupPendingTasks();
+    
+    // Reset inference tracking state
+    this.currentInference = null;
+    this.tokenCount = 0;
+    this.phaseMetrics = {
+      prefill: { tokens: 0, startTime: null, endTime: null },
+      decode: { tokens: 0, startTime: null, endTime: null }
+    };
+    
+    // Reset native interface state (but don't stop active traces)
+    // The native interface should handle its own state cleanup
+    
+    console.log('✅ PerfettoLLMTracer: Hard reset completed - all inference tracking cleared');
+  }
+
+  /**
+   * Verify tracing state for pre-experiment validation (Phase 1)
+   * Checks if tracer has null currentInference and zero tokenCount
+   * Used to ensure tracer ready for new inference
+   */
+  verifyTracingState() {
+    const hasCleanInference = this.currentInference === null;
+    const hasZeroTokenCount = this.tokenCount === 0;
+    const hasCleanPhaseMetrics = 
+      this.phaseMetrics.prefill.tokens === 0 &&
+      this.phaseMetrics.prefill.startTime === null &&
+      this.phaseMetrics.prefill.endTime === null &&
+      this.phaseMetrics.decode.tokens === 0 &&
+      this.phaseMetrics.decode.startTime === null &&
+      this.phaseMetrics.decode.endTime === null;
+    
+    const isClean = hasCleanInference && hasZeroTokenCount && hasCleanPhaseMetrics;
+    
+    if (!isClean) {
+      console.warn('⚠️ PerfettoLLMTracer: Tracing state not clean:', {
+        hasCleanInference,
+        hasZeroTokenCount,
+        hasCleanPhaseMetrics,
+        currentInferenceId: this.currentInference?.inferenceId || null,
+        tokenCount: this.tokenCount,
+        phaseMetrics: this.phaseMetrics
+      });
+    }
+    
+    return isClean;
   }
 
   // Reset inference tracking (no longer manages academic sessions)

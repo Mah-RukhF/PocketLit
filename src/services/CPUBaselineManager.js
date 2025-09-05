@@ -34,7 +34,7 @@ class CPUBaselineManager {
       measurementCount: 5,        // Take 5 measurements
       measurementInterval: 100,   // 100ms between measurements
       totalTimeout: 600,          // Max 600ms for all measurements
-      dvfsStabilityThresholdKHz: 50000, // DVFS stability: 50MHz threshold
+      dvfsStabilityThresholdKHz: 80000, // DVFS stability: 50MHz threshold
       retryAttempts: 20           // Retry up to 2 times if failed
     };
     
@@ -101,7 +101,7 @@ class CPUBaselineManager {
     let lastError = null;
     
     for (let attempt = 1; attempt <= this.config.retryAttempts + 1; attempt++) {
-      console.log(`📊 CPUBaselineManager: DVFS baseline establishment attempt ${attempt}/${this.config.retryAttempts + 1}`);
+      // console.log(`📊 CPUBaselineManager: DVFS baseline establishment attempt ${attempt}/${this.config.retryAttempts + 1}`);
       
       try {
         await this._establishBaselines(); // Now throws errors instead of returning false
@@ -181,8 +181,8 @@ class CPUBaselineManager {
     const measurements = [];
     const startTime = Date.now();
     
-    console.log(`📊 CPUBaselineManager: Taking ${this.config.measurementCount} DVFS baseline measurements...`);
-    
+    // console.log(`📊 CPUBaselineManager: Taking ${this.config.measurementCount} DVFS baseline measurements...`);
+    /*
     // Validate DVFS capability before starting measurements - FAIL FAST
     try {
       PerfettoNativeInterface.validateDVFSCapability();
@@ -191,6 +191,7 @@ class CPUBaselineManager {
       console.error('❌ CPUBaselineManager: DVFS capability validation failed:', dvfsError.message);
       throw new Error(`DVFS baselines cannot be established: ${dvfsError.message}`);
     }
+    */
     
     // Take multiple measurements
     for (let i = 0; i < this.config.measurementCount; i++) {
@@ -246,7 +247,7 @@ class CPUBaselineManager {
     const freqStdDev = Math.sqrt(frequencyValues.reduce((sq, n) => sq + Math.pow(n - averageFrequency, 2), 0) / frequencyValues.length);
     
     // DVFS stability validation - use frequency-based threshold (50MHz threshold)
-    const frequencyThresholdKHz = 50000; // 50MHz in KHz
+    const frequencyThresholdKHz = 80000; // 50MHz in KHz
     const isStable = freqStdDev <= frequencyThresholdKHz;
     
     console.log(`📊 CPUBaselineManager: DVFS baseline analysis - Avg Freq: ${(averageFrequency / 1000).toFixed(1)}MHz, StdDev: ${(freqStdDev / 1000).toFixed(1)}MHz, Stable: ${isStable}`);

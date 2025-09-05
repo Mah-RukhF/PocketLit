@@ -1,7 +1,7 @@
 📡 EventBus initialized
 PerfettoNativeInterface.js:22 🔧 PerfettoNativeInterface created
 CPUBaselineManager.js:50 📊 CPUBaselineManager: Initialized singleton instance (DVFS-enabled)
-SystemMetricsCollector.js:23 📊 SystemMetricsCollector initialized
+SystemMetricsCollector.js:25 📊 SystemMetricsCollector initialized
 EventBus.js:139 📡 EventBus: Subscribed to session:started (1 listeners)
 EventBus.js:139 📡 EventBus: Subscribed to session:stopped (1 listeners)
 EventBus.js:139 📡 EventBus: Subscribed to inference:started (1 listeners)
@@ -10,12 +10,12 @@ EventBus.js:139 📡 EventBus: Subscribed to phase:prefill:completed (1 listener
 EventBus.js:139 📡 EventBus: Subscribed to phase:decode:completed (1 listeners)
 EventBus.js:139 📡 EventBus: Subscribed to token:generated (1 listeners)
 EventBus.js:139 📡 EventBus: Subscribed to metrics:collected (1 listeners)
-AcademicSessionManager.js:43 🎓 AcademicSessionManager initialized
+AcademicSessionManager.js:42 🎓 AcademicSessionManager initialized
 console.js:614 Running "SmartVA" with {"rootTag":11}
 App.tsx:143 🚀 Setting up JSI ready flag polling...
 App.tsx:251 🚀 Setting up event-driven initialization chain...
-AcademicSessionManager.js:2013 🔄 Force resetting academic tracking state
-AcademicSessionManager.js:2040 ✅ Academic tracking state reset complete
+AcademicSessionManager.js:760 🔄 Force resetting academic tracking state
+AcademicSessionManager.js:786 ✅ Academic tracking state reset complete
 EventBus.js:139 📡 EventBus: Subscribed to native:perfetto:ready (1 listeners)
 EventBus.js:139 📡 EventBus: Subscribed to rag:ready (1 listeners)
 EventBus.js:139 📡 EventBus: Subscribed to rag:test:complete (1 listeners)
@@ -33,16 +33,16 @@ PerfettoNativeInterface.js:121 🧪 Testing native functionality...
 PerfettoNativeInterface.js:194 🧪 Perfetto availability test result: Object
 PerfettoNativeInterface.js:129 🎯 Initializing native tracer...
 PerfettoNativeInterface.js:137 🧪 Testing DVFS data collection during initialization...
-PerfettoNativeInterface.js:759 🧪 Testing DVFS data collection during startup...
+PerfettoNativeInterface.js:703 🧪 Testing DVFS data collection during startup...
 PerfettoNativeInterface.js:375 ✅ DVFS capability validated successfully
-PerfettoNativeInterface.js:764 ✅ DVFS capability test passed
+PerfettoNativeInterface.js:708 ✅ DVFS capability test passed
 PerfettoNativeInterface.js:457 ✅ CPU core count detected: 8
-PerfettoNativeInterface.js:771 ✅ Core count test passed: 8 cores
+PerfettoNativeInterface.js:715 ✅ Core count test passed: 8 cores
 PerfettoNativeInterface.js:375 ✅ DVFS capability validated successfully
 PerfettoNativeInterface.js:421 ✅ DVFS metrics collected successfully: Object
-PerfettoNativeInterface.js:775 ✅ DVFS metrics test passed: Object
-PerfettoNativeInterface.js:787 ✅ DVFS to CPU conversion test passed: 58.66%
-PerfettoNativeInterface.js:789 🎉 All DVFS startup tests passed successfully
+PerfettoNativeInterface.js:719 ✅ DVFS metrics test passed: Object
+PerfettoNativeInterface.js:731 ✅ DVFS to CPU conversion test passed: 61.44%
+PerfettoNativeInterface.js:733 🎉 All DVFS startup tests passed successfully
 PerfettoNativeInterface.js:140 ✅ DVFS data collection validated during initialization
 PerfettoNativeInterface.js:147 ✅ PerfettoNativeInterface initialized successfully with DVFS support
 EventBus.js:249 📡 EventBus: Published native:initialized (no listeners)
@@ -82,15 +82,25 @@ PerfettoNativeInterface.js:220 ✅ Perfetto trace started with categories: llm,t
 App.tsx:173 ✅ Test trace started: true
 PerfettoLLMTracer.js:169 📊 TRACE: Inference started - Model: test_model, Context: 512
 EventBus.js:247 📡 EventBus: Published inference:started to 1 listeners
-PerfettoLLMTracer.js:275 📊 TRACE: Prefill started - Tokens: 10
+PerfettoLLMTracer.js:273 📊 TRACE: Prefill started - Tokens: 10
 EventBus.js:249 📡 EventBus: Published phase:prefill:started (no listeners)
-SystemMetricsCollector.js:157 ⚠️ SystemMetricsCollector: Cannot collect metrics - not initialized
+SystemMetricsCollector.js:193 ⚠️ SystemMetricsCollector: Cannot collect metrics - not initialized
 anonymous @ console.js:614
 overrideMethod @ backend.js:17621
 registerWarning @ LogBox.js:162
 anonymous @ LogBox.js:83
-collectSystemMetrics @ SystemMetricsCollector.js:157
-tracePrefillEnd @ PerfettoLLMTracer.js:308
+?anon_0_ @ SystemMetricsCollector.js:193
+asyncGeneratorStep @ asyncToGenerator.js:3
+_next @ asyncToGenerator.js:17
+anonymous @ asyncToGenerator.js:22
+anonymous @ asyncToGenerator.js:14
+collectSystemMetrics @ SystemMetricsCollector.js:191
+?anon_0_ @ PerfettoLLMTracer.js:306
+asyncGeneratorStep @ asyncToGenerator.js:3
+_next @ asyncToGenerator.js:17
+anonymous @ asyncToGenerator.js:22
+anonymous @ asyncToGenerator.js:14
+tracePrefillEnd @ PerfettoLLMTracer.js:290
 ?anon_0_ @ App.tsx:178
 asyncGeneratorStep @ asyncToGenerator.js:3
 _next @ asyncToGenerator.js:17
@@ -103,13 +113,13 @@ anonymous @ MessageQueue.js:132
 __guard @ MessageQueue.js:368
 flushedQueue @ MessageQueue.js:131
 callFunctionReturnFlushedQueue @ MessageQueue.js:116
-Show 15 more frames
+Show 23 more frames
 Show less
-PerfettoLLMTracer.js:310 📊 TRACE: Prefill ended - 10 tokens in 3ms (3333.33 tok/s)
+PerfettoLLMTracer.js:308 📊 TRACE: Prefill ended - 10 tokens in 2ms (5000.00 tok/s)
 EventBus.js:247 📡 EventBus: Published phase:prefill:completed to 1 listeners
-PerfettoLLMTracer.js:206 📊 TRACE: Inference completed - 0 tokens in 0.01s (0.00 tok/s)
+PerfettoLLMTracer.js:207 📊 TRACE: Inference completed - 0 tokens in 0.05s (0.00 tok/s)
 EventBus.js:247 📡 EventBus: Published inference:completed to 1 listeners
-PerfettoLLMTracer.js:224 📊 TRACE: Inference ended
+PerfettoLLMTracer.js:222 📊 TRACE: Inference ended
 LocalTokenizer.js:83 ✅ Config loaded
 LocalTokenizer.js:86 🧪 Loading test example from: /data/user/0/com.smartva/files/test_example.json
 LocalTokenizer.js:89 ✅ Test example loaded
@@ -128,7 +138,7 @@ App.tsx:464 ⏳ Waiting for RAG preloading to complete...
 RAGService.js:658 🔍 waitForPreloadingComplete called, promise exists: true
 RAGService.js:660 ⏳ Waiting for preloading promise to resolve...
 PerfettoNativeInterface.js:245 ✅ Perfetto trace stopped successfully
-SystemMetricsCollector.js:130 📊 SystemMetricsCollector: Already stopped
+SystemMetricsCollector.js:140 📊 SystemMetricsCollector: Already stopped
 PerfettoLLMTracer.js:135 📊 Check Android logs with: adb logcat | grep -E "(TRACE|PerfettoLLMTracer)"
 App.tsx:183 ✅ Test trace stopped: true
 RAGService.js:620 🚀 Preloading popular chunks...
@@ -146,7 +156,7 @@ RAGService.js:863 🔍 Querying unified index for: "test query" (k=3)
 App.tsx:266 ✅ RAG initialization completed with Perfetto tracing active
 Welcome to React Native DevTools
 Debugger integration: Android Bridge (ReactInstanceManagerInspectorTarget)
-RAGService.js:916 ✅ Found 3 documents in 392ms
+RAGService.js:916 ✅ Found 3 documents in 415ms
 App.tsx:499 ✅ Search test completed: 3 docs retrieved
 EventBus.js:247 📡 EventBus: Published rag:test:complete to 1 listeners
 App.tsx:316 🔥 RAG test complete, initializing CPU baselines...
@@ -160,22 +170,22 @@ CPUBaselineManager.js:184 📊 CPUBaselineManager: Taking 5 DVFS baseline measur
 PerfettoNativeInterface.js:375 ✅ DVFS capability validated successfully
 CPUBaselineManager.js:189 ✅ CPUBaselineManager: DVFS capability validated before baseline establishment
 PerfettoNativeInterface.js:375 ✅ DVFS capability validated successfully
-PerfettoNativeInterface.js:421 ✅ DVFS metrics collected successfully: {coreCount: 8, activeFrequencies: 8, avgFrequency: 1536000, activeCores: 8, timestamp: 1756145918237}
+PerfettoNativeInterface.js:421 ✅ DVFS metrics collected successfully: {coreCount: 8, activeFrequencies: 8, avgFrequency: 1536000, activeCores: 8, timestamp: 1756963136209}
 CPUBaselineManager.js:223 📊 CPUBaselineManager: Measurement 1: Avg Freq = 1536.0MHz, Active Cores = 8/8
 PerfettoNativeInterface.js:375 ✅ DVFS capability validated successfully
-PerfettoNativeInterface.js:421 ✅ DVFS metrics collected successfully: {coreCount: 8, activeFrequencies: 8, avgFrequency: 986500, activeCores: 8, timestamp: 1756145918349}
-CPUBaselineManager.js:223 📊 CPUBaselineManager: Measurement 2: Avg Freq = 986.5MHz, Active Cores = 8/8
+PerfettoNativeInterface.js:421 ✅ DVFS metrics collected successfully: {coreCount: 8, activeFrequencies: 8, avgFrequency: 794500, activeCores: 8, timestamp: 1756963136323}
+CPUBaselineManager.js:223 📊 CPUBaselineManager: Measurement 2: Avg Freq = 794.5MHz, Active Cores = 8/8
 PerfettoNativeInterface.js:375 ✅ DVFS capability validated successfully
-PerfettoNativeInterface.js:421 ✅ DVFS metrics collected successfully: {coreCount: 8, activeFrequencies: 8, avgFrequency: 1536000, activeCores: 8, timestamp: 1756145918463}
-CPUBaselineManager.js:223 📊 CPUBaselineManager: Measurement 3: Avg Freq = 1536.0MHz, Active Cores = 8/8
+PerfettoNativeInterface.js:421 ✅ DVFS metrics collected successfully: {coreCount: 8, activeFrequencies: 8, avgFrequency: 1130500, activeCores: 8, timestamp: 1756963136447}
+CPUBaselineManager.js:223 📊 CPUBaselineManager: Measurement 3: Avg Freq = 1130.5MHz, Active Cores = 8/8
 PerfettoNativeInterface.js:375 ✅ DVFS capability validated successfully
-PerfettoNativeInterface.js:421 ✅ DVFS metrics collected successfully: {coreCount: 8, activeFrequencies: 8, avgFrequency: 890500, activeCores: 8, timestamp: 1756145918580}
-CPUBaselineManager.js:223 📊 CPUBaselineManager: Measurement 4: Avg Freq = 890.5MHz, Active Cores = 8/8
+PerfettoNativeInterface.js:421 ✅ DVFS metrics collected successfully: {coreCount: 8, activeFrequencies: 8, avgFrequency: 698500, activeCores: 8, timestamp: 1756963136584}
+CPUBaselineManager.js:223 📊 CPUBaselineManager: Measurement 4: Avg Freq = 698.5MHz, Active Cores = 8/8
 PerfettoNativeInterface.js:375 ✅ DVFS capability validated successfully
-PerfettoNativeInterface.js:421 ✅ DVFS metrics collected successfully: {coreCount: 8, activeFrequencies: 8, avgFrequency: 533000, activeCores: 8, timestamp: 1756145918706}
-CPUBaselineManager.js:223 📊 CPUBaselineManager: Measurement 5: Avg Freq = 533.0MHz, Active Cores = 8/8
-CPUBaselineManager.js:252 📊 CPUBaselineManager: DVFS baseline analysis - Avg Freq: 1096.4MHz, StdDev: 389.5MHz, Stable: false
-CPUBaselineManager.js:256 ❌ CPUBaselineManager: DVFS baselines not stable enough - StdDev: 389.5MHz > 50.0MHz threshold
+PerfettoNativeInterface.js:421 ✅ DVFS metrics collected successfully: {coreCount: 8, activeFrequencies: 8, avgFrequency: 960000, activeCores: 8, timestamp: 1756963136704}
+CPUBaselineManager.js:223 📊 CPUBaselineManager: Measurement 5: Avg Freq = 960.0MHz, Active Cores = 8/8
+CPUBaselineManager.js:252 📊 CPUBaselineManager: DVFS baseline analysis - Avg Freq: 1023.9MHz, StdDev: 295.4MHz, Stable: false
+CPUBaselineManager.js:256 ❌ CPUBaselineManager: DVFS baselines not stable enough - StdDev: 295.4MHz > 80.0MHz threshold
 anonymous @ console.js:614
 reactConsoleErrorHandler @ ExceptionsManager.js:182
 overrideMethod @ backend.js:17621
@@ -195,7 +205,7 @@ flushedQueue @ MessageQueue.js:131
 callFunctionReturnFlushedQueue @ MessageQueue.js:116
 Show 16 more frames
 Show less
-CPUBaselineManager.js:113 ❌ CPUBaselineManager: DVFS baseline establishment error on attempt 1: DVFS baselines not stable enough - StdDev: 389.5MHz > 50.0MHz threshold
+CPUBaselineManager.js:113 ❌ CPUBaselineManager: DVFS baseline establishment error on attempt 1: DVFS baselines not stable enough - StdDev: 295.4MHz > 80.0MHz threshold
 anonymous @ console.js:614
 reactConsoleErrorHandler @ ExceptionsManager.js:182
 overrideMethod @ backend.js:17621
@@ -222,101 +232,34 @@ CPUBaselineManager.js:184 📊 CPUBaselineManager: Taking 5 DVFS baseline measur
 PerfettoNativeInterface.js:375 ✅ DVFS capability validated successfully
 CPUBaselineManager.js:189 ✅ CPUBaselineManager: DVFS capability validated before baseline establishment
 PerfettoNativeInterface.js:375 ✅ DVFS capability validated successfully
-PerfettoNativeInterface.js:421 ✅ DVFS metrics collected successfully: {coreCount: 8, activeFrequencies: 8, avgFrequency: 2201000, activeCores: 8, timestamp: 1756145919061}
-CPUBaselineManager.js:223 📊 CPUBaselineManager: Measurement 1: Avg Freq = 2201.0MHz, Active Cores = 8/8
-PerfettoNativeInterface.js:375 ✅ DVFS capability validated successfully
-PerfettoNativeInterface.js:421 ✅ DVFS metrics collected successfully: {coreCount: 8, activeFrequencies: 8, avgFrequency: 1226500, activeCores: 8, timestamp: 1756145919196}
-CPUBaselineManager.js:223 📊 CPUBaselineManager: Measurement 2: Avg Freq = 1226.5MHz, Active Cores = 8/8
-PerfettoNativeInterface.js:375 ✅ DVFS capability validated successfully
-PerfettoNativeInterface.js:421 ✅ DVFS metrics collected successfully: {coreCount: 8, activeFrequencies: 8, avgFrequency: 1267500, activeCores: 8, timestamp: 1756145919334}
-CPUBaselineManager.js:223 📊 CPUBaselineManager: Measurement 3: Avg Freq = 1267.5MHz, Active Cores = 8/8
-PerfettoNativeInterface.js:375 ✅ DVFS capability validated successfully
-PerfettoNativeInterface.js:421 ✅ DVFS metrics collected successfully: {coreCount: 8, activeFrequencies: 8, avgFrequency: 1178500, activeCores: 8, timestamp: 1756145919461}
-CPUBaselineManager.js:223 📊 CPUBaselineManager: Measurement 4: Avg Freq = 1178.5MHz, Active Cores = 8/8
-PerfettoNativeInterface.js:375 ✅ DVFS capability validated successfully
-PerfettoNativeInterface.js:421 ✅ DVFS metrics collected successfully: {coreCount: 8, activeFrequencies: 8, avgFrequency: 1178500, activeCores: 8, timestamp: 1756145919598}
-CPUBaselineManager.js:223 📊 CPUBaselineManager: Measurement 5: Avg Freq = 1178.5MHz, Active Cores = 8/8
-CPUBaselineManager.js:252 📊 CPUBaselineManager: DVFS baseline analysis - Avg Freq: 1410.4MHz, StdDev: 396.7MHz, Stable: false
-CPUBaselineManager.js:256 ❌ CPUBaselineManager: DVFS baselines not stable enough - StdDev: 396.7MHz > 50.0MHz threshold
-anonymous @ console.js:614
-reactConsoleErrorHandler @ ExceptionsManager.js:182
-overrideMethod @ backend.js:17621
-registerError @ LogBox.js:211
-anonymous @ LogBox.js:79
-?anon_0_ @ CPUBaselineManager.js:256
-asyncGeneratorStep @ asyncToGenerator.js:3
-_next @ asyncToGenerator.js:17
-anonymous @ JSTimers.js:247
-_callTimer @ JSTimers.js:111
-_callReactNativeMicrotasksPass @ JSTimers.js:161
-callReactNativeMicrotasks @ JSTimers.js:415
-__callReactNativeMicrotasks @ MessageQueue.js:393
-anonymous @ MessageQueue.js:132
-__guard @ MessageQueue.js:368
-flushedQueue @ MessageQueue.js:131
-callFunctionReturnFlushedQueue @ MessageQueue.js:116
-Show 16 more frames
-Show less
-CPUBaselineManager.js:113 ❌ CPUBaselineManager: DVFS baseline establishment error on attempt 2: DVFS baselines not stable enough - StdDev: 396.7MHz > 50.0MHz threshold
-anonymous @ console.js:614
-reactConsoleErrorHandler @ ExceptionsManager.js:182
-overrideMethod @ backend.js:17621
-registerError @ LogBox.js:211
-anonymous @ LogBox.js:79
-?anon_0__loop @ CPUBaselineManager.js:113
-?anon_0_ @ CPUBaselineManager.js:103
-asyncGeneratorStep @ asyncToGenerator.js:3
-_throw @ asyncToGenerator.js:20
-anonymous @ JSTimers.js:247
-_callTimer @ JSTimers.js:111
-_callReactNativeMicrotasksPass @ JSTimers.js:161
-callReactNativeMicrotasks @ JSTimers.js:415
-__callReactNativeMicrotasks @ MessageQueue.js:393
-anonymous @ MessageQueue.js:132
-__guard @ MessageQueue.js:368
-flushedQueue @ MessageQueue.js:131
-callFunctionReturnFlushedQueue @ MessageQueue.js:116
-Show 16 more frames
-Show less
-CPUBaselineManager.js:123 🔄 CPUBaselineManager: Retrying DVFS baseline establishment in 600ms...
-CPUBaselineManager.js:104 📊 CPUBaselineManager: DVFS baseline establishment attempt 3/21
-CPUBaselineManager.js:184 📊 CPUBaselineManager: Taking 5 DVFS baseline measurements...
-PerfettoNativeInterface.js:375 ✅ DVFS capability validated successfully
-CPUBaselineManager.js:189 ✅ CPUBaselineManager: DVFS capability validated before baseline establishment
-PerfettoNativeInterface.js:375 ✅ DVFS capability validated successfully
-PerfettoNativeInterface.js:421 ✅ DVFS metrics collected successfully: {coreCount: 8, activeFrequencies: 8, avgFrequency: 1267500, activeCores: 8, timestamp: 1756145920257}
+PerfettoNativeInterface.js:421 ✅ DVFS metrics collected successfully: {coreCount: 8, activeFrequencies: 8, avgFrequency: 1267500, activeCores: 8, timestamp: 1756963137055}
 CPUBaselineManager.js:223 📊 CPUBaselineManager: Measurement 1: Avg Freq = 1267.5MHz, Active Cores = 8/8
 PerfettoNativeInterface.js:375 ✅ DVFS capability validated successfully
-PerfettoNativeInterface.js:421 ✅ DVFS metrics collected successfully: {coreCount: 8, activeFrequencies: 8, avgFrequency: 1178500, activeCores: 8, timestamp: 1756145920394}
-CPUBaselineManager.js:223 📊 CPUBaselineManager: Measurement 2: Avg Freq = 1178.5MHz, Active Cores = 8/8
+PerfettoNativeInterface.js:421 ✅ DVFS metrics collected successfully: {coreCount: 8, activeFrequencies: 8, avgFrequency: 1267500, activeCores: 8, timestamp: 1756963137192}
+CPUBaselineManager.js:223 📊 CPUBaselineManager: Measurement 2: Avg Freq = 1267.5MHz, Active Cores = 8/8
 PerfettoNativeInterface.js:375 ✅ DVFS capability validated successfully
-PerfettoNativeInterface.js:421 ✅ DVFS metrics collected successfully: {coreCount: 8, activeFrequencies: 8, avgFrequency: 1233250, activeCores: 8, timestamp: 1756145920527}
-CPUBaselineManager.js:223 📊 CPUBaselineManager: Measurement 3: Avg Freq = 1233.3MHz, Active Cores = 8/8
+PerfettoNativeInterface.js:421 ✅ DVFS metrics collected successfully: {coreCount: 8, activeFrequencies: 8, avgFrequency: 1130500, activeCores: 8, timestamp: 1756963137317}
+CPUBaselineManager.js:223 📊 CPUBaselineManager: Measurement 3: Avg Freq = 1130.5MHz, Active Cores = 8/8
 PerfettoNativeInterface.js:375 ✅ DVFS capability validated successfully
-PerfettoNativeInterface.js:421 ✅ DVFS metrics collected successfully: {coreCount: 8, activeFrequencies: 8, avgFrequency: 1226500, activeCores: 8, timestamp: 1756145920660}
-CPUBaselineManager.js:223 📊 CPUBaselineManager: Measurement 4: Avg Freq = 1226.5MHz, Active Cores = 8/8
+PerfettoNativeInterface.js:421 ✅ DVFS metrics collected successfully: {coreCount: 8, activeFrequencies: 8, avgFrequency: 1267500, activeCores: 8, timestamp: 1756963137447}
+CPUBaselineManager.js:223 📊 CPUBaselineManager: Measurement 4: Avg Freq = 1267.5MHz, Active Cores = 8/8
 PerfettoNativeInterface.js:375 ✅ DVFS capability validated successfully
-PerfettoNativeInterface.js:421 ✅ DVFS metrics collected successfully: {coreCount: 8, activeFrequencies: 8, avgFrequency: 1267500, activeCores: 8, timestamp: 1756145920797}
-CPUBaselineManager.js:223 📊 CPUBaselineManager: Measurement 5: Avg Freq = 1267.5MHz, Active Cores = 8/8
-CPUBaselineManager.js:252 📊 CPUBaselineManager: DVFS baseline analysis - Avg Freq: 1234.7MHz, StdDev: 32.8MHz, Stable: true
-CPUBaselineManager.js:109 ✅ CPUBaselineManager: DVFS baselines established successfully on attempt 3
+PerfettoNativeInterface.js:421 ✅ DVFS metrics collected successfully: {coreCount: 8, activeFrequencies: 8, avgFrequency: 1130500, activeCores: 8, timestamp: 1756963137586}
+CPUBaselineManager.js:223 📊 CPUBaselineManager: Measurement 5: Avg Freq = 1130.5MHz, Active Cores = 8/8
+CPUBaselineManager.js:252 📊 CPUBaselineManager: DVFS baseline analysis - Avg Freq: 1212.7MHz, StdDev: 67.1MHz, Stable: true
+CPUBaselineManager.js:109 ✅ CPUBaselineManager: DVFS baselines established successfully on attempt 2
 EventBus.js:249 📡 EventBus: Published system:initialized (no listeners)
 CPUBaselineManager.js:147 ✅ CPUBaselineManager: Global DVFS baselines established and ready
-CPUBaselineManager.js:148 📊 CPUBaselineManager: DVFS baseline summary: {baselineType: 'DVFS', avgFrequencyMHz: '1234.7', frequencyStdDevMHz: '32.8', activeCores: '8/8', compatibilityCpuBaseline: '39.51', measurementCount: 5, establishmentDuration: 569, timestamp: '2025-08-25T18:18:40.805Z'}
-PerfettoNativeInterface.js:706 ✅ Global CPU baseline set to: 39.51%
-CPUBaselineManager.js:358 ✅ CPUBaselineManager: DVFS-derived CPU baseline set in native interface: {cpuBaseline: '39.51%', avgFrequency: '1234.7MHz', activeCores: '8/8', baselineType: 'DVFS'}
+CPUBaselineManager.js:148 📊 CPUBaselineManager: DVFS baseline summary: {baselineType: 'DVFS', avgFrequencyMHz: '1212.7', frequencyStdDevMHz: '67.1', activeCores: '8/8', compatibilityCpuBaseline: '38.81', measurementCount: 5, establishmentDuration: 555, timestamp: '2025-09-04T05:18:57.593Z'}
+PerfettoNativeInterface.js:650 ✅ Global CPU baseline set to: 38.81%
+CPUBaselineManager.js:358 ✅ CPUBaselineManager: DVFS-derived CPU baseline set in native interface: {cpuBaseline: '38.81%', avgFrequency: '1212.7MHz', activeCores: '8/8', baselineType: 'DVFS'}
 App.tsx:323 ✅ CPU baselines established successfully
-App.tsx:324 📊 CPU baseline summary: {dvfsBaselines: {…}, processCpuBaseline: 39.51, systemCpuBaseline: null, averageProcessCpu: 39.51, standardDeviation: 1.0496562701813335, measurementCount: 5, timestamp: 1756145920805, validationResults: Array(5), establishmentDuration: 569, baselineType: 'DVFS', …}
+App.tsx:324 📊 CPU baseline summary: {dvfsBaselines: {…}, processCpuBaseline: 38.81, systemCpuBaseline: null, averageProcessCpu: 38.81, standardDeviation: 2.1479118459117466, measurementCount: 5, timestamp: 1756963137593, validationResults: Array(5), establishmentDuration: 555, baselineType: 'DVFS', …}
 EventBus.js:247 📡 EventBus: Published cpu:baseline:ready to 1 listeners
 App.tsx:350 🔧 CPU baselines ready, initializing SystemMetricsCollector...
-SystemMetricsCollector.js:34 📊 SystemMetricsCollector initializing with native interface: true
-SystemMetricsCollector.js:38 ⏳ SystemMetricsCollector: Waiting for CPU baselines...
-SystemMetricsCollector.js:61 ⏳ SystemMetricsCollector: Waiting for CPU baselines (JSI-aware)...
-EventBus.js:139 📡 EventBus: Subscribed to native:initialized (1 listeners)
-SystemMetricsCollector.js:75 ✅ SystemMetricsCollector: CPU baselines became ready
-EventBus.js:146 📡 EventBus: Unsubscribed from native:initialized (0 listeners)
-SystemMetricsCollector.js:42 ✅ SystemMetricsCollector initialized - global CPU baselines are ready
-SystemMetricsCollector.js:49 📊 SystemMetricsCollector initialization complete: true
+SystemMetricsCollector.js:36 📊 SystemMetricsCollector initializing with native interface: true
+SystemMetricsCollector.js:44 ✅ SystemMetricsCollector initialized - global CPU baselines are ready
+SystemMetricsCollector.js:51 📊 SystemMetricsCollector initialization complete: true
 App.tsx:356 ✅ SystemMetricsCollector initialized with stable baselines
 EventBus.js:247 📡 EventBus: Published system:collector:ready to 1 listeners
 App.tsx:382 🎯 All systems initialized, publishing SYSTEM_FULLY_READY...
@@ -324,6 +267,6 @@ PerfettoNativeInterface.js:194 🧪 Perfetto availability test result: {availabl
 PerfettoNativeInterface.js:375 ✅ DVFS capability validated successfully
 PerfettoNativeInterface.js:457 ✅ CPU core count detected: 8
 PerfettoNativeInterface.js:375 ✅ DVFS capability validated successfully
-PerfettoNativeInterface.js:421 ✅ DVFS metrics collected successfully: {coreCount: 8, activeFrequencies: 8, avgFrequency: 1466500, activeCores: 8, timestamp: 1756145920843}
+PerfettoNativeInterface.js:421 ✅ DVFS metrics collected successfully: {coreCount: 8, activeFrequencies: 8, avgFrequency: 1572000, activeCores: 8, timestamp: 1756963137630}
 EventBus.js:249 📡 EventBus: Published system:fully:ready (no listeners)
 EventBus.js:249 📡 EventBus: Published system:initialized (no listeners)

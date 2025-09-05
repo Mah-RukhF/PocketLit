@@ -348,6 +348,58 @@ class EventBus {
   }
 
   /**
+   * Reset for experiment cleanup (Phase 1)
+   * Clears experiment-related event listeners only
+   * Does NOT clear system-level listeners (RAG, Perfetto, etc.)
+   */
+  resetForExperiment() {
+    console.log('🔥 EventBus: Performing reset for experiment cleanup');
+    
+    // Define experiment-specific event types to clean up
+    const experimentEventTypes = [
+      EventTypes.INFERENCE_STARTED,
+      EventTypes.INFERENCE_COMPLETED,
+      EventTypes.INFERENCE_ERROR,
+      EventTypes.PREFILL_STARTED,
+      EventTypes.PREFILL_COMPLETED,
+      EventTypes.DECODE_STARTED,
+      EventTypes.DECODE_COMPLETED,
+      EventTypes.TOKEN_GENERATED,
+      EventTypes.SESSION_STARTED,
+      EventTypes.SESSION_STOPPED,
+      EventTypes.SESSION_EXPORTED,
+      EventTypes.SESSION_ERROR
+    ];
+    
+    let removedListeners = 0;
+    let clearedEvents = 0;
+    
+    // Remove experiment-specific listeners only
+    experimentEventTypes.forEach(eventType => {
+      const listeners = this.listeners.get(eventType);
+      if (listeners) {
+        removedListeners += listeners.size;
+        this.listeners.delete(eventType);
+      }
+      
+      // Clear experiment event history
+      const history = this.eventHistory.get(eventType);
+      if (history) {
+        clearedEvents += history.length;
+        this.eventHistory.delete(eventType);
+      }
+    });
+    
+    // Reset experiment-related stats but keep system stats
+    this.stats.eventsPublished = 0;
+    this.stats.eventsDelivered = 0;
+    this.stats.validationErrors = 0;
+    // Keep listenersAdded and listenersRemoved for debugging
+    
+    console.log(`✅ EventBus: Experiment reset completed - removed ${removedListeners} listeners, cleared ${clearedEvents} events`);
+  }
+
+  /**
    * Destroy the EventBus and clean up resources
    */
   destroy() {

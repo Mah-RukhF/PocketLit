@@ -11,42 +11,45 @@ export const ACADEMIC_EXPERIMENT_CONFIG = {
   
   // Quantization levels to test performance vs quality trade-offs
   quantizationLevels: [
-    "Q4_K_M.gguf",  // 4-bit quantization (fastest inference, lowest memory)
-    "Q5_K_M.gguf",  // 5-bit quantization (balanced speed/quality)
+    // "Q4_K_M.gguf",  // 4-bit quantization (fastest inference, lowest memory)
+    // "Q5_K_M.gguf",  // 5-bit quantization (balanced speed/quality)
     "Q8_0.gguf"     // 8-bit quantization (highest quality, slower inference)
   ],
   
   // Context lengths for prefill vs decode phase analysis
   contextLengths: [
-    512,   // Short context - fast prefill phase
-    1024,  // Medium context - balanced phases
-    2048   // Long context - prefill-heavy workload
+    { tokens: 500,  ragChunks: 0, label: "no_rag" },
+    { tokens: 3500, ragChunks: 3, label: "light_rag" },
+    { tokens: 5500, ragChunks: 5, label: "medium_rag" },
+    //{ tokens: 8000, ragChunks: 8, label: "heavy_rag" }
   ],
   
   // Standardized test queries for consistent academic comparison
   testQueries: [
     {
       id: "technical_explanation",
-      query: "What is artificial intelligence?",
+      query: "What is a cryptoasset?",
       expectedLength: "medium", // Expected response length for analysis
       category: "factual"
-    },
+    }
+    /*
     {
       id: "educational_content", 
-      query: "Explain machine learning in simple terms.",
+      query: "Explain how compound interest works.",
       expectedLength: "long",
       category: "explanatory"
     },
     {
       id: "technical_detail",
-      query: "How do neural networks work?",
+      query: "How do trusts work?",
       expectedLength: "long", 
       category: "technical"
     }
+    */
   ],
   
   // Statistical parameters for academic rigor
-  repetitionsPerConfig: 3,     // Number of repetitions for statistical significance
+  repetitionsPerConfig: 1,     // Number of repetitions for statistical significance
   maxInferenceTime: 60000,     // 60 seconds timeout per inference
   maxTokensPerInference: 50,   // Limit tokens for consistent comparison
   
@@ -92,9 +95,10 @@ export const getExperimentSummary = () => {
 };
 
 // Generate unique experiment ID
-export const generateExperimentId = (model, quantLevel, contextLength, queryId, repetition) => {
+export const generateExperimentId = (model, quantLevel, contextConfig, queryId, repetition) => {
   const timestamp = Date.now();
-  return `exp_${timestamp}_${model.split('-')[0]}_${quantLevel.split('.')[0]}_${contextLength}_${queryId}_${repetition}`;
+  const contextLabel = contextConfig.label || contextConfig.tokens || contextConfig;
+  return `exp_${timestamp}_${model.split('-')[0]}_${quantLevel.split('.')[0]}_${contextLabel}_${queryId}_${repetition}`;
 };
 
 // Validate experiment configuration

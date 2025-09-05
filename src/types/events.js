@@ -73,13 +73,13 @@ export const EventSchemas = {
   },
 
   [EventTypes.INFERENCE_STARTED]: {
-    required: ['inferenceId', 'modelName', 'contextLength', 'timestamp'],
+    required: ['inferenceId', 'modelName', 'contextLength', 'promptQuery', 'timestamp'],
     optional: ['metadata']
   },
 
   [EventTypes.INFERENCE_COMPLETED]: {
-    required: ['inferenceId', 'duration', 'tokenCount', 'timestamp'],
-    optional: ['metrics', 'metadata']
+    required: ['inferenceId', 'duration', 'tokenCount', 'response', 'timestamp'],
+    optional: ['metadata']
   },
 
   [EventTypes.PREFILL_STARTED]: {
