@@ -921,19 +921,21 @@ function App(): React.JSX.Element {
         { role: "user", content: testQuery.query }
       ];
 
-      // Handle RAG if needed - explicit control based on config
-      if (contextConfig.ragChunks > 0) {
-        console.log(`📚 RAG: Retrieving exactly ${contextConfig.ragChunks} chunks for ${contextConfig.label}`);
+      // Handle RAG if needed - TOKEN-BASED control for precise experiments
+      if (contextConfig.tokens > 100) { // Only use RAG if target tokens > base prompt
+        const targetTokens = contextConfig.tokens - 100; // Reserve 100 tokens for base prompt
+        console.log(`🎯 RAG: Retrieving ~${targetTokens} tokens for ${contextConfig.label}`);
         
         try {
-          // Force retrieve exact number of chunks for reproducible experiments
-          const ragResults = await RAGService.querySimilarDocuments(
+          // Use token-based retrieval for precise control
+          const ragResults = await RAGService.querySimilarDocumentsByTokens(
             testQuery.query,
-            contextConfig.ragChunks
+            targetTokens,
+            15 // Max chunks to consider
           );
           
           if (!ragResults.documents || ragResults.documents.length === 0) {
-            throw new Error(`RAG failed to retrieve ${contextConfig.ragChunks} chunks for ${experimentId}`);
+            throw new Error(`RAG failed to retrieve documents for ${targetTokens} tokens in ${experimentId}`);
           }
           
           // Apply relevance ranking like normal chat does - with null checks
@@ -959,7 +961,8 @@ function App(): React.JSX.Element {
           console.log(`📚 RAG: Retrieved ${rankedDocs.length} chunks (${ragContext.length} chars) for ${experimentId}`);
         } catch (ragError) {
           console.error(`❌ RAG retrieval failed for ${experimentId}:`, ragError);
-          throw new Error(`RAG retrieval failed for ${experimentId}: ${ragError.message}`);
+          const errorMessage = ragError instanceof Error ? ragError.message : String(ragError);
+          throw new Error(`RAG retrieval failed for ${experimentId}: ${errorMessage}`);
         }
       } else {
         if (contextConfig.ragChunks > 0) {
@@ -1632,6 +1635,10 @@ function App(): React.JSX.Element {
   const runDiagnostics = async () => {
     try {
       const diagnostics = await RAGService.runDiagnostics();
+      
+      if (!diagnostics || !('tests' in diagnostics) || !diagnostics.tests) {
+        throw new Error('Diagnostics failed to return test results');
+      }
       
       const failedTests = Object.values(diagnostics.tests).filter(r => 
         r === null || (typeof r === 'object' && !r)

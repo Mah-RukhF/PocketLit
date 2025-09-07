@@ -926,6 +926,68 @@ class RAGService {
     }
   }
 
+  // Token-based document retrieval for precise experiment control
+  async querySimilarDocumentsByTokens(query, targetTokens = 1000, maxChunks = 20) {
+    try {
+      const startTime = Date.now();
+      console.log(`🎯 Token-based query: "${query}" (target: ${targetTokens} tokens, max: ${maxChunks} chunks)`);
+      
+      if (!this.isInitialized) {
+        throw new Error('RAG Service not initialized');
+      }
+      
+      // Start with more chunks than we need, then filter by tokens
+      const initialResults = await this.querySimilarDocuments(query, maxChunks);
+      
+      const selectedDocs = [];
+      let totalTokens = 0;
+      
+      // Add documents until we reach target token count
+      for (const doc of initialResults.documents) {
+        const docTokens = doc.metadata?.token_count || 0;
+        
+        // Skip if we don't have token count (shouldn't happen with updated metadata)
+        if (!docTokens) {
+          console.warn(`⚠️ Document ${doc.id} missing token_count, skipping`);
+          continue;
+        }
+        
+        // Check if adding this document would exceed target
+        if (totalTokens + docTokens > targetTokens && selectedDocs.length > 0) {
+          console.log(`🛑 Stopping at ${totalTokens} tokens (adding ${docTokens} would exceed ${targetTokens})`);
+          break;
+        }
+        
+        selectedDocs.push(doc);
+        totalTokens += docTokens;
+        
+        console.log(`➕ Added doc ${doc.id}: ${docTokens} tokens (total: ${totalTokens}/${targetTokens})`);
+        
+        // Stop if we've reached or exceeded target
+        if (totalTokens >= targetTokens) {
+          console.log(`✅ Reached target: ${totalTokens} tokens with ${selectedDocs.length} chunks`);
+          break;
+        }
+      }
+      
+      const queryTime = Date.now() - startTime;
+      
+      console.log(`🎯 Token-based retrieval: ${selectedDocs.length} docs, ${totalTokens} tokens in ${queryTime}ms`);
+      
+      return {
+        documents: selectedDocs,
+        actualTokens: totalTokens,
+        targetTokens: targetTokens,
+        queryTime,
+        cacheStats: { ...this.cacheStats }
+      };
+      
+    } catch (error) {
+      console.error('❌ Failed to query documents by tokens:', error);
+      throw error;
+    }
+  }
+
   async testTermEmbedding(term) {
     try {
       console.log(`🧪 Testing embedding for term: "${term}"`);

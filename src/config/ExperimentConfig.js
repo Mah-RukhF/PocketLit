@@ -17,11 +17,12 @@ export const ACADEMIC_EXPERIMENT_CONFIG = {
   ],
   
   // Context lengths for prefill vs decode phase analysis
+  // Based on ~234 tokens per chunk from character-based chunking
   contextLengths: [
-    { tokens: 500,  ragChunks: 0, label: "no_rag" },
-    { tokens: 3500, ragChunks: 3, label: "light_rag" },
-    { tokens: 5500, ragChunks: 5, label: "medium_rag" },
-    //{ tokens: 8000, ragChunks: 8, label: "heavy_rag" }
+    { tokens: 100,   ragChunks: 0, label: "no_rag" },      // Just base prompt
+    { tokens: 700,   ragChunks: 3, label: "light_rag" },   // ~3 × 234 tokens  
+    { tokens: 1200,  ragChunks: 5, label: "medium_rag" },  // ~5 × 234 tokens
+    { tokens: 1900,  ragChunks: 8, label: "heavy_rag" }    // ~8 × 234 tokens
   ],
   
   // Standardized test queries for consistent academic comparison
@@ -31,7 +32,7 @@ export const ACADEMIC_EXPERIMENT_CONFIG = {
       query: "What is a cryptoasset?",
       expectedLength: "medium", // Expected response length for analysis
       category: "factual"
-    }
+    },
     /*
     {
       id: "educational_content", 
@@ -45,7 +46,7 @@ export const ACADEMIC_EXPERIMENT_CONFIG = {
       expectedLength: "long", 
       category: "technical"
     }
-    */
+      */
   ],
   
   // Statistical parameters for academic rigor

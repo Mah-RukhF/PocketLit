@@ -334,6 +334,9 @@ def process_directory(directory_path):
                     print(f"  Split JSON document {i} into {len(chunks)} chunks")
                     
                     for chunk_idx, chunk in enumerate(chunks):
+                        # Add token count to metadata
+                        token_count = len(tokenizer.encode(chunk, add_special_tokens=False))
+                        
                         documents.append({
                             "id": f"doc_{doc_id}",
                             "content": chunk,
@@ -342,7 +345,9 @@ def process_directory(directory_path):
                                 "type": "json",
                                 "original_index": i,
                                 "chunk_index": chunk_idx,
-                                "total_chunks": len(chunks)
+                                "total_chunks": len(chunks),
+                                "token_count": token_count,
+                                "char_count": len(chunk)
                             }
                         })
                         doc_id += 1
@@ -357,6 +362,9 @@ def process_directory(directory_path):
                 print(f"  Split {file_name} into {len(chunks)} chunks")
                 
                 for chunk_idx, chunk in enumerate(chunks):
+                    # Add token count to metadata
+                    token_count = len(tokenizer.encode(chunk, add_special_tokens=False))
+                    
                     documents.append({
                         "id": f"doc_{doc_id}",
                         "content": chunk,
@@ -364,7 +372,9 @@ def process_directory(directory_path):
                             "source": file_name,
                             "type": file_type,
                             "chunk_index": chunk_idx,
-                            "total_chunks": len(chunks)
+                            "total_chunks": len(chunks),
+                            "token_count": token_count,
+                            "char_count": len(chunk)
                         }
                     })
                     doc_id += 1
@@ -495,11 +505,23 @@ def main():
 
     # Print chunking and metadata statistics
     chunk_stats = {}
+    total_tokens = 0
+    token_counts = []
+    
     for doc in documents:
         source = doc["metadata"]["source"]
+        token_count = doc["metadata"].get("token_count", 0)
+        
         if source not in chunk_stats:
             chunk_stats[source] = 0
         chunk_stats[source] += 1
+        total_tokens += token_count
+        token_counts.append(token_count)
+    
+    # Calculate token statistics
+    avg_tokens = total_tokens / len(documents) if documents else 0
+    min_tokens = min(token_counts) if token_counts else 0
+    max_tokens = max(token_counts) if token_counts else 0
     
     print("\n=== Final Statistics ===")
     for source, count in chunk_stats.items():
@@ -507,6 +529,16 @@ def main():
     print(f"Total chunks: {len(documents)}")
     print(f"Metadata files: {file_info['total_files']}")
     print(f"Avg docs per file: {file_info['docs_per_file']}")
+    print(f"\n=== Token Statistics ===")
+    print(f"Total tokens: {total_tokens:,}")
+    print(f"Average tokens per chunk: {avg_tokens:.1f}")
+    print(f"Min tokens per chunk: {min_tokens}")
+    print(f"Max tokens per chunk: {max_tokens}")
+    print(f"\n🎯 RAG Configuration Recommendations:")
+    print(f"  • For ~500 tokens: retrieve {int(500 / avg_tokens):.0f} chunks")
+    print(f"  • For ~1000 tokens: retrieve {int(1000 / avg_tokens):.0f} chunks") 
+    print(f"  • For ~2000 tokens: retrieve {int(2000 / avg_tokens):.0f} chunks")
+    print(f"  • For ~3500 tokens: retrieve {int(3500 / avg_tokens):.0f} chunks")
 
     # === Copy files to mobile platforms ===
     copy_assets_to_mobile(output_dir)
