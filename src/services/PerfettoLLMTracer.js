@@ -275,6 +275,12 @@ class PerfettoLLMTracer {
       this.nativeInterface.tracePrefillStart(tokenCount);
       console.log(`📊 TRACE: Prefill started - Tokens: ${tokenCount}`);
       
+      // ENHANCED: Take immediate reading + start high-frequency collection during prefill
+      // Take immediate reading first (setInterval has delay before first execution)
+      SystemMetricsCollector.collectAndPublishMetrics('prefill');
+      SystemMetricsCollector.startMetricsCollection(50, 'prefill'); // 50ms intervals for better granularity
+      console.log('📊 TRACE: Started high-frequency prefill metrics collection (immediate + 50ms intervals)');
+      
       // Publish prefill started event
       if (this.currentInference) {
         EventBus.publish(EventTypes.PREFILL_STARTED, {
@@ -297,6 +303,10 @@ class PerfettoLLMTracer {
         return;
       }
       
+      // ENHANCED: Stop high-frequency prefill metrics collection first
+      SystemMetricsCollector.stopMetricsCollection();
+      console.log('📊 TRACE: Stopped high-frequency prefill metrics collection');
+      
       // CRITICAL: Get timestamp immediately for accurate timing
       const endTime = Date.now();
       this.phaseMetrics.prefill.endTime = endTime;
@@ -306,12 +316,12 @@ class PerfettoLLMTracer {
       // CRITICAL: End Perfetto trace immediately for accurate timing
       this.nativeInterface.tracePrefillEnd();
       
-      // Get current system metrics
+      // Get current system metrics (final reading)
       const systemMetrics = await SystemMetricsCollector.collectSystemMetrics();
       
       console.log(`📊 TRACE: Prefill ended - ${this.phaseMetrics.prefill.tokens} tokens in ${duration}ms (${tokensPerSecond.toFixed(2)} tok/s)`);
       
-      // Publish prefill completed event with metrics
+      // Publish prefill completed event with final metrics
       if (this.currentInference) {
         EventBus.publish(EventTypes.PREFILL_COMPLETED, {
           inferenceId: this.currentInference.inferenceId,

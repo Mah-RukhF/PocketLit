@@ -410,7 +410,7 @@ class AcademicSessionManager {
           duration: null,
           tokenCount: null,
           tokensPerSecond: null,
-          readings: []
+          readings: [] // Will be populated during prefill phase
         },
         decode: {
           duration: null,
@@ -462,25 +462,28 @@ class AcademicSessionManager {
     
     const inferenceData = this.activeInferences.get(data.inferenceId);
     if (inferenceData) {
-      inferenceData.phases.prefill = {
-        duration: data.duration,
-        tokenCount: data.tokenCount,
-        tokensPerSecond: data.tokensPerSecond,
-        readings: [{
-          // cpu: data.systemMetrics.processCpu,
-          memory: {
-            system: data.systemMetrics.systemMemory,
-            process: data.systemMetrics.processMemory
-          },
-          dvfs: data.systemMetrics.dvfs,
-          battery: data.systemMetrics.battery,
-          thermal: data.systemMetrics.thermal,
-          timestamp: data.timestamp
-        }]
+      // ENHANCED: Update prefill metrics but preserve accumulated readings
+      inferenceData.phases.prefill.duration = data.duration;
+      inferenceData.phases.prefill.tokenCount = data.tokenCount;
+      inferenceData.phases.prefill.tokensPerSecond = data.tokensPerSecond;
+      
+      // Add final reading from prefill end
+      const finalReading = {
+        memory: {
+          system: data.systemMetrics.systemMemory,
+          process: data.systemMetrics.processMemory
+        },
+        dvfs: data.systemMetrics.dvfs,
+        battery: data.systemMetrics.battery,
+        thermal: data.systemMetrics.thermal,
+        timestamp: data.timestamp
       };
+      
+      inferenceData.phases.prefill.readings.push(finalReading);
+      
+      const readingCount = inferenceData.phases.prefill.readings.length;
+      console.log(`📊 Prefill completed: ${data.tokenCount} tokens in ${data.duration}ms (${data.tokensPerSecond.toFixed(2)} t/s) - ${readingCount} readings collected`);
     }
-    
-    console.log(`📊 Prefill completed: ${data.tokenCount} tokens in ${data.duration}ms (${data.tokensPerSecond.toFixed(2)} t/s)`);
   }
 
   handleDecodeCompleted(data) {
@@ -524,6 +527,28 @@ class AcademicSessionManager {
       return;
     }
     
+    // ENHANCED: Accumulate metrics for active inferences during prefill phase
+    if (data.purpose === 'prefill' && this.activeInferences.size > 0) {
+      // Add metrics reading to all active inferences during prefill
+      for (const [inferenceId, inferenceData] of this.activeInferences.entries()) {
+        if (inferenceData.phases.prefill && inferenceData.phases.prefill.readings) {
+          const reading = {
+            memory: {
+              system: data.metrics.systemMemory,
+              process: data.metrics.processMemory
+            },
+            dvfs: data.metrics.dvfs,
+            battery: data.metrics.battery,
+            thermal: data.metrics.thermal,
+            timestamp: data.timestamp
+          };
+          
+          inferenceData.phases.prefill.readings.push(reading);
+          console.log(`📊 Prefill metrics: Added reading #${inferenceData.phases.prefill.readings.length} for inference ${inferenceId}`);
+        }
+      }
+    }
+    
     // NULL/NaN VALUE REPORTING: Check metrics quality
     if (data.metrics) {
       const qualityReport = this.analyzeMetricsQuality(data.metrics);
@@ -533,7 +558,7 @@ class AcademicSessionManager {
         
         // Log detailed null/NaN report for debugging
         this.logNullValueReport(qualityReport, data);
-      } else {
+      } else if (data.purpose !== 'prefill') { // Reduce log spam during prefill
         console.log('📊 Academic session collecting valid metrics for correlation');
       }
       

@@ -108,10 +108,11 @@ class SystemMetricsCollector {
   }
 
   /**
-   * Start continuous metrics collection
+   * Start metrics collection with configurable frequency and purpose
    * @param {number} frequency - Collection frequency in milliseconds
+   * @param {string} purpose - Collection purpose ('continuous', 'prefill', 'decode')
    */
-  startContinuousCollection(frequency = 1000) {
+  startMetricsCollection(frequency = 1000, purpose = 'continuous') {
     if (this.isCollecting) {
       console.warn('⚠️ SystemMetricsCollector: Already collecting metrics');
       return;
@@ -125,19 +126,19 @@ class SystemMetricsCollector {
     this.collectionFrequency = frequency;
     this.isCollecting = true;
     
-    console.log(`📊 Starting continuous metrics collection (${frequency}ms interval)`);
+    console.log(`📊 Starting metrics collection (${frequency}ms interval, purpose: ${purpose})`);
     
     this.collectionInterval = setInterval(() => {
-      this.collectAndPublishMetrics();
+      this.collectAndPublishMetrics(purpose);
     }, frequency);
   }
 
   /**
-   * Stop continuous metrics collection
+   * Stop metrics collection
    */
-  stopContinuousCollection() {
+  stopMetricsCollection() {
     if (!this.isCollecting) {
-      console.log('📊 SystemMetricsCollector: Already stopped');
+      console.log('📊 SystemMetricsCollector: Collection already stopped');
       return;
     }
 
@@ -156,7 +157,7 @@ class SystemMetricsCollector {
       
       const waitForCompletion = () => {
         if (!this.isCollectingMetrics || (Date.now() - startWait) > maxWait) {
-          console.log('🛑 SystemMetricsCollector: Stopped continuous metrics collection');
+          console.log('🛑 SystemMetricsCollector: Stopped metrics collection');
           
           // Publish final metrics collection stopped event
           EventBus.publish(EventTypes.METRICS_COLLECTED, {
@@ -172,7 +173,7 @@ class SystemMetricsCollector {
       
       waitForCompletion();
     } else {
-      console.log('🛑 SystemMetricsCollector: Stopped continuous metrics collection');
+      console.log('🛑 SystemMetricsCollector: Stopped metrics collection');
       
       // Publish final metrics collection stopped event
       EventBus.publish(EventTypes.METRICS_COLLECTED, {
@@ -577,8 +578,9 @@ class SystemMetricsCollector {
 
   /**
    * Collect and publish metrics via EventBus with overlap protection
+   * @param {string} purpose - Collection purpose for context
    */
-  async collectAndPublishMetrics() {
+  async collectAndPublishMetrics(purpose = 'continuous') {
     // Prevent overlapping collections
     if (this.isCollectingMetrics) {
       console.warn('⚠️ SystemMetricsCollector: Metrics collection already in progress, skipping...');
@@ -594,11 +596,12 @@ class SystemMetricsCollector {
       
       console.log(`Published Metrics (${collectionDuration}ms):`, collectedMetrics);
 
-      // Publish metrics event
+      // Publish metrics event with purpose context
       EventBus.publish(EventTypes.METRICS_COLLECTED, {
         timestamp: collectedMetrics.timestamp,
         metrics: collectedMetrics,
         source: 'SystemMetricsCollector',
+        purpose: purpose,
         collectionDuration
       });
       
@@ -615,6 +618,7 @@ class SystemMetricsCollector {
         timestamp: Date.now(),
         metrics: this.getEmptyMetrics(),
         source: 'SystemMetricsCollector',
+        purpose: purpose,
         error: error.message,
         collectionDuration: Date.now() - collectionStartTime
       });
@@ -783,13 +787,22 @@ class SystemMetricsCollector {
     console.log('📊 SystemMetricsCollector: All validation failure histories cleared');
   }
 
+  // Backward compatibility methods
+  startContinuousCollection(frequency = 1000) {
+    return this.startMetricsCollection(frequency, 'continuous');
+  }
+  
+  stopContinuousCollection() {
+    return this.stopMetricsCollection();
+  }
+
   /**
    * Cleanup resources
    */
   destroy() {
     console.log('🧹 SystemMetricsCollector: Destroying...');
     
-    this.stopContinuousCollection();
+    this.stopMetricsCollection();
     
     // Reset state
     this.isInitialized = false;
