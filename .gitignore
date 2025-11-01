@@ -75,5 +75,28 @@ yarn-error.log
 !.yarn/sdks
 !.yarn/versions
 
+# Agent OS & Claude artifacts (auto-generated)
 .agent-os
 .claude
+
+# Experiment Data - KEPT IN REPO for academic reproducibility
+# experiment_data/ is intentionally tracked
+# - experiment_data/performance/ - Performance experiment datasets
+# - experiment_data/quality/ - Quality evaluation datasets
+# - analysis/*/outputs/ - Generated graphs, tables
+
+# Large files exceeding GitHub limits (>50MB)
+# Use external storage or Git LFS for these files:
+rag_builder/hnsw_rag/embeddings.csv
+experiment_data/performance/raw_exports/Llama-3.2-1B-Instruct/performance_experiment_Llama-3.2-1B-Instruct_Q8_0.gguf_heavy_rag_*.json
+# Pattern for other potentially large experiment files:
+experiment_data/performance/**/*_heavy_rag_*.json
+
+# Analysis outputs (can be regenerated, but kept for convenience)
+# Uncomment below to exclude if repo size becomes an issue:
+# analysis/performance/outputs/
+# analysis/quality/outputs/
+
+# Research paper drafts (LaTeX source kept, PDFs excluded)
+# Uncomment below if you want to exclude the paper directory:
+research_paper/

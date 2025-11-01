@@ -7,7 +7,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { MODEL_FORMATS } from '../config/ModelConfig';
-import { getExperimentSummary } from '../config/ExperimentConfig';
+import { getExperimentSummary } from '../config/PerformanceExperimentConfig';
 
 interface ModelSelectionPageProps {
   selectedModelFormat: string;
@@ -31,6 +31,9 @@ interface ModelSelectionPageProps {
   } | null;
   onStartAcademicExperiment?: () => void;
   onCancelAcademicExperiment?: () => void;
+  // Quality experiment props
+  onStartQualityExperiment?: () => void;
+  isRunningQualityExperiments?: boolean;
 }
 
 const ModelSelectionPage: React.FC<ModelSelectionPageProps> = ({
@@ -46,6 +49,8 @@ const ModelSelectionPage: React.FC<ModelSelectionPageProps> = ({
   experimentProgress,
   onStartAcademicExperiment,
   onCancelAcademicExperiment,
+  onStartQualityExperiment,
+  isRunningQualityExperiments = false,
 }) => {
   const experimentSummary = getExperimentSummary();
   return (
@@ -142,7 +147,7 @@ const ModelSelectionPage: React.FC<ModelSelectionPageProps> = ({
           </Text>
         </View>
 
-        <TouchableOpacity 
+        <TouchableOpacity
           style={[
             styles.experimentButton,
             isExperimentRunning && styles.experimentButtonDisabled
@@ -157,7 +162,32 @@ const ModelSelectionPage: React.FC<ModelSelectionPageProps> = ({
             {isExperimentRunning ? '🔬 Experiment Running...' : '🚀 Start Academic Experiment'}
           </Text>
         </TouchableOpacity>
-        
+
+        {/* Quality Experiments Button */}
+        {onStartQualityExperiment && (
+          <View style={styles.qualityExperimentSection}>
+            <TouchableOpacity
+              style={[
+                styles.experimentButton,
+                styles.qualityExperimentButton,
+                (isExperimentRunning || isRunningQualityExperiments) && styles.experimentButtonDisabled
+              ]}
+              onPress={onStartQualityExperiment}
+              disabled={isExperimentRunning || isRunningQualityExperiments}
+            >
+              <Text style={[
+                styles.experimentButtonText,
+                (isExperimentRunning || isRunningQualityExperiments) && styles.experimentButtonTextDisabled
+              ]}>
+                {isRunningQualityExperiments ? '📊 Quality Experiments Running...' : '📊 Start Quality Experiments'}
+              </Text>
+            </TouchableOpacity>
+            <Text style={styles.qualityExperimentInfo}>
+              Output quality evaluation (no hardware metrics) • ~60-90 min
+            </Text>
+          </View>
+        )}
+
         {experimentProgress && (
           <View style={styles.progressContainer}>
             <View style={styles.progressHeader}>
@@ -417,6 +447,19 @@ const styles = StyleSheet.create({
   },
   experimentButtonTextDisabled: {
     color: "#E2E8F0",
+  },
+  qualityExperimentSection: {
+    marginTop: 8,
+  },
+  qualityExperimentButton: {
+    backgroundColor: "#10B981",
+  },
+  qualityExperimentInfo: {
+    fontSize: 12,
+    color: "#64748B",
+    textAlign: "center",
+    marginTop: 4,
+    fontStyle: "italic",
   },
   progressContainer: {
     backgroundColor: "#F1F5F9",

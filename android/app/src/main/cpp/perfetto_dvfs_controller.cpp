@@ -815,7 +815,7 @@ double PerfettoDVFSController::getSystemUptime() {
 // Zero tolerance for incomplete or missing DVFS data - fail fast with clear error messages
 
 int PerfettoDVFSController::getCpuCoreCountDynamic() {
-    LOGI("🔍 Reading dynamic CPU core count from /sys/devices/system/cpu/possible");
+    // LOGI("🔍 Reading dynamic CPU core count from /sys/devices/system/cpu/possible");
     
     try {
         // Read from /sys/devices/system/cpu/possible to get actual core count
@@ -861,7 +861,7 @@ int PerfettoDVFSController::getCpuCoreCountDynamic() {
             return -1; // Fail fast
         }
         
-        LOGI("✅ Dynamic CPU core count: %d cores (from %s)", core_count, possible_cores.c_str());
+        // LOGI("✅ Dynamic CPU core count: %d cores (from %s)", core_count, possible_cores.c_str());
         return core_count;
         
     } catch (const std::exception& e) {
@@ -871,7 +871,7 @@ int PerfettoDVFSController::getCpuCoreCountDynamic() {
 }
 
 std::vector<uint64_t> PerfettoDVFSController::getCpuFrequencies() {
-    LOGI("🔍 Reading CPU frequencies from /sys/devices/system/cpu/cpuX/cpufreq/scaling_cur_freq");
+    // LOGI("🔍 Reading CPU frequencies from /sys/devices/system/cpu/cpuX/cpufreq/scaling_cur_freq");
     
     std::vector<uint64_t> frequencies;
     
@@ -897,7 +897,7 @@ std::vector<uint64_t> PerfettoDVFSController::getCpuFrequencies() {
                 if (frequency > 0) {
                     frequencies.push_back(frequency);
                     successful_reads++;
-                    LOGI("✅ Core %d frequency: %lu kHz", core, (unsigned long)frequency);
+                    // LOGI("✅ Core %d frequency: %lu kHz", core, (unsigned long)frequency);
                 } else {
                     // Core might be offline - try to determine if this is expected
                     std::string online_path = "/sys/devices/system/cpu/cpu" + std::to_string(core) + "/online";
@@ -937,7 +937,7 @@ std::vector<uint64_t> PerfettoDVFSController::getCpuFrequencies() {
                  successful_reads, core_count);
         }
         
-        LOGI("✅ CPU frequencies read successfully: %d/%d cores", successful_reads, core_count);
+        // LOGI("✅ CPU frequencies read successfully: %d/%d cores", successful_reads, core_count);
         return frequencies;
         
     } catch (const std::exception& e) {
@@ -948,7 +948,7 @@ std::vector<uint64_t> PerfettoDVFSController::getCpuFrequencies() {
 }
 
 PerfettoDVFSController::DVFSCpuData PerfettoDVFSController::getDVFSMetrics() {
-    LOGI("📊 Collecting comprehensive DVFS CPU metrics");
+    // LOGI("📊 Collecting comprehensive DVFS CPU metrics");
     
     DVFSCpuData dvfs_data = {};
     dvfs_data.timestamp = std::chrono::duration_cast<std::chrono::milliseconds>(
@@ -1025,12 +1025,12 @@ PerfettoDVFSController::DVFSCpuData PerfettoDVFSController::getDVFSMetrics() {
         dvfs_data.valid = true;
         dvfs_data.error_message = "";
         
-        LOGI("✅ DVFS metrics collected successfully:");
-        LOGI("   📊 Cores: %d total, %d active", dvfs_data.core_count, dvfs_data.active_cores);
-        LOGI("   📊 Average frequency: %lu kHz", (unsigned long)dvfs_data.avg_frequency_khz);
-        LOGI("   📊 Frequency range: %lu - %lu kHz", 
-             (unsigned long)*std::min_element(dvfs_data.frequencies_khz.begin(), dvfs_data.frequencies_khz.end()),
-             (unsigned long)*std::max_element(dvfs_data.frequencies_khz.begin(), dvfs_data.frequencies_khz.end()));
+        // LOGI("✅ DVFS metrics collected successfully:");
+        // LOGI("   📊 Cores: %d total, %d active", dvfs_data.core_count, dvfs_data.active_cores);
+        // LOGI("   📊 Average frequency: %lu kHz", (unsigned long)dvfs_data.avg_frequency_khz);
+        // LOGI("   📊 Frequency range: %lu - %lu kHz", 
+        //     (unsigned long)*std::min_element(dvfs_data.frequencies_khz.begin(), dvfs_data.frequencies_khz.end()),
+        //     (unsigned long)*std::max_element(dvfs_data.frequencies_khz.begin(), dvfs_data.frequencies_khz.end()));
         
         return dvfs_data;
         
@@ -1192,7 +1192,7 @@ PerfettoDVFSController::EnhancedProcessMetrics PerfettoDVFSController::getEnhanc
     
     try {
         metrics.pid = getpid();
-        metrics.name = "SmartVA";
+        metrics.name = "GoLLM";
         metrics.valid = true;
         
     } catch (const std::exception& e) {

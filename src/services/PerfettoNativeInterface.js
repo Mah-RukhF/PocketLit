@@ -777,7 +777,7 @@ class PerfettoNativeInterface {
       jsiGlobalAvailable: !!global.PerfettoLLMTracer,
       initializationAttempts: this.initializationAttempts,
       isTracing: this.isTracing(),
-      perfettoAvailability: this.nativeTracer ? this.testPerfettoAvailability() : null
+      // perfettoAvailability: this.nativeTracer ? this.testPerfettoAvailability() : null
     };
     
     // Add DVFS capability status
@@ -790,14 +790,14 @@ class PerfettoNativeInterface {
     
     if (this.nativeTracer) {
       try {
-        this.validateDVFSCapability();
-        const coreCount = this.getCpuCoreCount();
+        // this.validateDVFSCapability();
+        // const coreCount = this.getCpuCoreCount();
         const dvfsData = this.getDVFSMetrics();
         
         dvfsStatus = {
           dvfsCapable: true,
           dvfsError: null,
-          coreCount: coreCount,
+          coreCount: dvfsData.coreCount,
           lastDVFSTest: {
             timestamp: Date.now(),
             avgFrequency: dvfsData.avgFrequencyKhz,

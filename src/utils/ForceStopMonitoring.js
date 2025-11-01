@@ -4,7 +4,7 @@
 import EventBus from '../services/EventBus.js';
 import SystemMetricsCollector from '../services/SystemMetricsCollector.js';
 import PerfettoLLMTracer from '../services/PerfettoLLMTracer.js';
-import AcademicSessionManager from '../services/AcademicSessionManager.js';
+import PerformanceExperimentRunner from '../services/PerformanceExperimentRunner.js';
 import { EventTypes } from '../types/events.js';
 
 class ForceStopMonitoring {
@@ -26,11 +26,11 @@ class ForceStopMonitoring {
       }
       
       // 3. Stop any active academic session
-      console.log('🛑 Stopping AcademicSessionManager...');
-      if (AcademicSessionManager.isAcademicTracking) {
-        await AcademicSessionManager.stopAcademicSession('force_stopped');
+      console.log('🛑 Stopping PerformanceExperimentRunner...');
+      if (PerformanceExperimentRunner.isAcademicTracking) {
+        await PerformanceExperimentRunner.stopAcademicSession('force_stopped');
       } else {
-        AcademicSessionManager.resetAcademicTracking();
+        PerformanceExperimentRunner.resetAcademicTracking();
       }
       
       // 4. Stop Perfetto traces
@@ -76,9 +76,9 @@ class ForceStopMonitoring {
         isCollecting: SystemMetricsCollector.getStats().isCollecting,
         stats: SystemMetricsCollector.getStats()
       },
-      academicSessionManager: {
-        isActive: AcademicSessionManager.getSessionInfo().isActive,
-        sessionInfo: AcademicSessionManager.getSessionInfo()
+      performanceExperimentRunner: {
+        isActive: PerformanceExperimentRunner.getSessionInfo().isActive,
+        sessionInfo: PerformanceExperimentRunner.getSessionInfo()
       },
       perfettoLLMTracer: {
         isTracing: PerfettoLLMTracer.isTracing(),

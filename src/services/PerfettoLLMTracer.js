@@ -41,7 +41,7 @@ class PerfettoLLMTracer {
       console.log('🛑 PerfettoLLMTracer: Stopping metrics collection for ended session');
       try {
         // Stop continuous collection via SystemMetricsCollector
-        SystemMetricsCollector.stopContinuousCollection();
+        SystemMetricsCollector.stopMetricsCollection();
         
         // Stop native continuous monitoring
         if (this.nativeInterface && this.nativeInterface.stopContinuousMonitoring) {
@@ -121,7 +121,7 @@ class PerfettoLLMTracer {
       console.log('🎓 Academic trace session started');
       
       // Start continuous metrics collection
-      SystemMetricsCollector.startContinuousCollection(500); // Collect every 500ms
+      // SystemMetricsCollector.startContinuousCollection(500); // Collect every 500ms
     }
     return success;
   }
@@ -131,7 +131,7 @@ class PerfettoLLMTracer {
     
     if (success) {
       // Stop metrics collection
-      SystemMetricsCollector.stopContinuousCollection();
+      SystemMetricsCollector.stopMetricsCollection();
       console.log('📊 Check Android logs with: adb logcat | grep -E "(TRACE|PerfettoLLMTracer)"');
     }
     
@@ -259,27 +259,26 @@ class PerfettoLLMTracer {
     }
   }
 
-  tracePrefillStart(tokenCount) {
+  tracePrefillStart(tokenCount, collectionFrequency = 50) {
     try {
       if (!this.nativeInterface.isSessionTracing()) {
         console.warn('⚠️ Trace session not active - start trace session first')
         return;
       }
-      
+
       const startTime = Date.now();
-      
+
       // Track prefill phase
       this.phaseMetrics.prefill.tokens = tokenCount;
       this.phaseMetrics.prefill.startTime = startTime;
-      
+
       this.nativeInterface.tracePrefillStart(tokenCount);
       console.log(`📊 TRACE: Prefill started - Tokens: ${tokenCount}`);
-      
-      // ENHANCED: Take immediate reading + start high-frequency collection during prefill
-      // Take immediate reading first (setInterval has delay before first execution)
-      SystemMetricsCollector.collectAndPublishMetrics('prefill');
-      SystemMetricsCollector.startMetricsCollection(50, 'prefill'); // 50ms intervals for better granularity
-      console.log('📊 TRACE: Started high-frequency prefill metrics collection (immediate + 50ms intervals)');
+
+      // ENHANCED: Start context-adaptive metrics collection during prefill
+      // Collection frequency tuned per context length to avoid overlap warnings
+      SystemMetricsCollector.startMetricsCollection(collectionFrequency, 'prefill');
+      console.log(`📊 TRACE: Started prefill metrics collection (${collectionFrequency}ms intervals)`);
       
       // Publish prefill started event
       if (this.currentInference) {
@@ -445,7 +444,7 @@ class PerfettoLLMTracer {
         //const cpuStr = isNaN(systemMetrics.processCpu) ? 'N/A' : `${systemMetrics.processCpu.toFixed(1)}%`;
         const memStr = isNaN(systemMetrics.processMemory) ? 'N/A' : `${systemMetrics.processMemory.toFixed(1)}MB`;
         // console.log(`📊 TRACE: Token ${this.tokenCount} generated - Process CPU: ${cpuStr}, Process MEM: ${memStr}`);
-        console.log(`📊 TRACE: Token ${this.tokenCount} generated - Process MEM: ${memStr}`);
+        // console.log(`📊 TRACE: Token ${this.tokenCount} generated - Process MEM: ${memStr}`);
       }
       
     } catch (error) {
@@ -503,9 +502,9 @@ class PerfettoLLMTracer {
     }
   }
 
-  // DEPRECATED: Academic session data moved to AcademicSessionManager
+  // DEPRECATED: Academic session data moved to PerformanceExperimentRunner
   getAcademicSessionData() {
-    console.warn('⚠️ PerfettoLLMTracer.getAcademicSessionData() is deprecated - use AcademicSessionManager');
+    console.warn('⚠️ PerfettoLLMTracer.getAcademicSessionData() is deprecated - use PerformanceExperimentRunner');
     return {
       currentInference: this.currentInference,
       phaseMetrics: this.phaseMetrics,
@@ -514,9 +513,9 @@ class PerfettoLLMTracer {
     };
   }
 
-  // DEPRECATED: Academic data export moved to AcademicSessionManager
+  // DEPRECATED: Academic data export moved to PerformanceExperimentRunner
   exportAcademicData() {
-    console.warn('⚠️ PerfettoLLMTracer.exportAcademicData() is deprecated - use AcademicSessionManager');
+    console.warn('⚠️ PerfettoLLMTracer.exportAcademicData() is deprecated - use PerformanceExperimentRunner');
     
     const data = {
       exportTime: Date.now(),
@@ -623,9 +622,9 @@ class PerfettoLLMTracer {
     console.log('🧹 Inference tracking reset and cleaned up');
   }
 
-  // DEPRECATED: Academic session reset moved to AcademicSessionManager
+  // DEPRECATED: Academic session reset moved to PerformanceExperimentRunner
   resetAcademicSession() {
-    console.warn('⚠️ PerfettoLLMTracer.resetAcademicSession() is deprecated - use AcademicSessionManager');
+    console.warn('⚠️ PerfettoLLMTracer.resetAcademicSession() is deprecated - use PerformanceExperimentRunner');
     this.resetInferenceTracking();
   }
 }

@@ -244,7 +244,7 @@ class EventBus {
         }
       });
       
-      console.log(`📡 EventBus: Published ${eventType} to ${listeners.size} listeners`);
+      // console.log(`📡 EventBus: Published ${eventType} to ${listeners.size} listeners`);
     } else {
       console.log(`📡 EventBus: Published ${eventType} (no listeners)`);
     }

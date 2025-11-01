@@ -1,0 +1,27 @@
+# Requirements for Financial Quality Evaluation Pipeline
+# Install with: pip install -r requirements.txt
+
+# Core dependencies
+pandas>=2.0.0
+numpy>=1.24.0
+
+# RAGAS - RAG-specific evaluation metrics
+ragas>=0.1.0
+datasets>=2.14.0
+
+# OpenAI for GPT-4-as-judge
+openai>=1.0.0
+
+# NLP Metrics
+rouge-score>=0.1.2
+bert-score>=0.3.13
+
+# Transformers for local models (hallucination detection)
+transformers>=4.30.0
+torch>=2.0.0
+
+# Optional: Accelerate for faster inference
+accelerate>=0.20.0
+
+# Utilities
+tqdm>=4.65.0

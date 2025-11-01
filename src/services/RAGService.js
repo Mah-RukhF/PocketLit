@@ -178,7 +178,7 @@ class RAGService {
   }
 
   // Add a new document to the unified index
-  async addDocument(documentData) {
+  async addDocument(documentData, callback) {
     try {
       console.log(`📄 Adding document to unified index: ${documentData.title || 'Untitled'}`);
 
@@ -212,6 +212,11 @@ class RAGService {
       await this.saveUserDocuments();
 
       console.log(`✅ Document added to unified index: ${docId}`);
+
+      // Notify caller if callback provided
+      if (callback) {
+        callback();
+      }
 
       return {
         success: true,
@@ -400,7 +405,7 @@ class RAGService {
   }
 
   // Clear all caches
-  clearCaches() {
+  clearCaches(callback) {
     this.metadataCache.clear();
     this.cacheStats = { hits: 0, misses: 0 };
     console.log("🧹 RAG caches cleared");
@@ -410,6 +415,11 @@ class RAGService {
       HnswSearchModule.clearCache().catch(error => {
         console.warn('⚠️ Failed to clear native cache:', error);
       });
+    }
+
+    // Notify caller if callback provided
+    if (callback) {
+      callback();
     }
   }
 
@@ -857,18 +867,18 @@ class RAGService {
     }
   }
 
-  async querySimilarDocuments(query, k = 5) {
+  async querySimilarDocuments(query, k = 5, callback) {
     try {
       const startTime = Date.now();
       console.log(`🔍 Querying unified index for: "${query}" (k=${k})`);
-      
+
       if (!this.isInitialized) {
         throw new Error('RAG Service not initialized');
       }
-      
+
       // Generate query embedding
       const queryEmbedding = await this.embedText(query);
-      
+
       // Search the unified HNSW index (using original method name)
       const results = await HnswSearchModule.searchKnn(
         Array.from(queryEmbedding),
@@ -877,9 +887,9 @@ class RAGService {
         RNFS.DocumentDirectoryPath,
         'documents_hnsw_rs'
       );
-      
+
       const queryTime = Date.now() - startTime;
-      
+
       // Load documents (adapted from original)
       const retrievedDocs = [];
       for (let i = 0; i < results.neighbors.length; i++) {
@@ -912,9 +922,14 @@ class RAGService {
           console.warn(`Failed to load document ${idx}:`, error);
         }
       }
-      
+
       console.log(`✅ Found ${retrievedDocs.length} documents in ${queryTime}ms`);
-      
+
+      // Notify caller if callback provided (for cache stats updates)
+      if (callback) {
+        callback();
+      }
+
       return {
         documents: retrievedDocs,
         queryTime,
@@ -927,53 +942,58 @@ class RAGService {
   }
 
   // Token-based document retrieval for precise experiment control
-  async querySimilarDocumentsByTokens(query, targetTokens = 1000, maxChunks = 20) {
+  async querySimilarDocumentsByTokens(query, targetTokens = 1000, maxChunks = 20, callback) {
     try {
       const startTime = Date.now();
       console.log(`🎯 Token-based query: "${query}" (target: ${targetTokens} tokens, max: ${maxChunks} chunks)`);
-      
+
       if (!this.isInitialized) {
         throw new Error('RAG Service not initialized');
       }
-      
+
       // Start with more chunks than we need, then filter by tokens
       const initialResults = await this.querySimilarDocuments(query, maxChunks);
-      
+
       const selectedDocs = [];
       let totalTokens = 0;
-      
+
       // Add documents until we reach target token count
       for (const doc of initialResults.documents) {
         const docTokens = doc.metadata?.token_count || 0;
-        
+
         // Skip if we don't have token count (shouldn't happen with updated metadata)
         if (!docTokens) {
           console.warn(`⚠️ Document ${doc.id} missing token_count, skipping`);
           continue;
         }
-        
+
         // Check if adding this document would exceed target
         if (totalTokens + docTokens > targetTokens && selectedDocs.length > 0) {
           console.log(`🛑 Stopping at ${totalTokens} tokens (adding ${docTokens} would exceed ${targetTokens})`);
           break;
         }
-        
+
         selectedDocs.push(doc);
         totalTokens += docTokens;
-        
+
         console.log(`➕ Added doc ${doc.id}: ${docTokens} tokens (total: ${totalTokens}/${targetTokens})`);
-        
+
         // Stop if we've reached or exceeded target
         if (totalTokens >= targetTokens) {
           console.log(`✅ Reached target: ${totalTokens} tokens with ${selectedDocs.length} chunks`);
           break;
         }
       }
-      
+
       const queryTime = Date.now() - startTime;
-      
+
       console.log(`🎯 Token-based retrieval: ${selectedDocs.length} docs, ${totalTokens} tokens in ${queryTime}ms`);
-      
+
+      // Notify caller if callback provided (for cache stats updates)
+      if (callback) {
+        callback();
+      }
+
       return {
         documents: selectedDocs,
         actualTokens: totalTokens,
@@ -981,7 +1001,7 @@ class RAGService {
         queryTime,
         cacheStats: { ...this.cacheStats }
       };
-      
+
     } catch (error) {
       console.error('❌ Failed to query documents by tokens:', error);
       throw error;

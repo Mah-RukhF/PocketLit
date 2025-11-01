@@ -1,4 +1,4 @@
-package com.smartva;
+package com.gollm;
 
 import com.facebook.react.bridge.NativeModule;
 import com.facebook.react.bridge.ReactApplicationContext;

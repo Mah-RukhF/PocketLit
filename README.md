@@ -1,97 +1,296 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# GoLLM: On-Device LLM with RAG for Mobile Research
 
-# Getting Started
+A React Native mobile application for on-device Large Language Model (LLM) inference with integrated Retrieval-Augmented Generation (RAG). Built for academic research on mobile AI performance, energy efficiency, and output quality.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## 🎯 Project Purpose
 
-## Step 1: Start Metro
+**Academic Research**: Investigating the performance-quality tradeoffs of on-device LLM inference with RAG on resource-constrained mobile devices.
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+**Key Research Questions:**
+- How does RAG intensity affect inference latency, energy consumption, and thermal behavior?
+- What is the quality-performance tradeoff for different RAG configurations?
+- How do model size and quantization impact system-level metrics and output quality?
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+## 🏗️ Architecture Overview
 
-```sh
-# Using npm
+### Core Technologies
+- **LLM Inference**: llama.rn (llama.cpp bindings for React Native)
+- **RAG Pipeline**:
+  - Embedding: ONNX Runtime (MiniLM-L6-v2, quantized)
+  - Vector Search: HNSW (Rust native library)
+  - Document Management: LRU-cached chunked metadata
+- **Performance Monitoring**: Perfetto native tracing + EventBus coordination
+- **Metrics Collection**: Battery, thermal, CPU frequency (DVFS), memory
+
+### Dual Experiment Systems
+
+**1. Performance Experiments** (src/services/PerformanceExperimentRunner.js)
+- **Goal**: Measure hardware metrics (power, thermal, latency)
+- **Token limit**: 50 tokens (consistent measurement)
+- **Repetitions**: 10 per configuration
+- **Cooldowns**: Dynamic (10-60s based on thermal state)
+- **Metrics**: Battery drain, CPU/GPU frequency, temperature, memory, per-token latency
+- **Export**: `performance_experiment_*.json` (schema v5.0.0)
+
+**2. Quality Evaluation Experiments** (src/services/QualityExperimentRunner.js)
+- **Goal**: Measure output quality (factual accuracy, hallucination)
+- **Token limit**: 500 tokens (full natural responses)
+- **Repetitions**: 2-3 per configuration
+- **Cooldowns**: Moderate (15s for thermal stability)
+- **Metrics**: TTFT, TPS, retrieval time (for UX analysis)
+- **Export**: `quality_responses_*.json` (evaluated offline with RAGAS, GPT-4-as-judge)
+
+## 📁 Repository Structure
+
+```
+GoLLM/
+├── App.tsx                              # Main application, experiment orchestration
+│
+├── src/
+│   ├── components/                      # React Native UI
+│   │   ├── ConversationPage.tsx        # Chat interface
+│   │   ├── ModelSelectionPage.tsx      # Model picker & experiment launcher
+│   │   └── RAGComponents.js            # RAG debug panel
+│   │
+│   ├── services/                        # Event-driven business logic
+│   │   ├── EventBus.js                 # Central event coordination
+│   │   ├── PerformanceExperimentRunner.js   # System-level experiment runner
+│   │   ├── QualityExperimentRunner.js  # Quality experiment runner
+│   │   ├── PerfettoLLMTracer.js        # Performance tracing
+│   │   ├── SystemMetricsCollector.js   # Hardware metrics sampling
+│   │   ├── CPUBaselineManager.js       # Idle baseline establishment
+│   │   └── RAGService.js               # RAG pipeline coordination
+│   │
+│   ├── config/
+│   │   ├── PerformanceExperimentConfig.js  # Performance experiment settings
+│   │   ├── QualityExperimentConfig.js      # Quality experiment settings
+│   │   └── ModelConfig.js                  # Model metadata & HuggingFace mappings
+│   │
+│   └── utils/                           # Helper functions
+│       ├── RAGUtils.js                 # Document ranking, formatting
+│       ├── DocumentProcessor.js        # Text chunking
+│       └── BundledTokenizer.js         # BERT tokenizer
+│
+├── experiment_data/                     # Experimental datasets (kept in repo)
+│   ├── performance/
+│   │   ├── raw_exports/                # Per-model raw exports from phone
+│   │   │   ├── Qwen2.5-0.5B-Instruct/
+│   │   │   └── Llama-3.2-1B-Instruct/
+│   │   └── merged/                     # Merged datasets (all RAG configs)
+│   └── quality/                        # Quality experiment exports
+│       ├── quality_responses_Qwen*.json
+│       └── quality_responses_Llama*.json
+│
+├── analysis/                            # Data analysis scripts & outputs
+│   ├── performance/
+│   │   ├── analyze_experiments.py      # Basic statistical analysis
+│   │   ├── analyze_experiments_enhanced.py  # Advanced analysis (thermal, DVFS)
+│   │   └── outputs/                    # Generated graphs, CSV tables
+│   └── quality/
+│       ├── evaluate_financial_quality.py    # RAGAS + GPT-4-as-judge evaluation
+│       └── outputs/                    # Quality metrics, LaTeX tables
+│
+├── research_paper/                      # LaTeX paper drafts
+│   ├── 2_Introduction.tex
+│   ├── 4_SmartVA_Architecture.tex
+│   ├── 5_Evaluation.tex
+│   └── figs/                           # Paper figures
+│
+├── quality_evaluation/                  # Quality experiment documentation
+│   ├── README.md                       # Quality evaluation guide
+│   ├── QUICKSTART.md                   # Quick start for running experiments
+│   ├── PHASE2_IMPLEMENTATION_PLAN.md   # Future enhancements
+│   └── requirements.txt                # Python dependencies
+│
+├── rag_builder/                         # Offline RAG data pipeline (Python)
+│   ├── embed_docs.py                   # Character-based chunking (legacy)
+│   ├── embed_docs_token_based.py       # Token-based chunking (experiments)
+│   ├── docs/                           # Source documents (PDFs, Excel, text)
+│   └── hnsw_rag/                       # Generated index & metadata
+│       ├── documents_hnsw_rs.hnsw.*    # HNSW vector index
+│       ├── metadata_index.json         # Document metadata index
+│       └── metadata_chunks/            # Chunked metadata (1000 docs/file)
+│
+├── rust/                                # Native Rust libraries
+│   ├── hnsw_lib/                       # HNSW search (mobile bindings)
+│   └── hnsw_builder/                   # HNSW index builder (offline)
+│
+├── android/                             # Android native code
+│   └── app/src/main/
+│       ├── java/com/smartva/
+│       │   ├── HNSWModule.java         # HNSW JNI bridge
+│       │   └── PerfettoLLMModule.java  # Perfetto tracing bridge
+│       └── assets/                     # Bundled assets (ONNX model, HNSW index)
+│
+├── ios/                                 # iOS native code
+│   ├── GoLLM/
+│   │   └── AppDelegate.swift           # iOS initialization
+│   └── lib/                            # Rust static library (.a)
+│
+├── diagrams/                            # Architecture diagrams
+├── scripts/                             # Utility scripts
+│
+└── Documentation:
+    ├── CLAUDE.md                        # AI assistant guidance (THIS FILE)
+    ├── DATASET_DOCUMENTATION.md         # Export schema documentation
+    ├── EXPERIMENT_METHODOLOGY.md        # KeepAwake justification
+    ├── COOLDOWN_IMPLEMENTATION.md       # Thermal management rationale
+    └── system_architecture.md           # Detailed architecture docs
+```
+
+## 🚀 Quick Start
+
+### Prerequisites
+- Node.js 18+
+- React Native development environment
+- Android Studio / Xcode
+- Python 3.8+ (for analysis)
+
+### Installation
+
+```bash
+# Clone repository
+git clone <repo-url>
+cd SmartVA
+
+# Install JavaScript dependencies
+npm install
+
+# Install CocoaPods itself
+cd ios && bundle install && cd ..
+
+# iOS: Install CocoaPods dependencies
+cd ios && bundle exec pod install && cd ..
+```
+
+### Running the App
+
+```bash
+# Start Metro bundler
 npm start
 
-# OR using Yarn
-yarn start
-```
-
-## Step 2: Build and run your app
-
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
+# Run on Android (in separate terminal)
 npm run android
 
-# OR using Yarn
-yarn android
-```
-
-### iOS
-
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
+# Run on iOS
 npm run ios
-
-# OR using Yarn
-yarn ios
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+### Running Experiments
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+**Performance Experiments:**
+1. Open app → Model Selection
+2. Tap "Start Performance Experiment" (purple button)
+3. Confirm experiment parameters
+4. Wait for completion (~60-90 min per model)
+5. Export: `/data/user/0/com.smartva/files/experiments/performance/<model>/<quant>/performance_experiment_*.json`
 
-## Step 3: Modify your app
+**Quality Evaluation:**
+1. Open app → Model Selection
+2. Tap "Start Quality Experiments" (green button)
+3. Confirm experiment parameters
+4. Wait for completion (~60-90 min per model)
+5. Export: `/data/user/0/com.smartva/files/experiments/quality/<model>/<quant>/quality_responses_*.json`
 
-Now that you have successfully run the app, let's make changes!
+**Transfer files from phone:**
+- Android: `adb pull /data/user/0/com.smartva/files/experiments/ ./experiment_data/`
+- iOS: iTunes File Sharing or Xcode Devices
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+### Analyzing Results
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+**Performance:**
+```bash
+cd analysis/performance
+python analyze_experiments_enhanced.py \
+  --input ../../experiment_data/performance/merged/performance_experiment_*.json \
+  --output outputs/
+```
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+**Quality:**
+```bash
+cd analysis/quality
+pip install -r ../../quality_evaluation/requirements.txt
+python evaluate_financial_quality.py \
+  --input ../../experiment_data/quality/quality_responses_*.json \
+  --output outputs/
+```
 
-## Congratulations! :tada:
+## 📊 Key Features
 
-You've successfully run and modified your React Native App. :partying_face:
+### Token-Based RAG Control
+- Precise context length control (100, 700, 1200, 1900 tokens)
+- Consistent comparison across RAG intensities
+- Enables prefill scaling analysis
 
-### Now what?
+### Event-Driven Architecture
+- Loose coupling via EventBus
+- Prevents circular dependencies
+- Coordinated multi-service experiments
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+### Academic Rigor
+- Cold-start measurements (model reload between reps)
+- RAG cache clearing (fresh retrieval each time)
+- CPU baseline establishment (detect unstable state)
+- Dynamic thermal management (prevent throttling artifacts)
+- KeepAwake enforcement (consistent screen-on state)
 
-# Troubleshooting
+### Native Performance
+- Rust HNSW search (~400ms for 10 documents)
+- ONNX quantized embeddings (~300ms per query)
+- Cross-platform native bindings (iOS/Android)
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+## 🔧 Configuration
 
-# Learn More
+### Experiment Parameters
+- **Performance**: Edit `src/config/PerformanceExperimentConfig.js`
+- **Quality**: Edit `src/config/QualityExperimentConfig.js`
 
-To learn more about React Native, take a look at the following resources:
+### RAG Knowledge Base
+1. Add documents to `rag_builder/docs/`
+2. Run embeddings: `cd rag_builder && python embed_docs_token_based.py`
+3. Rebuild app to bundle new assets
 
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+### Models
+- Add to `src/config/ModelConfig.js`
+- Download GGUF models from HuggingFace
+- Place in device storage: `/sdcard/models/` (Android) or Files app (iOS)
+
+## 📖 Documentation
+
+- **CLAUDE.md**: Detailed guidance for AI assistants working on this codebase
+- **DATASET_DOCUMENTATION.md**: Export schema v5.0.0 specification
+- **EXPERIMENT_METHODOLOGY.md**: Scientific justification for design choices
+- **system_architecture.md**: Technical architecture diagrams
+- **quality_evaluation/README.md**: Quality evaluation pipeline guide
+
+## 🧪 Research Output
+
+This repository supports academic research on mobile LLM inference. Key outputs:
+
+1. **Performance datasets**: Power, thermal, latency metrics across RAG intensities
+2. **Quality datasets**: Factual accuracy, hallucination rates, RAG effectiveness
+3. **Analysis scripts**: Statistical analysis, visualization, LaTeX table generation
+4. **Research paper**: LaTeX source in `research_paper/`
+
+## 📝 Citation
+
+If you use this codebase in your research, please cite:
+
+```
+[Paper citation to be added upon publication]
+```
+
+## 🤝 Contributing
+
+This is an academic research project. For inquiries, please contact the repository owner.
+
+## 📄 License
+
+[License to be determined]
+
+## 🙏 Acknowledgments
+
+- llama.cpp team for mobile LLM inference
+- ONNX Runtime team for efficient embeddings
+- React Native community
+- Perfetto tracing framework

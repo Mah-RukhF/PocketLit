@@ -276,8 +276,8 @@ class SystemMetricsCollector {
           voltage: batteryMetrics.valid ? batteryMetrics.voltageUv : null,
           temperature: batteryMetrics.valid ? batteryMetrics.temperatureCelsius : null,
           status: batteryMetrics.valid ? batteryMetrics.status : 'unknown',
-          powerConsumption: (batteryMetrics.valid && batteryMetrics.currentUa && batteryMetrics.voltageUv) 
-            ? (Math.abs(batteryMetrics.currentUa) * batteryMetrics.voltageUv / 1000000000000) : null
+          powerConsumption: batteryMetrics.valid 
+            ? (Math.abs(batteryMetrics.currentUa || 0) * (batteryMetrics.voltageUv || 0) / 1000000000000) : null
       },
 
       thermal: {
@@ -291,7 +291,7 @@ class SystemMetricsCollector {
       
     };
 
-    console.log('🔍 Collect system metrics:', metrics);
+    // console.log('🔍 Collect system metrics:', metrics);
 
     return metrics;
 
@@ -594,7 +594,7 @@ class SystemMetricsCollector {
       const collectedMetrics = await this.collectSystemMetrics();
       const collectionDuration = Date.now() - collectionStartTime;
       
-      console.log(`Published Metrics (${collectionDuration}ms):`, collectedMetrics);
+      // console.log(`Published Metrics (${collectionDuration}ms):`, collectedMetrics);
 
       // Publish metrics event with purpose context
       EventBus.publish(EventTypes.METRICS_COLLECTED, {
@@ -606,7 +606,7 @@ class SystemMetricsCollector {
       });
       
       // Warn if collection is taking too long relative to interval
-      if (collectionDuration > this.collectionFrequency * 0.8) {
+      if (collectionDuration > this.collectionFrequency) {
         console.warn(`⚠️ SystemMetricsCollector: Slow collection detected (${collectionDuration}ms), consider increasing interval from ${this.collectionFrequency}ms`);
       }
       
@@ -785,15 +785,6 @@ class SystemMetricsCollector {
     this.validationFailures = [];
     this.dvfsValidationFailures = [];
     console.log('📊 SystemMetricsCollector: All validation failure histories cleared');
-  }
-
-  // Backward compatibility methods
-  startContinuousCollection(frequency = 1000) {
-    return this.startMetricsCollection(frequency, 'continuous');
-  }
-  
-  stopContinuousCollection() {
-    return this.stopMetricsCollection();
   }
 
   /**
