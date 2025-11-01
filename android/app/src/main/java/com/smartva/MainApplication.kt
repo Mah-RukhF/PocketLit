@@ -1,4 +1,4 @@
-package com.smartva
+package com.gollm
 
 import android.app.Application
 import com.facebook.react.PackageList
