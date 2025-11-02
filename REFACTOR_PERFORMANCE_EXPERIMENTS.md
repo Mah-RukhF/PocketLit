@@ -28,31 +28,40 @@
 
 **IMPORTANT**: This refactor uses a git worktree to isolate work from your main development directory.
 
-### Setting Up the Worktree
+### Worktree Setup (COMPLETED)
 
-Before starting Phase 1, create a worktree:
+✅ **The worktree has been created at**: `/Users/bbaa/Documents/GitHub/GoLLM-refactor-perf`
+✅ **Branch created**: `refactor/performance-experiment-architecture`
+✅ **Your main directory remains untouched** on the `main` branch
 
-```bash
-# From your main GoLLM directory
-git worktree add ../GoLLM-refactor-perf refactor/performance-experiment-architecture
+### Working in the Worktree
 
-# This creates:
-# - A new branch: refactor/performance-experiment-architecture
-# - A new directory: ../GoLLM-refactor-perf (checked out to the new branch)
-# - Your main directory stays on 'main' branch (untouched)
-```
+**ALL REFACTORING WORK MUST HAPPEN IN THE WORKTREE DIRECTORY:**
 
-**Work in the worktree directory** for all refactoring:
-```bash
-cd ../GoLLM-refactor-perf
-# All changes happen here, main directory remains clean
-```
+1. **Open Claude Code in the worktree directory**:
+   ```bash
+   cd /Users/bbaa/Documents/GitHub/GoLLM-refactor-perf
+   # Open your IDE here (VS Code, etc.)
+   # Open Claude Code from this directory
+   ```
+
+2. **Start the refactor**:
+   - All file paths are relative to the worktree directory
+   - All commands execute in the worktree
+   - Your main directory at `/Users/bbaa/Documents/GitHub/GoLLM` stays clean
+
+3. **Verify you're in the right place**:
+   ```bash
+   pwd  # Should show: /Users/bbaa/Documents/GitHub/GoLLM-refactor-perf
+   git branch --show-current  # Should show: refactor/performance-experiment-architecture
+   ```
 
 **Worktree Benefits**:
 - Main directory stays on `main` branch (can continue other work)
 - Easy comparison: `diff` between directories to see all changes
 - Isolated testing: Run tests in worktree without affecting main
 - Safe rollback: Delete worktree directory if issues arise
+- Clean working environment for Claude Code
 
 **Base Branch**: `main` (all schema harmonization work already merged)
 
@@ -1779,12 +1788,18 @@ code --diff /Users/bbaa/Documents/GitHub/GoLLM/App.tsx ../GoLLM-refactor-perf/Ap
 
 ## Execution Commands
 
-**IMPORTANT**: Make sure you're working in the worktree directory before executing phases:
+**PREREQUISITE**: You must open Claude Code from within the worktree directory:
 ```bash
-cd ../GoLLM-refactor-perf
+cd /Users/bbaa/Documents/GitHub/GoLLM-refactor-perf
+# Open your IDE and Claude Code from this directory
 ```
 
-To execute each phase, use these prompts:
+**Verify Claude Code is in the correct directory**:
+- Check that the working directory shown is: `/Users/bbaa/Documents/GitHub/GoLLM-refactor-perf`
+- All file paths will be relative to this directory
+- The `REFACTOR_PERFORMANCE_EXPERIMENTS.md` file should be visible in the worktree
+
+**To execute the refactor**, use these prompts in Claude Code:
 
 ```
 Can you execute Phase 1 of REFACTOR_PERFORMANCE_EXPERIMENTS.md?
