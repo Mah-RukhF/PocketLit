@@ -15,9 +15,9 @@ export const PERFORMANCE_EXPERIMENT_CONFIG = {
   // Models to test across different parameter sizes (0.5B to 3.8B)
   // Only include models that are actually downloaded
   models: [
-    //"gemma-3-270m-it",
+    "gemma-3-270m-it",
     //"Qwen2.5-0.5B-Instruct",           // 0.5B parameters - smallest model (user has this)
-    "Llama-3.2-1B-Instruct",           // 1B parameters - balanced performance (user has this)
+    //"Llama-3.2-1B-Instruct",           // 1B parameters - balanced performance (user has this)
     //"google_gemma-3n-E2B-it"
   ],
 
@@ -33,9 +33,9 @@ export const PERFORMANCE_EXPERIMENT_CONFIG = {
   // NOTE: These are BASE frequencies for 270M model - larger models use modelSpecificFrequencies below
   contextLengths: [
     { tokens: TOKEN_COUNTS.noRAG,     ragChunks: 0, freqCollection: 30, label: "no_rag" },      // Fast sampling for short prefill
-    { tokens: TOKEN_COUNTS.lightRAG,  ragChunks: 3, freqCollection: 60, label: "light_rag" },   // Fast sampling
-    { tokens: TOKEN_COUNTS.mediumRAG, ragChunks: 5, freqCollection: 60, label: "medium_rag" },  // Moderate sampling
-    { tokens: TOKEN_COUNTS.heavyRAG,  ragChunks: 8, freqCollection: 80, label: "heavy_rag" }    // Slower sampling to avoid overlap
+    //{ tokens: TOKEN_COUNTS.lightRAG,  ragChunks: 3, freqCollection: 60, label: "light_rag" },   // Fast sampling
+    //{ tokens: TOKEN_COUNTS.mediumRAG, ragChunks: 5, freqCollection: 60, label: "medium_rag" },  // Moderate sampling
+    //{ tokens: TOKEN_COUNTS.heavyRAG,  ragChunks: 8, freqCollection: 80, label: "heavy_rag" }    // Slower sampling to avoid overlap
   ],
 
   // Model-specific collection frequency overrides

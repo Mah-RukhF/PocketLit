@@ -113,7 +113,7 @@ export const MODEL_FORMATS = [
   {
     label: "gemma-3n-E2B-it",
     recommended: false,
-    description: "Efficient small model"
+    description: "5B model, but it operates with an effective 2B"
   },
   {
     label: "gemma-3-270m-it",
