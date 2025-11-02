@@ -42,7 +42,6 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		0F86A2D1AF8590A882ADF1A6 /* Pods-SmartVA.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-SmartVA.debug.xcconfig"; path = "Target Support Files/Pods-SmartVA/Pods-SmartVA.debug.xcconfig"; sourceTree = "<group>"; };
 		13B07F961A680F5B00A75B9A /* GoLLM.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GoLLM.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		214F19FA2E2E079200F411E7 /* PerformanceMonitorIOS.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PerformanceMonitorIOS.h; sourceTree = "<group>"; };
 		214F19FB2E2E079200F411E7 /* PerformanceMonitorIOS.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PerformanceMonitorIOS.m; sourceTree = "<group>"; };
@@ -81,11 +80,8 @@
 		3990CA602DD251D600355BDF /* HnswSearchModule.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HnswSearchModule.h; sourceTree = "<group>"; };
 		3990CA612DD251D600355BDF /* HnswSearchModule.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = HnswSearchModule.m; sourceTree = "<group>"; };
 		517944D21E7472DCD96FA138 /* Pods-GoLLM.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-GoLLM.debug.xcconfig"; path = "Target Support Files/Pods-GoLLM/Pods-GoLLM.debug.xcconfig"; sourceTree = "<group>"; };
-		5E4CFEC687C8B836FCD9681D /* Pods-EdgeLLM.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-EdgeLLM.debug.xcconfig"; path = "Target Support Files/Pods-EdgeLLM/Pods-EdgeLLM.debug.xcconfig"; sourceTree = "<group>"; };
-		68973EAF6009DD8AEA5CEC07 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; name = PrivacyInfo.xcprivacy; path = ../PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		731B7B7B79CEA5C2716EA279 /* Pods-EdgeLLM.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-EdgeLLM.release.xcconfig"; path = "Target Support Files/Pods-EdgeLLM/Pods-EdgeLLM.release.xcconfig"; sourceTree = "<group>"; };
+		68973EAF6009DD8AEA5CEC07 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xml; name = PrivacyInfo.xcprivacy; path = ../PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		9A5DB658C373C86CD4174208 /* libPods-GoLLM.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-GoLLM.a"; sourceTree = BUILT_PRODUCTS_DIR; };
-		A81ACFF0ACA29EBB57B7FCD1 /* Pods-SmartVA.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-SmartVA.release.xcconfig"; path = "Target Support Files/Pods-SmartVA/Pods-SmartVA.release.xcconfig"; sourceTree = "<group>"; };
 		DE5A95F2A64C1D254FB29EAE /* Pods-GoLLM.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-GoLLM.release.xcconfig"; path = "Target Support Files/Pods-GoLLM/Pods-GoLLM.release.xcconfig"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
@@ -228,10 +224,6 @@
 		BBD78D7AC51CEA395F1C20DB /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				5E4CFEC687C8B836FCD9681D /* Pods-EdgeLLM.debug.xcconfig */,
-				731B7B7B79CEA5C2716EA279 /* Pods-EdgeLLM.release.xcconfig */,
-				0F86A2D1AF8590A882ADF1A6 /* Pods-SmartVA.debug.xcconfig */,
-				A81ACFF0ACA29EBB57B7FCD1 /* Pods-SmartVA.release.xcconfig */,
 				517944D21E7472DCD96FA138 /* Pods-GoLLM.debug.xcconfig */,
 				DE5A95F2A64C1D254FB29EAE /* Pods-GoLLM.release.xcconfig */,
 			);
@@ -379,9 +371,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-GoLLM/Pods-GoLLM-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-GoLLM/Pods-GoLLM-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -396,9 +392,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-GoLLM/Pods-GoLLM-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-GoLLM/Pods-GoLLM-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -714,10 +714,7 @@
 					"-DFOLLY_CFG_NO_COROUTINES=1",
 					"-DFOLLY_HAVE_CLOCK_GETTIME=1",
 				);
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
@@ -787,10 +784,7 @@
 					"-DFOLLY_CFG_NO_COROUTINES=1",
 					"-DFOLLY_HAVE_CLOCK_GETTIME=1",
 				);
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
