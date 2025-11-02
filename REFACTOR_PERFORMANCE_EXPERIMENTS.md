@@ -24,16 +24,35 @@
 
 ---
 
-## Branch & Workflow Context
+## Git Worktree Workflow
 
-**IMPORTANT**: This refactor is being executed on a dedicated feature branch.
+**IMPORTANT**: This refactor uses a git worktree to isolate work from your main development directory.
 
-### Current Branch
+### Setting Up the Worktree
+
+Before starting Phase 1, create a worktree:
+
 ```bash
-refactor/performance-experiment-architecture
+# From your main GoLLM directory
+git worktree add ../GoLLM-refactor-perf refactor/performance-experiment-architecture
+
+# This creates:
+# - A new branch: refactor/performance-experiment-architecture
+# - A new directory: ../GoLLM-refactor-perf (checked out to the new branch)
+# - Your main directory stays on 'main' branch (untouched)
 ```
 
-**Branch Purpose**: Isolate refactoring work from other development in parallel
+**Work in the worktree directory** for all refactoring:
+```bash
+cd ../GoLLM-refactor-perf
+# All changes happen here, main directory remains clean
+```
+
+**Worktree Benefits**:
+- Main directory stays on `main` branch (can continue other work)
+- Easy comparison: `diff` between directories to see all changes
+- Isolated testing: Run tests in worktree without affecting main
+- Safe rollback: Delete worktree directory if issues arise
 
 **Base Branch**: `main` (all schema harmonization work already merged)
 
@@ -44,6 +63,7 @@ After completing all 6 phases and verifying tests pass:
 1. **Verify completion** (see Phase 6 Sign-Off Criteria)
 2. **Create Pull Request** (see "Creating the Pull Request" section at end of this document)
 3. **Request review** from the user
+4. **Remove worktree** after PR is merged (see cleanup instructions at end)
 
 **DO NOT merge to main directly** - Create a PR for review first.
 
@@ -1643,17 +1663,28 @@ adb shell dumpsys meminfo com.smartva | grep TOTAL
 
 If issues are discovered during testing:
 
-### Emergency Rollback
+### Emergency Rollback (Complete Worktree Removal)
 ```bash
-# Revert to before refactor
-git reset --hard <commit-before-phase-1>
-git clean -fd
+# From main directory
+cd /Users/bbaa/Documents/GitHub/GoLLM
+
+# Remove the entire worktree
+git worktree remove ../GoLLM-refactor-perf --force
+
+# Delete the branch
+git branch -D refactor/performance-experiment-architecture
+
+# Start fresh if needed
+git worktree add ../GoLLM-refactor-perf refactor/performance-experiment-architecture
 ```
 
-### Partial Rollback
+### Partial Rollback (Within Worktree)
 
 **If Phase 4 fails** (App.tsx issues):
 ```bash
+# In worktree directory
+cd ../GoLLM-refactor-perf
+
 # Revert just App.tsx
 git checkout <commit-before-phase-4> -- App.tsx
 # Keep PerformanceExperimentRunner improvements from Phases 1-3
@@ -1661,9 +1692,21 @@ git checkout <commit-before-phase-4> -- App.tsx
 
 **If Phase 3 fails** (runner logic issues):
 ```bash
+# In worktree directory
+cd ../GoLLM-refactor-perf
+
 # Revert PerformanceExperimentRunner
 git checkout <commit-before-phase-3> -- src/services/PerformanceExperimentRunner.js
 # Keep renaming from Phases 1-2
+```
+
+### Comparing Before/After (Worktree Advantage)
+```bash
+# Compare specific file between main and worktree
+diff /Users/bbaa/Documents/GitHub/GoLLM/App.tsx ../GoLLM-refactor-perf/App.tsx
+
+# Or use a diff tool
+code --diff /Users/bbaa/Documents/GitHub/GoLLM/App.tsx ../GoLLM-refactor-perf/App.tsx
 ```
 
 ### Debug Strategy
@@ -1736,6 +1779,11 @@ git checkout <commit-before-phase-3> -- src/services/PerformanceExperimentRunner
 
 ## Execution Commands
 
+**IMPORTANT**: Make sure you're working in the worktree directory before executing phases:
+```bash
+cd ../GoLLM-refactor-perf
+```
+
 To execute each phase, use these prompts:
 
 ```
@@ -1760,9 +1808,12 @@ After completing all 6 phases and verifying tests pass (Phase 6 Sign-Off Criteri
 
 ### Pre-PR Verification Checklist
 
-Before creating the PR, verify:
+Before creating the PR, verify (from within the worktree directory):
 
 ```bash
+# Navigate to worktree directory
+cd ../GoLLM-refactor-perf
+
 # 1. Confirm you're on the refactor branch
 git branch --show-current
 # Expected: refactor/performance-experiment-architecture
@@ -1782,6 +1833,10 @@ npm test      # if tests exist
 # 5. Check commit history is clean
 git log --oneline main..HEAD
 # Should show logical, well-structured commits
+
+# 6. Optional: Compare directories visually
+diff -qr . ../GoLLM | grep -v node_modules | grep -v ".git"
+# Shows which files differ between worktree and main
 ```
 
 ### Create the Pull Request
@@ -1903,10 +1958,36 @@ They may want to:
 ### If Issues Are Found
 
 If the reviewer finds issues:
-1. Make fixes on the same branch
+1. Make fixes in the worktree directory (`cd ../GoLLM-refactor-perf`)
 2. Push updates: `git push`
 3. PR will update automatically
 4. Request re-review when ready
+
+### Cleaning Up After Merge
+
+Once the PR is merged to main, clean up the worktree:
+
+```bash
+# Return to main directory
+cd /Users/bbaa/Documents/GitHub/GoLLM
+
+# List all worktrees to verify
+git worktree list
+
+# Remove the worktree
+git worktree remove ../GoLLM-refactor-perf
+
+# Or if the directory was already deleted manually:
+git worktree prune
+
+# Delete the remote branch (optional)
+git push origin --delete refactor/performance-experiment-architecture
+
+# Delete the local branch
+git branch -d refactor/performance-experiment-architecture
+```
+
+**Note**: The worktree directory (`../GoLLM-refactor-perf`) will be completely removed. Make sure all changes are committed and pushed before removing the worktree.
 
 ---
 
