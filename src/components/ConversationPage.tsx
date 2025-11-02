@@ -12,7 +12,6 @@ import {
   DebugPanel
 } from './RAGComponents';
 import DocumentManager from './DocumentManager';
-import PerfettoTracingControl from './PerfettoTracingControl';
 import { getOptimalChunkCount } from '../config/ModelConfig';
 
 interface ConversationPageProps {
@@ -84,9 +83,6 @@ const ConversationPage: React.FC<ConversationPageProps> = ({
           </TouchableOpacity>
         </View>
       )}
-
-      {/* Enhanced Perfetto Tracing Control */}
-      <PerfettoTracingControl />
 
       {/* Chat Container */}
       <View style={styles.chatContainer}>

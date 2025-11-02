@@ -3,12 +3,11 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 54;
+	objectVersion = 70;
 	objects = {
 
 /* Begin PBXBuildFile section */
 		0F55D765BCA282AED801CF57 /* libPods-GoLLM.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 9A5DB658C373C86CD4174208 /* libPods-GoLLM.a */; };
-		214F19FC2E2E079200F411E7 /* PerformanceMonitorIOS.m in Sources */ = {isa = PBXBuildFile; fileRef = 214F19FB2E2E079200F411E7 /* PerformanceMonitorIOS.m */; };
 		215AB9202E080DE600E4BF52 /* metadata_0007.json in Resources */ = {isa = PBXBuildFile; fileRef = 215AB90B2E080DE600E4BF52 /* metadata_0007.json */; };
 		215AB9212E080DE600E4BF52 /* metadata_0006.json in Resources */ = {isa = PBXBuildFile; fileRef = 215AB90A2E080DE600E4BF52 /* metadata_0006.json */; };
 		215AB9222E080DE600E4BF52 /* documents_hnsw_rs.hnsw.graph in Resources */ = {isa = PBXBuildFile; fileRef = 215AB91A2E080DE600E4BF52 /* documents_hnsw_rs.hnsw.graph */; };
@@ -36,15 +35,11 @@
 		215AB9382E080DE600E4BF52 /* metadata_0001.json in Resources */ = {isa = PBXBuildFile; fileRef = 215AB9052E080DE600E4BF52 /* metadata_0001.json */; };
 		215AB9392E080DE600E4BF52 /* test_example.json in Resources */ = {isa = PBXBuildFile; fileRef = 215AB91C2E080DE600E4BF52 /* test_example.json */; };
 		21C709B82E02B88500E1969D /* libhnsw_lib.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 3990CA4E2DD2392800355BDF /* libhnsw_lib.a */; };
-		21CF47EE2E1D402F008681FB /* embeddings.csv in Resources */ = {isa = PBXBuildFile; fileRef = 21CF47ED2E1D402F008681FB /* embeddings.csv */; };
 		3990CA632DD2559700355BDF /* HnswSearchModule.m in Sources */ = {isa = PBXBuildFile; fileRef = 3990CA612DD251D600355BDF /* HnswSearchModule.m */; };
-		FACD299057B77C6D0837F609 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 68973EAF6009DD8AEA5CEC07 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		13B07F961A680F5B00A75B9A /* GoLLM.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GoLLM.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		214F19FA2E2E079200F411E7 /* PerformanceMonitorIOS.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PerformanceMonitorIOS.h; sourceTree = "<group>"; };
-		214F19FB2E2E079200F411E7 /* PerformanceMonitorIOS.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PerformanceMonitorIOS.m; sourceTree = "<group>"; };
 		215AB9032E07EA5300E4BF52 /* Hnsw-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Hnsw-Bridging-Header.h"; sourceTree = "<group>"; };
 		215AB9042E080DE600E4BF52 /* metadata_0000.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = metadata_0000.json; sourceTree = "<group>"; };
 		215AB9052E080DE600E4BF52 /* metadata_0001.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = metadata_0001.json; sourceTree = "<group>"; };
@@ -72,7 +67,6 @@
 		215AB91C2E080DE600E4BF52 /* test_example.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = test_example.json; sourceTree = "<group>"; };
 		215AB91D2E080DE600E4BF52 /* tokenizer_config_rn.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = tokenizer_config_rn.json; sourceTree = "<group>"; };
 		215AB91E2E080DE600E4BF52 /* vocab.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = vocab.json; sourceTree = "<group>"; };
-		21CF47ED2E1D402F008681FB /* embeddings.csv */ = {isa = PBXFileReference; lastKnownFileType = text; path = embeddings.csv; sourceTree = "<group>"; };
 		3990CA4A2DD2286E00355BDF /* libhnsw_lib.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libhnsw_lib.a; path = lib/libhnsw_lib.a; sourceTree = "<group>"; };
 		3990CA4E2DD2392800355BDF /* libhnsw_lib.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = libhnsw_lib.a; sourceTree = "<group>"; };
 		3990CA512DD2392800355BDF /* libhnsw_lib 2.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = "libhnsw_lib 2.a"; sourceTree = "<group>"; };
@@ -80,11 +74,24 @@
 		3990CA602DD251D600355BDF /* HnswSearchModule.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HnswSearchModule.h; sourceTree = "<group>"; };
 		3990CA612DD251D600355BDF /* HnswSearchModule.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = HnswSearchModule.m; sourceTree = "<group>"; };
 		517944D21E7472DCD96FA138 /* Pods-GoLLM.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-GoLLM.debug.xcconfig"; path = "Target Support Files/Pods-GoLLM/Pods-GoLLM.debug.xcconfig"; sourceTree = "<group>"; };
-		68973EAF6009DD8AEA5CEC07 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xml; name = PrivacyInfo.xcprivacy; path = ../PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		9A5DB658C373C86CD4174208 /* libPods-GoLLM.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-GoLLM.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		DE5A95F2A64C1D254FB29EAE /* Pods-GoLLM.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-GoLLM.release.xcconfig"; path = "Target Support Files/Pods-GoLLM/Pods-GoLLM.release.xcconfig"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		211E8E312EB76321008CC313 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 13B07F861A680F5B00A75B9A /* GoLLM */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		211E8E2B2EB76057008CC313 /* GoLLM */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (211E8E312EB76321008CC313 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = GoLLM; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		13B07F8C1A680F5B00A75B9A /* Frameworks */ = {
@@ -136,17 +143,8 @@
 				215AB91C2E080DE600E4BF52 /* test_example.json */,
 				215AB91D2E080DE600E4BF52 /* tokenizer_config_rn.json */,
 				215AB91E2E080DE600E4BF52 /* vocab.json */,
-				21CF47ED2E1D402F008681FB /* embeddings.csv */,
 			);
 			path = assets;
-			sourceTree = "<group>";
-		};
-		21682C412EB6507600968C64 /* GoLLM */ = {
-			isa = PBXGroup;
-			children = (
-				68973EAF6009DD8AEA5CEC07 /* PrivacyInfo.xcprivacy */,
-			);
-			path = GoLLM;
 			sourceTree = "<group>";
 		};
 		2D16E6871FA4F8E400B85C8A /* Frameworks */ = {
@@ -200,9 +198,7 @@
 				3990CA5F2DD251D600355BDF /* HnswSearch.h */,
 				3990CA602DD251D600355BDF /* HnswSearchModule.h */,
 				3990CA612DD251D600355BDF /* HnswSearchModule.m */,
-				214F19FA2E2E079200F411E7 /* PerformanceMonitorIOS.h */,
-				214F19FB2E2E079200F411E7 /* PerformanceMonitorIOS.m */,
-				21682C412EB6507600968C64 /* GoLLM */,
+				211E8E2B2EB76057008CC313 /* GoLLM */,
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
@@ -249,6 +245,9 @@
 			);
 			dependencies = (
 			);
+			fileSystemSynchronizedGroups = (
+				211E8E2B2EB76057008CC313 /* GoLLM */,
+			);
 			name = GoLLM;
 			productName = EdgeLLM;
 			productReference = 13B07F961A680F5B00A75B9A /* GoLLM.app */;
@@ -261,7 +260,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1610;
+				LastUpgradeCheck = 2600;
 				TargetAttributes = {
 					13B07F861A680F5B00A75B9A = {
 						LastSwiftMigration = 1630;
@@ -304,7 +303,6 @@
 				215AB92A2E080DE600E4BF52 /* metadata_index.json in Resources */,
 				215AB92B2E080DE600E4BF52 /* metadata_0012.json in Resources */,
 				215AB92C2E080DE600E4BF52 /* metadata_0016.json in Resources */,
-				21CF47EE2E1D402F008681FB /* embeddings.csv in Resources */,
 				215AB92D2E080DE600E4BF52 /* metadata_0011.json in Resources */,
 				215AB92E2E080DE600E4BF52 /* tokenizer_config_rn.json in Resources */,
 				215AB92F2E080DE600E4BF52 /* metadata_0003.json in Resources */,
@@ -318,7 +316,6 @@
 				215AB9372E080DE600E4BF52 /* metadata_0017.json in Resources */,
 				215AB9382E080DE600E4BF52 /* metadata_0001.json in Resources */,
 				215AB9392E080DE600E4BF52 /* test_example.json in Resources */,
-				FACD299057B77C6D0837F609 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -413,7 +410,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				3990CA632DD2559700355BDF /* HnswSearchModule.m in Sources */,
-				214F19FC2E2E079200F411E7 /* PerformanceMonitorIOS.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -505,7 +501,9 @@
 					"\"$(PODS_ROOT)/Headers/Private/Yoga\"",
 				);
 				INFOPLIST_FILE = GoLLM/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
+				INFOPLIST_KEY_CFBundleDisplayName = GoLLM;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -526,9 +524,14 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "com.brandon.GoLLM-";
 				PRODUCT_NAME = GoLLM;
 				PROVISIONING_PROFILE_SPECIFIER = "";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_OBJC_BRIDGING_HEADER = "$(PROJECT_DIR)/Hnsw-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
 				VERSIONING_SYSTEM = "apple-generic";
 			};
 			name = Debug;
@@ -617,7 +620,9 @@
 					"\"$(PODS_ROOT)/Headers/Private/Yoga\"",
 				);
 				INFOPLIST_FILE = GoLLM/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
+				INFOPLIST_KEY_CFBundleDisplayName = GoLLM;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -638,8 +643,13 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "com.brandon.GoLLM-";
 				PRODUCT_NAME = GoLLM;
 				PROVISIONING_PROFILE_SPECIFIER = "";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_OBJC_BRIDGING_HEADER = "$(PROJECT_DIR)/Hnsw-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
 				VERSIONING_SYSTEM = "apple-generic";
 			};
 			name = Release;
@@ -675,6 +685,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				COPY_PHASE_STRIP = NO;
+				DEVELOPMENT_TEAM = JBVWT8C5GS;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -694,7 +705,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					/usr/lib/swift,
 					"$(inherited)",
@@ -717,6 +728,7 @@
 				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
 				USE_HERMES = true;
 			};
@@ -753,6 +765,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				COPY_PHASE_STRIP = YES;
+				DEVELOPMENT_TEAM = JBVWT8C5GS;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -765,7 +778,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					/usr/lib/swift,
 					"$(inherited)",
@@ -787,6 +800,7 @@
 				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				USE_HERMES = true;
 				VALIDATE_PRODUCT = YES;

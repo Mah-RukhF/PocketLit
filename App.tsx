@@ -153,15 +153,34 @@ function App(): React.JSX.Element {
     setRagStats(RAGService.getStats());
   };
 
-  // Poll for JSI ready flag from native code
+  // Poll for JSI ready flag from native code (Android only - iOS doesn't have Perfetto)
   useEffect(() => {
-    console.log('🚀 Setting up JSI ready flag polling...');
-    
+    // iOS: Skip Perfetto initialization and proceed directly to RAG
+    if (Platform.OS === 'ios') {
+      console.log('🍎 iOS detected: Skipping Perfetto initialization, proceeding to RAG...');
+
+      // Delay publishing PERFETTO_READY to ensure event listeners are set up first
+      const timer = setTimeout(() => {
+        console.log('📡 iOS: Publishing PERFETTO_READY event after listener setup...');
+        EventBus.publish(EventTypes.PERFETTO_READY, {
+          initialized: false,
+          platform: 'ios',
+          perfettoSkipped: true,
+          timestamp: Date.now()
+        });
+      }, 100); // Small delay to let other useEffects run
+
+      return () => clearTimeout(timer);
+    }
+
+    // Android: Continue with JSI polling and Perfetto initialization
+    console.log('🚀 Android detected: Setting up JSI ready flag polling...');
+
     const initializePerfettoAfterJSI = async () => {
       try {
         const initialized = await PerfettoLLMTracer.initialize();
         console.log('✅ Perfetto initialized:', initialized);
-        
+
         if (initialized) {
           // Publish Perfetto ready event
           EventBus.publish(EventTypes.PERFETTO_READY, {
@@ -170,29 +189,29 @@ function App(): React.JSX.Element {
             status: PerfettoLLMTracer.getStatus(),
             bindingsInstalled: true
           });
-          
+
           // Also publish JSI_READY event now that we know JSI is working
           EventBus.publish(EventTypes.JSI_READY, {
             timestamp: Date.now(),
             jsiBridge: true,
             turboModules: true
           });
-          
+
           const finalStatus = PerfettoLLMTracer.getStatus();
           console.log('📊 Perfetto status after JSI flag detection:', finalStatus);
-          
+
           // Quick verification test
           setTimeout(async () => {
             try {
               const traceStarted = await PerfettoLLMTracer.startTrace(['llm', 'test']);
               console.log('✅ Test trace started:', traceStarted);
-              
+
               if (traceStarted) {
                 PerfettoLLMTracer.traceInferenceStart('test_model', 512);
                 PerfettoLLMTracer.tracePrefillStart(10);
                 await PerfettoLLMTracer.tracePrefillEnd();
                 PerfettoLLMTracer.traceInferenceEnd();
-                
+
                 setTimeout(async () => {
                   const traceStopped = await PerfettoLLMTracer.stopTrace();
                   console.log('✅ Test trace stopped:', traceStopped);
@@ -202,14 +221,14 @@ function App(): React.JSX.Element {
               console.warn('⚠️ Perfetto test failed (non-critical):', testError);
             }
           }, 500);
-          
+
         } else {
           throw new Error('PerfettoLLMTracer initialization returned false');
         }
-        
+
       } catch (error) {
         console.error('❌ Perfetto initialization failed after JSI flag detection:', error);
-        
+
         // Publish failure event
         EventBus.publish(EventTypes.NATIVE_ERROR, {
           source: 'App_JSIFlagPolling',
@@ -223,10 +242,10 @@ function App(): React.JSX.Element {
     let pollInterval: NodeJS.Timeout;
     let pollCount = 0;
     const maxPolls = 50; // Poll for max 5 seconds (50 * 100ms)
-    
+
     const pollForJSIReady = () => {
       pollCount++;
-      
+
       // Check if global flag exists
       if ((globalThis as any).__JSI_READY__) {
         console.log('🎯 JSI_READY flag detected from native code after', pollCount * 100, 'ms');
@@ -234,11 +253,11 @@ function App(): React.JSX.Element {
         initializePerfettoAfterJSI();
         return;
       }
-      
+
       if (pollCount >= maxPolls) {
         console.warn('⚠️ JSI_READY flag not detected after 5 seconds, timing out');
         clearInterval(pollInterval);
-        
+
         // Publish timeout event
         EventBus.publish(EventTypes.NATIVE_ERROR, {
           source: 'App_JSIFlagPolling',
@@ -247,7 +266,7 @@ function App(): React.JSX.Element {
         });
       }
     };
-    
+
     // Start polling every 100ms
     pollInterval = setInterval(pollForJSIReady, 100);
     
@@ -326,18 +345,32 @@ function App(): React.JSX.Element {
     });
     unsubscribers.push(unsubscribeRAGReady);
     
-    // 3. CPU Baseline Chain: RAG_TEST_COMPLETE → CPU baselines → CPU_BASELINE_READY
+    // 3. CPU Baseline Chain: RAG_TEST_COMPLETE → CPU baselines → CPU_BASELINE_READY (Android only)
     const unsubscribeRAGTestComplete = EventBus.subscribe(EventTypes.RAG_TEST_COMPLETE, async () => {
+      // iOS: Skip CPU baseline (requires Perfetto native interface)
+      if (Platform.OS === 'ios') {
+        console.log('🍎 iOS: Skipping CPU baseline initialization (Android-only feature)');
+        // Publish mock CPU_BASELINE_READY to continue initialization chain
+        EventBus.publish(EventTypes.CPU_BASELINE_READY, {
+          baselines: false,
+          platform: 'ios',
+          skipped: true,
+          timestamp: Date.now()
+        });
+        return;
+      }
+
+      // Android: Continue with CPU baseline initialization
       console.log('🔥 RAG test complete, initializing CPU baselines...');
       setIsInitializingBaseline(true);
-      
+
       try {
         const baselineSuccess = await CPUBaselineManager.initialize();
-        
+
         if (baselineSuccess) {
           console.log('✅ CPU baselines established successfully');
           console.log('📊 CPU baseline summary:', CPUBaselineManager.getBaselineValues());
-          
+
           EventBus.publish(EventTypes.CPU_BASELINE_READY, {
             baselines: true,
             timestamp: Date.now(),
@@ -360,16 +393,30 @@ function App(): React.JSX.Element {
     });
     unsubscribers.push(unsubscribeRAGTestComplete);
     
-    // 4. System Collector Chain: CPU_BASELINE_READY → SystemCollector → SYSTEM_COLLECTOR_READY
+    // 4. System Collector Chain: CPU_BASELINE_READY → SystemCollector → SYSTEM_COLLECTOR_READY (Android only)
     const unsubscribeCPUBaselineReady = EventBus.subscribe(EventTypes.CPU_BASELINE_READY, async () => {
+      // iOS: Skip SystemMetricsCollector (requires Perfetto native interface)
+      if (Platform.OS === 'ios') {
+        console.log('🍎 iOS: Skipping SystemMetricsCollector initialization (Android-only feature)');
+        // Publish mock SYSTEM_COLLECTOR_READY to continue initialization chain
+        EventBus.publish(EventTypes.SYSTEM_COLLECTOR_READY, {
+          initialized: false,
+          platform: 'ios',
+          skipped: true,
+          timestamp: Date.now()
+        });
+        return;
+      }
+
+      // Android: Continue with SystemMetricsCollector initialization
       console.log('🔧 CPU baselines ready, initializing SystemMetricsCollector...');
-      
+
       try {
         const metricsSuccess = await SystemMetricsCollector.initialize(PerfettoLLMTracer.nativeInterface);
-        
+
         if (metricsSuccess) {
           console.log('✅ SystemMetricsCollector initialized with stable baselines');
-          
+
           EventBus.publish(EventTypes.SYSTEM_COLLECTOR_READY, {
             initialized: true,
             timestamp: Date.now(),
@@ -1551,18 +1598,6 @@ Token limit: ${config.generationSettings.maxTokens} (full responses)`;
     setAutoScrollEnabled(true);
 
     try {
-      // **PERFETTO: Start comprehensive academic inference tracing**
-      const modelName = selectedGGUF || 'unknown_model';
-      const contextLength = newConversation.length;
-      
-      // Initialize academic tracing if not already active
-      if (!PerfettoLLMTracer.isTracing()) {
-        console.log('🎓 Starting academic trace session...');
-        await PerfettoLLMTracer.startAcademicTrace();
-      }
-      
-      PerfettoLLMTracer.traceInferenceStart(modelName, contextLength);
-
       // Enhanced RAG retrieval
       let retrievedContext = "";
       let retrievedDocs = [];
@@ -1633,13 +1668,12 @@ Token limit: ${config.generationSettings.maxTokens} (full responses)`;
         },
       ]);
 
-      // **PERFETTO: Enhanced inference with detailed tracing**
+      // Inference with streaming
       let currentAssistantMessage = "";
       let currentThought = "";
       let inThinkBlock = false;
       let firstTokenTime: number | null = null;
       let tokenCount = 0;
-      let prefillComplete = false;
       const generationStartTime = Date.now();
 
       interface CompletionData {
@@ -1659,10 +1693,6 @@ Token limit: ${config.generationSettings.maxTokens} (full responses)`;
         };
       }
 
-      // **PERFETTO: Start prefill phase tracing**
-      const inputTokenCount = chat.reduce((sum, msg) => sum + (msg.content?.length || 0) / 4, 0);
-      PerfettoLLMTracer.tracePrefillStart(Math.round(inputTokenCount));
-
       const result: CompletionResult = await context.completion(
         {
           messages: chat,
@@ -1673,18 +1703,10 @@ Token limit: ${config.generationSettings.maxTokens} (full responses)`;
           const token = data.token;
           tokenCount++;
 
-          // **PERFETTO: Detect prefill completion (first token)**
+          // Track first token time for TTFT calculation
           if (firstTokenTime === null) {
             firstTokenTime = Date.now();
-            
-            // **PERFETTO: End prefill phase, start decode phase**
-            await PerfettoLLMTracer.tracePrefillEnd();
-            PerfettoLLMTracer.traceDecodeStart();
-            prefillComplete = true;
           }
-
-          // **PERFETTO: Enhanced academic token tracing (every token)**
-          await PerfettoLLMTracer.traceTokenGenerated(token, tokenCount);
 
           currentAssistantMessage += token;
 
@@ -1733,14 +1755,6 @@ Token limit: ${config.generationSettings.maxTokens} (full responses)`;
         }
       );
 
-      // **PERFETTO: End decode phase**
-      if (prefillComplete) {
-        await PerfettoLLMTracer.traceDecodeEnd();
-      }
-
-      // **PERFETTO: End overall inference**
-      PerfettoLLMTracer.traceInferenceEnd();
-
       // Calculate performance metrics
       const totalTime = Date.now() - generationStartTime;
       const ttft = firstTokenTime ? (firstTokenTime - generationStartTime) / 1000 : 0;
@@ -1759,8 +1773,8 @@ Token limit: ${config.generationSettings.maxTokens} (full responses)`;
         tokenCount: timings.predicted_n || 0,
       } : undefined;
 
-      // **PERFETTO: Enhanced performance logging with trace correlation**
-      console.log('🔍 Enhanced Inference Performance (Perfetto Traced):', {
+      // Log performance metrics
+      console.log('🔍 Inference Performance:', {
         tokensPerSecond: actualTokensPerSecond,
         ttft: ttft,
         totalTime: totalTime,
@@ -1774,8 +1788,7 @@ Token limit: ${config.generationSettings.maxTokens} (full responses)`;
           duration: `${timings?.predicted_ms || 0}ms`,
           tokensPerSecond: timings?.predicted_per_second || 0,
           tokenCount: timings?.predicted_n || 0
-        },
-        perfettoTraceActive: PerfettoLLMTracer.isTracing()
+        }
       });
 
       setTokensPerSecond((prev) => [
@@ -1793,9 +1806,6 @@ Token limit: ${config.generationSettings.maxTokens} (full responses)`;
       setRagStats(RAGService.getStats());
 
     } catch (error) {
-      // **PERFETTO: Trace inference error**
-      PerfettoLLMTracer.traceInferenceEnd();
-      
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
       Alert.alert("Error During Inference", errorMessage);
     } finally {
