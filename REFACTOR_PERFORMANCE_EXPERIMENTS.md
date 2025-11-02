@@ -24,6 +24,51 @@
 
 ---
 
+## Git Worktree Workflow
+
+**IMPORTANT**: This refactor uses a git worktree to isolate work from your main development directory.
+
+### Setting Up the Worktree
+
+Before starting Phase 1, create a worktree:
+
+```bash
+# From your main GoLLM directory
+git worktree add ../GoLLM-refactor-perf refactor/performance-experiment-architecture
+
+# This creates:
+# - A new branch: refactor/performance-experiment-architecture
+# - A new directory: ../GoLLM-refactor-perf (checked out to the new branch)
+# - Your main directory stays on 'main' branch (untouched)
+```
+
+**Work in the worktree directory** for all refactoring:
+```bash
+cd ../GoLLM-refactor-perf
+# All changes happen here, main directory remains clean
+```
+
+**Worktree Benefits**:
+- Main directory stays on `main` branch (can continue other work)
+- Easy comparison: `diff` between directories to see all changes
+- Isolated testing: Run tests in worktree without affecting main
+- Safe rollback: Delete worktree directory if issues arise
+
+**Base Branch**: `main` (all schema harmonization work already merged)
+
+### When You're Done
+
+After completing all 6 phases and verifying tests pass:
+
+1. **Verify completion** (see Phase 6 Sign-Off Criteria)
+2. **Create Pull Request** (see "Creating the Pull Request" section at end of this document)
+3. **Request review** from the user
+4. **Remove worktree** after PR is merged (see cleanup instructions at end)
+
+**DO NOT merge to main directly** - Create a PR for review first.
+
+---
+
 ## Current Architecture
 
 ### App.tsx (~2214 lines total, ~500 lines of experiment logic)
@@ -1618,17 +1663,28 @@ adb shell dumpsys meminfo com.smartva | grep TOTAL
 
 If issues are discovered during testing:
 
-### Emergency Rollback
+### Emergency Rollback (Complete Worktree Removal)
 ```bash
-# Revert to before refactor
-git reset --hard <commit-before-phase-1>
-git clean -fd
+# From main directory
+cd /Users/bbaa/Documents/GitHub/GoLLM
+
+# Remove the entire worktree
+git worktree remove ../GoLLM-refactor-perf --force
+
+# Delete the branch
+git branch -D refactor/performance-experiment-architecture
+
+# Start fresh if needed
+git worktree add ../GoLLM-refactor-perf refactor/performance-experiment-architecture
 ```
 
-### Partial Rollback
+### Partial Rollback (Within Worktree)
 
 **If Phase 4 fails** (App.tsx issues):
 ```bash
+# In worktree directory
+cd ../GoLLM-refactor-perf
+
 # Revert just App.tsx
 git checkout <commit-before-phase-4> -- App.tsx
 # Keep PerformanceExperimentRunner improvements from Phases 1-3
@@ -1636,9 +1692,21 @@ git checkout <commit-before-phase-4> -- App.tsx
 
 **If Phase 3 fails** (runner logic issues):
 ```bash
+# In worktree directory
+cd ../GoLLM-refactor-perf
+
 # Revert PerformanceExperimentRunner
 git checkout <commit-before-phase-3> -- src/services/PerformanceExperimentRunner.js
 # Keep renaming from Phases 1-2
+```
+
+### Comparing Before/After (Worktree Advantage)
+```bash
+# Compare specific file between main and worktree
+diff /Users/bbaa/Documents/GitHub/GoLLM/App.tsx ../GoLLM-refactor-perf/App.tsx
+
+# Or use a diff tool
+code --diff /Users/bbaa/Documents/GitHub/GoLLM/App.tsx ../GoLLM-refactor-perf/App.tsx
 ```
 
 ### Debug Strategy
@@ -1711,6 +1779,11 @@ git checkout <commit-before-phase-3> -- src/services/PerformanceExperimentRunner
 
 ## Execution Commands
 
+**IMPORTANT**: Make sure you're working in the worktree directory before executing phases:
+```bash
+cd ../GoLLM-refactor-perf
+```
+
 To execute each phase, use these prompts:
 
 ```
@@ -1726,6 +1799,195 @@ Or execute all phases at once:
 ```
 Can you execute the complete refactor described in REFACTOR_PERFORMANCE_EXPERIMENTS.md?
 ```
+
+---
+
+## Creating the Pull Request
+
+After completing all 6 phases and verifying tests pass (Phase 6 Sign-Off Criteria), create a pull request for review.
+
+### Pre-PR Verification Checklist
+
+Before creating the PR, verify (from within the worktree directory):
+
+```bash
+# Navigate to worktree directory
+cd ../GoLLM-refactor-perf
+
+# 1. Confirm you're on the refactor branch
+git branch --show-current
+# Expected: refactor/performance-experiment-architecture
+
+# 2. Check all changes are committed
+git status
+# Expected: working tree clean
+
+# 3. Review all modified files
+git diff main --name-only
+# Expected: ~3-5 files modified
+
+# 4. Verify no regressions (optional but recommended)
+npm run lint  # or your lint command
+npm test      # if tests exist
+
+# 5. Check commit history is clean
+git log --oneline main..HEAD
+# Should show logical, well-structured commits
+
+# 6. Optional: Compare directories visually
+diff -qr . ../GoLLM | grep -v node_modules | grep -v ".git"
+# Shows which files differ between worktree and main
+```
+
+### Create the Pull Request
+
+**Using GitHub CLI** (recommended):
+```bash
+gh pr create \
+  --base main \
+  --head refactor/performance-experiment-architecture \
+  --title "refactor: migrate performance experiments to clean delegation architecture" \
+  --body "$(cat <<'EOF'
+## Summary
+
+Refactors performance experiments to match the clean delegation architecture of quality experiments, and updates naming conventions from "academic" to "session".
+
+## Changes
+
+### Architecture Refactoring
+- ✅ Moved ~500 lines of experiment logic from App.tsx to PerformanceExperimentRunner
+- ✅ App.tsx simplified to ~40 lines (matches quality experiment pattern)
+- ✅ Both experiment types now use identical architectural patterns
+- ✅ Improved separation of concerns (UI vs business logic)
+
+### Naming Updates
+- ✅ Renamed methods: `startAcademicSession` → `startSession`, etc.
+- ✅ Renamed variables: `isAcademicTracking` → `isSessionActive`, etc.
+- ✅ Updated all comments and documentation
+- ✅ Consistent "session" terminology throughout
+
+### Code Quality Improvements
+- ✅ App.tsx: 2214 → ~1750 lines (21% reduction)
+- ✅ PerformanceExperimentRunner: Consolidated all experiment logic
+- ✅ Added appContext pattern for dependency injection
+- ✅ Improved testability (runner can be unit tested independently)
+
+## Testing
+
+All Phase 6 tests completed:
+- ✅ Unit tests (runner instantiation, validation, helpers)
+- ✅ Integration tests (full experiment run)
+- ✅ Regression tests (quality experiments still work)
+- ✅ Error handling tests (invalid inputs, failures)
+- ✅ Memory efficiency verified (incremental export works)
+
+## Files Modified
+
+### Core Changes
+- `src/services/PerformanceExperimentRunner.js` - Main refactor (added ~500 lines of orchestration logic)
+- `App.tsx` - Simplified to delegation pattern (removed ~460 lines)
+- `src/utils/ForceStopMonitoring.js` - Updated naming references
+
+### Documentation
+- `CLAUDE.md` - Updated architecture documentation
+- `src/services/PerformanceExperimentRunner.js` - Updated file header and JSDoc
+
+## Verification
+
+- [ ] Schema v5.0.0 still exports correctly
+- [ ] Progress updates work in UI
+- [ ] Experiment cancellation works
+- [ ] Memory usage stable (no leaks)
+- [ ] Quality experiments unaffected
+
+## Migration Path
+
+This refactor is **backward compatible** - existing code using the old method names will continue to work during the transition period.
+
+## Next Steps
+
+After merge:
+1. Test on physical device with full experiment run
+2. Verify export files match baseline
+3. Update any external tools/scripts that reference the old method names
+
+---
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+Co-Authored-By: Claude <noreply@anthropic.com>
+EOF
+)"
+```
+
+**Manual PR Creation** (if gh CLI not available):
+```bash
+# Push the branch to remote
+git push -u origin refactor/performance-experiment-architecture
+
+# Then create PR manually on GitHub:
+# 1. Go to https://github.com/bbaa/GoLLM/compare
+# 2. Select: base: main <- compare: refactor/performance-experiment-architecture
+# 3. Click "Create pull request"
+# 4. Copy the PR description from the template above
+```
+
+### PR Review Checklist
+
+Include this checklist in a PR comment for the reviewer:
+
+**For Reviewer**:
+- [ ] Architecture change makes sense (matches quality experiment pattern)
+- [ ] No breaking changes to existing functionality
+- [ ] Code is readable and well-documented
+- [ ] Naming is consistent and clear
+- [ ] Tests verify functionality
+- [ ] Documentation updated (CLAUDE.md)
+- [ ] Ready to merge
+
+### After PR is Approved
+
+**DO NOT merge yourself** - Let the user/reviewer merge when ready.
+
+They may want to:
+- Run additional device tests
+- Verify with other team members
+- Check CI/CD pipelines
+- Schedule the merge for a specific time
+
+### If Issues Are Found
+
+If the reviewer finds issues:
+1. Make fixes in the worktree directory (`cd ../GoLLM-refactor-perf`)
+2. Push updates: `git push`
+3. PR will update automatically
+4. Request re-review when ready
+
+### Cleaning Up After Merge
+
+Once the PR is merged to main, clean up the worktree:
+
+```bash
+# Return to main directory
+cd /Users/bbaa/Documents/GitHub/GoLLM
+
+# List all worktrees to verify
+git worktree list
+
+# Remove the worktree
+git worktree remove ../GoLLM-refactor-perf
+
+# Or if the directory was already deleted manually:
+git worktree prune
+
+# Delete the remote branch (optional)
+git push origin --delete refactor/performance-experiment-architecture
+
+# Delete the local branch
+git branch -d refactor/performance-experiment-architecture
+```
+
+**Note**: The worktree directory (`../GoLLM-refactor-perf`) will be completely removed. Make sure all changes are committed and pushed before removing the worktree.
 
 ---
 
