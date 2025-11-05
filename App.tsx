@@ -283,10 +283,7 @@ function App(): React.JSX.Element {
   // Setup event-driven system initialization chain
   useEffect(() => {
     console.log('🚀 Setting up event-driven initialization chain...');
-    
-    // Reset academic tracking state using PerformanceExperimentRunner (event-driven)
-    PerformanceExperimentRunner.resetAcademicTracking();
-    
+
     const unsubscribers: (() => void)[] = [];
     
     // 1. RAG Initialization Chain: PERFETTO_READY → RAG init → RAG_READY
@@ -646,54 +643,25 @@ function App(): React.JSX.Element {
 
   const forceMemoryCleanup = async () => {
     try {
-      console.log("🧹 Starting aggressive memory cleanup...");
-      // Publish memory event to EventBus for academic correlation
-      EventBus.publish(EventTypes.MEMORY_EVENT, {
-        eventType: 'CLEANUP_START',
-        timestamp: Date.now()
-      });
-
       // 1. Release all Llama contexts
       if (context) {
-        console.log("🦙 Releasing Llama context...");
-        EventBus.publish(EventTypes.MEMORY_EVENT, {
-          eventType: 'LLAMA_RELEASE_START',
-          timestamp: Date.now()
-        });
         await context.release();
         setContext(null);
         setConversation(INITIAL_CONVERSATION);
-        EventBus.publish(EventTypes.MEMORY_EVENT, {
-          eventType: 'LLAMA_RELEASE_COMPLETE',
-          timestamp: Date.now()
-        });
       }
 
       // 2. Don't clear RAG caches as requested - keep ONNX model loaded
-      console.log("🧠 Keeping RAG/ONNX models loaded as requested");
 
       // 3. Force garbage collection if available
       if (global.gc) {
-        console.log("🗑️ Running garbage collection...");
         global.gc();
-        console.log("✅ Garbage collection completed");
       }
 
       // 4. Small delay to allow cleanup to complete
       await new Promise(resolve => setTimeout(resolve, 1000));
 
-      EventBus.publish(EventTypes.MEMORY_EVENT, {
-        eventType: 'CLEANUP_COMPLETE',
-        timestamp: Date.now()
-      });
-      console.log("✅ Memory cleanup completed");
     } catch (error) {
       console.warn("⚠️ Error during memory cleanup:", error);
-      EventBus.publish(EventTypes.MEMORY_EVENT, {
-        eventType: 'CLEANUP_ERROR',
-        timestamp: Date.now(),
-        additionalData: { error: (error as Error).message }
-      });
     }
   };
 
@@ -702,23 +670,8 @@ function App(): React.JSX.Element {
     try {
       const destPath = `${RNFS.DocumentDirectoryPath}/${modelName}`;
 
-      // Record memory before any operations
-      EventBus.publish(EventTypes.MEMORY_EVENT, {
-        eventType: 'MODEL_LOAD_START',
-        modelName,
-        timestamp: Date.now()
-      });
-
       // Aggressive memory cleanup before loading new model
-      console.log('🧹 Starting memory cleanup before model load...');
       await forceMemoryCleanup();
-
-      console.log(`🦙 Loading model: ${modelName}`);
-      EventBus.publish(EventTypes.MEMORY_EVENT, {
-        eventType: 'MODEL_INIT_START',
-        modelName,
-        timestamp: Date.now()
-      });
 
       const llamaContext = await initLlama({
         model: destPath,
@@ -730,41 +683,15 @@ function App(): React.JSX.Element {
       // Set state AND return context
       setContext(llamaContext);
 
-      // Record successful load
-      EventBus.publish(EventTypes.MODEL_LOADED, {
-        modelName,
-        timestamp: Date.now()
-      });
-      
-      EventBus.publish(EventTypes.MEMORY_EVENT, {
-        eventType: 'MODEL_LOAD_SUCCESS',
-        modelName,
-        timestamp: Date.now()
-      });
-      
-      console.log(`🦙 Model loaded successfully: ${modelName}`);
-
       // Only show popup in normal usage, not during academic experiments
       if (!silentMode) {
         Alert.alert("Model Loaded", `${modelName} loaded successfully.`);
       }
-      
+
       // Return the actual context object
       return { success: true, context: llamaContext };
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
-      EventBus.publish(EventTypes.MEMORY_EVENT, {
-        eventType: 'MODEL_LOAD_ERROR',
-        modelName,
-        timestamp: Date.now(),
-        additionalData: { error: errorMessage }
-      });
-      
-      EventBus.publish(EventTypes.MODEL_ERROR, {
-        modelName,
-        timestamp: Date.now(),
-        error: errorMessage
-      });
       
       // Only show popup in normal usage, not during academic experiments
       if (!silentMode) {
@@ -844,623 +771,108 @@ function App(): React.JSX.Element {
     }
   };
 
-  // Phase 2: App.tsx cleanup functions for experiment runner fix
-  
-  /**
-   * Light cleanup between experiments to reset only inference state
-   * Preserves academic session, continuous monitoring, and tracing for sequential experiments
-   */
-  const experimentCleanup = async () => {
-    console.log('🧹 Starting experiment cleanup - reset only PerfettoLLMTracer inference state');
-    
-    try {
-      // Import only PerfettoLLMTracer 
-      const { default: PerfettoLLMTracer } = await import('./src/services/PerfettoLLMTracer.js');
-      
-      // SURGICAL FIX: Reset only PerfettoLLMTracer inference tracking state
-      // This clears currentInference/tokenCount so next experiment can start fresh
-      // But preserves: academic session, continuous monitoring, event listeners, traces
-      
-      console.log('🔄 Resetting PerfettoLLMTracer inference state...');
-      
-      // Manual reset of just the inference tracking state
-      PerfettoLLMTracer.currentInference = null;
-      PerfettoLLMTracer.tokenCount = 0;
-      PerfettoLLMTracer.phaseMetrics = {
-        prefill: { tokens: 0, startTime: null, endTime: null },
-        decode: { tokens: 0, startTime: null, endTime: null }
-      };
-      
-      console.log('✅ Experiment cleanup completed - inference state reset, all monitoring preserved');
-      
-    } catch (error) {
-      const errorMessage = `Experiment cleanup failed: ${error instanceof Error ? error.message : String(error)}`;
-      console.error('❌', errorMessage);
-      throw new Error(errorMessage);
-    }
-  };
-
-  /**
-   * Load model with experiment-specific validation using global context management
-   * Returns loaded context and verifies successful load (fast-fail strategy)
-   */
-  const loadModelForExperiment = async (modelFile: string) => {
-    console.log(`🦙 Loading model for experiment: ${modelFile}`);
-    
-    try {
-      // Use existing loadModel function but return local context directly
-      const loadResult = await loadModel(modelFile, true); // silent mode = true
-      
-      if (!loadResult.success || !loadResult.context) {
-        throw new Error(`Model load failed: ${modelFile} - ${loadResult.error || 'Context is null'}`);
-      }
-      
-      console.log(`✅ Model ${modelFile} loaded successfully for experiment`);
-      
-      // Always return the local context directly - no global state dependency
-      return {
-        success: true,
-        context: loadResult.context, // Return the actual loaded context
-        modelFile
-      };
-      
-    } catch (error) {
-      const errorMessage = `Experiment model load failed: ${error instanceof Error ? error.message : String(error)}`;
-      console.error('❌', errorMessage);
-      throw new Error(errorMessage);
-    }
-  };
-
-  /**
-   * Run single experiment inference using local context consistently
-   * Uses direct service calls with no global state dependency
-   * Returns immediately when inference completes or throws on failure
-   */
-  const runExperimentInference = async (
-    localContext: LlamaContext,
-    preparedData: { messages: any[], actualPrefillTokens: number, totalChars: number },
-    experimentId: string,
-    model: string,
-    contextConfig: { tokens: number, freqCollection: number, label: string }
-  ) => {
-    console.log(`💭 Running inference for ${experimentId}...`);
-
-    try {
-      // Use pre-computed messages and token count
-      const testMessages = preparedData.messages;
-      const actualPrefillTokens = preparedData.actualPrefillTokens;
-
-      // Start comprehensive academic tracing
-      PerfettoLLMTracer.traceInferenceStart(model, contextConfig.tokens, experimentId, testMessages);
-
-      // Use pre-computed token count (no need to tokenize again!)
-      console.log(`📊 Prefill: ${actualPrefillTokens} tokens from ${preparedData.totalChars} chars (target: ${contextConfig.tokens})`);
-
-      // Use model-specific collection frequency (falls back to context default if not specified)
-      const collectionFreq = getCollectionFrequency(contextConfig, model);
-      PerfettoLLMTracer.tracePrefillStart(actualPrefillTokens, collectionFreq);
-
-      const inferenceStartTime = Date.now();
-      let firstToken = true;
-      let currentAssistantMessage = "";
-
-      // Run inference with token-level streaming for academic research
-      const inference = await localContext.completion({
-        messages: testMessages,
-        n_predict: PERFORMANCE_EXPERIMENT_CONFIG.maxTokensPerInference,
-        temperature: 0.1
-      }, async (tokenData: any) => {
-        // On first token, end prefill and start decode phase
-        if (firstToken) {
-          await PerfettoLLMTracer.tracePrefillEnd();
-          PerfettoLLMTracer.traceDecodeStart();
-          firstToken = false;
-        }
-        
-        // Token callback for real-time tracing during decode phase
-        await PerfettoLLMTracer.traceTokenGenerated(tokenData.token || '', -1);
-        currentAssistantMessage += tokenData.token;
-      });
-      
-      // End decode phase after completion
-      await PerfettoLLMTracer.traceDecodeEnd();
-      
-      const inferenceEndTime = Date.now();
-      const inferenceDuration = inferenceEndTime - inferenceStartTime;
-      
-      // End inference tracing
-      PerfettoLLMTracer.traceInferenceEnd(currentAssistantMessage);
-      
-      // Phase 3.3: No async EventBus waiting - return results immediately
-      console.log(`✅ Inference completed directly for ${experimentId}`);
-      
-      return {
-        text: inference.text || currentAssistantMessage,
-        tokens: inference.timings?.predicted_n || 0,
-        timings: inference.timings || {},
-        duration: inferenceDuration
-      };
-      
-    } catch (error) {
-      console.error(`❌ Inference failed for ${experimentId}:`, error);
-      throw error;
-    }
-  };
-
-  // Cancel academic experiment
-  const cancelAcademicExperiment = () => {
-    console.log('🛑 User cancelled academic experiment');
-    setExperimentCancelled(true);
-  };
-
-  // Fixed: Use consistent local context only - no global context dependency
-  const runSimplifiedExperiments = async (
-    model: string,
-    quantLevel: string,
-    config: any,
-    startingCount: number,
-    totalExperiments: number,
-    checkCancelled: () => boolean = () => false
-  ): Promise<{experiments: any[], completedCount: number, exportedFiles: string[]}> => {
-    const experiments: any[] = [];
-    let completedCount = startingCount;
-    const modelFile = `${model}-${quantLevel}`;
-    const exportedFiles: string[] = []; // Track exported files for summary
-
-    console.log(`🧪 Running simplified experiments for ${model} with ${quantLevel}`);
-
-    // Use local context consistently - no global context dependency
-    let localContext: LlamaContext;
-
-    try {
-      // Load model and get local context
-      console.log(`🦙 Loading ${modelFile} for experiment...`);
-      const loadResult = await loadModelForExperiment(modelFile);
-      
-      if (!loadResult.success) {
-        throw new Error(`Model load failed: ${modelFile}`);
-      }
-      
-      console.log(`🔍 DEBUG: About to start experiment logic for ${modelFile}`);
-
-      // Use the returned local context consistently
-      localContext = loadResult.context;
-      if (!localContext) {
-        throw new Error(`Local context not available after loading ${modelFile}`);
-      }
-      
-      console.log(`✅ Model ${modelFile} loaded and ready for experiments`);
-
-      /**
-       * Pre-compute RAG and tokenize messages once per (context, query) combination
-       * Returns prepared messages and actual token count for academic tracking
-       */
-      const prepareExperimentMessages = async (contextConfig, testQuery) => {
-        const baseSystemMsg = "You are a helpful financial assistant. Provide concise responses.";
-        const userQuery = testQuery.query;
-        let preparedMessages = null;
-
-        if (contextConfig.label === 'no_rag') {
-          // No RAG needed - just base messages
-          preparedMessages = [
-            { role: "system", content: baseSystemMsg },
-            { role: "user", content: userQuery }
-          ];
-        } else {
-          console.log(`\n🔍 Pre-computing RAG for ${contextConfig.label} + "${testQuery.query.substring(0, 40)}..."`);
-
-          try {
-            // Base messages
-            const baseSystemMsg = "You are a helpful financial assistant. Provide concise responses.";
-            const userQuery = testQuery.query;
-
-            // Step 1: Get candidate documents
-            const candidateDocs = await RAGService.querySimilarDocuments(testQuery.query, 20, updateRagStats);
-            if (!candidateDocs.documents || candidateDocs.documents.length === 0) {
-              throw new Error(`RAG failed to retrieve candidate documents`);
-            }
-
-            // Step 2: Rank by relevance
-            const rankedDocs = RAGUtils.rankDocumentsByRelevance(testQuery.query, candidateDocs.documents, null, true);
-            console.log(`📚 ${rankedDocs.length} candidates retrieved and ranked`);
-
-            // Step 3: Measure base overhead using model's tokenizer
-            const baseMessages = [
-              { role: "system", content: baseSystemMsg },
-              { role: "user", content: userQuery }
-            ];
-            const baseFormatted = await localContext.getFormattedChat(baseMessages);
-            const baseTokens = await localContext.tokenize(baseFormatted.prompt);
-            const baseOverhead = baseTokens.tokens.length;
-            console.log(`📊 Base overhead: ${baseOverhead} tokens`);
-
-            // Step 4: Calculate RAG budget
-            const ragTokenBudget = Math.max(100, contextConfig.tokens - baseOverhead);
-            console.log(`🎯 RAG token budget: ${ragTokenBudget} tokens (target: ${contextConfig.tokens})`);
-
-            // Step 5: Select documents using model's tokenizer
-            const selectedDocs = [];
-            let totalRAGTokens = 0;
-            const ragSelectionStart = Date.now();
-
-            for (const doc of rankedDocs) {
-              const testContext = RAGUtils.formatRetrievedContext([...selectedDocs, doc]);
-              const testSystemMessage = RAGUtils.createEnhancedSystemMessage(baseSystemMsg, testContext);
-              const testMessages = [testSystemMessage, { role: "user", content: userQuery }];
-
-              const testFormatted = await localContext.getFormattedChat(testMessages);
-              const testTokens = await localContext.tokenize(testFormatted.prompt);
-              const testTotalTokens = testTokens.tokens.length;
-              const testRAGTokens = testTotalTokens - baseOverhead;
-
-              if (testRAGTokens > ragTokenBudget && selectedDocs.length > 0) {
-                console.log(`🛑 Stopping at ${totalRAGTokens} RAG tokens`);
-                break;
-              }
-
-              selectedDocs.push(doc);
-              totalRAGTokens = testRAGTokens;
-
-              if (totalRAGTokens >= ragTokenBudget) {
-                console.log(`✅ Reached RAG budget: ${totalRAGTokens} tokens with ${selectedDocs.length} chunks`);
-                break;
-              }
-            }
-
-            const ragSelectionTime = Date.now() - ragSelectionStart;
-            console.log(`⏱️ RAG selection: ${ragSelectionTime}ms for ${selectedDocs.length} docs`);
-
-            // Step 6: Build final messages
-            const ragContext = RAGUtils.formatRetrievedContext(selectedDocs);
-            const enhancedSystemMessage = RAGUtils.createEnhancedSystemMessage(baseSystemMsg, ragContext);
-
-            preparedMessages = [
-              enhancedSystemMessage,
-              { role: "user", content: userQuery }
-            ];
-
-            console.log(`💾 Prepared: ${selectedDocs.length} docs, ${totalRAGTokens} RAG tokens, ${ragContext.length} chars`);
-
-          } catch (ragError) {
-            console.error(`❌ RAG pre-computation failed:`, ragError);
-            throw new Error(`RAG pre-computation failed: ${ragError instanceof Error ? ragError.message : String(ragError)}`);
-          }
-        }
-
-        // Tokenize final messages ONCE to get actual token count
-        const finalFormatted = await localContext.getFormattedChat(preparedMessages);
-        const finalTokens = await localContext.tokenize(finalFormatted.prompt);
-        const actualPrefillTokens = finalTokens.tokens.length;
-
-        const totalChars = preparedMessages.reduce((acc, msg) => acc + (msg.content?.length || 0), 0);
-        console.log(`📊 Final prefill: ${actualPrefillTokens} tokens from ${totalChars} chars (target: ${contextConfig.tokens}, ratio: ${(totalChars / actualPrefillTokens).toFixed(2)} chars/token)\n`);
-
-        return {
-          messages: preparedMessages,
-          actualPrefillTokens,
-          totalChars
-        };
-      };
-
-      // Generate session timestamp for consistent file naming across all RAG configs
-      const sessionTimestamp = Date.now();
-
-      // Test all contexts, queries, and repetitions as specified in config
-      for (const contextConfig of config.contextLengths) {
-        for (const testQuery of config.testQueries) {
-          // ========== PRE-COMPUTE RAG AND TOKEN COUNT ONCE ==========
-          let preparedData = null;
-
-          try {
-            preparedData = await prepareExperimentMessages(contextConfig, testQuery);
-          } catch (prepError) {
-            console.error(`❌ Message preparation failed:`, prepError);
-            throw new Error(`Message preparation failed: ${prepError instanceof Error ? prepError.message : String(prepError)}`);
-          }
-
-          // ========== RUN REPETITIONS WITH PREPARED DATA ==========
-          for (let rep = 1; rep <= config.repetitionsPerConfig; rep++) {
-            // Check if experiment was cancelled before each experiment
-            if (checkCancelled()) {
-              console.log('🛑 Inner experiment cancelled');
-              throw new Error('Experiment cancelled by user');
-            }
-
-            const experimentId = generateExperimentId(model, quantLevel, contextConfig, testQuery.id, rep);
-            completedCount++;
-
-            // Update progress synchronously
-            setExperimentProgress({
-              current: completedCount,
-              total: totalExperiments,
-              percentage: (completedCount / totalExperiments) * 100,
-              currentModel: model,
-              currentConfig: `${quantLevel} | ${contextConfig.label}`,
-              currentQuery: testQuery.query.substring(0, 30) + "...",
-            });
-
-            console.log(`🔬 Experiment ${completedCount}/${totalExperiments}: ${experimentId}`);
-            console.log(`📏 Testing context: ${contextConfig.label} (${contextConfig.tokens} tokens, ${contextConfig.ragChunks} RAG chunks)`);
-
-            try {
-              // ========== ENSURE COLD START FOR EVERY REPETITION ==========
-              // For ALL reps (including rep 1), clear KV-cache and apply cooldown before inference
-              // This is necessary because the context was used during RAG preparation (tokenization)
-              // and needs to be reset to ensure consistent cold-start measurements
-
-              console.log(`🧹 Preparing cold start for rep ${rep}/${config.repetitionsPerConfig}...`);
-
-              // Release and reload context to clear any state from RAG preparation
-              await localContext.release();
-              console.log('✓ Context released - cleared state from RAG tokenization');
-
-              const reloadResult = await loadModelForExperiment(modelFile);
-              if (!reloadResult.success || !reloadResult.context) {
-                throw new Error(`Failed to reload model for rep ${rep}: ${reloadResult.error}`);
-              }
-
-              localContext = reloadResult.context;
-              console.log('✓ Model reloaded - fresh context ready');
-
-              // Apply thermal recovery cooldown for ALL reps (model-specific)
-              const cooldownTime = getCooldownTime(contextConfig, model);
-              if (cooldownTime > 0) {
-                const cooldownSeconds = Math.round(cooldownTime / 1000);
-                console.log(`⏱️ Cooling down for ${cooldownSeconds}s (${model} / ${contextConfig.label})...`);
-                await new Promise(resolve => setTimeout(resolve, cooldownTime));
-                console.log(`✓ Cooldown complete - system at baseline`);
-              }
-
-              // Run experiment inference with prepared data
-              const experimentResult = await runExperimentInference(
-                localContext,
-                preparedData,
-                experimentId,
-                model,
-                contextConfig
-              );
-              
-              experiments.push({
-                experimentId,
-                model,
-                quantLevel,
-                contextConfig,
-                query: testQuery,
-                repetition: rep,
-                timestamp: Date.now(),
-                success: true,
-                result: experimentResult
-              });
-
-              console.log(`✅ Experiment completed: ${experimentId}`);
-
-            } catch (error) {
-              // Record failed experiment - fast fail, no graceful handling
-              const experimentResult = {
-                experimentId,
-                model,
-                quantLevel,
-                contextConfig,
-                query: testQuery,
-                repetition: rep,
-                timestamp: Date.now(),
-                success: false,
-                error: error instanceof Error ? error.message : String(error)
-              };
-              experiments.push(experimentResult);
-              console.error(`❌ Experiment failed: ${experimentId} - ${error}`);
-              throw error; // Fast fail - stop all experiments for this model
-            }
-          }
-        }
-
-        // MEMORY OPTIMIZATION: Export and clear after each RAG configuration to prevent heap exhaustion
-        console.log(`\n📊 Exporting results for ${modelFile} - ${contextConfig.label} (${config.testQueries.length * config.repetitionsPerConfig} inferences)...`);
-        try {
-          // CRITICAL: Clear EventBus history BEFORE export to reduce peak memory during JSON stringification
-          // EventBus METRICS_COLLECTED events accumulate to ~10-15 MB and aren't needed for export
-          console.log(`🧹 Pre-export: Clearing EventBus history to reduce stringification memory...`);
-          EventBus.clearHistory(EventTypes.INFERENCE_STARTED);
-          EventBus.clearHistory(EventTypes.INFERENCE_COMPLETED);
-          EventBus.clearHistory(EventTypes.PREFILL_COMPLETED);
-          EventBus.clearHistory(EventTypes.DECODE_COMPLETED);
-          EventBus.clearHistory(EventTypes.TOKEN_GENERATED);
-          EventBus.clearHistory(EventTypes.METRICS_COLLECTED); // This is the big one!
-          console.log(`✓ EventBus history cleared`);
-
-          // Use consistent timestamp for all files from this experiment run
-          // keepSessionActive: true prevents session from stopping (needed for incremental exports)
-          const contextExportResult = await PerformanceExperimentRunner.exportAcademicSession(
-            `${model}_${quantLevel}_${contextConfig.label}_${sessionTimestamp}`,
-            true // keepSessionActive: true for incremental exports
-          );
-          exportedFiles.push(contextExportResult?.filename || 'unknown');
-          console.log(`✅ Exported ${contextConfig.label}: ${contextExportResult?.filename || 'N/A'}`);
-
-          // Clear session data after successful export to free memory for next RAG config
-          console.log(`🧹 Post-export: Clearing session data to free memory...`);
-          await PerformanceExperimentRunner.clearSessionData();
-          console.log(`✓ Memory cleared`);
-
-          // Brief cooldown after export to allow CPU/disk to return to baseline
-          // This is shorter than inference cooldown since export is less intensive
-          const exportCooldown = 5000; // 5 seconds
-          console.log(`⏱️ Post-export cooldown: ${exportCooldown/1000}s...`);
-          await new Promise(resolve => setTimeout(resolve, exportCooldown));
-          console.log(`✓ Ready for next RAG configuration\n`);
-        } catch (exportError) {
-          console.error(`❌ Export failed for ${contextConfig.label}:`, exportError);
-          throw new Error(`Export failed: ${exportError instanceof Error ? exportError.message : String(exportError)}`);
-        }
-      }
-
-    } finally {
-      // Phase 3.2: Use experimentCleanup for proper service reset
-      console.log(`🧹 Cleaning up after experiments for ${modelFile}...`);
-      try {
-        //await experimentCleanup();
-        //console.log(`✅ Experiment cleanup completed for ${modelFile}`);
-      } catch (cleanupError) {
-        console.error(`❌ Experiment cleanup failed for ${modelFile}:`, cleanupError);
-        // Continue anyway - let next experiment attempt with dirty state to fail fast
-      }
-    }
-
-    return {
-      experiments,
-      completedCount,
-      exportedFiles
-    };
-  };
-
-  // Simplified synchronous experiment runner - matches real-world usage patterns
-  const startAcademicExperiment = async () => {
-    console.log('🎓 Starting simplified academic experiment (synchronous approach)...');
+  // Simplified performance experiment runner using clean delegation pattern
+  const startPerformanceExperiments = async () => {
+    console.log('\n🔬 Starting performance experiments...\n');
 
     // Quick validation
     const validation = validateExperimentConfig();
     if (!validation.valid) {
-      Alert.alert('Configuration Error', validation.issues.join('\n'), [{ text: 'OK' }]);
+      Alert.alert(
+        'Configuration Error',
+        validation.issues.join('\n'),
+        [{ text: 'OK' }]
+      );
       return;
     }
 
+    // Set UI state
     setIsExperimentRunning(true);
-    setExperimentCancelled(false); // Reset cancel flag
-
-    // Keep device awake during experiments
-    // This ensures consistent screen-on state for all experiments
-    // Screen power is a controlled variable that can be statistically modeled
+    setExperimentCancelled(false);
+    setExperimentProgress({
+      current: 0,
+      total: 0,
+      percentage: 0,
+      currentModel: 'Initializing...',
+      currentConfig: '',
+      currentQuery: ''
+    });
     activateKeepAwake();
 
     try {
+      // Create app context with helper functions
+      const appContext = {
+        // Model loading
+        loadModel: loadModel,
+        loadModelForExperiment: async (modelFile: string) => {
+          const result = await loadModel(modelFile, true); // silent=true
+          return {
+            success: result.success,
+            context: result.context || context,
+            modelFile,
+            error: result.error
+          };
+        },
 
-      // Start academic session using PerformanceExperimentRunner (event-driven architecture)
-      console.log('🔬 Starting academic performance session...');
-      await PerformanceExperimentRunner.startAcademicSession(
-        `academic_experiment_${Date.now()}`,
-        'experiment'
-      );
+        // Progress tracking
+        updateProgress: (progress: any) => {
+          setExperimentProgress(progress);
+        },
 
-      const config = PERFORMANCE_EXPERIMENT_CONFIG;
-      const results: any[] = [];
-      const allExportedFiles: string[] = [];
-      let completedExperiments = 0;
-      const totalExperiments = getTotalExperiments();
-      console.log(`📊 Full RAG experiment plan: ${config.models.length} models × ${config.quantizationLevels.length} quantizations × ${config.contextLengths.length} contexts × ${config.testQueries.length} queries × ${config.repetitionsPerConfig} repetitions = ${totalExperiments} tests`);
+        // Cancellation check
+        checkCancelled: () => experimentCancelled,
 
-      // Simple sequential processing - one model at a time (real-world usage)
-      for (const model of config.models) {
-        // Check if experiment was cancelled
-        if (experimentCancelled) {
-          console.log('🛑 Experiment cancelled by user');
-          throw new Error('Experiment cancelled by user');
-        }
-        
-        console.log(`\n🔄 Testing model: ${model}`);
+        // Configuration helpers
+        getCooldownTime: (contextConfig: any, modelName: string) => {
+          return getCooldownTime(contextConfig, modelName);
+        },
+        getCollectionFrequency: (contextConfig: any, modelName: string) => {
+          return getCollectionFrequency(contextConfig, modelName);
+        },
 
-        for (const quantLevel of config.quantizationLevels) {
-          // Check if experiment was cancelled
-          if (experimentCancelled) {
-            console.log('🛑 Experiment cancelled by user');
-            throw new Error('Experiment cancelled by user');
-          }
-          const modelFile = `${model}-${quantLevel}`;
-          
-          // Check if model exists
-          if (!downloadedModels.includes(modelFile)) {
-            console.warn(`⚠️ Model ${modelFile} not downloaded, skipping...`);
-            const skippedCount = config.contextLengths.length * config.testQueries.length * config.repetitionsPerConfig;
-            completedExperiments += skippedCount;
-            console.warn(`⚠️ Skipping ${skippedCount} experiments for unavailable model ${modelFile}`);
-            continue;
-          }
+        // Model availability
+        downloadedModels: downloadedModels
+      };
 
-          console.log(`📋 Testing quantization: ${quantLevel}`);
-          
-          try {
-            // Run simplified experiments for this model/quantization combo
-            const modelResults = await runSimplifiedExperiments(
-              model, 
-              quantLevel, 
-              config, 
-              completedExperiments, 
-              totalExperiments,
-              () => experimentCancelled // Pass cancellation check function
-            );
-            
-            results.push(...modelResults.experiments);
-            completedExperiments = modelResults.completedCount;
-            allExportedFiles.push(...(modelResults.exportedFiles || []));
+      // Create runner and delegate everything
+      const runner = new PerformanceExperimentRunner(appContext);
+      const result = await runner.runPerformanceExperiments();
 
-          } catch (modelError) {
-            console.error(`❌ Failed to test model ${modelFile}:`, modelError);
-            // Skip all experiments for this model/quantization combination
-            const skippedCount = config.contextLengths.length * config.testQueries.length * config.repetitionsPerConfig;
-            completedExperiments += skippedCount;
-            console.error(`❌ Skipping ${skippedCount} experiments due to model failure: ${modelFile}`);
-            
-            // Phase 3.2: Cleanup after failure to prevent state pollution
-            try {
-              console.log('🧹 Cleaning up after model failure...');
-              await experimentCleanup();
-            } catch (cleanupError) {
-              console.error('❌ Cleanup after failure also failed:', cleanupError);
-              // Continue - let next experiment fail fast if state is dirty
-            }
-          }
-        }
+      // Show results
+      if (result.success) {
+        Alert.alert(
+          '🎓 Performance Experiments Complete!',
+          `Completed: ${result.completedCount}/${result.totalCount} experiments\n` +
+          `Exported: ${result.exportedFiles.length} files\n\n` +
+          `Location: Documents/experiments/performance/\n\n` +
+          `Files:\n${result.exportedFiles.slice(0, 3).join('\n')}` +
+          (result.exportedFiles.length > 3 ? `\n... and ${result.exportedFiles.length - 3} more` : ''),
+          [{ text: 'OK' }]
+        );
+      } else {
+        throw new Error(result.error || 'Unknown error occurred');
       }
-
-      // Final cleanup after all experiments
-      console.log('🧹 Performing final cleanup...');
-      try {
-        await experimentCleanup();
-        console.log('✅ Final cleanup completed');
-      } catch (cleanupError) {
-        console.warn('⚠️ Final cleanup failed (non-critical):', cleanupError);
-      }
-
-      // Results are handled by PerformanceExperimentRunner via EventBus architecture
-      setIsExperimentRunning(false);
-      setExperimentProgress(null);
-
-      // Deactivate keep awake
-      deactivateKeepAwake();
-
-      const successfulExperiments = results.filter((r: any) => r.success).length;
-      const failedExperiments = results.filter((r: any) => !r.success).length;
-
-      Alert.alert(
-        '🎓 Academic Experiment Complete!',
-        `Completed ${completedExperiments} experiments:\n` +
-        `• Successful: ${successfulExperiments}\n` +
-        `• Failed: ${failedExperiments}\n` +
-        `• Models tested: ${config.models.length}\n` +
-        `\n📊 Results exported to ${allExportedFiles.length} files:\n` +
-        `${allExportedFiles.slice(0, 3).join('\n')}\n` +
-        `${allExportedFiles.length > 3 ? `... and ${allExportedFiles.length - 3} more\n` : ''}` +
-        `📁 Location: Documents folder`,
-        [
-          { text: 'OK', onPress: () => console.log('📋 Experiment results saved:', allExportedFiles) }
-        ]
-      );
-
-      console.log('🎉 Academic experiment completed successfully');
 
     } catch (error) {
-      console.error('❌ Academic experiment failed:', error);
-      setIsExperimentRunning(false);
-      setExperimentProgress(null);
-
-      // Deactivate keep awake
-      deactivateKeepAwake();
-
+      console.error('\n❌ Performance experiments failed:', error);
       Alert.alert(
         'Experiment Failed',
-        `Error: ${error instanceof Error ? error.message : String(error)}`,
+        `Error: ${error instanceof Error ? error.message : String(error)}\n\n` +
+        `Check console for details.`,
         [{ text: 'OK' }]
       );
+    } finally {
+      // Cleanup UI state
+      setIsExperimentRunning(false);
+      setExperimentProgress(null);
+      deactivateKeepAwake();
     }
+  };
+
+  // Cancel performance experiment
+  const cancelPerformanceExperiment = () => {
+    console.log('🛑 User cancelled performance experiment');
+    setExperimentCancelled(true);
   };
 
   // Quality Experiments - Output quality evaluation (NO hardware metrics)
@@ -1941,8 +1353,8 @@ Token limit: ${config.generationSettings.maxTokens} (full responses)`;
               onLoadModel={handleLoadModel}
               isExperimentRunning={isExperimentRunning || isRunningQualityExperiments}
               experimentProgress={experimentProgress}
-              onStartAcademicExperiment={startAcademicExperiment}
-              onCancelAcademicExperiment={cancelAcademicExperiment}
+              onStartAcademicExperiment={startPerformanceExperiments}
+              onCancelAcademicExperiment={cancelPerformanceExperiment}
               onStartQualityExperiment={startQualityExperiments}
               isRunningQualityExperiments={isRunningQualityExperiments}
             />

@@ -201,7 +201,6 @@ private:
         bool valid = false;
     };
 
-    CpuState prev_system_cpu;
     CpuState prev_process_cpu;
     
     // Global baseline values set during app startup
@@ -230,14 +229,12 @@ private:
 
     // Private helper methods
     void continuousMonitoringLoop();
-    bool readSystemCpuStats(CpuState& state);
     bool readProcessCpuStats(CpuState& state);
     
     // NOTE: Removed obsolete trace-based battery methods - using direct filesystem reads only
     
     // Direct filesystem battery data collection - no tracing dependency
     void updateLatestBatteryDataDirect();
-    bool validateBatteryDataFreshness(uint64_t timestamp_ns, uint64_t max_age_ms = 500);
     
     // Inline configuration setup (from perfetto_config.h)
     void initializePerfetto();
@@ -395,23 +392,43 @@ public:
     double getSystemUptime();
 
     // DVFS CPU Data Collection Methods - Critical for Mobile AI Research
+    // Only raw data - all computed metrics moved to Python analysis scripts
     struct DVFSCpuData {
-        int core_count;
-        std::vector<uint64_t> frequencies_khz;
-        std::vector<bool> cores_online;
-        std::vector<int> core_ids;
-        uint64_t avg_frequency_khz;
-        int active_cores;
+        std::vector<uint64_t> frequencies_khz;  // Raw frequency per core (compute metrics in Python)
         uint64_t timestamp;
         bool valid;
         std::string error_message;
     };
 
+    // Battery metrics structure
+    struct BatteryMetrics {
+        int capacity_percent;
+        long current_ua;
+        long voltage_uv;
+        long charge_uah;
+        double temperature_celsius;
+        std::string status;
+        uint64_t timestamp;
+        bool valid;
+    };
+
+    // Thermal metrics structure
+    struct ThermalMetrics {
+        std::string device_status;
+        bool throttling_active;
+        uint64_t timestamp;
+        bool valid;
+    };
+
     // Core DVFS methods - fail fast if DVFS data unavailable
-    int getCpuCoreCountDynamic();  // Read from /sys/devices/system/cpu/possible 
+    int getCpuCoreCountDynamic();  // Read from /sys/devices/system/cpu/possible
     std::vector<uint64_t> getCpuFrequencies();  // Read current frequencies for all cores
     DVFSCpuData getDVFSMetrics();  // Return comprehensive DVFS data structure
     bool validateDVFSCapability();  // Verify DVFS data accessibility - fail fast
+
+    // Battery and thermal metrics (via JNI to Java Android APIs)
+    BatteryMetrics getBatteryMetrics();  // Synchronous battery data collection
+    ThermalMetrics getThermalMetrics();  // Synchronous thermal data collection
 
     // Continuous monitoring
     void startContinuousMonitoring();

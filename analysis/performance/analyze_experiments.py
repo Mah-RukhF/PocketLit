@@ -13,6 +13,14 @@ from pathlib import Path
 from typing import Dict, List, Tuple
 import warnings
 
+# Import metrics computation utilities (moved from real-time collection)
+from metrics_utils import (
+    calculate_power_consumption,
+    calculate_frequency_variance,
+    calculate_core_utilization,
+    analyze_scaling_activity,
+)
+
 warnings.filterwarnings('ignore')
 
 # Set style for publication-quality plots
@@ -104,6 +112,10 @@ class ExperimentAnalyzer:
         self.df_inferences = pd.DataFrame(inference_records)
         self.df_readings = pd.DataFrame(readings_records)
 
+        # Compute derived metrics (moved from real-time collection to analysis)
+        print("\nComputing derived metrics...")
+        self._compute_derived_metrics()
+
         print(f"✓ Loaded {len(self.df_inferences)} inferences")
         print(f"✓ Loaded {len(self.df_readings)} system readings")
         print(f"✓ Models: {self.df_inferences['modelName'].unique().tolist()}")
@@ -111,7 +123,12 @@ class ExperimentAnalyzer:
 
     def _extract_reading(self, reading: Dict, inference_id: str, phase: str,
                         idx: int, model: str, context_len: int) -> Dict:
-        """Extract system metrics from a reading"""
+        """
+        Extract RAW system metrics from a reading
+
+        Note: Computed metrics (power, frequency variance, core utilization, scaling activity)
+        are calculated AFTER loading via metrics_utils to minimize collection overhead.
+        """
         return {
             'inferenceId': inference_id,
             'phase': phase,
@@ -124,22 +141,78 @@ class ExperimentAnalyzer:
             'memory_system': reading.get('memory', {}).get('system', np.nan),
             'memory_process': reading.get('memory', {}).get('process', np.nan),
 
-            # Battery
+            # Battery (RAW values - power computed later)
             'battery_level': reading.get('battery', {}).get('level', np.nan),
             'battery_current': reading.get('battery', {}).get('currentDraw', np.nan),
             'battery_voltage': reading.get('battery', {}).get('voltage', np.nan),
             'battery_temp': reading.get('battery', {}).get('temperature', np.nan),
-            'battery_power': reading.get('battery', {}).get('powerConsumption', np.nan),
 
             # Thermal
             'thermal_status': reading.get('thermal', {}).get('deviceStatus', 'UNKNOWN'),
             'throttling': reading.get('thermal', {}).get('throttlingActive', False),
 
-            # DVFS
+            # DVFS (RAW values - variance/utilization/scaling computed later)
             'dvfs_avg_freq': reading.get('dvfs', {}).get('avgFrequencyKhz', np.nan),
             'dvfs_active_cores': reading.get('dvfs', {}).get('activeCores', np.nan),
-            'dvfs_freq_variance': reading.get('dvfs', {}).get('frequencyVariance', np.nan),
+            'dvfs_core_count': reading.get('dvfs', {}).get('coreCount', np.nan),
+            'dvfs_frequencies': reading.get('dvfs', {}).get('frequenciesKhz', []),
         }
+
+    def _compute_derived_metrics(self):
+        """
+        Compute derived metrics from raw data
+
+        This method calculates metrics that were previously computed during real-time
+        collection but are now computed during analysis to reduce collection overhead.
+
+        Metrics computed:
+        - battery_power: From current (μA) and voltage (μV)
+        - dvfs_freq_variance: Variance of frequency array
+        - dvfs_core_utilization: Active cores / total cores
+        - dvfs_scaling_pattern: Scaling behavior pattern
+        - dvfs_scaling_efficiency: Frequency utilization efficiency
+        """
+        if self.df_readings is None or len(self.df_readings) == 0:
+            print("  ⚠️ No readings to compute metrics for")
+            return
+
+        # Compute battery power from current and voltage
+        print("  - Computing battery power consumption...")
+        self.df_readings['battery_power'] = self.df_readings.apply(
+            lambda row: calculate_power_consumption(
+                row['battery_current'],
+                row['battery_voltage']
+            ),
+            axis=1
+        )
+
+        # Compute DVFS frequency variance
+        print("  - Computing DVFS frequency variance...")
+        self.df_readings['dvfs_freq_variance'] = self.df_readings['dvfs_frequencies'].apply(
+            lambda freqs: calculate_frequency_variance(freqs) if isinstance(freqs, list) and len(freqs) > 0 else np.nan
+        )
+
+        # Compute core utilization
+        print("  - Computing core utilization...")
+        self.df_readings['dvfs_core_utilization'] = self.df_readings.apply(
+            lambda row: calculate_core_utilization(
+                row['dvfs_active_cores'],
+                row['dvfs_core_count']
+            ) if pd.notna(row['dvfs_active_cores']) and pd.notna(row['dvfs_core_count']) else np.nan,
+            axis=1
+        )
+
+        # Compute scaling activity analysis
+        print("  - Analyzing DVFS scaling patterns...")
+        scaling_analysis = self.df_readings['dvfs_frequencies'].apply(
+            lambda freqs: analyze_scaling_activity(freqs) if isinstance(freqs, list) and len(freqs) > 0 else {
+                'scalingActive': False, 'pattern': 'unknown', 'efficiency': 0.0
+            }
+        )
+        self.df_readings['dvfs_scaling_pattern'] = scaling_analysis.apply(lambda x: x['pattern'])
+        self.df_readings['dvfs_scaling_efficiency'] = scaling_analysis.apply(lambda x: x['efficiency'])
+
+        print(f"  ✓ Computed {len(self.df_readings)} readings with derived metrics")
 
     # ========== VISUALIZATION METHODS ==========
 

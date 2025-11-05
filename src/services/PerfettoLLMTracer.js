@@ -9,18 +9,18 @@ class PerfettoLLMTracer {
   constructor() {
     // Native interface delegation
     this.nativeInterface = PerfettoNativeInterface;
-    
+
     // Current inference tracking (simplified)
     this.currentInference = null;
     this.tokenCount = 0;
-    this.phaseMetrics = {
-      prefill: { tokens: 0, startTime: null, endTime: null },
-      decode: { tokens: 0, startTime: null, endTime: null }
-    };
-    
+
+    // Phase tracking: Only track token count for metrics collection coordination
+    // Timing measurements come from llama.rn native timings (more accurate)
+    this.prefillTokenCount = 0;
+
     // Event integration
     this.setupEventListeners();
-    
+
     // Perfetto-only approach - no fallback caching needed
   }
 
@@ -128,13 +128,13 @@ class PerfettoLLMTracer {
 
   async stopTrace() {
     const success = await this.nativeInterface.stopTrace();
-    
+
     if (success) {
-      // Stop metrics collection
-      SystemMetricsCollector.stopMetricsCollection();
+      // Stop metrics collection (await to ensure clean shutdown)
+      await SystemMetricsCollector.stopMetricsCollection();
       console.log('📊 Check Android logs with: adb logcat | grep -E "(TRACE|PerfettoLLMTracer)"');
     }
-    
+
     return success;
   }
 
@@ -161,10 +161,10 @@ class PerfettoLLMTracer {
         startTime,
         tokenCount: 0
       };
-      
+
+      // Reset token tracking
       this.tokenCount = 0;
-      this.phaseMetrics.prefill = { tokens: 0, startTime: null, endTime: null };
-      this.phaseMetrics.decode = { tokens: 0, startTime: null, endTime: null };
+      this.prefillTokenCount = 0;
       
       this.nativeInterface.traceInferenceStart(modelName, contextLength);
       console.log(`📊 TRACE: Inference started - Model: ${modelName}, Context: ${contextLength}`);
@@ -184,45 +184,68 @@ class PerfettoLLMTracer {
     }
   }
 
-  traceInferenceEnd(response) {
+  traceInferenceEnd(response, nativeTimings = null) {
     try {
       if (!this.nativeInterface.isSessionTracing()) {
         console.warn('⚠️ Trace session not active - start trace session first')
         return;
       }
-      
+
       const endTime = Date.now();
-      let duration = 0;
-      let tokensPerSecond = 0;
-      
+
       if (this.currentInference) {
-        this.currentInference.endTime = endTime;
-        duration = endTime - this.currentInference.startTime;
-        this.currentInference.duration = duration;
-        this.currentInference.totalTokens = this.tokenCount;
-        
-        // Calculate tokens per second
-        const durationSeconds = duration / 1000;
-        tokensPerSecond = this.tokenCount / durationSeconds;
-        this.currentInference.tokensPerSecond = tokensPerSecond;
-        
-        console.log(`📊 TRACE: Inference completed - ${this.tokenCount} tokens in ${durationSeconds.toFixed(2)}s (${tokensPerSecond.toFixed(2)} tok/s)`);
-        
-        // Publish inference completed event
+        // ALL metrics derived from native timings (no manual calculations)
+        let duration = 0;
+        let prefillMetrics = null;
+        let decodeMetrics = null;
+
+        if (nativeTimings) {
+          // Use llama.rn's internal measurements (no JavaScript overhead)
+          prefillMetrics = {
+            duration: nativeTimings.prompt_ms,
+            tokenCount: nativeTimings.prompt_n,
+            tokensPerSecond: nativeTimings.prompt_per_second
+          };
+
+          decodeMetrics = {
+            duration: nativeTimings.predicted_ms,
+            tokenCount: nativeTimings.predicted_n,
+            tokensPerSecond: nativeTimings.predicted_per_second
+          };
+
+          // Total duration for top-level coordination
+          duration = nativeTimings.prompt_ms + nativeTimings.predicted_ms;
+
+          console.log(`📊 TRACE: Inference completed (native timings)`);
+          console.log(`   Prefill: ${prefillMetrics.tokenCount} tokens in ${prefillMetrics.duration.toFixed(0)}ms (${prefillMetrics.tokensPerSecond.toFixed(2)} tok/s)`);
+          console.log(`   Decode: ${decodeMetrics.tokenCount} tokens in ${decodeMetrics.duration.toFixed(0)}ms (${decodeMetrics.tokensPerSecond.toFixed(2)} tok/s)`);
+          console.log(`   Total: ${duration.toFixed(0)}ms`);
+        } else {
+          // Fallback: No native timings available (shouldn't happen in experiments)
+          console.warn('⚠️ Native timings not provided to traceInferenceEnd() - using manual measurements');
+          duration = endTime - this.currentInference.startTime;
+          console.log(`📊 TRACE: Inference completed - ${this.tokenCount} tokens in ${duration}ms (no phase breakdown)`);
+        }
+
+        // Publish inference completed event with clean structure:
+        // - Top level: Coordination data (duration, response, timestamp)
+        // - Phase metrics: All performance details (durations, tokens, TPS)
         EventBus.publish(EventTypes.INFERENCE_COMPLETED, {
           inferenceId: this.currentInference.inferenceId,
-          duration,
-          tokenCount: this.tokenCount,
-          tokensPerSecond,
-          response,
-          timestamp: endTime,
+          duration,           // Total inference time (prefill + decode)
+          response,           // Generated text
+          timestamp: endTime, // Event timestamp for coordination
+          // Detailed phase breakdown - all performance data lives here
+          phaseMetrics: {
+            prefill: prefillMetrics,  // {duration, tokenCount, tokensPerSecond}
+            decode: decodeMetrics     // {duration, tokenCount, tokensPerSecond}
+          },
           source: 'PerfettoLLMTracer'
         });
       }
-      
+
       this.nativeInterface.traceInferenceEnd();
-      console.log('📊 TRACE: Inference ended');
-      
+
     } catch (error) {
       console.warn('⚠️ Error tracing inference end:', error);
     }
@@ -266,73 +289,42 @@ class PerfettoLLMTracer {
         return;
       }
 
-      const startTime = Date.now();
-
-      // Track prefill phase
-      this.phaseMetrics.prefill.tokens = tokenCount;
-      this.phaseMetrics.prefill.startTime = startTime;
+      // Track prefill token count (for metrics collection coordination only)
+      // Actual timing is measured by llama.rn native layer (more accurate)
+      this.prefillTokenCount = tokenCount;
 
       this.nativeInterface.tracePrefillStart(tokenCount);
-      console.log(`📊 TRACE: Prefill started - Tokens: ${tokenCount}`);
+      // PERFORMANCE: Logging commented out for hot path optimization
+      // if (__DEV__) console.log(`📊 TRACE: Prefill started - Tokens: ${tokenCount}`);
 
       // ENHANCED: Start context-adaptive metrics collection during prefill
       // Collection frequency tuned per context length to avoid overlap warnings
       SystemMetricsCollector.startMetricsCollection(collectionFrequency, 'prefill');
-      console.log(`📊 TRACE: Started prefill metrics collection (${collectionFrequency}ms intervals)`);
-      
-      // Publish prefill started event
-      if (this.currentInference) {
-        EventBus.publish(EventTypes.PREFILL_STARTED, {
-          inferenceId: this.currentInference.inferenceId,
-          tokenCount,
-          timestamp: startTime,
-          source: 'PerfettoLLMTracer'
-        });
-      }
-      
+      // PERFORMANCE: Logging commented out for hot path optimization
+      // if (__DEV__) console.log(`📊 TRACE: Started prefill metrics collection (${collectionFrequency}ms intervals)`);
+
     } catch (error) {
       console.warn('⚠️ Error tracing prefill start:', error);
     }
   }
 
-  async tracePrefillEnd() {
+  tracePrefillEnd() {
     try {
       if (!this.nativeInterface.isSessionTracing()) {
         console.warn('⚠️ Trace session not active - start trace session first')
         return;
       }
-      
-      // ENHANCED: Stop high-frequency prefill metrics collection first
-      SystemMetricsCollector.stopMetricsCollection();
-      console.log('📊 TRACE: Stopped high-frequency prefill metrics collection');
-      
-      // CRITICAL: Get timestamp immediately for accurate timing
-      const endTime = Date.now();
-      this.phaseMetrics.prefill.endTime = endTime;
-      const duration = endTime - this.phaseMetrics.prefill.startTime;
-      const tokensPerSecond = this.phaseMetrics.prefill.tokens / (duration / 1000);
-      
-      // CRITICAL: End Perfetto trace immediately for accurate timing
+
+      // End Perfetto trace (synchronous)
+      // No manual timing - llama.rn measures prefill duration internally
       this.nativeInterface.tracePrefillEnd();
-      
-      // Get current system metrics (final reading)
-      const systemMetrics = await SystemMetricsCollector.collectSystemMetrics();
-      
-      console.log(`📊 TRACE: Prefill ended - ${this.phaseMetrics.prefill.tokens} tokens in ${duration}ms (${tokensPerSecond.toFixed(2)} tok/s)`);
-      
-      // Publish prefill completed event with final metrics
-      if (this.currentInference) {
-        EventBus.publish(EventTypes.PREFILL_COMPLETED, {
-          inferenceId: this.currentInference.inferenceId,
-          tokenCount: this.phaseMetrics.prefill.tokens,
-          duration,
-          tokensPerSecond,
-          timestamp: endTime,
-          systemMetrics,
-          source: 'PerfettoLLMTracer'
-        });
-      }
-      
+
+      // CRITICAL: Start decode phase IMMEDIATELY - decode starts in native right after prefill
+      this.traceDecodeStart();
+
+      // NOTE: Metrics collection stop moved to caller (token callback in PerformanceExperimentRunner)
+      // This ensures proper await and prevents overlap with decode metrics collection
+
     } catch (error) {
       console.warn('⚠️ Error tracing prefill end:', error);
     }
@@ -344,111 +336,83 @@ class PerfettoLLMTracer {
         console.warn('⚠️ Trace session not active - start trace session first')
         return;
       }
-      
-      const startTime = Date.now();
-      
-      // Track decode phase
-      this.phaseMetrics.decode.startTime = startTime;
-      this.phaseMetrics.decode.tokens = 0; // Will be incremented per token
-      
+
+      // Coordinate with native Perfetto tracing
+      // No manual timing - llama.rn measures decode duration internally
       this.nativeInterface.traceDecodeStart();
-      console.log('📊 TRACE: Decode started');
-      
-      // Publish decode started event
-      if (this.currentInference) {
-        EventBus.publish(EventTypes.DECODE_STARTED, {
-          inferenceId: this.currentInference.inferenceId,
-          timestamp: startTime,
-          source: 'PerfettoLLMTracer'
-        });
-      }
-      
+      // PERFORMANCE: Logging commented out for hot path optimization
+      // if (__DEV__) console.log('📊 TRACE: Decode started');
+
     } catch (error) {
       console.warn('⚠️ Error tracing decode start:', error);
     }
   }
 
-  async traceDecodeEnd() {
+  traceDecodeEnd() {
     try {
       if (!this.nativeInterface.isSessionTracing()) {
         console.warn('⚠️ Trace session not active - start trace session first')
         return;
       }
-      
-      // CRITICAL: Get timestamp immediately for accurate timing
-      const endTime = Date.now();
-      this.phaseMetrics.decode.endTime = endTime;
-      const duration = endTime - this.phaseMetrics.decode.startTime;
-      const tokensPerSecond = this.phaseMetrics.decode.tokens / (duration / 1000);
-      
-      // CRITICAL: End Perfetto trace immediately for accurate timing
+
+      // Coordinate with native Perfetto tracing (synchronous)
+      // No manual timing - llama.rn measures decode duration internally
       this.nativeInterface.traceDecodeEnd();
-      
-      // Get current system metrics
-      const systemMetrics = await SystemMetricsCollector.collectSystemMetrics();
-      
-      console.log(`📊 TRACE: Decode ended - ${this.phaseMetrics.decode.tokens} tokens in ${duration}ms (${tokensPerSecond.toFixed(2)} tok/s)`);
-      
-      // Publish decode completed event with metrics
-      if (this.currentInference) {
-        EventBus.publish(EventTypes.DECODE_COMPLETED, {
-          inferenceId: this.currentInference.inferenceId,
-          tokenCount: this.phaseMetrics.decode.tokens,
-          duration,
-          tokensPerSecond,
-          timestamp: endTime,
-          systemMetrics,
-          source: 'PerfettoLLMTracer'
-        });
-      }
-      
+
+      // PERFORMANCE: Logging commented out for hot path optimization
+      // Phase metrics are now included in INFERENCE_COMPLETED event, no separate event needed
+
     } catch (error) {
       console.warn('⚠️ Error tracing decode end:', error);
     }
   }
 
-  async traceTokenGenerated(token, tokenId) {
+
+  traceTokenGenerated(token, tokenId) {
     try {
       if (!this.nativeInterface.isSessionTracing()) {
         console.warn('⚠️ Trace session not active - start trace session first')
         return;
       }
-      
-      // Track all tokens
+
+      // CRITICAL: Capture state IMMEDIATELY (synchronous - no await)
+      // Multiple tokens can arrive rapidly (20-50ms apart) - must not block
       this.tokenCount++;
-      this.phaseMetrics.decode.tokens++;
-      
+      const currentTokenId = this.tokenCount;
       const timestamp = Date.now();
-      
-      // Get system metrics for token
-      const systemMetrics = await SystemMetricsCollector.collectSystemMetrics();
-      
-      // Call native tracer
+
+      // Call native tracer immediately (synchronous)
       this.nativeInterface.traceTokenGenerated(token, tokenId);
-      
-      // Publish token generated event with system metrics
+
+      // Fire-and-forget: collect metrics and publish event asynchronously
+      // Don't await - let it run in background to avoid blocking next token
+      this.publishTokenMetrics(currentTokenId, token, tokenId, timestamp);
+
+    } catch (error) {
+      console.warn('⚠️ Error tracing token generation:', error);
+    }
+  }
+
+  // Fire-and-forget async helper for token metrics
+  async publishTokenMetrics(currentTokenId, token, tokenId, timestamp) {
+    try {
+      // Collect system metrics asynchronously (doesn't block token callback)
+      const systemMetrics = await SystemMetricsCollector.collectSystemMetrics();
+
+      // Publish token generated event with metrics
       if (this.currentInference) {
         EventBus.publish(EventTypes.TOKEN_GENERATED, {
           inferenceId: this.currentInference.inferenceId,
           token,
-          tokenId: this.tokenCount,
+          tokenId: currentTokenId,
           originalTokenId: tokenId,
           timestamp,
           systemMetrics,
           source: 'PerfettoLLMTracer'
         });
       }
-      
-      // Log periodically for debugging
-      if (this.tokenCount % 10 === 0) {
-        //const cpuStr = isNaN(systemMetrics.processCpu) ? 'N/A' : `${systemMetrics.processCpu.toFixed(1)}%`;
-        const memStr = isNaN(systemMetrics.processMemory) ? 'N/A' : `${systemMetrics.processMemory.toFixed(1)}MB`;
-        // console.log(`📊 TRACE: Token ${this.tokenCount} generated - Process CPU: ${cpuStr}, Process MEM: ${memStr}`);
-        // console.log(`📊 TRACE: Token ${this.tokenCount} generated - Process MEM: ${memStr}`);
-      }
-      
     } catch (error) {
-      console.warn('⚠️ Error tracing token generation:', error);
+      console.warn('⚠️ Error publishing token metrics:', error);
     }
   }
 
@@ -482,7 +446,7 @@ class PerfettoLLMTracer {
     }
 
     try {
-      console.log('🎓 Starting academic LLM inference tracing');
+      console.log('🎓 Starting performance LLM inference tracing');
       
       // Enhanced callback that includes Perfetto events
       const enhancedCallback = async (token) => {
@@ -500,37 +464,6 @@ class PerfettoLLMTracer {
       console.error('❌ Error setting up academic LLM inference tracing:', error);
       return tokenCallback; // Fallback to original callback
     }
-  }
-
-  // DEPRECATED: Academic session data moved to PerformanceExperimentRunner
-  getAcademicSessionData() {
-    console.warn('⚠️ PerfettoLLMTracer.getAcademicSessionData() is deprecated - use PerformanceExperimentRunner');
-    return {
-      currentInference: this.currentInference,
-      phaseMetrics: this.phaseMetrics,
-      tokenCount: this.tokenCount,
-      legacy: true
-    };
-  }
-
-  // DEPRECATED: Academic data export moved to PerformanceExperimentRunner
-  exportAcademicData() {
-    console.warn('⚠️ PerfettoLLMTracer.exportAcademicData() is deprecated - use PerformanceExperimentRunner');
-    
-    const data = {
-      exportTime: Date.now(),
-      currentInference: this.currentInference,
-      tokenCount: this.tokenCount,
-      systemInfo: {
-        platform: 'android',
-        framework: 'react-native',
-        llm: 'llama.rn'
-      },
-      legacy: true
-    };
-    
-    console.log('📊 Legacy tracer data export:', JSON.stringify(data, null, 2));
-    return data;
   }
 
   // Clean up pending async operations to prevent memory leaks
@@ -553,26 +486,23 @@ class PerfettoLLMTracer {
   /**
    * Hard reset for experiment cleanup (Phase 1)
    * Resets currentInference to null, tokenCount to zero
-   * Clears phaseMetrics object completely
+   * Clears phase tracking
    * Does NOT publish events during reset
    */
   hardReset() {
     console.log('🔥 PerfettoLLMTracer: Performing hard reset for experiment cleanup');
-    
+
     // Clean up any pending operations first
     this.cleanupPendingTasks();
-    
+
     // Reset inference tracking state
     this.currentInference = null;
     this.tokenCount = 0;
-    this.phaseMetrics = {
-      prefill: { tokens: 0, startTime: null, endTime: null },
-      decode: { tokens: 0, startTime: null, endTime: null }
-    };
-    
+    this.prefillTokenCount = 0;
+
     // Reset native interface state (but don't stop active traces)
     // The native interface should handle its own state cleanup
-    
+
     console.log('✅ PerfettoLLMTracer: Hard reset completed - all inference tracking cleared');
   }
 
@@ -584,27 +514,21 @@ class PerfettoLLMTracer {
   verifyTracingState() {
     const hasCleanInference = this.currentInference === null;
     const hasZeroTokenCount = this.tokenCount === 0;
-    const hasCleanPhaseMetrics = 
-      this.phaseMetrics.prefill.tokens === 0 &&
-      this.phaseMetrics.prefill.startTime === null &&
-      this.phaseMetrics.prefill.endTime === null &&
-      this.phaseMetrics.decode.tokens === 0 &&
-      this.phaseMetrics.decode.startTime === null &&
-      this.phaseMetrics.decode.endTime === null;
-    
-    const isClean = hasCleanInference && hasZeroTokenCount && hasCleanPhaseMetrics;
-    
+    const hasZeroPrefillTokenCount = this.prefillTokenCount === 0;
+
+    const isClean = hasCleanInference && hasZeroTokenCount && hasZeroPrefillTokenCount;
+
     if (!isClean) {
       console.warn('⚠️ PerfettoLLMTracer: Tracing state not clean:', {
         hasCleanInference,
         hasZeroTokenCount,
-        hasCleanPhaseMetrics,
+        hasZeroPrefillTokenCount,
         currentInferenceId: this.currentInference?.inferenceId || null,
         tokenCount: this.tokenCount,
-        phaseMetrics: this.phaseMetrics
+        prefillTokenCount: this.prefillTokenCount
       });
     }
-    
+
     return isClean;
   }
 
@@ -612,20 +536,11 @@ class PerfettoLLMTracer {
   resetInferenceTracking() {
     // Clean up any pending operations first
     this.cleanupPendingTasks();
-    
+
     this.currentInference = null;
     this.tokenCount = 0;
-    this.phaseMetrics = {
-      prefill: { tokens: 0, startTime: null, endTime: null },
-      decode: { tokens: 0, startTime: null, endTime: null }
-    };
+    this.prefillTokenCount = 0;
     console.log('🧹 Inference tracking reset and cleaned up');
-  }
-
-  // DEPRECATED: Academic session reset moved to PerformanceExperimentRunner
-  resetAcademicSession() {
-    console.warn('⚠️ PerfettoLLMTracer.resetAcademicSession() is deprecated - use PerformanceExperimentRunner');
-    this.resetInferenceTracking();
   }
 }
 

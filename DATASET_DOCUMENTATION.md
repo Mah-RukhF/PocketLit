@@ -128,29 +128,21 @@ Mobile LLM inference has two distinct computational phases:
 - **battery.voltage**: Voltage in microvolts (μV)
 - **battery.charge**: Charge counter in microamp-hours (μAh)
 - **battery.temperature**: Battery temperature in Celsius (°C)
-- **battery.powerConsumption**: Calculated power consumption in Watts (W)
-- **battery.status**: Charging state ("Charging", "Discharging")
+- **battery.status**: Charging state ("Charging", "Discharging") - useful for power analysis
 - **thermal.deviceStatus**: Android thermal status enum ("THERMAL_STATUS_NONE", "THERMAL_STATUS_LIGHT", "THERMAL_STATUS_MODERATE", "THERMAL_STATUS_SEVERE", "THERMAL_STATUS_CRITICAL", "THERMAL_STATUS_EMERGENCY", "THERMAL_STATUS_SHUTDOWN")
 - **thermal.throttlingActive**: Boolean indicating if thermal throttling is active
+- **thermal.timestamp**: Thermal measurement timestamp (acknowledges ~1ms collection offset)
+
+**Note**: Power consumption (Watts) is computed during analysis as `(currentDraw × voltage) / 1e12` - see `analysis/performance/metrics_utils.py`.
 - **dvfs**: Dynamic Voltage/Frequency Scaling data (see detailed structure below)
 - **timestamp**: Measurement timestamp for temporal correlation
 
 #### **DVFS (Dynamic Voltage/Frequency Scaling) Structure**
-The `dvfs` object contains detailed CPU frequency and core state information:
-- **dvfs.coreCount**: Total number of CPU cores
-- **dvfs.frequenciesKhz**: Array of current frequency for each core in kHz
-- **dvfs.avgFrequencyKhz**: Average frequency across all cores in kHz
-- **dvfs.activeCores**: Number of cores actively processing
-- **dvfs.coresOnline**: Number of cores currently online
-- **dvfs.timestamp**: DVFS measurement timestamp
-- **dvfs.valid**: Boolean indicating if DVFS data is valid
-- **dvfs.frequencyVariance**: Calculated variance in frequencies across cores
-- **dvfs.coreUtilization**: Ratio of active cores to total cores (0.0-1.0)
-- **dvfs.scalingActivity**: Object containing frequency scaling analysis:
-  - **scalingActive**: Boolean indicating if frequency scaling is occurring
-  - **pattern**: Scaling pattern ("static", "conservative", "moderate", "aggressive")
-  - **efficiency**: Frequency utilization efficiency percentage
-  - **frequencyRange**: Object with min, max, and spread of frequencies
+The `dvfs` object contains raw CPU frequency data for mobile AI research:
+- **dvfs.frequenciesKhz**: Array of current frequency for each core in kHz (raw data only)
+- **dvfs.timestamp**: DVFS measurement timestamp (acknowledges ~2ms collection offset from main timestamp)
+
+**Note**: All computed metrics (averages, variance, utilization, scaling patterns) are calculated during analysis in Python (see `analysis/performance/metrics_utils.py`) to minimize real-time collection overhead.
 
 ## Research Applications
 
