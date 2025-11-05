@@ -92,7 +92,7 @@ GoLLM/
 │
 ├── research_paper/                      # LaTeX paper drafts
 │   ├── 2_Introduction.tex
-│   ├── 4_SmartVA_Architecture.tex
+│   ├── 4_GoLLM_Architecture.tex
 │   ├── 5_Evaluation.tex
 │   └── figs/                           # Paper figures
 │
@@ -117,7 +117,7 @@ GoLLM/
 │
 ├── android/                             # Android native code
 │   └── app/src/main/
-│       ├── java/com/smartva/
+│       ├── java/com/gollm/
 │       │   ├── HNSWModule.java         # HNSW JNI bridge
 │       │   └── PerfettoLLMModule.java  # Perfetto tracing bridge
 │       └── assets/                     # Bundled assets (ONNX model, HNSW index)
@@ -151,7 +151,7 @@ GoLLM/
 ```bash
 # Clone repository
 git clone <repo-url>
-cd SmartVA
+cd GoLLM
 
 # Install JavaScript dependencies
 npm install
@@ -167,14 +167,15 @@ cd ios && bundle exec pod install && cd ..
 
 ```bash
 # Start Metro bundler
-npm start
+npm start -- --reset-cache
 
-# Run on Android (in separate terminal)
-npm run android
+# Run on terminal in Android Studio
+npx react-native run-android
 
-# Run on iOS
-npm run ios
+# Open iOS project file in Xcode and push play
+sudo open ios/GoLLM.xcworkspace
 ```
+
 
 ### Running Experiments
 
@@ -183,17 +184,17 @@ npm run ios
 2. Tap "Start Performance Experiment" (purple button)
 3. Confirm experiment parameters
 4. Wait for completion (~60-90 min per model)
-5. Export: `/data/user/0/com.smartva/files/experiments/performance/<model>/<quant>/performance_experiment_*.json`
+5. Export: `/data/user/0/com.gollm/files/experiments/performance/<model>/<quant>/performance_experiment_*.json`
 
 **Quality Evaluation:**
 1. Open app → Model Selection
 2. Tap "Start Quality Experiments" (green button)
 3. Confirm experiment parameters
 4. Wait for completion (~60-90 min per model)
-5. Export: `/data/user/0/com.smartva/files/experiments/quality/<model>/<quant>/quality_responses_*.json`
+5. Export: `/data/user/0/com.gollm/files/experiments/quality/<model>/<quant>/quality_responses_*.json`
 
 **Transfer files from phone:**
-- Android: `adb pull /data/user/0/com.smartva/files/experiments/ ./experiment_data/`
+- Android: `adb pull /data/user/0/com.gollm/files/experiments/ ./experiment_data/`
 - iOS: iTunes File Sharing or Xcode Devices
 
 ### Analyzing Results

@@ -7,13 +7,16 @@ This script combines the 4 RAG intensity files (no_rag, light_rag, medium_rag, h
 for each model into a single file for easier analysis.
 
 Usage:
+    cd experiment_data/performance/
     python merge_experiment_data.py
 
 Input:
-    raw_exports/*.json - Incremental exports from experiments
+    raw_exports/**/*.json - Incremental performance experiment exports
+    Format: performance_experiment_<model>_<quant>_<rag_config>_<timestamp>.json
 
 Output:
     merged/*.json - One file per model containing all RAG configurations
+    Format: performance_experiment_<model>_<quant>_<timestamp>.json
 """
 
 import json
@@ -28,7 +31,7 @@ def merge_by_model(data_dir='.'):
     Merge RAG config files by model
 
     Args:
-        data_dir: Directory containing raw_exports/ folder (default: current directory)
+        data_dir: Performance experiment directory containing raw_exports/ folder (default: current directory)
     """
 
     raw_exports_dir = os.path.join(data_dir, 'raw_exports')
@@ -40,9 +43,9 @@ def merge_by_model(data_dir='.'):
         print(f"   Make sure you're running this script from the experiment_data/ directory")
         return
 
-    # Get all JSON files from raw_exports
-    pattern = os.path.join(raw_exports_dir, 'academic_session_*.json')
-    all_files = glob.glob(pattern)
+    # Get all JSON files from raw_exports (recursively search subdirectories)
+    pattern = os.path.join(raw_exports_dir, '**', 'performance_experiment_*.json')
+    all_files = glob.glob(pattern, recursive=True)
 
     if not all_files:
         print(f"❌ No export files found in {raw_exports_dir}")
@@ -57,19 +60,51 @@ def merge_by_model(data_dir='.'):
         filename = os.path.basename(filepath)
 
         # Remove .json extension and split
-        # Format: academic_session_MODEL_QUANT_RAGCONFIG_TIMESTAMP.json
+        # Format: performance_experiment_MODEL_QUANT_RAGCONFIG_TIMESTAMP.json
         parts = filename.replace('.json', '').split('_')
 
-        if len(parts) < 6:
+        if len(parts) < 5:
             print(f"⚠️  Skipping file with unexpected format: {filename}")
             continue
 
         # Extract components
-        # Parts: ['academic', 'session', MODEL, QUANT, RAGCONFIG, TIMESTAMP]
-        model = parts[2]
-        quant = parts[3]
-        rag_config = parts[4]
-        timestamp = parts[5]
+        # Parts: ['performance', 'experiment', MODEL, QUANT, RAGCONFIG, TIMESTAMP]
+        # Note: MODEL might contain hyphens, so we need to handle variable length
+        # Find the RAG config position (should be one of: no_rag, light_rag, medium_rag, heavy_rag)
+        rag_configs = ['no_rag', 'light_rag', 'medium_rag', 'heavy_rag']
+        rag_config = None
+        rag_index = -1
+
+        for i, part in enumerate(parts):
+            if part in rag_configs or '_'.join([parts[i], parts[i+1]]) in rag_configs if i+1 < len(parts) else False:
+                if part in rag_configs:
+                    rag_config = part
+                    rag_index = i
+                else:
+                    rag_config = '_'.join([parts[i], parts[i+1]])
+                    rag_index = i
+                break
+
+        if rag_config is None:
+            print(f"⚠️  Skipping file - could not identify RAG config: {filename}")
+            continue
+
+        # Everything between 'experiment' and rag_config is the model name
+        model = '_'.join(parts[2:rag_index])
+
+        # Quant is the part just before rag_config (usually ends with .gguf)
+        # Actually, model includes quant, so let's extract quant separately
+        # Looking at examples: Qwen2.5-0.5B-Instruct_Q8_0.gguf
+        model_parts = model.split('_')
+        if model_parts[-1].endswith('.gguf'):
+            quant = model_parts[-1]
+            model = '_'.join(model_parts[:-1])
+        else:
+            # Fallback: assume quant is part of model name
+            quant = 'unknown'
+
+        # Timestamp is the last part
+        timestamp = parts[-1]
 
         # Create key for grouping (model + quant + timestamp)
         key = f"{model}_{quant}_{timestamp}"
@@ -145,8 +180,8 @@ def merge_by_model(data_dir='.'):
             }
         }
 
-        # Save merged file
-        output_file = os.path.join(merged_dir, f'{model_key}.json')
+        # Save merged file with new naming convention
+        output_file = os.path.join(merged_dir, f'performance_experiment_{model_key}.json')
 
         print(f"\n  💾 Saving merged file... ", end='')
         try:
@@ -194,12 +229,12 @@ def print_summary(data_dir='.'):
     print(f"\n💡 Use these files for analysis:")
     print(f"   import json")
     print(f"   data = json.load(open('merged/{os.path.basename(merged_files[0])}'))")
-    print(f"   # data['inferences'] contains all 200 inferences (4 RAG configs)")
+    print(f"   # data['inferences'] contains all inferences from all RAG configs")
 
 
 if __name__ == '__main__':
     print("="*80)
-    print("EXPERIMENT DATA MERGER")
+    print("PERFORMANCE EXPERIMENT DATA MERGER")
     print("="*80)
     print("\nThis script merges incremental RAG exports into one file per model.")
     print("Raw exports will remain in raw_exports/ for verification.\n")
