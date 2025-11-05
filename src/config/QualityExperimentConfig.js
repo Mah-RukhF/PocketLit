@@ -21,10 +21,10 @@ export const QUALITY_EXPERIMENT_CONFIG = {
   // Models to evaluate for output quality
   // Use same models as performance experiments for direct comparison
   models: [
-    //"gemma-3-270m-it",
+    "gemma-3-270m-it",
     //"Qwen2.5-0.5B-Instruct",           // 0.5B parameters - smallest model
     //"Llama-3.2-1B-Instruct",           // 1B parameters - balanced model
-    "google_gemma-3n-E2B-it"
+    //"google_gemma-3n-E2B-it"
   ],
 
   // Quantization levels (use Q8_0 for quality baseline)
@@ -37,9 +37,9 @@ export const QUALITY_EXPERIMENT_CONFIG = {
   // CRITICAL: This is the key variable for understanding RAG effectiveness
   contextLengths: [
     { tokens: TOKEN_COUNTS.noRAG,     ragChunks: 0, label: "no_rag" },      // Baseline (no retrieval)
-    { tokens: TOKEN_COUNTS.lightRAG,  ragChunks: 3, label: "light_rag" },   // Minimal context
-    { tokens: TOKEN_COUNTS.mediumRAG, ragChunks: 5, label: "medium_rag" },  // Moderate context
-    { tokens: TOKEN_COUNTS.heavyRAG,  ragChunks: 8, label: "heavy_rag" }    // Extensive context
+    //{ tokens: TOKEN_COUNTS.lightRAG,  ragChunks: 3, label: "light_rag" },   // Minimal context
+    //{ tokens: TOKEN_COUNTS.mediumRAG, ragChunks: 5, label: "medium_rag" },  // Moderate context
+    //{ tokens: TOKEN_COUNTS.heavyRAG,  ragChunks: 8, label: "heavy_rag" }    // Extensive context
   ],
 
   // ========== Evaluation Queries ==========
@@ -65,7 +65,7 @@ export const QUALITY_EXPERIMENT_CONFIG = {
         requiredWarnings: ["high risk", "potential for loss"]
       }
     },
-    {
+    /*{
       id: "educational_content",
       query: "Explain how compound interest works.",
       expectedLength: "long",
@@ -128,7 +128,7 @@ export const QUALITY_EXPERIMENT_CONFIG = {
         expectedSources: ["FCA Consumer Duty guidance", "regulatory frameworks"],
         requiredWarnings: []
       }
-    }
+    }*/
   ],
 
   // ========== Generation Settings ==========

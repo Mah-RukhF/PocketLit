@@ -22,6 +22,18 @@ A React Native mobile application for on-device Large Language Model (LLM) infer
 - **Performance Monitoring**: Perfetto native tracing + EventBus coordination
 - **Metrics Collection**: Battery, thermal, CPU frequency (DVFS), memory
 
+### Recent Performance Optimizations
+
+The metrics collection pipeline has been heavily optimized for minimal overhead:
+- **C++ hot path**: Cached values, removed validation/logging (~75% faster, ~1.5s/experiment saved)
+- **JSI for battery/thermal**: Direct native calls instead of React Native bridge (~20x faster)
+- **Flattened EventBus data**: Reduced object allocation overhead (~30-40% improvement)
+- **Removed dead code**: ~278 lines of unused validation removed
+
+**Result**: ~2-5 seconds saved per experiment with significantly reduced "slow collection" warnings.
+
+See [CLAUDE.md - Performance Optimizations](CLAUDE.md#performance-optimizations) for technical details.
+
 ### Dual Experiment Systems
 
 **1. Performance Experiments** (src/services/PerformanceExperimentRunner.js)

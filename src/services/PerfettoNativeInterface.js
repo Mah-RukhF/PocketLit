@@ -394,57 +394,16 @@ class PerfettoNativeInterface {
 
   /**
    * Get comprehensive DVFS metrics from native interface
+   *
+   * PERFORMANCE OPTIMIZED: Validation removed from hot path (called every 30-140ms)
+   * All validation done during startup in testDVFSDataCollection()
+   *
    * @returns {Object} Structured DVFS data with frequencies and core information
    * @throws {Error} If DVFS data collection fails
    */
   getDVFSMetrics() {
-    // Validate DVFS capability first - fail fast approach
-    //this.validateDVFSCapability();
-    
-    try {
-      const dvfsData = this.nativeTracer.getDVFSMetrics();
-      
-      // Strict validation for DVFS data structure
-      if (!dvfsData || typeof dvfsData !== 'object') {
-        throw new Error('Invalid DVFS data structure received from native interface');
-      }
-      
-      // Required fields validation with zero tolerance - Updated for JSI camelCase mapping
-      const requiredFields = ['coreCount', 'frequencies', 'coresOnline', 'valid', 'timestamp'];
-      for (const field of requiredFields) {
-        if (!(field in dvfsData)) {
-          throw new Error(`Missing required DVFS field: ${field}`);
-        }
-      }
-      
-      // Validate data completeness
-      if (!dvfsData.valid) {
-        throw new Error(`DVFS data invalid: ${dvfsData.errorMessage || 'Unknown error'}`);
-      }
-      
-      if (!Array.isArray(dvfsData.frequencies) || dvfsData.frequencies.length === 0) {
-        throw new Error('Invalid or empty frequency data in DVFS metrics');
-      }
-      
-      if (dvfsData.coreCount <= 0) {
-        throw new Error('Invalid core count in DVFS metrics');
-      }
-      
-      /*
-      console.log('✅ DVFS metrics collected successfully:', {
-        coreCount: dvfsData.coreCount,
-        activeFrequencies: dvfsData.frequencies.length,
-        avgFrequency: dvfsData.avgFrequencyKhz,
-        activeCores: dvfsData.activeCores,
-        timestamp: dvfsData.timestamp
-      });
-      */
-      
-      return dvfsData;
-    } catch (error) {
-      console.error('❌ Error getting DVFS metrics:', error);
-      throw error;
-    }
+    // FAST PATH: Direct native call, no validation (trust native after startup validation)
+    return this.nativeTracer.getDVFSMetrics();
   }
 
   /**
@@ -476,38 +435,6 @@ class PerfettoNativeInterface {
     }
   }
 
-  /**
-   * Convert DVFS metrics to approximate CPU percentage for backward compatibility
-   * Uses frequency scaling analysis to estimate CPU usage
-   * @param {Object} dvfsData DVFS metrics from getDVFSMetrics()
-   * @returns {number} Approximate CPU usage percentage
-   */
-  _convertDVFSToApproximateCpuPercentage(dvfsData) {
-    if (!dvfsData || !dvfsData.valid) {
-      return NaN;
-    }
-    
-    try {
-      // Use frequency scaling to approximate CPU load
-      // Higher frequencies typically indicate higher CPU usage
-      const avgFreq = dvfsData.avgFrequencyKhz;
-      const activeCores = dvfsData.activeCores || dvfsData.coreCount;
-      
-      // Simple heuristic: normalize frequency and scale by active cores
-      // This is an approximation - actual CPU percentage would require load data
-      const maxExpectedFreq = 2500000; // 2.5 GHz baseline
-      const freqRatio = Math.min(avgFreq / maxExpectedFreq, 1.0);
-      const coreUtilization = activeCores / dvfsData.coreCount;
-      
-      // Combine frequency scaling and core utilization
-      const approximateCpuPercent = (freqRatio * coreUtilization) * 100;
-      
-      return Math.round(approximateCpuPercent * 100) / 100; // Round to 2 decimal places
-    } catch (error) {
-      console.warn('⚠️ Error converting DVFS to CPU percentage:', error);
-      return NaN;
-    }
-  }
 
   getCurrentMemoryUsage() {
     if (!this.nativeTracer) return NaN;
@@ -532,22 +459,15 @@ class PerfettoNativeInterface {
   }
 
   /**
-   * Get process CPU usage - UPDATED to use DVFS data (Ticket-002)
-   * Maintains backward compatibility by returning CPU percentage
+   * Get process CPU usage from /proc/stat
+   * Returns actual CPU utilization percentage (not frequency-based estimate)
    */
   getProcessCpuUsage() {
+    if (!this.nativeTracer) return NaN;
     try {
-      // Use new DVFS-based approach
-      const dvfsData = this.getDVFSMetrics();
-      const approximateCpu = this._convertDVFSToApproximateCpuPercentage(dvfsData);
-      
-      console.log('🔄 CPU usage derived from DVFS data:', {
-        avgFrequency: dvfsData.avgFrequencyKhz,
-        activeCores: dvfsData.activeCores,
-        approximateCpu: approximateCpu
-      });
-      
-      return approximateCpu;
+      // Use proper CPU utilization from /proc/stat time counters
+      const cpuUsage = this.nativeTracer.getProcessCpuUsage();
+      return (cpuUsage !== undefined && cpuUsage !== null) ? cpuUsage : NaN;
     } catch (dvfsError) {
       // Fail fast approach - log error and return NaN
       console.error('❌ DVFS-based CPU usage failed:', dvfsError.message);
@@ -715,38 +635,41 @@ class PerfettoNativeInterface {
    */
   async testDVFSDataCollection() {
     console.log('🧪 Testing DVFS data collection during startup...');
-    
+
     try {
       // Test 1: Validate DVFS capability
       this.validateDVFSCapability();
       console.log('✅ DVFS capability test passed');
-      
+
       // Test 2: Get core count
       const coreCount = this.getCpuCoreCount();
       if (coreCount <= 0) {
         throw new Error(`Invalid core count detected: ${coreCount}`);
       }
       console.log(`✅ Core count test passed: ${coreCount} cores`);
-      
-      // Test 3: Get DVFS metrics
+
+      // Test 3: Get DVFS metrics (raw frequency data only)
       const dvfsData = this.getDVFSMetrics();
-      console.log('✅ DVFS metrics test passed:', {
-        coreCount: dvfsData.coreCount,
-        frequencyCount: dvfsData.frequencies?.length,
-        avgFreq: dvfsData.avgFrequencyKhz,
-        valid: dvfsData.valid
-      });
-      
-      // Test 4: CPU percentage conversion
-      const cpuPercent = this._convertDVFSToApproximateCpuPercentage(dvfsData);
-      if (isNaN(cpuPercent)) {
-        throw new Error('Failed to convert DVFS data to CPU percentage');
+      if (!dvfsData.valid || !Array.isArray(dvfsData.frequencies) || dvfsData.frequencies.length === 0) {
+        throw new Error('Invalid DVFS data structure');
       }
-      console.log(`✅ DVFS to CPU conversion test passed: ${cpuPercent}%`);
-      
+      console.log('✅ DVFS metrics test passed:', {
+        frequencyCount: dvfsData.frequencies.length,
+        valid: dvfsData.valid,
+        sampleFrequencies: dvfsData.frequencies.slice(0, 3)
+      });
+
+      // Test 4: Get proper CPU usage from /proc/stat
+      const cpuUsage = this.getProcessCpuUsage();
+      if (isNaN(cpuUsage)) {
+        console.warn('⚠️ CPU usage is NaN (may be normal on first call)');
+      } else {
+        console.log(`✅ CPU usage test passed: ${cpuUsage.toFixed(2)}%`);
+      }
+
       console.log('🎉 All DVFS startup tests passed successfully');
       return true;
-      
+
     } catch (error) {
       console.error('❌ DVFS startup test failed:', error);
       throw new Error(`DVFS startup validation failed: ${error.message}`);
@@ -784,32 +707,29 @@ class PerfettoNativeInterface {
     let dvfsStatus = {
       dvfsCapable: false,
       dvfsError: null,
-      coreCount: null,
+      frequencyReadings: null,
       lastDVFSTest: null
     };
-    
+
     if (this.nativeTracer) {
       try {
-        // this.validateDVFSCapability();
-        // const coreCount = this.getCpuCoreCount();
         const dvfsData = this.getDVFSMetrics();
-        
+
         dvfsStatus = {
           dvfsCapable: true,
           dvfsError: null,
-          coreCount: dvfsData.coreCount,
+          frequencyReadings: dvfsData.frequencies?.length || 0,
           lastDVFSTest: {
             timestamp: Date.now(),
-            avgFrequency: dvfsData.avgFrequencyKhz,
-            activeCores: dvfsData.activeCores,
-            valid: dvfsData.valid
+            valid: dvfsData.valid,
+            sampleFrequency: dvfsData.frequencies?.[0] || null
           }
         };
       } catch (error) {
         dvfsStatus = {
           dvfsCapable: false,
           dvfsError: error.message,
-          coreCount: null,
+          frequencyReadings: null,
           lastDVFSTest: null
         };
       }

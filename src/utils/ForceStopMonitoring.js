@@ -1,10 +1,13 @@
 // ForceStopMonitoring - Emergency utility to stop all monitoring systems
 // Use this if metrics collection gets stuck running after an experiment
+//
+// NOTE: This utility stops the underlying monitoring services directly.
+// It does NOT manage PerformanceExperimentRunner sessions - those should be
+// managed by the app that creates the runner instance.
 
 import EventBus from '../services/EventBus.js';
 import SystemMetricsCollector from '../services/SystemMetricsCollector.js';
 import PerfettoLLMTracer from '../services/PerfettoLLMTracer.js';
-import PerformanceExperimentRunner from '../services/PerformanceExperimentRunner.js';
 import { EventTypes } from '../types/events.js';
 
 class ForceStopMonitoring {
@@ -13,33 +16,25 @@ class ForceStopMonitoring {
    */
   static async forceStopAll() {
     console.log('🚨 EMERGENCY: Force stopping all monitoring systems...');
-    
+
     try {
       // 1. Stop SystemMetricsCollector
       console.log('🛑 Stopping SystemMetricsCollector...');
       SystemMetricsCollector.stopContinuousCollection();
-      
+
       // 2. Stop PerfettoLLMTracer monitoring
       console.log('🛑 Stopping PerfettoLLMTracer monitoring...');
       if (PerfettoLLMTracer.nativeInterface && PerfettoLLMTracer.nativeInterface.stopContinuousMonitoring) {
         PerfettoLLMTracer.nativeInterface.stopContinuousMonitoring();
       }
-      
-      // 3. Stop any active academic session
-      console.log('🛑 Stopping PerformanceExperimentRunner...');
-      if (PerformanceExperimentRunner.isAcademicTracking) {
-        await PerformanceExperimentRunner.stopAcademicSession('force_stopped');
-      } else {
-        PerformanceExperimentRunner.resetAcademicTracking();
-      }
-      
-      // 4. Stop Perfetto traces
+
+      // 3. Stop Perfetto traces
       console.log('🛑 Stopping Perfetto traces...');
       if (PerfettoLLMTracer.isTracing()) {
         await PerfettoLLMTracer.stopTrace();
       }
-      
-      // 5. Publish emergency stop event
+
+      // 4. Publish emergency stop event
       EventBus.publish(EventTypes.NATIVE_ERROR, {
         source: 'ForceStopMonitoring',
         error: 'Emergency stop - all monitoring forcibly terminated',
@@ -75,10 +70,6 @@ class ForceStopMonitoring {
       systemMetricsCollector: {
         isCollecting: SystemMetricsCollector.getStats().isCollecting,
         stats: SystemMetricsCollector.getStats()
-      },
-      performanceExperimentRunner: {
-        isActive: PerformanceExperimentRunner.getSessionInfo().isActive,
-        sessionInfo: PerformanceExperimentRunner.getSessionInfo()
       },
       perfettoLLMTracer: {
         isTracing: PerfettoLLMTracer.isTracing(),
@@ -128,7 +119,7 @@ Example usage in React Native debugger:
 > const ForceStop = require('./src/utils/ForceStopMonitoring.js').default;
 > await ForceStop.forceStopAll();
 
-This utility helps when academic experiments end but metrics collection
+This utility helps when performance experiments end but metrics collection
 continues running in the background.
     `);
   }

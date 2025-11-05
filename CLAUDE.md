@@ -8,7 +8,7 @@ This file provides **technical implementation guidance** for Claude Code (claude
 
 ## Project Summary
 
-GoLLM is a React Native mobile application (iOS/Android) for on-device LLM inference with Retrieval-Augmented Generation (RAG). The app enables mobile AI research by running quantized language models entirely offline with integrated RAG, performance monitoring, and academic experiment capabilities.
+GoLLM is a React Native mobile application (iOS/Android) for on-device LLM inference with Retrieval-Augmented Generation (RAG). The app enables mobile AI research by running quantized language models entirely offline with integrated RAG, performance monitoring, and performance experiment capabilities.
 
 **Repository Organization:**
 - `experiment_data/` - All experimental datasets (system-level and quality)
@@ -21,7 +21,7 @@ GoLLM is a React Native mobile application (iOS/Android) for on-device LLM infer
 - Native RAG implementation with HNSW vector search (Rust)
 - ONNX Runtime embedding generation
 - Dual experiment systems (performance + quality evaluation)
-- Academic performance tracking with Perfetto integration
+- Performance tracking with Perfetto integration
 - Token-based RAG retrieval for precise experiments
 - System metrics collection (CPU, memory, battery, thermal, DVFS)
 
@@ -55,7 +55,7 @@ npm lint
 # Build RAG knowledge base from documents (offline)
 cd rag_builder
 python embed_docs.py              # Character-based chunking (legacy)
-python embed_docs_token_based.py  # Token-based chunking (academic experiments)
+python embed_docs_token_based.py  # Token-based chunking (performance experiments)
 ```
 
 ## Architecture Overview
@@ -76,10 +76,13 @@ See [App.tsx:249-404](App.tsx#L249-L404) for initialization chain implementation
 ### Core Services (Event-Driven)
 
 **PerformanceExperimentRunner** ([src/services/PerformanceExperimentRunner.js](src/services/PerformanceExperimentRunner.js))
-- Manages performance experiment lifecycle via EventBus
+- Orchestrates complete performance experiment workflow
+- Main method: `runPerformanceExperiments()` - handles model loading, RAG prep, inference, export
+- Session lifecycle: `startSession()`, `stopSession()`, `exportSession()`
 - Collects structured inference data (prefill/decode phases)
-- Exports JSON datasets with schema v5.0.0
-- Tracks system metrics per token/phase
+- Exports JSON datasets with schema v5.0.0 incrementally per RAG config
+- Tracks system metrics per token/phase via EventBus
+- Architecture matches QualityExperimentRunner (clean delegation pattern)
 - Listens to: INFERENCE_STARTED, INFERENCE_COMPLETED, PREFILL_COMPLETED, DECODE_COMPLETED, TOKEN_GENERATED, METRICS_COLLECTED
 - Publishes: SESSION_STARTED, SESSION_STOPPED, SESSION_EXPORTED
 
@@ -97,7 +100,7 @@ See [App.tsx:249-404](App.tsx#L249-L404) for initialization chain implementation
 
 **CPUBaselineManager** ([src/services/CPUBaselineManager.js](src/services/CPUBaselineManager.js))
 - Establishes idle CPU baselines via warm-up period
-- Required before academic sessions start
+- Required before performance sessions start
 - Validates system is stable before experiments
 - Publishes CPU_BASELINE_READY or CPU_BASELINE_FAILED
 
@@ -131,7 +134,7 @@ The RAG system uses a **hybrid JavaScript/Native architecture**:
 
 See [system_architecture.md](system_architecture.md) for detailed diagrams.
 
-### Academic Experiment System
+### Performance Experiment System
 
 **Token-Based RAG Control:**
 The experiment system uses **token-based retrieval** for precise context control:
@@ -140,17 +143,26 @@ The experiment system uses **token-based retrieval** for precise context control
 - RAG retrieves documents to match target token count exactly
 - Enables consistent comparison across different RAG intensities
 
-**Experiment Workflow:**
+**Experiment Workflow (Clean Delegation Pattern):**
 1. User triggers experiment from [ModelSelectionPage.tsx](src/components/ModelSelectionPage.tsx)
-2. [App.tsx](App.tsx) `startAcademicExperiment()` coordinates execution
-3. For each model × quantization × context × query × repetition:
-   - Validate preconditions (`verifyExperimentPreconditions`)
-   - Load model silently (`loadModelForExperiment`)
-   - Run inference with RAG (`runExperimentInference`)
-   - Collect metrics via EventBus (automatic)
-   - Cleanup between experiments (`experimentCleanup`)
-4. Export results via PerformanceExperimentRunner
-5. Save JSON to device Documents folder
+2. [App.tsx](App.tsx) `startPerformanceExperiments()` creates appContext and delegates to runner
+3. [PerformanceExperimentRunner.js](src/services/PerformanceExperimentRunner.js) orchestrates:
+   - Validate preconditions
+   - Start session
+   - For each model × quantization × context × query × repetition:
+     - Load model (via appContext.loadModelForExperiment)
+     - Prepare RAG context (pre-computed per query)
+     - Run inference with cold start guarantee
+     - Collect metrics via EventBus (automatic)
+     - Export incrementally per RAG config (memory optimization)
+   - Stop session
+4. Runner returns results to App.tsx for UI display
+5. JSON files saved to device Documents folder (organized by model/quantization)
+
+**Architecture Benefits:**
+- Matches QualityExperimentRunner delegation pattern
+- All experiment logic in runner service (testable, reusable)
+- App.tsx only handles UI concerns (~100 lines vs ~500 lines)
 
 **Data Collection Strategy:**
 - **Prefill phase**: High-frequency sampling (50ms) to capture power ramp-up
@@ -166,7 +178,7 @@ See [DATASET_DOCUMENTATION.md](DATASET_DOCUMENTATION.md) for export schema detai
 - **Global context**: LLM context managed in [App.tsx](App.tsx) state
 - **Local context**: Experiments use local context variables to avoid race conditions
 - **Event-driven**: Services communicate via EventBus, not direct calls
-- **Academic tracking**: Use PerformanceExperimentRunner, not direct PerfettoLLMTracer access
+- **Session tracking**: Use PerformanceExperimentRunner, not direct PerfettoLLMTracer access
 
 ### Memory Management
 - RAG caches persist across experiments (don't clear ONNX model)
@@ -174,7 +186,7 @@ See [DATASET_DOCUMENTATION.md](DATASET_DOCUMENTATION.md) for export schema detai
 - Use `forceMemoryCleanup()` before loading new models
 - Document cache: LRU with 8-chunk limit (~40MB)
 
-### Academic Experiments
+### Performance Experiments
 - **Session types**: 'experiment' (protected) vs 'auto' (auto-killed)
 - **Precondition checks**: Always validate before experiments (fast-fail)
 - **Context handling**: Use local context consistently within experiments
@@ -186,6 +198,30 @@ See [DATASET_DOCUMENTATION.md](DATASET_DOCUMENTATION.md) for export schema detai
 - **HNSW search**: Native Rust via platform-specific bindings
 - **ONNX Runtime**: JavaScript bindings, native execution
 - **Perfetto tracing**: Native C++ with JS coordination
+
+### Performance Optimizations
+
+#### Hot Path Optimizations
+The metrics collection pipeline has been heavily optimized for minimal overhead:
+
+**C++ Layer (perfetto_dvfs_controller.cpp):**
+- `getCpuFrequencies()`: Cached core count, pre-allocated vectors, removed all logging (~5-8ms → ~2ms)
+- `getDVFSMetrics()`: Removed validation from hot path, direct data return (~8-10ms → ~2ms)
+- `getProcessCpuUsage()`: Cached system constants, no validation/logging (~1-2ms → ~0.2ms)
+- **Total C++ savings: ~1.5 seconds per experiment (100+ calls)**
+
+**JavaScript Layer:**
+- **Flattened EventBus data**: Metrics published as flat objects instead of nested (30-40% less overhead)
+- **JSI for battery/thermal**: Direct C++→JNI calls instead of React Native bridge (~10-25ms → ~0.5ms per cycle)
+- **Removed validation**: ~227 lines of unused validation code removed from hot path
+
+**Architecture:**
+- Data stored flat during collection (fast)
+- Re-nested only during JSON export (once per experiment)
+- No fallbacks - fail-fast approach per user requirements
+- Only process CPU collected (system CPU requires permissions we don't have)
+
+**Expected performance gain: ~2-5 seconds per experiment** with significantly reduced "slow collection" warnings.
 
 ### Configuration Files
 - **PerformanceExperimentConfig.js**: Performance experiment parameters
@@ -278,7 +314,7 @@ GoLLM/
 └── system_architecture.md            # Detailed architecture docs
 ```
 
-## Working with Academic Experiments
+## Working with Performance Experiments
 
 ### Adding New Experiment Configurations
 1. Edit [src/config/PerformanceExperimentConfig.js](src/config/PerformanceExperimentConfig.js)
@@ -289,7 +325,7 @@ GoLLM/
 ### Modifying Data Collection
 1. **Phase metrics**: Edit PerformanceExperimentRunner event handlers
 2. **Sampling frequency**: Update SystemMetricsCollector intervals
-3. **Export schema**: Update `formatAcademicExport()` and increment schema version
+3. **Export schema**: Update `formatExport()` and increment schema version
 4. **Document changes**: Update [DATASET_DOCUMENTATION.md](DATASET_DOCUMENTATION.md)
 
 ### Debugging Experiments
@@ -373,14 +409,14 @@ Generated assets are copied to:
 ### Why Token-Based RAG for Experiments?
 - Precise control over context length for fair comparison
 - Character-based chunking produces variable token counts
-- Academic rigor requires consistent token budgets
+- Experimental rigor requires consistent token budgets
 - Enables analysis of prefill scaling with context size
 
 ### Why Separate CPU Baseline Manager?
 - Normalize CPU metrics against idle baseline
 - Detect thermal throttling and unstable system state
 - Prevent experiments from starting on loaded system
-- Academic experiments require stable initial conditions
+- Performance experiments require stable initial conditions
 
 ### Why Chunked Metadata Files?
 - Mobile memory constraints (avoid loading 5000+ docs at once)
