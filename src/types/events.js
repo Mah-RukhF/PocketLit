@@ -78,8 +78,8 @@ export const EventSchemas = {
   },
 
   [EventTypes.INFERENCE_COMPLETED]: {
-    required: ['inferenceId', 'duration', 'tokenCount', 'response', 'timestamp'],
-    optional: ['metadata']
+    required: ['inferenceId', 'duration', 'response', 'timestamp'],
+    optional: ['phaseMetrics', 'metadata']
   },
 
   [EventTypes.PREFILL_STARTED]: {
@@ -108,8 +108,21 @@ export const EventSchemas = {
   },
 
   [EventTypes.METRICS_COLLECTED]: {
-    required: ['timestamp', 'metrics'],
-    optional: ['source', 'metadata']
+    required: ['timestamp'],
+    optional: [
+      'source', 'purpose', 'collectionDuration', 'status', 'error',
+      // Flat CPU/Memory fields
+      'processCpu', 'systemMemory', 'processMemory',
+      // Flat DVFS fields
+      'dvfs_frequenciesKhz', 'dvfs_timestamp', 'dvfs_valid',
+      // Flat battery fields
+      'battery_level', 'battery_currentDraw', 'battery_charge', 'battery_voltage',
+      'battery_temperature', 'battery_status',
+      // Flat thermal fields
+      'thermal_deviceStatus', 'thermal_throttlingActive', 'thermal_timestamp', 'thermal_valid',
+      // Overall validity
+      'valid'
+    ]
   },
 
   [EventTypes.MEMORY_EVENT]: {

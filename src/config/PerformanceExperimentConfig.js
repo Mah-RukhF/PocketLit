@@ -33,9 +33,9 @@ export const PERFORMANCE_EXPERIMENT_CONFIG = {
   // NOTE: These are BASE frequencies for 270M model - larger models use modelSpecificFrequencies below
   contextLengths: [
     { tokens: TOKEN_COUNTS.noRAG,     ragChunks: 0, freqCollection: 30, label: "no_rag" },      // Fast sampling for short prefill
-    //{ tokens: TOKEN_COUNTS.lightRAG,  ragChunks: 3, freqCollection: 60, label: "light_rag" },   // Fast sampling
-    //{ tokens: TOKEN_COUNTS.mediumRAG, ragChunks: 5, freqCollection: 60, label: "medium_rag" },  // Moderate sampling
-    //{ tokens: TOKEN_COUNTS.heavyRAG,  ragChunks: 8, freqCollection: 80, label: "heavy_rag" }    // Slower sampling to avoid overlap
+    { tokens: TOKEN_COUNTS.lightRAG,  ragChunks: 3, freqCollection: 60, label: "light_rag" },   // Fast sampling
+    { tokens: TOKEN_COUNTS.mediumRAG, ragChunks: 5, freqCollection: 60, label: "medium_rag" },  // Moderate sampling
+    { tokens: TOKEN_COUNTS.heavyRAG,  ragChunks: 8, freqCollection: 80, label: "heavy_rag" }    // Slower sampling to avoid overlap
   ],
 
   // Model-specific collection frequency overrides
@@ -76,7 +76,7 @@ export const PERFORMANCE_EXPERIMENT_CONFIG = {
       expectedLength: "medium", // Expected response length for analysis
       category: "factual"
     },
-    /*{
+    {
       id: "educational_content", 
       query: "Explain how compound interest works.",
       expectedLength: "long",
@@ -100,7 +100,7 @@ export const PERFORMANCE_EXPERIMENT_CONFIG = {
       query: "What is the Consumer Duty and how does it protect consumers?",
       expectedLength: "long",
       category: "regulatory"
-    }*/
+    }
   ],
   
   // Statistical parameters for academic rigor

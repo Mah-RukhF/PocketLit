@@ -210,19 +210,32 @@ class CPUBaselineManager {
         
         // Take DVFS measurement using native interface
         const dvfsData = await this._takeDVFSMeasurement();
-        
-        if (dvfsData && dvfsData.valid && dvfsData.avgFrequencyKhz > 0) {
-          measurements.push({
-            dvfsData,
-            avgFrequency: dvfsData.avgFrequencyKhz,
-            activeCores: dvfsData.activeCores,
-            coreCount: dvfsData.coreCount,
-            timestamp: Date.now(),
-            measurementIndex: i
-          });
-          
-          console.log(`📊 CPUBaselineManager: Measurement ${i + 1}: Avg Freq = ${(dvfsData.avgFrequencyKhz / 1000).toFixed(1)}MHz, Active Cores = ${dvfsData.activeCores}/${dvfsData.coreCount}`);
-          this.stats.successfulMeasurements++;
+
+        if (dvfsData && dvfsData.valid && Array.isArray(dvfsData.frequencies) && dvfsData.frequencies.length > 0) {
+          // Compute metrics from raw frequency data
+          const validFreqs = dvfsData.frequencies.filter(f => f > 0);
+          const avgFrequency = validFreqs.length > 0
+            ? validFreqs.reduce((sum, f) => sum + f, 0) / validFreqs.length
+            : 0;
+          const activeCores = validFreqs.length;
+          const coreCount = dvfsData.frequencies.length;
+
+          if (avgFrequency > 0) {
+            measurements.push({
+              dvfsData,
+              avgFrequency,
+              activeCores,
+              coreCount,
+              timestamp: Date.now(),
+              measurementIndex: i
+            });
+
+            console.log(`📊 CPUBaselineManager: Measurement ${i + 1}: Avg Freq = ${(avgFrequency / 1000).toFixed(1)}MHz, Active Cores = ${activeCores}/${coreCount}`);
+            this.stats.successfulMeasurements++;
+          } else {
+            console.warn(`⚠️ CPUBaselineManager: Invalid DVFS measurement ${i + 1}: No valid frequencies`);
+            this.stats.failedMeasurements++;
+          }
         } else {
           console.warn(`⚠️ CPUBaselineManager: Invalid DVFS measurement ${i + 1}:`, dvfsData);
           this.stats.failedMeasurements++;

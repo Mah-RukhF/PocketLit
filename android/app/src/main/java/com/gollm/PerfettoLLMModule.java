@@ -35,11 +35,22 @@ public class PerfettoLLMModule extends ReactContextBaseJavaModule {
         super(reactContext);
     }
 
+    // Native method for battery/thermal JNI init
+    private native void nativeInitBatteryThermal();
+
     @Override
     public void initialize() {
         super.initialize();
 
         ReactApplicationContext context = getReactApplicationContext();
+
+        // Initialize battery/thermal JNI (synchronous, fast)
+        try {
+            nativeInitBatteryThermal();
+            System.out.println("✅ Battery/Thermal JNI initialized");
+        } catch (Exception e) {
+            System.err.println("❌ Battery/Thermal JNI init failed: " + e.getMessage());
+        }
 
         // Only install once JSI runtime is available
         context.runOnJSQueueThread(() -> {
@@ -108,76 +119,6 @@ public class PerfettoLLMModule extends ReactContextBaseJavaModule {
         }
     }
 
-    @ReactMethod
-    public void getBatteryMetrics(Promise promise) {
-        try {
-            WritableMap batteryData = Arguments.createMap();
-            
-            // Get battery capacity
-            int capacity = getBatteryCapacityImpl();
-            batteryData.putInt("capacity", capacity);
-            
-            // Get battery current
-            long current = getBatteryCurrentImpl();
-            batteryData.putDouble("current", (double)current);
-            
-            // Get battery voltage  
-            long voltage = getBatteryVoltageImpl();
-            batteryData.putDouble("voltage", (double)voltage);
-            
-            // Get battery charge
-            long charge = getBatteryChargeImpl();
-            batteryData.putDouble("charge", (double)charge);
-            
-            // Get battery temperature
-            double temperature = getBatteryTemperatureImpl();
-            batteryData.putDouble("temperature", temperature);
-            
-            // Add metadata
-            batteryData.putDouble("timestamp", System.currentTimeMillis());
-            batteryData.putString("status", current > 0 ? "Charging" : "Discharging");
-            batteryData.putBoolean("valid", capacity >= 0);
-            
-            promise.resolve(batteryData);
-            
-        } catch (Exception e) {
-            System.err.println("❌ Error getting battery metrics: " + e.getMessage());
-            promise.reject("BATTERY_ERROR", e.getMessage());
-        }
-    }
-
-    @ReactMethod
-    public void getThermalMetrics(Promise promise) {
-        try {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-                throw new RuntimeException("Thermal API requires API level 29+, current: " + Build.VERSION.SDK_INT);
-            }
-            
-            WritableMap thermalData = Arguments.createMap();
-            
-            PowerManager powerManager = (PowerManager) getReactApplicationContext().getSystemService(Context.POWER_SERVICE);
-            if (powerManager == null) {
-                throw new RuntimeException("PowerManager service not available");
-            }
-            
-            // Get current thermal status
-            int status = powerManager.getCurrentThermalStatus();
-            thermalData.putString("deviceStatus", getThermalStatusString(status));
-            
-            // Check if throttling is active (MODERATE or higher)
-            thermalData.putBoolean("throttlingActive", status >= PowerManager.THERMAL_STATUS_MODERATE);
-            
-            // Add metadata
-            thermalData.putDouble("timestamp", System.currentTimeMillis());
-            thermalData.putBoolean("valid", true);
-            
-            promise.resolve(thermalData);
-            
-        } catch (Exception e) {
-            System.err.println("❌ Error getting thermal metrics: " + e.getMessage());
-            promise.reject("THERMAL_ERROR", e.getMessage());
-        }
-    }
 
     // Implementation of BatteryManager methods called from C++ via JNI
     private int getBatteryCapacityImpl() {
@@ -256,6 +197,25 @@ public class PerfettoLLMModule extends ReactContextBaseJavaModule {
         } catch (Exception e) {
             System.err.println("❌ Error reading battery temperature: " + e.getMessage());
             return 0.0;
+        }
+    }
+
+    // Implementation of thermal status method called from C++ via JNI
+    private int getThermalStatusImpl() {
+        try {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                return -1; // Indicates not supported
+            }
+
+            PowerManager powerManager = (PowerManager) getReactApplicationContext().getSystemService(Context.POWER_SERVICE);
+            if (powerManager == null) {
+                return -1;
+            }
+
+            return powerManager.getCurrentThermalStatus();
+        } catch (Exception e) {
+            System.err.println("❌ Error reading thermal status: " + e.getMessage());
+            return -1;
         }
     }
 

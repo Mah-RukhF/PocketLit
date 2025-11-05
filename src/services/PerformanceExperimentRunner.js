@@ -1,6 +1,17 @@
 // PerformanceExperimentRunner - System-level performance experiment lifecycle manager
-// Manages hardware metrics collection (power, thermal, latency) for academic research
-// Renamed from AcademicSessionManager for clarity (vs QualityExperimentRunner)
+// Manages hardware metrics collection (power, thermal, latency) for performance experiments
+//
+// ARCHITECTURE (Clean Delegation Pattern):
+// This runner orchestrates the complete performance experiment workflow:
+// - Main method: runPerformanceExperiments() - coordinates model loading, RAG prep, inference, export
+// - Uses appContext dependency injection for UI integration (progress updates, cancellation checks)
+// - Matches QualityExperimentRunner architecture (App.tsx delegates to runner, not vice versa)
+// - Session lifecycle: startSession() → collect metrics → stopSession() → exportSession()
+// - Incremental export per RAG config to optimize memory usage
+//
+// SESSION TYPES:
+// - 'experiment': Protected session for performance experiments (prevents auto-stop)
+// - 'auto': Auto-killed session for normal conversations (can be stopped by new sessions)
 //
 // POWER & THERMAL DATA COLLECTION SYSTEM:
 // This runner collects power and thermal metrics from systemMetrics structure:
@@ -8,7 +19,7 @@
 // Battery Data Structure:
 // - level: Battery percentage (0-100)
 // - currentDraw: Current in microamps (μA) - raw value, no conversion
-// - voltage: Voltage in microvolts (μV) - raw value, no conversion  
+// - voltage: Voltage in microvolts (μV) - raw value, no conversion
 // - charge: Charge in microamp-hours (μAh) - raw value, no conversion
 // - temperature: Battery temperature in Celsius (°C)
 // - status: Battery status string ('Charging', 'Discharging')
@@ -26,17 +37,46 @@ import CPUBaselineManager from './CPUBaselineManager.js';
 import ExportPathManager from '../utils/ExportPathManager.js';
 import PERFORMANCE_EXPERIMENT_CONFIG from '../config/PerformanceExperimentConfig.js';
 import { formatPerformanceExport } from '../utils/ExperimentSchemaFormatter.js';
+import RAGService from './RAGService.js';
+import PerfettoLLMTracer from './PerfettoLLMTracer.js';
+import SystemMetricsCollector from './SystemMetricsCollector.js';
+
+/**
+ * AppContext Interface
+ *
+ * The runner expects an appContext object with these methods:
+ *
+ * @typedef {Object} PerformanceAppContext
+ * @property {Function} loadModel - (modelName: string, silent: boolean) => Promise<{success, context, error}>
+ * @property {Function} loadModelForExperiment - (modelFile: string) => Promise<{success, context, modelFile}>
+ * @property {Function} updateProgress - (progress: ProgressData) => void
+ * @property {Function} checkCancelled - () => boolean
+ * @property {Function} getCooldownTime - (contextConfig, modelName) => number
+ * @property {Function} getCollectionFrequency - (contextConfig, modelName) => number
+ * @property {Array<string>} [downloadedModels] - Optional array of downloaded model filenames
+ */
 
 class PerformanceExperimentRunner {
-  constructor() {
-    this.isAcademicTracking = false;
+  constructor(appContext = null) {
+    console.log('📊 Initializing PerformanceExperimentRunner');
+
+    // App context for calling helpers (optional for backward compatibility)
+    this.appContext = appContext;
+
+    // Validate appContext if provided
+    if (appContext) {
+      this.validateAppContext();
+    }
+
+    // Session state
+    this.isSessionActive = false;
     this.currentSessionId = null;
     this.sessionType = null; // 'experiment' | 'auto'
     this.sessionStartTime = null;
     this.sessionMetadata = null;
 
-    // Academic data collection - Clean research dataset structure
-    this.currentAcademicSession = null;
+    // Performance experiment data collection - Clean research dataset structure
+    this.currentSession = null;
 
     // Inference tracking
     this.activeInferences = new Map(); // inferenceId -> inference data
@@ -44,14 +84,617 @@ class PerformanceExperimentRunner {
 
     // Event subscriptions
     this.setupEventListeners();
-
-    console.log('⚡ PerformanceExperimentRunner initialized');
   }
 
+  /**
+   * Validate that appContext provides required methods
+   * @private
+   */
+  validateAppContext() {
+    const required = [
+      'loadModel',
+      'loadModelForExperiment',
+      'updateProgress',
+      'checkCancelled',
+      'getCooldownTime',
+      'getCollectionFrequency'
+    ];
 
-  
-  
-  
+    for (const method of required) {
+      if (!this.appContext[method]) {
+        throw new Error(`appContext must provide '${method}' method`);
+      }
+      if (typeof this.appContext[method] !== 'function') {
+        throw new Error(`appContext.${method} must be a function`);
+      }
+    }
+
+    // Optional: downloadedModels array
+    if (this.appContext.downloadedModels && !Array.isArray(this.appContext.downloadedModels)) {
+      throw new Error('appContext.downloadedModels must be an array');
+    }
+  }
+
+  /**
+   * Run complete performance experiment workflow
+   *
+   * Orchestrates all experiments: model loading, RAG preparation, inference execution, export
+   * Matches the architecture of QualityExperimentRunner.runQualityExperiments()
+   *
+   * @param {Object} config - Experiment configuration (defaults to PERFORMANCE_EXPERIMENT_CONFIG)
+   * @returns {Promise<{success: boolean, completedCount: number, exportedFiles: string[], error?: string}>}
+   */
+  async runPerformanceExperiments(config = PERFORMANCE_EXPERIMENT_CONFIG) {
+    console.log('\n🔬 Starting performance experiment workflow...\n');
+
+    if (!this.appContext) {
+      throw new Error('runPerformanceExperiments requires appContext. Use: new PerformanceExperimentRunner(appContext)');
+    }
+
+    try {
+      // 1. Validate preconditions
+      console.log('1️⃣ Validating experiment preconditions...');
+      const validation = this.validatePreconditions(config);
+      if (!validation.valid) {
+        return {
+          success: false,
+          error: `Validation failed:\n${validation.issues.join('\n')}`,
+          completedCount: 0,
+          exportedFiles: []
+        };
+      }
+      console.log('   ✅ All preconditions met');
+
+      // 2. Start session
+      console.log('\n2️⃣ Starting performance tracking session...');
+      const sessionId = `performance_experiment_${Date.now()}`;
+      await this.startSession(sessionId, 'experiment');
+      console.log(`   ✅ Session started: ${sessionId}`);
+
+      // 3. Run all experiments
+      console.log('\n3️⃣ Running experiments...\n');
+      const results = {
+        experiments: [],
+        exportedFiles: [],
+        completedCount: 0,
+        totalCount: this.calculateTotalExperiments(config)
+      };
+
+      console.log(`   📊 Total experiments to run: ${results.totalCount}\n`);
+
+      // Iterate through models and quantization levels
+      for (const model of config.models) {
+        for (const quantLevel of config.quantizationLevels) {
+          const modelFile = `${model}-${quantLevel}`;
+
+          // Check if model is available
+          if (!this.isModelAvailable(modelFile)) {
+            console.warn(`   ⚠️ Model ${modelFile} not available, skipping...`);
+            const skipped = config.contextLengths.length *
+                           config.testQueries.length *
+                           config.repetitionsPerConfig;
+            results.completedCount += skipped;
+            continue;
+          }
+
+          console.log(`\n   🔄 Processing model: ${modelFile}`);
+
+          // Run experiments for this model
+          try {
+            const modelResults = await this.runModelExperiments(
+              model,
+              quantLevel,
+              config,
+              results.completedCount,
+              results.totalCount
+            );
+
+            results.experiments.push(...modelResults.experiments);
+            results.exportedFiles.push(...modelResults.exportedFiles);
+            results.completedCount = modelResults.completedCount;
+
+            console.log(`   ✅ Completed ${model}-${quantLevel}: ${modelResults.exportedFiles.length} files exported`);
+
+          } catch (error) {
+            console.error(`   ❌ Model ${modelFile} failed:`, error.message);
+            // Continue with next model instead of failing entire experiment
+          }
+        }
+      }
+
+      // 4. Stop session and cleanup
+      console.log('\n4️⃣ Finalizing session...');
+      await this.stopSession('completed');
+      console.log('   ✅ Session stopped');
+
+      console.log('\n🎉 Performance experiments complete!');
+      console.log(`   📊 Completed: ${results.completedCount}/${results.totalCount} experiments`);
+      console.log(`   📁 Exported: ${results.exportedFiles.length} files`);
+
+      return {
+        success: true,
+        completedCount: results.completedCount,
+        totalCount: results.totalCount,
+        exportedFiles: results.exportedFiles,
+        experiments: results.experiments
+      };
+
+    } catch (error) {
+      console.error('\n❌ Performance experiments failed:', error);
+
+      // Attempt cleanup
+      try {
+        await this.stopSession('failed');
+      } catch (stopError) {
+        console.error('Failed to stop session during error cleanup:', stopError);
+      }
+
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : String(error),
+        completedCount: 0,
+        exportedFiles: []
+      };
+    }
+  }
+
+  /**
+   * Run experiments for a single model/quantization combination
+   *
+   * Moved from App.tsx runSimplifiedExperiments()
+   * Iterates through context configs, queries, and repetitions
+   *
+   * @private
+   */
+  async runModelExperiments(model, quantLevel, config, startingCount, totalCount) {
+    const experiments = [];
+    let completedCount = startingCount;
+    const modelFile = `${model}-${quantLevel}`;
+    const exportedFiles = [];
+    const sessionTimestamp = Date.now();
+
+    // Load model using appContext helper
+    console.log(`      Loading model: ${modelFile}`);
+    const loadResult = await this.appContext.loadModelForExperiment(modelFile);
+    if (!loadResult.success) {
+      throw new Error(`Model load failed: ${modelFile} - ${loadResult.error}`);
+    }
+
+    let localContext = loadResult.context;
+    console.log(`      ✅ Model loaded successfully`);
+
+    try {
+      // Iterate through RAG configurations (context lengths)
+      for (const contextConfig of config.contextLengths) {
+        console.log(`\n      📋 RAG Config: ${contextConfig.label} (${contextConfig.tokens} tokens)`);
+
+        // Iterate through test queries
+        for (const testQuery of config.testQueries) {
+          console.log(`         Query: ${testQuery.id}`);
+
+          // PRE-COMPUTE RAG once per (context, query) combination
+          // This is critical for consistent measurements across repetitions
+          const preparedData = await this.prepareRAGContext(
+            localContext,
+            contextConfig,
+            testQuery,
+            model
+          );
+
+          // PRE-COMPUTE collection frequency (model-specific, depends only on contextConfig + model)
+          // Computing once here instead of per-repetition reduces overhead during measurement
+          const collectionFreq = this.appContext.getCollectionFrequency(contextConfig, model);
+
+          // Run repetitions with the SAME prepared RAG data and collection frequency
+          for (let rep = 1; rep <= config.repetitionsPerConfig; rep++) {
+
+            // Check if user cancelled
+            if (this.appContext.checkCancelled()) {
+              throw new Error('Experiment cancelled by user');
+            }
+
+            // Generate experiment ID
+            const experimentId = this.generateExperimentId(
+              model,
+              quantLevel,
+              contextConfig,
+              testQuery.id,
+              rep
+            );
+
+            completedCount++;
+
+            // Update progress via appContext
+            this.appContext.updateProgress({
+              current: completedCount,
+              total: totalCount,
+              percentage: Math.round((completedCount / totalCount) * 100),
+              currentModel: model,
+              currentConfig: `${quantLevel} | ${contextConfig.label}`,
+              currentQuery: testQuery.query.substring(0, 30) + '...',
+              currentRepetition: rep
+            });
+
+            // Ensure cold start (critical for valid measurements)
+            if (config.clearKVCacheBetweenReps) {
+              localContext = await this.ensureColdStart(
+                localContext,
+                modelFile,
+                contextConfig,
+                model
+              );
+            }
+
+            // Run single inference (minimal logging to reduce overhead)
+            try {
+              const result = await this.runInference(
+                localContext,
+                preparedData,
+                experimentId,
+                model,
+                contextConfig,
+                collectionFreq
+              );
+
+              experiments.push({
+                experimentId,
+                model,
+                quantLevel,
+                contextConfig: contextConfig.label,
+                query: testQuery.id,
+                repetition: rep,
+                timestamp: Date.now(),
+                success: true,
+                result
+              });
+
+            } catch (error) {
+              console.error(`            ❌ Inference failed:`, error.message);
+              // Log failure but continue with next repetition
+              experiments.push({
+                experimentId,
+                model,
+                quantLevel,
+                contextConfig: contextConfig.label,
+                query: testQuery.id,
+                repetition: rep,
+                timestamp: Date.now(),
+                success: false,
+                error: error.message
+              });
+            }
+          }
+        }
+
+        // Export after each RAG config (memory optimization)
+        try {
+          const exportResult = await this.exportPerRAGConfig(
+            model,
+            quantLevel,
+            contextConfig,
+            sessionTimestamp
+          );
+          exportedFiles.push(exportResult.filename);
+          //console.log(`      ✅ Exported: ${exportResult.filename}`);
+        } catch (error) {
+          console.error(`      ❌ Export failed:`, error.message);
+        }
+      }
+
+    } finally {
+      // Cleanup: release model context
+      if (localContext) {
+        try {
+          console.log(`\n      🧹 Releasing model context...`);
+          await localContext.release();
+        } catch (error) {
+          console.error('      ⚠️ Failed to release context:', error);
+        }
+      }
+    }
+
+    return {
+      experiments,
+      exportedFiles,
+      completedCount
+    };
+  }
+
+  /**
+   * Prepare RAG context for a query (pre-compute once per query)
+   *
+   * Moved from App.tsx prepareExperimentMessages() (nested in runSimplifiedExperiments)
+   *
+   * @private
+   */
+  async prepareRAGContext(localContext, contextConfig, testQuery, model) {
+    const systemPrompt = "You are a helpful financial assistant. Provide concise responses.";
+    let userPrompt = testQuery.query;
+    let ragDocuments = [];
+
+    // Retrieve RAG documents if needed
+    if (contextConfig.ragChunks > 0) {
+      try {
+        const ragResult = await RAGService.querySimilarDocuments(
+          testQuery.query,
+          contextConfig.ragChunks,
+          null // No stats update needed
+        );
+
+        if (ragResult && ragResult.documents && ragResult.documents.length > 0) {
+          ragDocuments = ragResult.documents.slice(0, contextConfig.ragChunks);
+
+          // Format documents for LLM
+          const ragContext = ragDocuments
+            .map((doc, i) => `[Document ${i+1}]\n${doc.text || doc.content || ''}`)
+            .join('\n\n');
+
+          // Augment user prompt with RAG context
+          userPrompt = `Context information:\n${ragContext}\n\nQuestion: ${testQuery.query}\n\nPlease provide a comprehensive answer based on the context provided.`;
+        } else {
+          console.warn(`⚠️ RAG retrieval returned no documents`);
+        }
+      } catch (error) {
+        console.error(`❌ RAG retrieval failed:`, error.message);
+        // Continue without RAG
+      }
+    }
+
+    // Build final messages
+    const messages = [
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: userPrompt }
+    ];
+
+    // Get token count for this prompt
+    let prefillTokenCount = 0;
+    try {
+      const formattedChat = await localContext.getFormattedChat(messages);
+      const tokens = await localContext.tokenize(formattedChat.prompt);
+      prefillTokenCount = tokens.tokens.length;
+    } catch (error) {
+      console.warn(`⚠️ Token counting failed:`, error.message);
+    }
+
+    return {
+      messages,
+      ragDocuments,
+      prefillTokenCount,
+      systemPrompt,
+      userPrompt
+    };
+  }
+
+  /**
+   * Run a single inference
+   *
+   * Moved from App.tsx runExperimentInference() (lines 872-941)
+   *
+   * @param {number} collectionFreq - Pre-computed collection frequency (avoids overhead during measurement)
+   * @private
+   */
+  async runInference(localContext, preparedData, experimentId, model, contextConfig, collectionFreq) {
+    try {
+      // Use pre-computed messages and token count
+      const testMessages = preparedData.messages;
+      const actualPrefillTokens = preparedData.prefillTokenCount;
+
+      // Start comprehensive tracing
+      PerfettoLLMTracer.traceInferenceStart(model, contextConfig.tokens, experimentId, testMessages);
+
+      // Use pre-computed collection frequency (passed from runModelExperiments)
+      PerfettoLLMTracer.tracePrefillStart(actualPrefillTokens, collectionFreq);
+
+      const inferenceStartTime = Date.now();
+      let firstToken = true;
+      let currentAssistantMessage = "";
+
+      // Run inference with token-level streaming for performance tracking
+      const inference = await localContext.completion({
+        messages: testMessages,
+        n_predict: PERFORMANCE_EXPERIMENT_CONFIG.maxTokensPerInference,
+        temperature: 0.1
+      }, async (tokenData) => {
+        // On first token, end prefill and start decode phase
+        if (firstToken) {
+          firstToken = false; // Set IMMEDIATELY to prevent race condition with fast token generation
+
+          // CRITICAL: Stop prefill metrics FIRST and WAIT for completion to prevent overlaps
+          await SystemMetricsCollector.stopMetricsCollection();
+
+          // Now end prefill and start decode (tracePrefillEnd calls traceDecodeStart internally)
+          await PerfettoLLMTracer.tracePrefillEnd();
+        }
+
+        // Token callback for real-time tracing during decode phase
+        await PerfettoLLMTracer.traceTokenGenerated(tokenData.token || '', -1);
+        currentAssistantMessage += tokenData.token;
+      });
+
+      // End decode phase after completion
+      await PerfettoLLMTracer.traceDecodeEnd();
+
+      const inferenceEndTime = Date.now();
+      const inferenceDuration = inferenceEndTime - inferenceStartTime;
+
+      // End inference tracing with native timings (more accurate than manual timestamps)
+      PerfettoLLMTracer.traceInferenceEnd(currentAssistantMessage, inference.timings);
+
+      return {
+        text: inference.text || currentAssistantMessage,
+        tokens: inference.timings?.predicted_n || 0,
+        timings: inference.timings || {},
+        duration: inferenceDuration
+      };
+
+    } catch (error) {
+      console.error(`❌ Inference failed:`, error);
+      throw error;
+    }
+  }
+
+  /**
+   * Ensure cold start by reloading model and applying cooldown
+   *
+   * Moved from App.tsx lines 1139-1166
+   * Critical for valid performance measurements
+   *
+   * @private
+   */
+  async ensureColdStart(localContext, modelFile, contextConfig, model) {
+    // 1. Release current context
+    try {
+      await localContext.release();
+    } catch (error) {
+      console.warn('⚠️ Context release failed:', error.message);
+    }
+
+    // 2. Reload model
+    const reloadResult = await this.appContext.loadModelForExperiment(modelFile);
+    if (!reloadResult.success) {
+      throw new Error(`Failed to reload model for cold start: ${reloadResult.error}`);
+    }
+    localContext = reloadResult.context;
+
+    // 3. Apply cooldown to let device stabilize
+    const cooldownTime = this.appContext.getCooldownTime(contextConfig, model);
+    if (cooldownTime > 0) {
+      await new Promise(resolve => setTimeout(resolve, cooldownTime));
+    }
+
+    return localContext;
+  }
+
+  /**
+   * Export results for a single RAG configuration
+   *
+   * Moved from App.tsx lines 1210-1243
+   * Memory optimization: export incrementally instead of holding all data
+   *
+   * @private
+   */
+  async exportPerRAGConfig(model, quantLevel, contextConfig, sessionTimestamp) {
+    // Clear EventBus history to reduce memory pressure
+    EventBus.clearHistory(EventTypes.METRICS_COLLECTED);
+    EventBus.clearHistory(EventTypes.INFERENCE_STARTED);
+    EventBus.clearHistory(EventTypes.INFERENCE_COMPLETED);
+    EventBus.clearHistory(EventTypes.PREFILL_COMPLETED);
+    EventBus.clearHistory(EventTypes.DECODE_COMPLETED);
+    EventBus.clearHistory(EventTypes.TOKEN_GENERATED);
+
+    // Export with keepSessionActive=true (session continues for next RAG config)
+    // Pass metadata with structured info for export (avoids suffix parsing issues)
+    const exportMetadata = {
+      model,
+      quantLevel,
+      ragConfig: contextConfig.label,
+      sessionTimestamp
+    };
+    const exportResult = await this.exportSession(exportMetadata, true);
+
+    // Clear completed inferences after export (memory optimization)
+    await this.clearSessionData();
+
+    // Brief cooldown before next RAG config
+    await new Promise(resolve => setTimeout(resolve, 5000));
+
+    return {
+      filename: exportResult.filename,
+      filepath: exportResult.filepath
+    };
+  }
+
+  /**
+   * Check if a model is available for experiments
+   *
+   * @private
+   */
+  isModelAvailable(modelFile) {
+    if (this.appContext.downloadedModels) {
+      return this.appContext.downloadedModels.includes(modelFile);
+    }
+    // If downloadedModels not provided, assume available
+    return true;
+  }
+
+  /**
+   * Calculate total number of experiments that will be run
+   *
+   * @private
+   */
+  calculateTotalExperiments(config) {
+    return config.models.length *
+           config.quantizationLevels.length *
+           config.contextLengths.length *
+           config.testQueries.length *
+           config.repetitionsPerConfig;
+  }
+
+  /**
+   * Generate unique experiment ID
+   *
+   * Format: exp_{timestamp}_{model}_{quant}_{rag}_{query}_{rep}
+   * Example: exp_1761940116397_Llama_Q8_0_no_rag_technical_explanation_1
+   *
+   * @private
+   */
+  generateExperimentId(model, quantLevel, contextConfig, queryId, repetition) {
+    const timestamp = Date.now();
+    const modelShort = model.replace(/[^a-zA-Z0-9]/g, '_').substring(0, 20);
+    const quantShort = quantLevel.replace('.gguf', '').replace(/[^a-zA-Z0-9]/g, '_');
+    const ragLabel = contextConfig.label;
+
+    return `exp_${timestamp}_${modelShort}_${quantShort}_${ragLabel}_${queryId}_${repetition}`;
+  }
+
+  /**
+   * Validate experiment preconditions
+   *
+   * Moved from App.tsx verifyExperimentPreconditions()
+   *
+   * @private
+   */
+  validatePreconditions(config) {
+    const issues = [];
+
+    // Check configuration
+    if (!config.models || config.models.length === 0) {
+      issues.push('No models configured');
+    }
+    if (!config.quantizationLevels || config.quantizationLevels.length === 0) {
+      issues.push('No quantization levels configured');
+    }
+    if (!config.contextLengths || config.contextLengths.length === 0) {
+      issues.push('No context lengths configured');
+    }
+    if (!config.testQueries || config.testQueries.length === 0) {
+      issues.push('No test queries configured');
+    }
+    if (!config.repetitionsPerConfig || config.repetitionsPerConfig < 1) {
+      issues.push('Invalid repetitions configuration');
+    }
+
+    // Check system readiness
+    if (!CPUBaselineManager.isReady()) {
+      issues.push('CPU baselines not established. Run baseline measurement first.');
+    }
+
+    // Check RAG system (isInitialized is a property, not a function)
+    if (!RAGService.isInitialized) {
+      issues.push('RAG system not initialized');
+    }
+
+    // Check if any models are available
+    if (this.appContext.downloadedModels && this.appContext.downloadedModels.length === 0) {
+      issues.push('No models downloaded');
+    }
+
+    return {
+      valid: issues.length === 0,
+      issues
+    };
+  }
+
   /**
    * Get first timestamp from phase data
    * @param {object} phaseData - Phase data object
@@ -98,13 +741,8 @@ class PerformanceExperimentRunner {
       this.handleInferenceCompleted(data);
     });
 
-    EventBus.subscribe(EventTypes.PREFILL_COMPLETED, (data) => {
-      this.handlePrefillCompleted(data);
-    });
-
-    EventBus.subscribe(EventTypes.DECODE_COMPLETED, (data) => {
-      this.handleDecodeCompleted(data);
-    });
+    // PREFILL_COMPLETED and DECODE_COMPLETED subscriptions REMOVED
+    // Phase metrics now included directly in INFERENCE_COMPLETED event
 
     EventBus.subscribe(EventTypes.TOKEN_GENERATED, (data) => {
       this.handleTokenGenerated(data);
@@ -116,29 +754,29 @@ class PerformanceExperimentRunner {
   }
   
   /**
-   * Start an academic tracking session with CPU baseline warmup
+   * Start a performance tracking session with CPU baseline warmup
    * @param {string} sessionId - Unique session identifier
    * @param {string} sessionType - 'experiment' or 'auto'
    * @param {object} metadata - Optional session metadata
    */
-  async startAcademicSession(sessionId, sessionType = 'experiment', metadata = {}) {
+  async startSession(sessionId, sessionType = 'experiment', metadata = {}) {
     // Handle session conflicts
-    if (this.isAcademicTracking && this.sessionType === 'experiment') {
-      throw new Error('Academic experiment in progress - cannot start new session');
+    if (this.isSessionActive && this.sessionType === 'experiment') {
+      throw new Error('Performance experiment in progress - cannot start new session');
     }
-    
+
     // Auto-kill previous auto session, but protect experiment sessions
-    if (this.isAcademicTracking && this.sessionType === 'auto') {
+    if (this.isSessionActive && this.sessionType === 'auto') {
       console.log('🔄 Auto-killing previous auto session to start new one');
-      await this.stopAcademicSession('auto_replaced');
+      await this.stopSession('auto_replaced');
       
       // Wait for cleanup
       console.log('⏳ Waiting for session cleanup...');
       await new Promise(resolve => setTimeout(resolve, 1000));
     }
 
-    console.log(`📊 Starting academic session: ${sessionId} (${sessionType})`);
-    
+    console.log(`📊 Starting performance session: ${sessionId} (${sessionType})`);
+
     // SIMPLIFIED: Validate that global CPU baselines are available
     console.log('📊 Validating global CPU baseline availability...');
     
@@ -152,12 +790,12 @@ class PerformanceExperimentRunner {
           type: 'baseline_not_ready',
           service: 'PerformanceExperimentRunner',
           sessionId,
-          message: 'Global CPU baselines not established before academic session start',
+          message: 'Global CPU baselines not established before session start',
           impact: 'Performance monitoring may be unreliable for this session',
           timestamp: Date.now()
         });
       } else {
-        console.log('✅ Global CPU baselines are ready for academic session');
+        console.log('✅ Global CPU baselines are ready for session');
         const baselineInfo = CPUBaselineManager.getBaselineValues();
         console.log(`📊 Using baseline - Process CPU: ${baselineInfo.averageProcessCpu}%, Measurements: ${baselineInfo.measurementCount}`);
         
@@ -175,11 +813,11 @@ class PerformanceExperimentRunner {
         });
       }
       
-      console.log('📊 CPU baseline validation completed - proceeding with academic session');
-      
+      console.log('📊 CPU baseline validation completed - proceeding with session');
+
     } catch (error) {
       console.error('❌ Error during CPU baseline validation:', error);
-      
+
       // Publish error event but continue with session
       EventBus.publish(EventTypes.SYSTEM_ERROR, {
         type: 'baseline_validation_error',
@@ -191,16 +829,16 @@ class PerformanceExperimentRunner {
         timestamp: Date.now()
       });
     }
-    
+
     // Initialize session state
-    this.isAcademicTracking = true;
+    this.isSessionActive = true;
     this.currentSessionId = sessionId;
     this.sessionType = sessionType;
     this.sessionStartTime = Date.now();
     this.sessionMetadata = metadata;
-    
-    // Initialize academic session data with new unified structure
-    this.currentAcademicSession = {
+
+    // Initialize session data with unified structure
+    this.currentSession = {
       sessionId,
       sessionType,
       startTime: this.sessionStartTime,
@@ -221,21 +859,21 @@ class PerformanceExperimentRunner {
       metadata
     });
     
-    console.log(`✅ Academic session started: ${sessionId} (${sessionType})`);
+    console.log(`✅ Performance session started: ${sessionId} (${sessionType})`);
     return { sessionId, timestamp: this.sessionStartTime, sessionType };
   }
 
   /**
-   * Stop the current academic session
+   * Stop the current session
    * @param {string} reason - Reason for stopping
    */
-  async stopAcademicSession(reason = 'manual') {
-    if (!this.isAcademicTracking) {
-      console.warn('⚠️ No active academic session to stop');
+  async stopSession(reason = 'manual') {
+    if (!this.isSessionActive) {
+      console.warn('⚠️ No active session to stop');
       return null;
     }
 
-    console.log(`🛑 Stopping academic session: ${this.currentSessionId} (${reason})`);
+    console.log(`🛑 Stopping session: ${this.currentSessionId} (${reason})`);
     
     const sessionId = this.currentSessionId;
     const endTime = Date.now();
@@ -246,7 +884,7 @@ class PerformanceExperimentRunner {
     try {
       // Use dynamic imports to avoid circular dependencies
       const { default: SystemMetricsCollector } = await import('./SystemMetricsCollector.js');
-      SystemMetricsCollector.stopMetricsCollection();
+      await SystemMetricsCollector.stopMetricsCollection();
       
       // Stop PerfettoLLMTracer monitoring
       const { default: PerfettoLLMTracer } = await import('./PerfettoLLMTracer.js');
@@ -258,12 +896,12 @@ class PerformanceExperimentRunner {
     } catch (error) {
       console.error('❌ Error stopping metrics collection:', error);
     }
-    
-    // Finalize current academic session
-    if (this.currentAcademicSession) {
-      this.currentAcademicSession.endTime = endTime;
-      this.currentAcademicSession.duration = duration;
-      this.currentAcademicSession.reason = reason;
+
+    // Finalize current session
+    if (this.currentSession) {
+      this.currentSession.endTime = endTime;
+      this.currentSession.duration = duration;
+      this.currentSession.reason = reason;
     }
     
     // Publish session stopped event
@@ -276,102 +914,63 @@ class PerformanceExperimentRunner {
     });
     
     // Reset state
-    this.isAcademicTracking = false;
+    this.isSessionActive = false;
     this.sessionType = null;
     this.currentSessionId = null;
     this.sessionStartTime = null;
     this.sessionMetadata = null;
-    
-    console.log(`✅ Academic session stopped: ${sessionId}`);
+
+    console.log(`✅ Session stopped: ${sessionId}`);
     return { sessionId, endTime, duration, reason };
   }
 
   /**
-   * Export academic session data
-   */
-  /**
-   * Export academic session data to JSON file
-   * @param {string} suffix - Optional filename suffix (for incremental exports)
+   * Export session data to JSON file
+   * @param {object} exportInfo - REQUIRED export metadata object {model, quantLevel, ragConfig, sessionTimestamp}
    * @param {boolean} keepSessionActive - If true, don't stop session after export (for incremental exports)
    * @returns {Promise<object>} Export metadata
    */
-  async exportAcademicSession(suffix = null, keepSessionActive = false) {
-    if (!this.isAcademicTracking || !this.currentAcademicSession) {
-      throw new Error('No active academic tracking session to export');
+  async exportSession(exportInfo, keepSessionActive = false) {
+    if (!this.isSessionActive || !this.currentSession) {
+      throw new Error('No active session to export');
     }
 
-    console.log('📤 Exporting academic session:', this.currentSessionId, suffix ? `(${suffix})` : '');
+    // FAIL-FAST: Require structured metadata object
+    if (!exportInfo || typeof exportInfo !== 'object') {
+      throw new Error('exportSession requires structured exportInfo object with {model, quantLevel, ragConfig, sessionTimestamp}');
+    }
+
+    const { model, quantLevel, ragConfig, sessionTimestamp } = exportInfo;
+
+    // Validate required fields
+    if (!model || !quantLevel || !ragConfig || !sessionTimestamp) {
+      throw new Error(`exportSession missing required fields. Got: ${JSON.stringify(exportInfo)}`);
+    }
+
+    console.log('📤 Exporting session:', this.currentSessionId, `(${model}/${quantLevel}/${ragConfig})`);
 
     try {
-      // Prepare export data
-      const exportData = await this.formatAcademicExport();
+      // Prepare export data with current RAG config
+      const exportData = await this.formatExport(ragConfig);
 
-      // Parse suffix to organize exports: "Model_Q8_0.gguf_no_rag_123456"
-      let filepath;
-      let filename;
+      // Use ExportPathManager for organized structure
+      const filepath = await ExportPathManager.getSystemLevelFilePath(
+        model,
+        quantLevel,
+        ragConfig,
+        sessionTimestamp
+      );
 
-      if (suffix) {
-        // Extract model, quantization, RAG config from suffix
-        // Format: "Model-Name_Quant_ragconfig_timestamp"
-        const parts = suffix.split('_');
-
-        if (parts.length >= 3) {
-          // Last part is timestamp, second-to-last is RAG config
-          const timestamp = parts[parts.length - 1];
-          const ragConfig = parts[parts.length - 2];
-
-          // Find where quantization starts (usually Q4, Q5, Q8)
-          let quantStartIdx = -1;
-          for (let i = 0; i < parts.length - 2; i++) {
-            if (parts[i].startsWith('Q') && /^Q\d/.test(parts[i])) {
-              quantStartIdx = i;
-              break;
-            }
-          }
-
-          if (quantStartIdx > 0) {
-            // Model parts before quantization
-            const model = parts.slice(0, quantStartIdx).join('_');
-            // Quantization (may be split across parts like Q8_0.gguf)
-            const quant = parts.slice(quantStartIdx, parts.length - 2).join('_');
-
-            // Use ExportPathManager for organized structure
-            filepath = await ExportPathManager.getSystemLevelFilePath(
-              model,
-              quant,
-              ragConfig,
-              parseInt(timestamp)
-            );
-
-            filename = `performance_experiment_${suffix}.json`;
-          } else {
-            // Fallback: couldn't parse, use old behavior
-            filename = `performance_experiment_${suffix}.json`;
-            filepath = `${require('react-native-fs').DocumentDirectoryPath}/${filename}`;
-          }
-        } else {
-          // Fallback: invalid format
-          filename = `performance_experiment_${suffix}.json`;
-          filepath = `${require('react-native-fs').DocumentDirectoryPath}/${filename}`;
-        }
-      } else {
-        // No suffix - use old behavior (backward compatibility)
-        const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-        filename = `performance_experiment_${this.currentSessionId}_${timestamp}.json`;
-        filepath = `${require('react-native-fs').DocumentDirectoryPath}/${filename}`;
-      }
+      // Construct filename
+      const cleanModel = model.replace(/\s+/g, '-').replace(/[^a-zA-Z0-9-_.]/g, '');
+      const cleanQuant = quantLevel.replace('.gguf', '');
+      const filename = `performance_experiment_${cleanModel}_${cleanQuant}_${ragConfig}_${sessionTimestamp}.json`;
 
       try {
-        console.log('📁 Attempting to write file to:', filepath);
         await require('react-native-fs').writeFile(filepath, JSON.stringify(exportData, null, 2), 'utf8');
-        console.log('📁 Academic data saved successfully to:', filepath);
-
-        // Verify file was created
-        const exists = await require('react-native-fs').exists(filepath);
-        console.log('📁 File exists after write:', exists);
       } catch (writeError) {
         console.error('❌ Failed to save file:', writeError);
-        console.warn('⚠️ Failed to save file, but data exported successfully:', writeError);
+        throw writeError; // FAIL-FAST: Don't continue if file write fails
       }
 
       // Publish export event
@@ -385,10 +984,10 @@ class PerformanceExperimentRunner {
 
       // Only stop session if this is a final export (not incremental)
       if (!keepSessionActive) {
-        await this.stopAcademicSession('exported');
-        console.log('✅ Academic session exported and stopped');
+        await this.stopSession('exported');
+        console.log('✅ Session exported and stopped');
       } else {
-        console.log('✅ Academic session exported (session remains active for incremental export)');
+        console.log('✅ Session exported (session remains active for incremental export)');
       }
 
       return {
@@ -398,7 +997,7 @@ class PerformanceExperimentRunner {
       };
 
     } catch (error) {
-      console.error('❌ Failed to export academic session:', error);
+      console.error('❌ Failed to export session:', error);
 
       // Publish error event
       EventBus.publish(EventTypes.SESSION_ERROR, {
@@ -413,18 +1012,58 @@ class PerformanceExperimentRunner {
   }
 
   /**
+   * Transform flat reading to nested structure for JSON export
+   * @param {object} flatReading - Flat metrics reading
+   * @returns {object} Nested reading structure
+   */
+  nestReadingForExport(flatReading) {
+    return {
+      ...(flatReading.tokenId !== undefined && { tokenId: flatReading.tokenId }),
+      timestamp: flatReading.timestamp,
+      cpu: flatReading.processCpu,
+      memory: {
+        system: flatReading.systemMemory,
+        process: flatReading.processMemory
+      },
+      dvfs: {
+        frequenciesKhz: flatReading.dvfs_frequenciesKhz,
+        timestamp: flatReading.dvfs_timestamp
+      },
+      battery: {
+        level: flatReading.battery_level,
+        currentDraw: flatReading.battery_currentDraw,
+        charge: flatReading.battery_charge,
+        voltage: flatReading.battery_voltage,
+        temperature: flatReading.battery_temperature,
+        status: flatReading.battery_status
+      },
+      thermal: {
+        deviceStatus: flatReading.thermal_deviceStatus,
+        throttlingActive: flatReading.thermal_throttlingActive,
+        timestamp: flatReading.thermal_timestamp
+      }
+    };
+  }
+
+  /**
    * Format clean research dataset for export - v5.0.0 schema (unified with quality)
    * Uses shared ExperimentSchemaFormatter for consistency
+   *
+   * @param {string|null} currentRagConfig - Current RAG config label (for incremental exports)
    */
-  async formatAcademicExport() {
-    const session = this.currentAcademicSession;
+  async formatExport(currentRagConfig = null) {
+    const session = this.currentSession;
     const endTime = Date.now();
 
     // Prepare experiment configuration
+    // If currentRagConfig is provided (incremental export), only include that config
+    // Otherwise include all configs (full session export)
     const config = {
       models: PERFORMANCE_EXPERIMENT_CONFIG.models,
       quantizations: PERFORMANCE_EXPERIMENT_CONFIG.quantizationLevels,
-      ragConfigs: PERFORMANCE_EXPERIMENT_CONFIG.contextLengths.map(c => c.label),
+      ragConfigs: currentRagConfig
+        ? [currentRagConfig]
+        : PERFORMANCE_EXPERIMENT_CONFIG.contextLengths.map(c => c.label),
       queries: PERFORMANCE_EXPERIMENT_CONFIG.testQueries.map(q => q.id),
       repetitions: PERFORMANCE_EXPERIMENT_CONFIG.repetitionsPerConfig,
       maxTokensPerInference: PERFORMANCE_EXPERIMENT_CONFIG.maxTokensPerInference,
@@ -432,7 +1071,8 @@ class PerformanceExperimentRunner {
       clearKVCacheBetweenReps: PERFORMANCE_EXPERIMENT_CONFIG.clearKVCacheBetweenReps
     };
 
-    // Prepare inferences with harmonized field names (matches quality experiment schema)
+    // Prepare inferences with nested phases for export
+    // Transform flat readings back to nested structure for JSON
     const inferences = this.completedInferences.map(inference => ({
       experimentId: inference.experimentId,
       model: inference.model,
@@ -442,8 +1082,16 @@ class PerformanceExperimentRunner {
       startTime: inference.startTime,
       endTime: inference.endTime,
       totalDuration: inference.totalDuration,
-      tokenCount: inference.tokenCount,
-      phases: inference.phases
+      phases: {
+        prefill: {
+          ...inference.phases.prefill,
+          readings: inference.phases.prefill.readings.map(r => this.nestReadingForExport(r))
+        },
+        decode: {
+          ...inference.phases.decode,
+          readings: inference.phases.decode.readings.map(r => this.nestReadingForExport(r))
+        }
+      }
     }));
 
     // Use shared formatter for consistency
@@ -460,7 +1108,7 @@ class PerformanceExperimentRunner {
 
   // Event handlers
   handleInferenceStarted(data) {
-    if (!this.isAcademicTracking) return;
+    if (!this.isSessionActive) return;
 
     // Use harmonized field names (matches quality experiment schema)
     const inferenceData = {
@@ -472,7 +1120,6 @@ class PerformanceExperimentRunner {
       startTime: data.timestamp,
       endTime: null,
       totalDuration: null,
-      tokenCount: null,
       phases: {
         prefill: {
           duration: null,
@@ -490,302 +1137,138 @@ class PerformanceExperimentRunner {
     };
 
     this.activeInferences.set(data.inferenceId, inferenceData);
-    console.log(`🔬 Academic session tracking inference: ${data.inferenceId}`);
+    console.log(`🔬 Session tracking inference: ${data.inferenceId}`);
   }
-  
+
   handleInferenceCompleted(data) {
-    if (!this.isAcademicTracking) return;
-    
+    if (!this.isSessionActive) return;
+
     const inferenceData = this.activeInferences.get(data.inferenceId);
     if (inferenceData) {
 
+      // Top-level coordination data (no performance metrics)
       inferenceData.response = data.response;
       inferenceData.endTime = data.timestamp;
       inferenceData.totalDuration = data.duration;
-      inferenceData.tokenCount = data.tokenCount;
 
+      // Populate prefill/decode metrics from event data (event-driven pattern)
+      // PerfettoLLMTracer includes phaseMetrics in INFERENCE_COMPLETED event
+      // ALL performance data (tokens, durations, TPS) lives in phases
+      if (data.phaseMetrics) {
+        if (data.phaseMetrics.prefill) {
+          inferenceData.phases.prefill.duration = data.phaseMetrics.prefill.duration;
+          inferenceData.phases.prefill.tokenCount = data.phaseMetrics.prefill.tokenCount;
+          inferenceData.phases.prefill.tokensPerSecond = data.phaseMetrics.prefill.tokensPerSecond;
+        }
 
-      // Create academic inference data with performanceSummary instead of systemMetrics
-      const academicInferenceData = {
+        if (data.phaseMetrics.decode) {
+          inferenceData.phases.decode.duration = data.phaseMetrics.decode.duration;
+          inferenceData.phases.decode.tokenCount = data.phaseMetrics.decode.tokenCount;
+          inferenceData.phases.decode.tokensPerSecond = data.phaseMetrics.decode.tokensPerSecond;
+        }
+      }
+
+      // Create inference data with performanceSummary instead of systemMetrics
+      const inferenceRecord = {
         ...inferenceData,
         recordedAt: Date.now(),
         success: true
       };
-      
+
       // Move to completed
-      this.completedInferences.push(academicInferenceData);
+      this.completedInferences.push(inferenceRecord);
       this.activeInferences.delete(data.inferenceId);
-      
+
       // Add to current session
-      if (this.currentAcademicSession) {
-        this.currentAcademicSession.inferences.push(academicInferenceData);
+      if (this.currentSession) {
+        this.currentSession.inferences.push(inferenceRecord);
       }
-      
+
       console.log(`✅ Completed tracking inference: ${data.inferenceId} (${this.completedInferences.length} total)`);
     }
   }
 
-  handlePrefillCompleted(data) {
-    if (!this.isAcademicTracking) return;
-    
-    const inferenceData = this.activeInferences.get(data.inferenceId);
-    if (inferenceData) {
-      // ENHANCED: Update prefill metrics but preserve accumulated readings
-      inferenceData.phases.prefill.duration = data.duration;
-      inferenceData.phases.prefill.tokenCount = data.tokenCount;
-      inferenceData.phases.prefill.tokensPerSecond = data.tokensPerSecond;
-      
-      // Add final reading from prefill end
-      const finalReading = {
-        memory: {
-          system: data.systemMetrics.systemMemory,
-          process: data.systemMetrics.processMemory
-        },
-        dvfs: data.systemMetrics.dvfs,
-        battery: data.systemMetrics.battery,
-        thermal: data.systemMetrics.thermal,
-        timestamp: data.timestamp
-      };
-      
-      inferenceData.phases.prefill.readings.push(finalReading);
-      
-      const readingCount = inferenceData.phases.prefill.readings.length;
-      console.log(`📊 Prefill completed: ${data.tokenCount} tokens in ${data.duration}ms (${data.tokensPerSecond.toFixed(2)} t/s) - ${readingCount} readings collected`);
-    }
-  }
-
-  handleDecodeCompleted(data) {
-    if (!this.isAcademicTracking) return;
-    
-    const inferenceData = this.activeInferences.get(data.inferenceId);
-    if (inferenceData) {
-      inferenceData.phases.decode.duration = data.duration;
-      inferenceData.phases.decode.tokenCount = data.tokenCount;
-      inferenceData.phases.decode.tokensPerSecond = data.tokensPerSecond;
-    }
-    
-    console.log(`📊 Decode completed: ${data.tokenCount} tokens in ${data.duration}ms (${data.tokensPerSecond.toFixed(2)} t/s)`);
-  }
+  // handlePrefillCompleted() and handleDecodeCompleted() REMOVED
+  // Phase metrics are now included directly in INFERENCE_COMPLETED event
+  // No separate PREFILL_COMPLETED or DECODE_COMPLETED events are published
 
   handleTokenGenerated(data) {
-    if (!this.isAcademicTracking) return;
+    if (!this.isSessionActive) return;
 
     const inferenceData = this.activeInferences.get(data.inferenceId);
     if (inferenceData) {
       // Store ONLY in decode readings - single source of truth
+      // Data stored FLAT for performance, re-nested during export
+      const sm = data.systemMetrics; // Shorthand for readability
       inferenceData.phases.decode.readings.push({
         tokenId: data.tokenId,
-        // cpu: data.systemMetrics.processCpu,
-        memory: {
-          system: data.systemMetrics.systemMemory,
-          process: data.systemMetrics.processMemory
-        },
-        dvfs: data.systemMetrics.dvfs,
-        battery: data.systemMetrics.battery,
-        thermal: data.systemMetrics.thermal,
-        timestamp: data.timestamp
+        timestamp: data.timestamp,
+        processCpu: sm.processCpu,
+        systemMemory: sm.systemMemory,
+        processMemory: sm.processMemory,
+        dvfs_frequenciesKhz: sm.dvfs_frequenciesKhz,
+        dvfs_timestamp: sm.dvfs_timestamp,
+        dvfs_valid: sm.dvfs_valid,
+        battery_level: sm.battery_level,
+        battery_currentDraw: sm.battery_currentDraw,
+        battery_charge: sm.battery_charge,
+        battery_voltage: sm.battery_voltage,
+        battery_temperature: sm.battery_temperature,
+        battery_status: sm.battery_status,
+        thermal_deviceStatus: sm.thermal_deviceStatus,
+        thermal_throttlingActive: sm.thermal_throttlingActive,
+        thermal_timestamp: sm.thermal_timestamp,
+        thermal_valid: sm.thermal_valid
       });
     }
   }
 
   handleSystemMetrics(data) {
-    if (!this.isAcademicTracking) {
-      // If not tracking, warn about unexpected metrics
-      console.warn('⚠️ PerformanceExperimentRunner: Received metrics but no active session - this indicates a cleanup issue');
+    if (!this.isSessionActive) {
+      // Silently ignore metrics after session stops (expected due to async event delivery)
       return;
     }
-    
+
     // ENHANCED: Accumulate metrics for active inferences during prefill phase
+    // Data is now stored FLAT for performance, re-nested during export only
     if (data.purpose === 'prefill' && this.activeInferences.size > 0) {
-      // Add metrics reading to all active inferences during prefill
-      for (const [inferenceId, inferenceData] of this.activeInferences.entries()) {
+      // Add flat metrics reading to all active inferences during prefill
+      for (const inferenceData of this.activeInferences.values()) {
         if (inferenceData.phases.prefill && inferenceData.phases.prefill.readings) {
+          // Store flat structure directly (30-40% less overhead)
           const reading = {
-            memory: {
-              system: data.metrics.systemMemory,
-              process: data.metrics.processMemory
-            },
-            dvfs: data.metrics.dvfs,
-            battery: data.metrics.battery,
-            thermal: data.metrics.thermal,
-            timestamp: data.timestamp
+            timestamp: data.timestamp,
+            processCpu: data.processCpu,
+            systemMemory: data.systemMemory,
+            processMemory: data.processMemory,
+            dvfs_frequenciesKhz: data.dvfs_frequenciesKhz,
+            dvfs_timestamp: data.dvfs_timestamp,
+            dvfs_valid: data.dvfs_valid,
+            battery_level: data.battery_level,
+            battery_currentDraw: data.battery_currentDraw,
+            battery_charge: data.battery_charge,
+            battery_voltage: data.battery_voltage,
+            battery_temperature: data.battery_temperature,
+            battery_status: data.battery_status,
+            thermal_deviceStatus: data.thermal_deviceStatus,
+            thermal_throttlingActive: data.thermal_throttlingActive,
+            thermal_timestamp: data.thermal_timestamp,
+            thermal_valid: data.thermal_valid
           };
-          
+
           inferenceData.phases.prefill.readings.push(reading);
-          // console.log(`📊 Prefill metrics: Added reading #${inferenceData.phases.prefill.readings.length} for inference ${inferenceId}`);
         }
       }
     }
-    
-    // NULL/NaN VALUE REPORTING: Check metrics quality
-    if (data.metrics) {
-      const qualityReport = this.analyzeMetricsQuality(data.metrics);
-      
-      if (qualityReport.hasNullValues || qualityReport.hasNaNValues) {
-        console.warn('⚠️ Academic session received metrics with null/NaN values:', qualityReport);
-        
-        // Log detailed null/NaN report for debugging
-        this.logNullValueReport(qualityReport, data);
-      } else if (data.purpose !== 'prefill') { // Reduce log spam during prefill
-        console.log('📊 Academic session collecting valid metrics for correlation');
-      }
-      
-    } else {
-      console.log('📊 Academic session collecting metrics for correlation (no metrics data)');
-    }
-  }
 
-  /**
-   * Analyze metrics quality to detect null/NaN values
-   * @param {object} metrics - Metrics data to analyze
-   * @returns {object} Quality analysis report
-   */
-  analyzeMetricsQuality(metrics) {
-    const report = {
-      hasNullValues: false,
-      hasNaNValues: false,
-      nullFields: [],
-      nanFields: [],
-      validFields: [],
-      totalFields: 0,
-      validPercentage: 0,
-      powerDataQuality: {
-        hasPowerData: false,
-        batteryFieldsValid: 0,
-        batteryFieldsTotal: 0,
-        missingBatteryFields: [],
-        powerCalculationValid: false
-      }
-    };
-
-    const checkField = (value, fieldName) => {
-      report.totalFields++;
-      
-      if (value === null || value === undefined) {
-        report.hasNullValues = true;
-        report.nullFields.push(fieldName);
-      } else if (typeof value === 'number' && isNaN(value)) {
-        report.hasNaNValues = true;
-        report.nanFields.push(fieldName);
-      } else {
-        report.validFields.push(fieldName);
-      }
-    };
-
-    /*
-    // Check CPU field
-    if (metrics.processCpu !== undefined) checkField(metrics.processCpu, 'processCpu');
-    */
-
-    // Check memory fields
-    if (metrics.systemMemory !== undefined) checkField(metrics.systemMemory, 'systemMemory');
-    if (metrics.processMemory !== undefined) checkField(metrics.processMemory, 'processMemory');
-    
-    // Check DVFS fields
-    if (metrics.dvfs) {
-      checkField(metrics.dvfs.coreCount, 'dvfs.coreCount');
-      checkField(metrics.dvfs.frequenciesKhz, 'dvfs.frequenciesKhz');
-      checkField(metrics.dvfs.avgFrequencyKhz, 'dvfs.avgFrequencyKhz');
-      checkField(metrics.dvfs.activeCores, 'dvfs.activeCores');
-      checkField(metrics.dvfs.coresOnline, 'dvfs.coresOnline');
-      checkField(metrics.dvfs.timestamp, 'dvfs.timestamp');
-      checkField(metrics.dvfs.valid, 'dvfs.valid');
-      checkField(metrics.dvfs.frequencyVariance, 'dvfs.frequencyVariance');
-      checkField(metrics.dvfs.coreUtilization, 'dvfs.coreUtilization');
-      checkField(metrics.dvfs.scalingActivity, 'dvfs.scalingActivity');
-    }
-      
-    if (metrics.battery) {
-      report.powerDataQuality.hasPowerData = true;
-      
-      // Check all battery fields
-      const batteryFields = [
-        'level', 'currentDraw', 'voltage', 'charge', 'temperature', 'status', 'powerConsumption'
-      ];
-      
-      batteryFields.forEach(field => {
-        const value = metrics.battery[field];
-        report.powerDataQuality.batteryFieldsTotal++;
-        
-        if (value === null || value === undefined) {
-          report.powerDataQuality.missingBatteryFields.push(field);
-        } else if (typeof value === 'number' && !isNaN(value)) {
-          report.powerDataQuality.batteryFieldsValid++;
-        } else if (typeof value === 'string' && value.length > 0) {
-          report.powerDataQuality.batteryFieldsValid++;
-        }
-        
-        checkField(value, `battery.${field}`);
-      });
-      
-      // STRICT: Validate power calculation components - require powerConsumption
-      const powerConsumption = metrics.battery.powerConsumption;
-        
-      // Power calculation is only valid if we have valid powerConsumption field
-      report.powerDataQuality.powerCalculationValid = 
-        powerConsumption && typeof powerConsumption === 'number' && !isNaN(powerConsumption) && powerConsumption > 0;
-    }
-    
-    // Check thermal fields
-    if (metrics.thermal) {
-      checkField(metrics.thermal.deviceStatus, 'thermal.deviceStatus');
-      checkField(metrics.thermal.throttlingActive, 'thermal.throttlingActive');
-      checkField(metrics.thermal.timestamp, 'thermal.timestamp');
-      checkField(metrics.thermal.valid, 'thermal.valid');
-    }
-
-    // Calculate validity percentage
-    report.validPercentage = report.totalFields > 0 ? 
-      Math.round((report.validFields.length / report.totalFields) * 100) : 100;
-
-    return report;
-  }
-
-  /**
-   * Log detailed null/NaN value report for debugging
-   * @param {object} qualityReport - Quality analysis report
-   * @param {object} originalData - Original metrics data
-   */
-  logNullValueReport(qualityReport, originalData) {
-    const nullReport = {
-      timestamp: Date.now(),
-      sessionId: this.currentSessionId,
-      sessionType: this.sessionType,
-      qualityReport,
-      debugInfo: {
-        source: originalData.source || 'unknown',
-        metricsTimestamp: originalData.timestamp,
-        hasDebugData: !!(originalData.metrics && originalData.metrics.debug)
-      }
-    };
-
-    console.warn('⚠️ NULL/NaN VALUE REPORT:', JSON.stringify(nullReport, null, 2));
-
-    // Track null value incidents for pattern analysis
-    if (!this.nullValueIncidents) {
-      this.nullValueIncidents = [];
-    }
-    
-    this.nullValueIncidents.push(nullReport);
-    
-    // Keep only last 100 incidents to prevent memory leaks
-    if (this.nullValueIncidents.length > 100) {
-      this.nullValueIncidents = this.nullValueIncidents.slice(-100);
-    }
-
-    // Publish null value incident event
-    EventBus.publish(EventTypes.SYSTEM_ERROR, {
-      type: 'null_value_incident',
-      service: 'PerformanceExperimentRunner',
-      data: nullReport,
-      timestamp: Date.now()
-    });
+    // NOTE: Quality validation removed to minimize overhead during collection
+    // Data quality checks now done during analysis (see analyze_data_quality() in metrics_utils.py)
   }
 
   // Public API
   getSessionInfo() {
     return {
-      isActive: this.isAcademicTracking,
+      isActive: this.isSessionActive,
       sessionId: this.currentSessionId,
       sessionType: this.sessionType,
       startTime: this.sessionStartTime,
@@ -795,76 +1278,16 @@ class PerformanceExperimentRunner {
     };
   }
 
-  getCurrentAcademicSession() {
-    return this.currentAcademicSession;
+  getCurrentSession() {
+    return this.currentSession;
   }
 
-  /**
-   * Get null value incident statistics for debugging
-   */
-  getNullValueIncidentStats() {
-    if (!this.nullValueIncidents || this.nullValueIncidents.length === 0) {
-      return {
-        totalIncidents: 0,
-        recentIncidents: [],
-        fieldFrequency: {},
-        sessionBreakdown: {}
-      };
-    }
-
-    const totalIncidents = this.nullValueIncidents.length;
-    const recentIncidents = this.nullValueIncidents.slice(-10); // Last 10 incidents
-
-    // Analyze field frequency (which fields are null most often)
-    const fieldFrequency = {};
-    const sessionBreakdown = {};
-
-    this.nullValueIncidents.forEach(incident => {
-      // Count null fields
-      incident.qualityReport.nullFields.forEach(field => {
-        fieldFrequency[field] = (fieldFrequency[field] || 0) + 1;
-      });
-
-      // Count NaN fields
-      incident.qualityReport.nanFields.forEach(field => {
-        const key = `${field}_NaN`;
-        fieldFrequency[key] = (fieldFrequency[key] || 0) + 1;
-      });
-
-      // Session breakdown
-      const sessionKey = `${incident.sessionId}_${incident.sessionType}`;
-      sessionBreakdown[sessionKey] = (sessionBreakdown[sessionKey] || 0) + 1;
-    });
-
-    return {
-      totalIncidents,
-      recentIncidents,
-      fieldFrequency,
-      sessionBreakdown,
-      lastIncidentTimestamp: this.nullValueIncidents.length > 0 ? 
-        this.nullValueIncidents[this.nullValueIncidents.length - 1].timestamp : null
-    };
-  }
-
-  /**
-   * Clear null value incident history
-   */
-  clearNullValueIncidents() {
-    this.nullValueIncidents = [];
-    console.log('🧹 PerformanceExperimentRunner: Null value incident history cleared');
-  }
-
-  /**
-   * Reset academic tracking state (synchronous)
-   */
   /**
    * Clear session data after export to free memory
    * Preserves session state but clears completed inferences and event history
    * Used for incremental exports during long experiments
    */
   async clearSessionData() {
-    console.log('🧹 Clearing session data to free memory...');
-
     // Clear completed inferences (already exported)
     const clearedCount = this.completedInferences.length;
     this.completedInferences = [];
@@ -875,7 +1298,6 @@ class PerformanceExperimentRunner {
     // Clear EventBus history for experiment-related events to free memory
     // Note: METRICS_COLLECTED is already cleared before export in App.tsx (to reduce stringification peak)
     // This is a safety cleanup for any remaining event history (already cleared pre-export)
-    console.log('🧹 Clearing EventBus experiment event history...');
     EventBus.clearHistory(EventTypes.INFERENCE_STARTED);
     EventBus.clearHistory(EventTypes.INFERENCE_COMPLETED);
     EventBus.clearHistory(EventTypes.PREFILL_COMPLETED);
@@ -883,7 +1305,7 @@ class PerformanceExperimentRunner {
     EventBus.clearHistory(EventTypes.TOKEN_GENERATED);
     EventBus.clearHistory(EventTypes.METRICS_COLLECTED);
 
-    // Note: Keep session state (isAcademicTracking, currentSessionId, etc.)
+    // Note: Keep session state (isSessionActive, currentSessionId, etc.)
     // so we can continue collecting data for next RAG config
     // Note: Keep EventBus listeners active so next RAG config can collect data
 
@@ -896,13 +1318,13 @@ class PerformanceExperimentRunner {
     }
   }
 
-  resetAcademicTracking() {
-    console.log('🔄 Force resetting academic tracking state');
+  resetSession() {
+    console.log('🔄 Force resetting session state');
 
     const sessionId = this.currentSessionId;
 
     // Publish stop event if there was an active session
-    if (this.isAcademicTracking && sessionId) {
+    if (this.isSessionActive && sessionId) {
       EventBus.publish(EventTypes.SESSION_STOPPED, {
         sessionId,
         timestamp: Date.now(),
@@ -912,18 +1334,18 @@ class PerformanceExperimentRunner {
     }
 
     // Reset state
-    this.isAcademicTracking = false;
+    this.isSessionActive = false;
     this.sessionType = null;
     this.currentSessionId = null;
     this.sessionStartTime = null;
     this.sessionMetadata = null;
-    this.currentAcademicSession = null;
+    this.currentSession = null;
 
     // Clear data
     this.activeInferences.clear();
     this.completedInferences = [];
 
-    console.log('✅ Academic tracking state reset complete');
+    console.log('✅ Session state reset complete');
   }
 
   /**
@@ -951,16 +1373,16 @@ class PerformanceExperimentRunner {
     } catch (error) {
       console.error('❌ PerformanceExperimentRunner: Error stopping metrics collection during hard reset:', error);
     }
-    
+
     // Force reset all session state without graceful cleanup
-    this.isAcademicTracking = false;
+    this.isSessionActive = false;
     this.currentSessionId = null;
     this.sessionType = null;
     this.sessionStartTime = null;
     this.sessionMetadata = null;
-    
-    // Clear academic data collection
-    this.currentAcademicSession = null;
+
+    // Clear session data collection
+    this.currentSession = null;
     
     // Clear inference tracking - force clear without events
     this.activeInferences.clear();
@@ -980,22 +1402,22 @@ class PerformanceExperimentRunner {
    * Fast operation - no async dependencies
    */
   verifyCleanState() {
-    const isClean = 
-      !this.isAcademicTracking &&
+    const isClean =
+      !this.isSessionActive &&
       this.currentSessionId === null &&
       this.sessionType === null &&
       this.sessionStartTime === null &&
       this.sessionMetadata === null &&
-      this.currentAcademicSession === null &&
+      this.currentSession === null &&
       this.activeInferences.size === 0 &&
       this.completedInferences.length === 0;
-    
+
     if (!isClean) {
       console.warn('⚠️ PerformanceExperimentRunner: State not clean:', {
-        isAcademicTracking: this.isAcademicTracking,
+        isSessionActive: this.isSessionActive,
         hasSessionId: !!this.currentSessionId,
         hasSessionType: !!this.sessionType,
-        hasCurrentSession: !!this.currentAcademicSession,
+        hasCurrentSession: !!this.currentSession,
         activeInferences: this.activeInferences.size,
         completedInferences: this.completedInferences.length
       });
@@ -1011,19 +1433,18 @@ class PerformanceExperimentRunner {
     console.log('🧹 PerformanceExperimentRunner destroying...');
 
     // Stop active session
-    if (this.isAcademicTracking) {
-      this.stopAcademicSession('destroyed');
+    if (this.isSessionActive) {
+      this.stopSession('destroyed');
     }
 
     // Clear all data
     this.activeInferences.clear();
     this.completedInferences = [];
-    this.currentAcademicSession = null;
+    this.currentSession = null;
 
     console.log('✅ PerformanceExperimentRunner destroyed');
   }
 }
 
-// Export singleton instance
-const performanceExperimentRunner = new PerformanceExperimentRunner();
-export default performanceExperimentRunner;
+// Export only the class - no singleton for fast-fail behavior
+export default PerformanceExperimentRunner;

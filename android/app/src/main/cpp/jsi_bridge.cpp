@@ -692,36 +692,20 @@ public:
                 runtime, PropNameID::forAscii(runtime, "getDVFSMetrics"), 0,
                 [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
                     auto dvfsData = PerfettoDVFSController::getInstance().getDVFSMetrics();
-                    
+
                     auto obj = Object(runtime);
-                    obj.setProperty(runtime, "coreCount", Value(dvfsData.core_count));
-                    obj.setProperty(runtime, "activeCores", Value(dvfsData.active_cores));
-                    obj.setProperty(runtime, "avgFrequencyKhz", Value((double)dvfsData.avg_frequency_khz));
+                    // Only raw data - all computed metrics moved to Python analysis
                     obj.setProperty(runtime, "timestamp", Value((double)dvfsData.timestamp));
                     obj.setProperty(runtime, "valid", Value(dvfsData.valid));
                     obj.setProperty(runtime, "errorMessage", String::createFromUtf8(runtime, dvfsData.error_message));
-                    
-                    // Convert frequencies array
+
+                    // Raw frequency data per core
                     auto freqArray = Array(runtime, dvfsData.frequencies_khz.size());
                     for (size_t i = 0; i < dvfsData.frequencies_khz.size(); i++) {
                         freqArray.setValueAtIndex(runtime, i, Value((double)dvfsData.frequencies_khz[i]));
                     }
                     obj.setProperty(runtime, "frequencies", std::move(freqArray));
-                    
-                    // Convert cores online array
-                    auto onlineArray = Array(runtime, dvfsData.cores_online.size());
-                    for (size_t i = 0; i < dvfsData.cores_online.size(); i++) {
-                        onlineArray.setValueAtIndex(runtime, i, Value(dvfsData.cores_online[i]));
-                    }
-                    obj.setProperty(runtime, "coresOnline", std::move(onlineArray));
-                    
-                    // Convert core IDs array
-                    auto idsArray = Array(runtime, dvfsData.core_ids.size());
-                    for (size_t i = 0; i < dvfsData.core_ids.size(); i++) {
-                        idsArray.setValueAtIndex(runtime, i, Value(dvfsData.core_ids[i]));
-                    }
-                    obj.setProperty(runtime, "coreIds", std::move(idsArray));
-                    
+
                     return obj;
                 });
         }
@@ -731,26 +715,62 @@ public:
                 runtime, PropNameID::forAscii(runtime, "validateDVFSCapability"), 0,
                 [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
                     bool isValid = PerfettoDVFSController::getInstance().validateDVFSCapability();
-                    
+
                     auto obj = Object(runtime);
                     obj.setProperty(runtime, "dvfsAvailable", Value(isValid));
                     obj.setProperty(runtime, "timestamp", Value((double)std::chrono::duration_cast<std::chrono::milliseconds>(
                         std::chrono::system_clock::now().time_since_epoch()).count()));
                     obj.setProperty(runtime, "criticalForAcademicResearch", Value(true));
                     obj.setProperty(runtime, "failFastOnUnavailable", Value(true));
-                    
+
                     // Add validation details
                     if (isValid) {
                         auto dvfsData = PerfettoDVFSController::getInstance().getDVFSMetrics();
-                        obj.setProperty(runtime, "coreCount", Value(dvfsData.core_count));
-                        obj.setProperty(runtime, "activeCores", Value(dvfsData.active_cores));
-                        obj.setProperty(runtime, "avgFrequencyKhz", Value((double)dvfsData.avg_frequency_khz));
+                        obj.setProperty(runtime, "frequencyReadings", Value((int)dvfsData.frequencies_khz.size()));
                         obj.setProperty(runtime, "validationStatus", String::createFromUtf8(runtime, "DVFS_FULLY_AVAILABLE"));
                     } else {
                         obj.setProperty(runtime, "validationStatus", String::createFromUtf8(runtime, "DVFS_UNAVAILABLE"));
                         obj.setProperty(runtime, "academicResearchImpacted", Value(true));
                     }
-                    
+
+                    return obj;
+                });
+        }
+
+        if (name == "getBatteryMetricsSync") {
+            return Function::createFromHostFunction(
+                runtime, PropNameID::forAscii(runtime, "getBatteryMetricsSync"), 0,
+                [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
+                    auto& controller = PerfettoDVFSController::getInstance();
+                    auto batteryMetrics = controller.getBatteryMetrics();
+
+                    auto obj = Object(runtime);
+                    obj.setProperty(runtime, "capacity", Value(batteryMetrics.capacity_percent));
+                    obj.setProperty(runtime, "current", Value((double)batteryMetrics.current_ua));
+                    obj.setProperty(runtime, "voltage", Value((double)batteryMetrics.voltage_uv));
+                    obj.setProperty(runtime, "charge", Value((double)batteryMetrics.charge_uah));
+                    obj.setProperty(runtime, "temperature", Value(batteryMetrics.temperature_celsius));
+                    obj.setProperty(runtime, "status", String::createFromUtf8(runtime, batteryMetrics.status));
+                    obj.setProperty(runtime, "timestamp", Value((double)batteryMetrics.timestamp));
+                    obj.setProperty(runtime, "valid", Value(batteryMetrics.valid));
+
+                    return obj;
+                });
+        }
+
+        if (name == "getThermalMetricsSync") {
+            return Function::createFromHostFunction(
+                runtime, PropNameID::forAscii(runtime, "getThermalMetricsSync"), 0,
+                [](Runtime& runtime, const Value& thisValue, const Value* arguments, size_t count) -> Value {
+                    auto& controller = PerfettoDVFSController::getInstance();
+                    auto thermalMetrics = controller.getThermalMetrics();
+
+                    auto obj = Object(runtime);
+                    obj.setProperty(runtime, "deviceStatus", String::createFromUtf8(runtime, thermalMetrics.device_status));
+                    obj.setProperty(runtime, "throttlingActive", Value(thermalMetrics.throttling_active));
+                    obj.setProperty(runtime, "timestamp", Value((double)thermalMetrics.timestamp));
+                    obj.setProperty(runtime, "valid", Value(thermalMetrics.valid));
+
                     return obj;
                 });
         }

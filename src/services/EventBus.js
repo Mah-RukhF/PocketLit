@@ -295,7 +295,7 @@ class EventBus {
   clearHistory(eventType = null) {
     if (eventType) {
       this.eventHistory.delete(eventType);
-      console.log(`📡 EventBus: Cleared history for ${eventType}`);
+      // Silent operation - no logging for individual event type clears
     } else {
       this.eventHistory.clear();
       console.log('📡 EventBus: Cleared all event history');
