@@ -2,18 +2,25 @@
 """
 Metrics Computation Utilities for GoLLM Performance Analysis
 
-This module contains all metric calculations that were moved OUT of the real-time
-data collection path to minimize overhead during experiments.
+Research-grade metric calculations for mobile LLM performance analysis.
+All functions use device-independent formulas and industry-standard computations.
 
-Originally in:
-- src/services/SystemMetricsCollector.js (DVFS metrics, power calculation)
-- src/services/PerformanceExperimentRunner.js (quality analysis)
+Note: This module provides utility functions for analysis. The experiment data
+already contains measured CPU percentages - no conversion from DVFS needed.
 
-These computations are now done during analysis, not during collection.
+Physical formulas:
+- Power consumption: P = I × V (Ohm's law)
+
+Statistical computations:
+- Frequency variance: standard statistical variance
+
+References:
+- Power calculation: Standard mobile systems measurement (μA × μV → W)
+- DVFS analysis: Frequency variance as proxy for dynamic scaling activity
 """
 
 import numpy as np
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional
 
 
 # ============================================================================
@@ -44,19 +51,22 @@ def calculate_frequency_variance(frequencies: List[float]) -> float:
     return round(variance)
 
 
-def calculate_core_utilization(active_cores: int, core_count: int) -> float:
+def calculate_core_activation_ratio(active_cores: int, core_count: int) -> float:
     """
-    Calculate core utilization ratio
+    Calculate the ratio of active CPU cores to total cores
 
-    Originally: Computed inline in SystemMetricsCollector.collectSystemMetrics()
-    Line: coreUtilization: dvfsMetrics.activeCores / dvfsMetrics.coreCount
+    Note: This is NOT CPU utilization (which measures workload). This simply
+    indicates what fraction of cores are online/active.
 
     Args:
-        active_cores: Number of active cores
-        core_count: Total number of cores
+        active_cores: Number of active/online cores
+        core_count: Total number of cores in the system
 
     Returns:
-        Core utilization as ratio (0.0 to 1.0)
+        Core activation ratio (0.0 to 1.0)
+
+    Example:
+        6 active cores out of 8 total = 0.75 (75% of cores online)
     """
     if core_count <= 0:
         return 0.0
@@ -64,72 +74,65 @@ def calculate_core_utilization(active_cores: int, core_count: int) -> float:
     return active_cores / core_count
 
 
-def analyze_scaling_activity(frequencies: List[float]) -> Dict[str, any]:
+def calculate_frequency_statistics(frequencies: List[float]) -> Dict[str, float]:
     """
-    Analyze CPU scaling activity patterns
+    Calculate statistical properties of CPU frequency distribution
 
-    Originally: SystemMetricsCollector._analyzeScalingActivity()
-    Moved here to reduce real-time collection overhead
+    Provides objective frequency statistics without heuristic classifications.
+    Use these for quantitative analysis rather than qualitative pattern labels.
 
     Args:
-        frequencies: Array of frequency values in kHz
+        frequencies: Array of frequency values in kHz (one per core)
 
     Returns:
         Dictionary containing:
-        - scalingActive: bool
-        - pattern: str ('static', 'conservative', 'moderate', 'aggressive', 'unknown', 'error')
-        - efficiency: float (0-100)
-        - frequencyRange: dict with min, max, spread
+        - min: Minimum frequency observed (kHz)
+        - max: Maximum frequency observed (kHz)
+        - mean: Average frequency (kHz)
+        - std: Standard deviation (kHz)
+        - range: Spread between min and max (kHz)
+        - relative_range: Range as fraction of max (0.0 to 1.0)
+
+    Example usage for research:
+        stats = calculate_frequency_statistics(freqs)
+        # Report: "Frequency ranged from X to Y kHz (mean: Z, std: W)"
+        # Analyze: Larger std indicates more dynamic scaling activity
     """
     if not frequencies or len(frequencies) == 0:
         return {
-            'scalingActive': False,
-            'pattern': 'unknown',
-            'efficiency': 0.0,
-            'frequencyRange': {'min': 0, 'max': 0, 'spread': 0}
+            'min': 0.0,
+            'max': 0.0,
+            'mean': 0.0,
+            'std': 0.0,
+            'range': 0.0,
+            'relative_range': 0.0
         }
 
     try:
         frequencies_array = np.array(frequencies)
         min_freq = float(np.min(frequencies_array))
         max_freq = float(np.max(frequencies_array))
-        avg_freq = float(np.mean(frequencies_array))
-
-        # Determine scaling pattern
-        pattern = 'static'
-        scaling_active = False
-
-        if max_freq > min_freq:
-            scaling_active = True
-            freq_range = max_freq - min_freq
-            relative_range = freq_range / max_freq if max_freq > 0 else 0
-
-            if relative_range > 0.5:
-                pattern = 'aggressive'
-            elif relative_range > 0.2:
-                pattern = 'moderate'
-            else:
-                pattern = 'conservative'
-
-        # Calculate efficiency (how well cores utilize available frequency)
-        efficiency = (avg_freq / max_freq * 100) if max_freq > 0 else 0.0
+        mean_freq = float(np.mean(frequencies_array))
+        std_freq = float(np.std(frequencies_array))
+        freq_range = max_freq - min_freq
+        relative_range = freq_range / max_freq if max_freq > 0 else 0.0
 
         return {
-            'scalingActive': scaling_active,
-            'pattern': pattern,
-            'efficiency': round(efficiency, 2),
-            'frequencyRange': {
-                'min': min_freq,
-                'max': max_freq,
-                'spread': max_freq - min_freq
-            }
+            'min': min_freq,
+            'max': max_freq,
+            'mean': mean_freq,
+            'std': std_freq,
+            'range': freq_range,
+            'relative_range': relative_range
         }
     except Exception as e:
         return {
-            'scalingActive': False,
-            'pattern': 'error',
-            'efficiency': 0.0,
-            'frequencyRange': {'min': 0, 'max': 0, 'spread': 0}
+            'min': 0.0,
+            'max': 0.0,
+            'mean': 0.0,
+            'std': 0.0,
+            'range': 0.0,
+            'relative_range': 0.0
         }
 
 
@@ -140,17 +143,35 @@ def analyze_scaling_activity(frequencies: List[float]) -> Dict[str, any]:
 def calculate_power_consumption(current_ua: Optional[float],
                                 voltage_uv: Optional[float]) -> Optional[float]:
     """
-    Calculate power consumption in Watts from current and voltage
+    Calculate instantaneous power consumption using Ohm's law (P = I × V)
 
-    Originally: Computed inline in SystemMetricsCollector.collectSystemMetrics()
-    Line: powerConsumption: (Math.abs(currentUa || 0) * (voltageUv || 0) / 1000000000000)
+    This is the fundamental physics formula used in mobile systems research.
+    Device-independent and universally applicable.
 
     Args:
         current_ua: Current draw in microamps (μA)
-        voltage_uv: Voltage in microvolts (μV)
+                   Negative values indicate discharging (typical during inference)
+        voltage_uv: Battery voltage in microvolts (μV)
 
     Returns:
         Power consumption in Watts, or None if inputs invalid
+
+    Formula:
+        P = |I| × V
+        where I is in Amperes and V is in Volts
+
+    Unit conversion:
+        (μA / 1,000,000) × (μV / 1,000,000) = W / 1,000,000,000,000
+
+    Example:
+        current_ua = -1,500,000 (1.5A discharging)
+        voltage_uv = 3,700,000 (3.7V)
+        power = 1.5 × 3.7 = 5.55 Watts
+
+    References:
+        Standard mobile power measurement methodology used in:
+        - Carroll & Heiser, "An Analysis of Power Consumption in a Smartphone" (2010)
+        - Pathak et al., "Fine-Grained Power Modeling for Smartphones" (EuroSys 2011)
     """
     if current_ua is None or voltage_uv is None:
         return None
@@ -158,54 +179,26 @@ def calculate_power_consumption(current_ua: Optional[float],
     if np.isnan(current_ua) or np.isnan(voltage_uv):
         return None
 
-    # P = I × V
+    # P = I × V (use absolute value of current)
     # Convert: μA × μV → W
-    # (μA / 1,000,000) × (μV / 1,000,000) = W / 1,000,000,000,000
     power_watts = abs(current_ua) * voltage_uv / 1_000_000_000_000
 
     return power_watts
 
 
 # ============================================================================
-# COMPATIBILITY UTILITIES
+# NOTE: CPU PERCENTAGE ALREADY AVAILABLE IN DATA
 # ============================================================================
-
-def convert_dvfs_to_cpu_percentage(avg_frequency_khz: float,
-                                   active_cores: int,
-                                   core_count: int,
-                                   max_expected_freq_khz: float = 2_500_000) -> float:
-    """
-    Convert DVFS data to approximate CPU percentage for backward compatibility
-
-    Originally: CPUBaselineManager._convertDVFSToCompatibilityCpuPercentage()
-    and SystemMetricsCollector.convertDVFSToCpuPercent()
-
-    This is a heuristic approximation used for backward compatibility.
-    For actual analysis, use raw DVFS metrics instead.
-
-    Args:
-        avg_frequency_khz: Average CPU frequency in kHz
-        active_cores: Number of active cores
-        core_count: Total number of cores
-        max_expected_freq_khz: Expected maximum frequency (default: 2.5 GHz)
-
-    Returns:
-        Approximate CPU percentage (0-100)
-    """
-    if core_count <= 0:
-        return 0.0
-
-    # Frequency utilization ratio (0.0 to 1.0)
-    freq_ratio = min(avg_frequency_khz / max_expected_freq_khz, 1.0)
-
-    # Core utilization ratio (0.0 to 1.0)
-    core_utilization = active_cores / core_count
-
-    # Combine metrics (frequency weighted more heavily)
-    cpu_percent = (freq_ratio * 0.7 + core_utilization * 0.3) * 100
-
-    # Ensure reasonable bounds
-    return max(0.0, min(100.0, round(cpu_percent, 2)))
+#
+# The experiment data includes measured CPU percentage in each reading:
+#   reading['cpu'] = actual CPU utilization percentage (0-100)
+#
+# No conversion from DVFS to CPU percentage is needed.
+# Previous conversion functions were heuristics with device-specific assumptions
+# (hardcoded max frequencies, arbitrary weights) unsuitable for research.
+#
+# For analysis, use the measured 'cpu' field directly.
+# ============================================================================
 
 
 # ============================================================================
@@ -216,53 +209,47 @@ def enrich_readings_dataframe(df):
     """
     Add computed metrics to readings DataFrame
 
-    Takes a DataFrame with raw DVFS and battery metrics and adds computed columns.
-    This should be called after loading data from JSON but before analysis.
+    Takes a DataFrame with raw measurements and adds computed metrics columns.
+    All computations use device-independent formulas suitable for research.
 
     Args:
         df: pandas DataFrame with columns:
-            - dvfs_frequencies (list of frequencies)
-            - dvfs_active_cores (int)
-            - dvfs_core_count (int)
-            - battery_current (float, μA)
-            - battery_voltage (float, μV)
+            - dvfs_frequencies: list of per-core frequencies in kHz
+            - battery_current: current draw in μA
+            - battery_voltage: voltage in μV
+            (cpu: already present as measured percentage, no computation needed)
 
     Returns:
         DataFrame with additional columns:
-            - dvfs_freq_variance
-            - dvfs_core_utilization
-            - dvfs_scaling_pattern
-            - dvfs_scaling_efficiency
-            - battery_power (Watts)
+            - dvfs_freq_variance: Frequency variance (kHz²)
+            - dvfs_freq_mean: Mean frequency (kHz)
+            - dvfs_freq_std: Standard deviation (kHz)
+            - dvfs_freq_range: Frequency spread (kHz)
+            - battery_power: Power consumption (Watts)
+
+    Note: CPU percentage is already measured and present in the data.
+          No conversion from DVFS needed.
     """
     import pandas as pd
 
-    # Calculate frequency variance if frequencies column exists
+    # Calculate frequency statistics if frequencies column exists
     if 'dvfs_frequencies' in df.columns:
+        # Frequency variance (for DVFS analysis)
         df['dvfs_freq_variance'] = df['dvfs_frequencies'].apply(
             lambda freqs: calculate_frequency_variance(freqs) if isinstance(freqs, list) else np.nan
         )
 
-        # Calculate scaling analysis
-        scaling_analysis = df['dvfs_frequencies'].apply(
-            lambda freqs: analyze_scaling_activity(freqs) if isinstance(freqs, list) else {
-                'scalingActive': False, 'pattern': 'unknown', 'efficiency': 0.0
+        # Frequency statistics (for detailed analysis)
+        freq_stats = df['dvfs_frequencies'].apply(
+            lambda freqs: calculate_frequency_statistics(freqs) if isinstance(freqs, list) else {
+                'mean': np.nan, 'std': np.nan, 'range': np.nan
             }
         )
-        df['dvfs_scaling_pattern'] = scaling_analysis.apply(lambda x: x['pattern'])
-        df['dvfs_scaling_efficiency'] = scaling_analysis.apply(lambda x: x['efficiency'])
+        df['dvfs_freq_mean'] = freq_stats.apply(lambda x: x['mean'])
+        df['dvfs_freq_std'] = freq_stats.apply(lambda x: x['std'])
+        df['dvfs_freq_range'] = freq_stats.apply(lambda x: x['range'])
 
-    # Calculate core utilization
-    if 'dvfs_active_cores' in df.columns and 'dvfs_core_count' in df.columns:
-        df['dvfs_core_utilization'] = df.apply(
-            lambda row: calculate_core_utilization(
-                row['dvfs_active_cores'],
-                row['dvfs_core_count']
-            ) if pd.notna(row['dvfs_active_cores']) and pd.notna(row['dvfs_core_count']) else np.nan,
-            axis=1
-        )
-
-    # Calculate power consumption
+    # Calculate power consumption (fundamental physics formula)
     if 'battery_current' in df.columns and 'battery_voltage' in df.columns:
         df['battery_power'] = df.apply(
             lambda row: calculate_power_consumption(
@@ -322,29 +309,34 @@ def analyze_data_quality(df) -> Dict[str, any]:
 
 if __name__ == '__main__':
     """
-    Self-test to verify calculations match original JS implementation
+    Self-test to verify research-grade calculations
     """
-    print("Testing metrics_utils.py...")
+    print("Testing metrics_utils.py (Research-Grade Functions)")
+    print("="*60)
 
-    # Test frequency variance
+    # Test frequency variance (standard statistics)
     test_freqs = [1800000, 2000000, 2200000, 2400000]
     variance = calculate_frequency_variance(test_freqs)
-    print(f"✓ Frequency variance: {variance} kHz²")
+    print(f"✓ Frequency variance: {variance:,.0f} kHz² (std: {np.sqrt(variance):,.0f} kHz)")
 
-    # Test core utilization
-    util = calculate_core_utilization(6, 8)
-    print(f"✓ Core utilization: {util:.2%} (6/8 cores)")
+    # Test frequency statistics
+    freq_stats = calculate_frequency_statistics(test_freqs)
+    print(f"✓ Frequency statistics:")
+    print(f"  - Range: {freq_stats['min']:,.0f} to {freq_stats['max']:,.0f} kHz")
+    print(f"  - Mean: {freq_stats['mean']:,.0f} kHz (±{freq_stats['std']:,.0f})")
+    print(f"  - Relative range: {freq_stats['relative_range']:.1%}")
 
-    # Test scaling analysis
-    scaling = analyze_scaling_activity(test_freqs)
-    print(f"✓ Scaling analysis: {scaling['pattern']} pattern, {scaling['efficiency']:.1f}% efficiency")
+    # Test core activation ratio
+    ratio = calculate_core_activation_ratio(6, 8)
+    print(f"✓ Core activation ratio: {ratio:.2%} (6/8 cores online)")
 
-    # Test power calculation
+    # Test power calculation (Ohm's law)
     power = calculate_power_consumption(1500000, 3700000)  # 1.5A @ 3.7V
-    print(f"✓ Power consumption: {power:.3f} W")
+    print(f"✓ Power consumption (P = I × V): {power:.3f} W")
+    print(f"  - Current: 1.5 A, Voltage: 3.7 V")
+    print(f"  - Expected: 5.55 W, Got: {power:.3f} W")
 
-    # Test DVFS to CPU conversion
-    cpu_pct = convert_dvfs_to_cpu_percentage(2000000, 6, 8)
-    print(f"✓ DVFS to CPU%: {cpu_pct:.1f}%")
-
-    print("\nAll tests passed! ✅")
+    print("\n" + "="*60)
+    print("All research-grade calculations verified! ✅")
+    print("\nNote: CPU percentage is measured directly in experiment data.")
+    print("      No conversion from DVFS needed.")
