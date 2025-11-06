@@ -1,18 +1,61 @@
 {
   "sessionInfo": {
+    "experimentType": "performance_evaluation",
+    "dataSource": "performance_experiment_runner_v5.0.0",
+    "schemaVersion": "5.0.0",
+    "sessionId": "performance_experiment_1761940112426",
+    "sessionType": "experiment",
+    "startTime": 1761940112426,
+    "endTime": 1761941234857,
+    "duration": 1122431,
+    "exportTimestamp": "2025-10-31T20:07:14.857Z",
+    "totalInferences": 200,
+    "config": {
+      "models": [
+        "Llama-3.2-1B-Instruct"
+      ],
+      "quantizations": [
+        "Q8_0.gguf"
+      ],
+      "ragConfigs": [
+        "no_rag",
+        "light_rag",
+        "medium_rag",
+        "heavy_rag"
+      ],
+      "queries": [
+        "educational_content",
+        "ombudsman_service",
+        "regulatory_framework",
+        "technical_detail",
+        "technical_explanation"
+      ],
+      "repetitions": 10,
+      "maxTokensPerInference": 50,
+      "cooldownStrategy": "dynamic",
+      "clearKVCacheBetweenReps": true
+    },
     "mergedFrom": [
       "performance_experiment_Llama-3.2-1B-Instruct_Q8_0.gguf_no_rag_1761940116383.json",
       "performance_experiment_Llama-3.2-1B-Instruct_Q8_0.gguf_light_rag_1761940116383.json",
       "performance_experiment_Llama-3.2-1B-Instruct_Q8_0.gguf_medium_rag_1761940116383.json",
       "performance_experiment_Llama-3.2-1B-Instruct_Q8_0.gguf_heavy_rag_1761940116383.json"
     ],
-    "totalInferences": 200,
     "ragConfigurationsIncluded": 4,
-    "mergedAt": "2025-11-02T13:28:37.467989"
+    "mergedAt": "2025-11-06T08:29:42.749178",
+    "ragConfigTargets": {
+      "no_rag": 35,
+      "light_rag": 700,
+      "medium_rag": 1200,
+      "heavy_rag": 2400
+    }
   },
   "inferences": [
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940116397_Llama_Q8_0_no_rag_technical_explanation_1",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 31,
       "prompt": [
         {
           "role": "system",
@@ -27,7 +70,6 @@
       "startTime": 1761940133895,
       "endTime": 1761940137950,
       "totalDuration": 4055,
-      "tokenCount": 38,
       "phases": {
         "prefill": {
           "duration": 591,
@@ -2545,12 +2587,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940116397_Llama_Q8_0_no_rag_technical_explanation_1",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940138424_Llama_Q8_0_no_rag_technical_explanation_2",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 31,
       "prompt": [
         {
           "role": "system",
@@ -2565,7 +2608,6 @@
       "startTime": 1761940155912,
       "endTime": 1761940159957,
       "totalDuration": 4045,
-      "tokenCount": 38,
       "phases": {
         "prefill": {
           "duration": 579,
@@ -5083,12 +5125,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940138424_Llama_Q8_0_no_rag_technical_explanation_2",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940159957_Llama_Q8_0_no_rag_technical_explanation_3",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 31,
       "prompt": [
         {
           "role": "system",
@@ -5103,7 +5146,6 @@
       "startTime": 1761940177427,
       "endTime": 1761940181459,
       "totalDuration": 4032,
-      "tokenCount": 38,
       "phases": {
         "prefill": {
           "duration": 582,
@@ -7621,12 +7663,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940159957_Llama_Q8_0_no_rag_technical_explanation_3",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940181459_Llama_Q8_0_no_rag_technical_explanation_4",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 31,
       "prompt": [
         {
           "role": "system",
@@ -7641,7 +7684,6 @@
       "startTime": 1761940198934,
       "endTime": 1761940202974,
       "totalDuration": 4040,
-      "tokenCount": 38,
       "phases": {
         "prefill": {
           "duration": 588,
@@ -10159,12 +10201,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940181459_Llama_Q8_0_no_rag_technical_explanation_4",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940202974_Llama_Q8_0_no_rag_technical_explanation_5",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 31,
       "prompt": [
         {
           "role": "system",
@@ -10179,7 +10222,6 @@
       "startTime": 1761940220443,
       "endTime": 1761940223340,
       "totalDuration": 2897,
-      "tokenCount": 24,
       "phases": {
         "prefill": {
           "duration": 572,
@@ -11899,12 +11941,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940202974_Llama_Q8_0_no_rag_technical_explanation_5",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940223340_Llama_Q8_0_no_rag_technical_explanation_6",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 31,
       "prompt": [
         {
           "role": "system",
@@ -11919,7 +11962,6 @@
       "startTime": 1761940240801,
       "endTime": 1761940244918,
       "totalDuration": 4117,
-      "tokenCount": 38,
       "phases": {
         "prefill": {
           "duration": 581,
@@ -14437,12 +14479,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940223340_Llama_Q8_0_no_rag_technical_explanation_6",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940244918_Llama_Q8_0_no_rag_technical_explanation_7",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 31,
       "prompt": [
         {
           "role": "system",
@@ -14457,7 +14500,6 @@
       "startTime": 1761940262409,
       "endTime": 1761940265338,
       "totalDuration": 2929,
-      "tokenCount": 24,
       "phases": {
         "prefill": {
           "duration": 584,
@@ -16177,12 +16219,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940244918_Llama_Q8_0_no_rag_technical_explanation_7",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940265338_Llama_Q8_0_no_rag_technical_explanation_8",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 31,
       "prompt": [
         {
           "role": "system",
@@ -16197,7 +16240,6 @@
       "startTime": 1761940282798,
       "endTime": 1761940286931,
       "totalDuration": 4133,
-      "tokenCount": 38,
       "phases": {
         "prefill": {
           "duration": 584,
@@ -18715,12 +18757,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940265338_Llama_Q8_0_no_rag_technical_explanation_8",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940286931_Llama_Q8_0_no_rag_technical_explanation_9",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 31,
       "prompt": [
         {
           "role": "system",
@@ -18735,7 +18778,6 @@
       "startTime": 1761940304406,
       "endTime": 1761940308445,
       "totalDuration": 4039,
-      "tokenCount": 38,
       "phases": {
         "prefill": {
           "duration": 579,
@@ -21253,12 +21295,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940286931_Llama_Q8_0_no_rag_technical_explanation_9",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940308445_Llama_Q8_0_no_rag_technical_explanation_10",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 31,
       "prompt": [
         {
           "role": "system",
@@ -21273,7 +21316,6 @@
       "startTime": 1761940325912,
       "endTime": 1761940330106,
       "totalDuration": 4194,
-      "tokenCount": 38,
       "phases": {
         "prefill": {
           "duration": 582,
@@ -23791,12 +23833,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940308445_Llama_Q8_0_no_rag_technical_explanation_10",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940330108_Llama_Q8_0_no_rag_educational_content_1",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 32,
       "prompt": [
         {
           "role": "system",
@@ -23811,7 +23854,6 @@
       "startTime": 1761940347581,
       "endTime": 1761940352694,
       "totalDuration": 5113,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 621,
@@ -27069,12 +27111,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940330108_Llama_Q8_0_no_rag_educational_content_1",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940352694_Llama_Q8_0_no_rag_educational_content_2",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 32,
       "prompt": [
         {
           "role": "system",
@@ -27089,7 +27132,6 @@
       "startTime": 1761940370183,
       "endTime": 1761940375252,
       "totalDuration": 5069,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 611,
@@ -30291,12 +30333,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940352694_Llama_Q8_0_no_rag_educational_content_2",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940375252_Llama_Q8_0_no_rag_educational_content_3",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 32,
       "prompt": [
         {
           "role": "system",
@@ -30311,7 +30354,6 @@
       "startTime": 1761940392733,
       "endTime": 1761940397800,
       "totalDuration": 5067,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 608,
@@ -33513,12 +33555,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940375252_Llama_Q8_0_no_rag_educational_content_3",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940397800_Llama_Q8_0_no_rag_educational_content_4",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 32,
       "prompt": [
         {
           "role": "system",
@@ -33533,7 +33576,6 @@
       "startTime": 1761940415298,
       "endTime": 1761940420360,
       "totalDuration": 5062,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 609,
@@ -36735,12 +36777,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940397800_Llama_Q8_0_no_rag_educational_content_4",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940420360_Llama_Q8_0_no_rag_educational_content_5",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 32,
       "prompt": [
         {
           "role": "system",
@@ -36755,7 +36798,6 @@
       "startTime": 1761940437803,
       "endTime": 1761940442878,
       "totalDuration": 5075,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 617,
@@ -40013,12 +40055,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940420360_Llama_Q8_0_no_rag_educational_content_5",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940442878_Llama_Q8_0_no_rag_educational_content_6",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 32,
       "prompt": [
         {
           "role": "system",
@@ -40033,7 +40076,6 @@
       "startTime": 1761940460374,
       "endTime": 1761940465481,
       "totalDuration": 5107,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 609,
@@ -43235,12 +43277,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940442878_Llama_Q8_0_no_rag_educational_content_6",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940465481_Llama_Q8_0_no_rag_educational_content_7",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 32,
       "prompt": [
         {
           "role": "system",
@@ -43255,7 +43298,6 @@
       "startTime": 1761940482950,
       "endTime": 1761940488087,
       "totalDuration": 5137,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 616,
@@ -46513,12 +46555,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940465481_Llama_Q8_0_no_rag_educational_content_7",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940488087_Llama_Q8_0_no_rag_educational_content_8",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 32,
       "prompt": [
         {
           "role": "system",
@@ -46533,7 +46576,6 @@
       "startTime": 1761940505567,
       "endTime": 1761940510656,
       "totalDuration": 5089,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 626,
@@ -49791,12 +49833,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940488087_Llama_Q8_0_no_rag_educational_content_8",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940510656_Llama_Q8_0_no_rag_educational_content_9",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 32,
       "prompt": [
         {
           "role": "system",
@@ -49811,7 +49854,6 @@
       "startTime": 1761940528125,
       "endTime": 1761940533198,
       "totalDuration": 5073,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 619,
@@ -53069,12 +53111,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940510656_Llama_Q8_0_no_rag_educational_content_9",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940533198_Llama_Q8_0_no_rag_educational_content_10",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 32,
       "prompt": [
         {
           "role": "system",
@@ -53089,7 +53132,6 @@
       "startTime": 1761940550650,
       "endTime": 1761940555811,
       "totalDuration": 5161,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 618,
@@ -56347,12 +56389,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940533198_Llama_Q8_0_no_rag_educational_content_10",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940555813_Llama_Q8_0_no_rag_technical_detail_1",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 30,
       "prompt": [
         {
           "role": "system",
@@ -56367,7 +56410,6 @@
       "startTime": 1761940573300,
       "endTime": 1761940578458,
       "totalDuration": 5158,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 558,
@@ -59569,12 +59611,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940555813_Llama_Q8_0_no_rag_technical_detail_1",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940578459_Llama_Q8_0_no_rag_technical_detail_2",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 30,
       "prompt": [
         {
           "role": "system",
@@ -59589,7 +59632,6 @@
       "startTime": 1761940595936,
       "endTime": 1761940600948,
       "totalDuration": 5012,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 570,
@@ -62791,12 +62833,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940578459_Llama_Q8_0_no_rag_technical_detail_2",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940600948_Llama_Q8_0_no_rag_technical_detail_3",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 30,
       "prompt": [
         {
           "role": "system",
@@ -62811,7 +62854,6 @@
       "startTime": 1761940618440,
       "endTime": 1761940623453,
       "totalDuration": 5013,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 561,
@@ -66013,12 +66055,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940600948_Llama_Q8_0_no_rag_technical_detail_3",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940623453_Llama_Q8_0_no_rag_technical_detail_4",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 30,
       "prompt": [
         {
           "role": "system",
@@ -66033,7 +66076,6 @@
       "startTime": 1761940640931,
       "endTime": 1761940646023,
       "totalDuration": 5092,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 563,
@@ -69235,12 +69277,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940623453_Llama_Q8_0_no_rag_technical_detail_4",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940646023_Llama_Q8_0_no_rag_technical_detail_5",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 30,
       "prompt": [
         {
           "role": "system",
@@ -69255,7 +69298,6 @@
       "startTime": 1761940663501,
       "endTime": 1761940668489,
       "totalDuration": 4988,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 557,
@@ -72457,12 +72499,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940646023_Llama_Q8_0_no_rag_technical_detail_5",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940668489_Llama_Q8_0_no_rag_technical_detail_6",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 30,
       "prompt": [
         {
           "role": "system",
@@ -72477,7 +72520,6 @@
       "startTime": 1761940685969,
       "endTime": 1761940691066,
       "totalDuration": 5097,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 578,
@@ -75679,12 +75721,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940668489_Llama_Q8_0_no_rag_technical_detail_6",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940691066_Llama_Q8_0_no_rag_technical_detail_7",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 30,
       "prompt": [
         {
           "role": "system",
@@ -75699,7 +75742,6 @@
       "startTime": 1761940708518,
       "endTime": 1761940713639,
       "totalDuration": 5121,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 569,
@@ -78901,12 +78943,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940691066_Llama_Q8_0_no_rag_technical_detail_7",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940713639_Llama_Q8_0_no_rag_technical_detail_8",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 30,
       "prompt": [
         {
           "role": "system",
@@ -78921,7 +78964,6 @@
       "startTime": 1761940731115,
       "endTime": 1761940736217,
       "totalDuration": 5102,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 570,
@@ -82123,12 +82165,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940713639_Llama_Q8_0_no_rag_technical_detail_8",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940736217_Llama_Q8_0_no_rag_technical_detail_9",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 30,
       "prompt": [
         {
           "role": "system",
@@ -82143,7 +82186,6 @@
       "startTime": 1761940753695,
       "endTime": 1761940758719,
       "totalDuration": 5024,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 565,
@@ -85345,12 +85387,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940736217_Llama_Q8_0_no_rag_technical_detail_9",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940758720_Llama_Q8_0_no_rag_technical_detail_10",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 30,
       "prompt": [
         {
           "role": "system",
@@ -85365,7 +85408,6 @@
       "startTime": 1761940776188,
       "endTime": 1761940781220,
       "totalDuration": 5032,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 572,
@@ -88567,12 +88609,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940758720_Llama_Q8_0_no_rag_technical_detail_10",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940781223_Llama_Q8_0_no_rag_ombudsman_service_1",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 41,
       "prompt": [
         {
           "role": "system",
@@ -88587,7 +88630,6 @@
       "startTime": 1761940798697,
       "endTime": 1761940803909,
       "totalDuration": 5212,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 762,
@@ -91901,12 +91943,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940781223_Llama_Q8_0_no_rag_ombudsman_service_1",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940803909_Llama_Q8_0_no_rag_ombudsman_service_2",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 41,
       "prompt": [
         {
           "role": "system",
@@ -91921,7 +91964,6 @@
       "startTime": 1761940821372,
       "endTime": 1761940826611,
       "totalDuration": 5239,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 764,
@@ -95235,12 +95277,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940803909_Llama_Q8_0_no_rag_ombudsman_service_2",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940826611_Llama_Q8_0_no_rag_ombudsman_service_3",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 41,
       "prompt": [
         {
           "role": "system",
@@ -95255,7 +95298,6 @@
       "startTime": 1761940844094,
       "endTime": 1761940849340,
       "totalDuration": 5246,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 769,
@@ -98569,12 +98611,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940826611_Llama_Q8_0_no_rag_ombudsman_service_3",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940849340_Llama_Q8_0_no_rag_ombudsman_service_4",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 41,
       "prompt": [
         {
           "role": "system",
@@ -98589,7 +98632,6 @@
       "startTime": 1761940866787,
       "endTime": 1761940872014,
       "totalDuration": 5227,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 766,
@@ -101903,12 +101945,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940849340_Llama_Q8_0_no_rag_ombudsman_service_4",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940872014_Llama_Q8_0_no_rag_ombudsman_service_5",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 41,
       "prompt": [
         {
           "role": "system",
@@ -101923,7 +101966,6 @@
       "startTime": 1761940889495,
       "endTime": 1761940894873,
       "totalDuration": 5378,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 768,
@@ -105237,12 +105279,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940872014_Llama_Q8_0_no_rag_ombudsman_service_5",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940894873_Llama_Q8_0_no_rag_ombudsman_service_6",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 41,
       "prompt": [
         {
           "role": "system",
@@ -105257,7 +105300,6 @@
       "startTime": 1761940912326,
       "endTime": 1761940917592,
       "totalDuration": 5266,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 764,
@@ -108571,12 +108613,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940894873_Llama_Q8_0_no_rag_ombudsman_service_6",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940917592_Llama_Q8_0_no_rag_ombudsman_service_7",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 41,
       "prompt": [
         {
           "role": "system",
@@ -108591,7 +108634,6 @@
       "startTime": 1761940935076,
       "endTime": 1761940940298,
       "totalDuration": 5222,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 764,
@@ -111905,12 +111947,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940917592_Llama_Q8_0_no_rag_ombudsman_service_7",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940940299_Llama_Q8_0_no_rag_ombudsman_service_8",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 41,
       "prompt": [
         {
           "role": "system",
@@ -111925,7 +111968,6 @@
       "startTime": 1761940957771,
       "endTime": 1761940963004,
       "totalDuration": 5233,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 765,
@@ -115239,12 +115281,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940940299_Llama_Q8_0_no_rag_ombudsman_service_8",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940963004_Llama_Q8_0_no_rag_ombudsman_service_9",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 41,
       "prompt": [
         {
           "role": "system",
@@ -115259,7 +115302,6 @@
       "startTime": 1761940980470,
       "endTime": 1761940985706,
       "totalDuration": 5236,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 757,
@@ -118573,12 +118615,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940963004_Llama_Q8_0_no_rag_ombudsman_service_9",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761940985706_Llama_Q8_0_no_rag_ombudsman_service_10",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 41,
       "prompt": [
         {
           "role": "system",
@@ -118593,7 +118636,6 @@
       "startTime": 1761941003179,
       "endTime": 1761941008390,
       "totalDuration": 5211,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 761,
@@ -121907,12 +121949,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761940985706_Llama_Q8_0_no_rag_ombudsman_service_10",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761941008393_Llama_Q8_0_no_rag_regulatory_framework_1",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 37,
       "prompt": [
         {
           "role": "system",
@@ -121927,7 +121970,6 @@
       "startTime": 1761941025871,
       "endTime": 1761941031062,
       "totalDuration": 5191,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 700,
@@ -125185,12 +125227,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761941008393_Llama_Q8_0_no_rag_regulatory_framework_1",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761941031062_Llama_Q8_0_no_rag_regulatory_framework_2",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 37,
       "prompt": [
         {
           "role": "system",
@@ -125205,7 +125248,6 @@
       "startTime": 1761941048536,
       "endTime": 1761941053724,
       "totalDuration": 5188,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 730,
@@ -128519,12 +128561,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761941031062_Llama_Q8_0_no_rag_regulatory_framework_2",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761941053724_Llama_Q8_0_no_rag_regulatory_framework_3",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 37,
       "prompt": [
         {
           "role": "system",
@@ -128539,7 +128582,6 @@
       "startTime": 1761941071172,
       "endTime": 1761941076313,
       "totalDuration": 5141,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 698,
@@ -131797,12 +131839,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761941053724_Llama_Q8_0_no_rag_regulatory_framework_3",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761941076314_Llama_Q8_0_no_rag_regulatory_framework_4",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 37,
       "prompt": [
         {
           "role": "system",
@@ -131817,7 +131860,6 @@
       "startTime": 1761941093821,
       "endTime": 1761941098973,
       "totalDuration": 5152,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 691,
@@ -135075,12 +135117,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761941076314_Llama_Q8_0_no_rag_regulatory_framework_4",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761941098973_Llama_Q8_0_no_rag_regulatory_framework_5",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 37,
       "prompt": [
         {
           "role": "system",
@@ -135095,7 +135138,6 @@
       "startTime": 1761941116424,
       "endTime": 1761941121599,
       "totalDuration": 5175,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 694,
@@ -138353,12 +138395,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761941098973_Llama_Q8_0_no_rag_regulatory_framework_5",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761941121599_Llama_Q8_0_no_rag_regulatory_framework_6",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 37,
       "prompt": [
         {
           "role": "system",
@@ -138373,7 +138416,6 @@
       "startTime": 1761941139080,
       "endTime": 1761941144246,
       "totalDuration": 5166,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 704,
@@ -141631,12 +141673,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761941121599_Llama_Q8_0_no_rag_regulatory_framework_6",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761941144246_Llama_Q8_0_no_rag_regulatory_framework_7",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 37,
       "prompt": [
         {
           "role": "system",
@@ -141651,7 +141694,6 @@
       "startTime": 1761941161704,
       "endTime": 1761941166870,
       "totalDuration": 5166,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 700,
@@ -144909,12 +144951,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761941144246_Llama_Q8_0_no_rag_regulatory_framework_7",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761941166870_Llama_Q8_0_no_rag_regulatory_framework_8",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 37,
       "prompt": [
         {
           "role": "system",
@@ -144929,7 +144972,6 @@
       "startTime": 1761941184355,
       "endTime": 1761941189552,
       "totalDuration": 5197,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 698,
@@ -148187,12 +148229,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761941166870_Llama_Q8_0_no_rag_regulatory_framework_8",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761941189552_Llama_Q8_0_no_rag_regulatory_framework_9",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 37,
       "prompt": [
         {
           "role": "system",
@@ -148207,7 +148250,6 @@
       "startTime": 1761941207034,
       "endTime": 1761941212218,
       "totalDuration": 5184,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 707,
@@ -151465,12 +151507,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761941189552_Llama_Q8_0_no_rag_regulatory_framework_9",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761941212218_Llama_Q8_0_no_rag_regulatory_framework_10",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 37,
       "prompt": [
         {
           "role": "system",
@@ -151485,7 +151528,6 @@
       "startTime": 1761941229692,
       "endTime": 1761941234857,
       "totalDuration": 5165,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 701,
@@ -154743,12 +154785,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761941212218_Llama_Q8_0_no_rag_regulatory_framework_10",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761941253048_Llama_Q8_0_light_rag_technical_explanation_1",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 549,
       "prompt": [
         {
           "role": "system",
@@ -154763,7 +154806,6 @@
       "startTime": 1761941285551,
       "endTime": 1761941300530,
       "totalDuration": 14979,
-      "tokenCount": 29,
       "phases": {
         "prefill": {
           "duration": 12087,
@@ -162256,12 +162298,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761941253048_Llama_Q8_0_light_rag_technical_explanation_1",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761941300530_Llama_Q8_0_light_rag_technical_explanation_2",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 549,
       "prompt": [
         {
           "role": "system",
@@ -162276,7 +162319,6 @@
       "startTime": 1761941333004,
       "endTime": 1761941347946,
       "totalDuration": 14942,
-      "tokenCount": 29,
       "phases": {
         "prefill": {
           "duration": 12082,
@@ -169433,12 +169475,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761941300530_Llama_Q8_0_light_rag_technical_explanation_2",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761941347946_Llama_Q8_0_light_rag_technical_explanation_3",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 549,
       "prompt": [
         {
           "role": "system",
@@ -169453,7 +169496,6 @@
       "startTime": 1761941380431,
       "endTime": 1761941395463,
       "totalDuration": 15032,
-      "tokenCount": 29,
       "phases": {
         "prefill": {
           "duration": 12087,
@@ -176554,12 +176596,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761941347946_Llama_Q8_0_light_rag_technical_explanation_3",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761941395463_Llama_Q8_0_light_rag_technical_explanation_4",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 549,
       "prompt": [
         {
           "role": "system",
@@ -176574,7 +176617,6 @@
       "startTime": 1761941427958,
       "endTime": 1761941444159,
       "totalDuration": 16201,
-      "tokenCount": 42,
       "phases": {
         "prefill": {
           "duration": 12118,
@@ -184640,12 +184682,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761941395463_Llama_Q8_0_light_rag_technical_explanation_4",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761941444159_Llama_Q8_0_light_rag_technical_explanation_5",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 549,
       "prompt": [
         {
           "role": "system",
@@ -184660,7 +184703,6 @@
       "startTime": 1761941476646,
       "endTime": 1761941491697,
       "totalDuration": 15051,
-      "tokenCount": 29,
       "phases": {
         "prefill": {
           "duration": 12130,
@@ -192153,12 +192195,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761941444159_Llama_Q8_0_light_rag_technical_explanation_5",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761941491697_Llama_Q8_0_light_rag_technical_explanation_6",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 549,
       "prompt": [
         {
           "role": "system",
@@ -192173,7 +192216,6 @@
       "startTime": 1761941524162,
       "endTime": 1761941539192,
       "totalDuration": 15030,
-      "tokenCount": 29,
       "phases": {
         "prefill": {
           "duration": 12108,
@@ -199330,12 +199372,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761941491697_Llama_Q8_0_light_rag_technical_explanation_6",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761941539192_Llama_Q8_0_light_rag_technical_explanation_7",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 549,
       "prompt": [
         {
           "role": "system",
@@ -199350,7 +199393,6 @@
       "startTime": 1761941571675,
       "endTime": 1761941586711,
       "totalDuration": 15036,
-      "tokenCount": 29,
       "phases": {
         "prefill": {
           "duration": 12113,
@@ -206787,12 +206829,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761941539192_Llama_Q8_0_light_rag_technical_explanation_7",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761941586711_Llama_Q8_0_light_rag_technical_explanation_8",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 549,
       "prompt": [
         {
           "role": "system",
@@ -206807,7 +206850,6 @@
       "startTime": 1761941619199,
       "endTime": 1761941634315,
       "totalDuration": 15116,
-      "tokenCount": 29,
       "phases": {
         "prefill": {
           "duration": 12137,
@@ -214300,12 +214342,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761941586711_Llama_Q8_0_light_rag_technical_explanation_8",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761941634316_Llama_Q8_0_light_rag_technical_explanation_9",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 549,
       "prompt": [
         {
           "role": "system",
@@ -214320,7 +214363,6 @@
       "startTime": 1761941666809,
       "endTime": 1761941681823,
       "totalDuration": 15014,
-      "tokenCount": 29,
       "phases": {
         "prefill": {
           "duration": 12138,
@@ -221421,12 +221463,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761941634316_Llama_Q8_0_light_rag_technical_explanation_9",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761941681823_Llama_Q8_0_light_rag_technical_explanation_10",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 549,
       "prompt": [
         {
           "role": "system",
@@ -221441,7 +221484,6 @@
       "startTime": 1761941714320,
       "endTime": 1761941729330,
       "totalDuration": 15010,
-      "tokenCount": 29,
       "phases": {
         "prefill": {
           "duration": 12143,
@@ -228934,12 +228976,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761941681823_Llama_Q8_0_light_rag_technical_explanation_10",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761941742416_Llama_Q8_0_light_rag_educational_content_1",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 696,
       "prompt": [
         {
           "role": "system",
@@ -228954,7 +228997,6 @@
       "startTime": 1761941774923,
       "endTime": 1761941795979,
       "totalDuration": 21056,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 16104,
@@ -239380,12 +239422,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761941742416_Llama_Q8_0_light_rag_educational_content_1",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761941795979_Llama_Q8_0_light_rag_educational_content_2",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 696,
       "prompt": [
         {
           "role": "system",
@@ -239400,7 +239443,6 @@
       "startTime": 1761941828445,
       "endTime": 1761941849478,
       "totalDuration": 21033,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 16171,
@@ -249546,12 +249588,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761941795979_Llama_Q8_0_light_rag_educational_content_2",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761941849478_Llama_Q8_0_light_rag_educational_content_3",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 696,
       "prompt": [
         {
           "role": "system",
@@ -249566,7 +249609,6 @@
       "startTime": 1761941881969,
       "endTime": 1761941903273,
       "totalDuration": 21304,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 16181,
@@ -260160,12 +260202,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761941849478_Llama_Q8_0_light_rag_educational_content_3",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761941903273_Llama_Q8_0_light_rag_educational_content_4",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 696,
       "prompt": [
         {
           "role": "system",
@@ -260180,7 +260223,6 @@
       "startTime": 1761941935907,
       "endTime": 1761941957064,
       "totalDuration": 21157,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 16216,
@@ -270830,12 +270872,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761941903273_Llama_Q8_0_light_rag_educational_content_4",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761941957065_Llama_Q8_0_light_rag_educational_content_5",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 696,
       "prompt": [
         {
           "role": "system",
@@ -270850,7 +270893,6 @@
       "startTime": 1761941989751,
       "endTime": 1761942010869,
       "totalDuration": 21118,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 16218,
@@ -281164,12 +281206,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761941957065_Llama_Q8_0_light_rag_educational_content_5",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761942010869_Llama_Q8_0_light_rag_educational_content_6",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 696,
       "prompt": [
         {
           "role": "system",
@@ -281184,7 +281227,6 @@
       "startTime": 1761942043503,
       "endTime": 1761942064637,
       "totalDuration": 21134,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 16251,
@@ -291834,12 +291876,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761942010869_Llama_Q8_0_light_rag_educational_content_6",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761942064637_Llama_Q8_0_light_rag_educational_content_7",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 696,
       "prompt": [
         {
           "role": "system",
@@ -291854,7 +291897,6 @@
       "startTime": 1761942097344,
       "endTime": 1761942118502,
       "totalDuration": 21158,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 16230,
@@ -302504,12 +302546,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761942064637_Llama_Q8_0_light_rag_educational_content_7",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761942118502_Llama_Q8_0_light_rag_educational_content_8",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 696,
       "prompt": [
         {
           "role": "system",
@@ -302524,7 +302567,6 @@
       "startTime": 1761942151164,
       "endTime": 1761942172471,
       "totalDuration": 21307,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 16311,
@@ -313230,12 +313272,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761942118502_Llama_Q8_0_light_rag_educational_content_8",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761942172471_Llama_Q8_0_light_rag_educational_content_9",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 696,
       "prompt": [
         {
           "role": "system",
@@ -313250,7 +313293,6 @@
       "startTime": 1761942205245,
       "endTime": 1761942226466,
       "totalDuration": 21221,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 16272,
@@ -323956,12 +323998,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761942172471_Llama_Q8_0_light_rag_educational_content_9",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761942226467_Llama_Q8_0_light_rag_educational_content_10",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 696,
       "prompt": [
         {
           "role": "system",
@@ -323976,7 +324019,6 @@
       "startTime": 1761942259246,
       "endTime": 1761942280420,
       "totalDuration": 21174,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 16260,
@@ -334682,12 +334724,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761942226467_Llama_Q8_0_light_rag_educational_content_10",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761942280885_Llama_Q8_0_light_rag_technical_detail_1",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 562,
       "prompt": [
         {
           "role": "system",
@@ -334702,7 +334745,6 @@
       "startTime": 1761942313569,
       "endTime": 1761942331062,
       "totalDuration": 17493,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 12666,
@@ -343672,12 +343714,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761942280885_Llama_Q8_0_light_rag_technical_detail_1",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761942331062_Llama_Q8_0_light_rag_technical_detail_2",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 562,
       "prompt": [
         {
           "role": "system",
@@ -343692,7 +343735,6 @@
       "startTime": 1761942363643,
       "endTime": 1761942381099,
       "totalDuration": 17456,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 12665,
@@ -352662,12 +352704,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761942331062_Llama_Q8_0_light_rag_technical_detail_2",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761942381100_Llama_Q8_0_light_rag_technical_detail_3",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 562,
       "prompt": [
         {
           "role": "system",
@@ -352682,7 +352725,6 @@
       "startTime": 1761942413806,
       "endTime": 1761942431233,
       "totalDuration": 17427,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 12651,
@@ -361428,12 +361470,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761942381100_Llama_Q8_0_light_rag_technical_detail_3",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761942431233_Llama_Q8_0_light_rag_technical_detail_4",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 562,
       "prompt": [
         {
           "role": "system",
@@ -361448,7 +361491,6 @@
       "startTime": 1761942463889,
       "endTime": 1761942481377,
       "totalDuration": 17488,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 12675,
@@ -370138,12 +370180,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761942431233_Llama_Q8_0_light_rag_technical_detail_4",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761942481377_Llama_Q8_0_light_rag_technical_detail_5",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 562,
       "prompt": [
         {
           "role": "system",
@@ -370158,7 +370201,6 @@
       "startTime": 1761942514080,
       "endTime": 1761942531531,
       "totalDuration": 17451,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 12642,
@@ -379072,12 +379114,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761942481377_Llama_Q8_0_light_rag_technical_detail_5",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761942531531_Llama_Q8_0_light_rag_technical_detail_6",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 562,
       "prompt": [
         {
           "role": "system",
@@ -379092,7 +379135,6 @@
       "startTime": 1761942564197,
       "endTime": 1761942581636,
       "totalDuration": 17439,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 12651,
@@ -388062,12 +388104,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761942531531_Llama_Q8_0_light_rag_technical_detail_6",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761942581636_Llama_Q8_0_light_rag_technical_detail_7",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 562,
       "prompt": [
         {
           "role": "system",
@@ -388082,7 +388125,6 @@
       "startTime": 1761942614277,
       "endTime": 1761942631832,
       "totalDuration": 17555,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 12693,
@@ -397052,12 +397094,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761942581636_Llama_Q8_0_light_rag_technical_detail_7",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761942631832_Llama_Q8_0_light_rag_technical_detail_8",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 562,
       "prompt": [
         {
           "role": "system",
@@ -397072,7 +397115,6 @@
       "startTime": 1761942664525,
       "endTime": 1761942682029,
       "totalDuration": 17504,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 12694,
@@ -406042,12 +406084,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761942631832_Llama_Q8_0_light_rag_technical_detail_8",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761942682030_Llama_Q8_0_light_rag_technical_detail_9",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 562,
       "prompt": [
         {
           "role": "system",
@@ -406062,7 +406105,6 @@
       "startTime": 1761942714734,
       "endTime": 1761942732318,
       "totalDuration": 17584,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 12639,
@@ -414752,12 +414794,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761942682030_Llama_Q8_0_light_rag_technical_detail_9",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761942732318_Llama_Q8_0_light_rag_technical_detail_10",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 562,
       "prompt": [
         {
           "role": "system",
@@ -414772,7 +414815,6 @@
       "startTime": 1761942765019,
       "endTime": 1761942782516,
       "totalDuration": 17497,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 12668,
@@ -423686,12 +423728,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761942732318_Llama_Q8_0_light_rag_technical_detail_10",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761942785176_Llama_Q8_0_light_rag_ombudsman_service_1",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 568,
       "prompt": [
         {
           "role": "system",
@@ -423706,7 +423749,6 @@
       "startTime": 1761942818061,
       "endTime": 1761942835725,
       "totalDuration": 17664,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 12831,
@@ -432732,12 +432774,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761942785176_Llama_Q8_0_light_rag_ombudsman_service_1",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761942835725_Llama_Q8_0_light_rag_ombudsman_service_2",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 568,
       "prompt": [
         {
           "role": "system",
@@ -432752,7 +432795,6 @@
       "startTime": 1761942868459,
       "endTime": 1761942886057,
       "totalDuration": 17598,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 12902,
@@ -441834,12 +441876,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761942835725_Llama_Q8_0_light_rag_ombudsman_service_2",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761942886057_Llama_Q8_0_light_rag_ombudsman_service_3",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 568,
       "prompt": [
         {
           "role": "system",
@@ -441854,7 +441897,6 @@
       "startTime": 1761942918787,
       "endTime": 1761942936573,
       "totalDuration": 17786,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 12813,
@@ -450880,12 +450922,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761942886057_Llama_Q8_0_light_rag_ombudsman_service_3",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761942936573_Llama_Q8_0_light_rag_ombudsman_service_4",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 568,
       "prompt": [
         {
           "role": "system",
@@ -450900,7 +450943,6 @@
       "startTime": 1761942969280,
       "endTime": 1761942987025,
       "totalDuration": 17745,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 12844,
@@ -459982,12 +460024,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761942936573_Llama_Q8_0_light_rag_ombudsman_service_4",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761942987025_Llama_Q8_0_light_rag_ombudsman_service_5",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 568,
       "prompt": [
         {
           "role": "system",
@@ -460002,7 +460045,6 @@
       "startTime": 1761943019668,
       "endTime": 1761943037330,
       "totalDuration": 17662,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 12825,
@@ -468636,12 +468678,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761942987025_Llama_Q8_0_light_rag_ombudsman_service_5",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761943037330_Llama_Q8_0_light_rag_ombudsman_service_6",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 568,
       "prompt": [
         {
           "role": "system",
@@ -468656,7 +468699,6 @@
       "startTime": 1761943070005,
       "endTime": 1761943087916,
       "totalDuration": 17911,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 12886,
@@ -477738,12 +477780,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761943037330_Llama_Q8_0_light_rag_ombudsman_service_6",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761943087916_Llama_Q8_0_light_rag_ombudsman_service_7",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 568,
       "prompt": [
         {
           "role": "system",
@@ -477758,7 +477801,6 @@
       "startTime": 1761943120653,
       "endTime": 1761943138666,
       "totalDuration": 18013,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 12842,
@@ -486784,12 +486826,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761943087916_Llama_Q8_0_light_rag_ombudsman_service_7",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761943138667_Llama_Q8_0_light_rag_ombudsman_service_8",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 568,
       "prompt": [
         {
           "role": "system",
@@ -486804,7 +486847,6 @@
       "startTime": 1761943171291,
       "endTime": 1761943188959,
       "totalDuration": 17668,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 12857,
@@ -495830,12 +495872,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761943138667_Llama_Q8_0_light_rag_ombudsman_service_8",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761943188960_Llama_Q8_0_light_rag_ombudsman_service_9",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 568,
       "prompt": [
         {
           "role": "system",
@@ -495850,7 +495893,6 @@
       "startTime": 1761943221709,
       "endTime": 1761943239352,
       "totalDuration": 17643,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 12869,
@@ -504876,12 +504918,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761943188960_Llama_Q8_0_light_rag_ombudsman_service_9",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761943239352_Llama_Q8_0_light_rag_ombudsman_service_10",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 568,
       "prompt": [
         {
           "role": "system",
@@ -504896,7 +504939,6 @@
       "startTime": 1761943272004,
       "endTime": 1761943289656,
       "totalDuration": 17652,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 12848,
@@ -513418,12 +513460,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761943239352_Llama_Q8_0_light_rag_ombudsman_service_10",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761943294252_Llama_Q8_0_light_rag_regulatory_framework_1",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 628,
       "prompt": [
         {
           "role": "system",
@@ -513438,7 +513481,6 @@
       "startTime": 1761943327060,
       "endTime": 1761943346427,
       "totalDuration": 19367,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 14482,
@@ -523248,12 +523290,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761943294252_Llama_Q8_0_light_rag_regulatory_framework_1",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761943346427_Llama_Q8_0_light_rag_regulatory_framework_2",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 628,
       "prompt": [
         {
           "role": "system",
@@ -523268,7 +523311,6 @@
       "startTime": 1761943379199,
       "endTime": 1761943398550,
       "totalDuration": 19351,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 14473,
@@ -533078,12 +533120,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761943346427_Llama_Q8_0_light_rag_regulatory_framework_2",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761943398550_Llama_Q8_0_light_rag_regulatory_framework_3",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 628,
       "prompt": [
         {
           "role": "system",
@@ -533098,7 +533141,6 @@
       "startTime": 1761943431278,
       "endTime": 1761943450806,
       "totalDuration": 19528,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 14453,
@@ -542908,12 +542950,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761943398550_Llama_Q8_0_light_rag_regulatory_framework_3",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761943450806_Llama_Q8_0_light_rag_regulatory_framework_4",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 628,
       "prompt": [
         {
           "role": "system",
@@ -542928,7 +542971,6 @@
       "startTime": 1761943483539,
       "endTime": 1761943502808,
       "totalDuration": 19269,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 14455,
@@ -552794,12 +552836,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761943450806_Llama_Q8_0_light_rag_regulatory_framework_4",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761943502808_Llama_Q8_0_light_rag_regulatory_framework_5",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 628,
       "prompt": [
         {
           "role": "system",
@@ -552814,7 +552857,6 @@
       "startTime": 1761943535640,
       "endTime": 1761943555018,
       "totalDuration": 19378,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 14421,
@@ -562624,12 +562666,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761943502808_Llama_Q8_0_light_rag_regulatory_framework_5",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761943555019_Llama_Q8_0_light_rag_regulatory_framework_6",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 628,
       "prompt": [
         {
           "role": "system",
@@ -562644,7 +562687,6 @@
       "startTime": 1761943587859,
       "endTime": 1761943607559,
       "totalDuration": 19700,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 14466,
@@ -572062,12 +572104,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761943555019_Llama_Q8_0_light_rag_regulatory_framework_6",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761943607559_Llama_Q8_0_light_rag_regulatory_framework_7",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 628,
       "prompt": [
         {
           "role": "system",
@@ -572082,7 +572125,6 @@
       "startTime": 1761943640328,
       "endTime": 1761943659871,
       "totalDuration": 19543,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 14468,
@@ -581892,12 +581934,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761943607559_Llama_Q8_0_light_rag_regulatory_framework_7",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761943659871_Llama_Q8_0_light_rag_regulatory_framework_8",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 628,
       "prompt": [
         {
           "role": "system",
@@ -581912,7 +581955,6 @@
       "startTime": 1761943692599,
       "endTime": 1761943712013,
       "totalDuration": 19414,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 14484,
@@ -591106,12 +591148,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761943659871_Llama_Q8_0_light_rag_regulatory_framework_8",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761943712013_Llama_Q8_0_light_rag_regulatory_framework_9",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 628,
       "prompt": [
         {
           "role": "system",
@@ -591126,7 +591169,6 @@
       "startTime": 1761943744824,
       "endTime": 1761943764195,
       "totalDuration": 19371,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 14496,
@@ -600992,12 +601034,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761943712013_Llama_Q8_0_light_rag_regulatory_framework_9",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761943764195_Llama_Q8_0_light_rag_regulatory_framework_10",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 628,
       "prompt": [
         {
           "role": "system",
@@ -601012,7 +601055,6 @@
       "startTime": 1761943797060,
       "endTime": 1761943816493,
       "totalDuration": 19433,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 14539,
@@ -610598,12 +610640,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761943764195_Llama_Q8_0_light_rag_regulatory_framework_10",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761943836939_Llama_Q8_0_medium_rag_technical_explanation_1",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 974,
       "prompt": [
         {
           "role": "system",
@@ -610618,7 +610661,6 @@
       "startTime": 1761943879670,
       "endTime": 1761943909692,
       "totalDuration": 30022,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 24545,
@@ -625300,12 +625342,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761943836939_Llama_Q8_0_medium_rag_technical_explanation_1",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761943909692_Llama_Q8_0_medium_rag_technical_explanation_2",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 974,
       "prompt": [
         {
           "role": "system",
@@ -625320,7 +625363,6 @@
       "startTime": 1761943952675,
       "endTime": 1761943982402,
       "totalDuration": 29727,
-      "tokenCount": 41,
       "phases": {
         "prefill": {
           "duration": 24743,
@@ -639545,12 +639587,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761943909692_Llama_Q8_0_medium_rag_technical_explanation_2",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761943982402_Llama_Q8_0_medium_rag_technical_explanation_3",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 974,
       "prompt": [
         {
           "role": "system",
@@ -639565,7 +639608,6 @@
       "startTime": 1761944025304,
       "endTime": 1761944055709,
       "totalDuration": 30405,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 25024,
@@ -654471,12 +654513,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761943982402_Llama_Q8_0_medium_rag_technical_explanation_3",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761944055709_Llama_Q8_0_medium_rag_technical_explanation_4",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 974,
       "prompt": [
         {
           "role": "system",
@@ -654491,7 +654534,6 @@
       "startTime": 1761944098662,
       "endTime": 1761944127701,
       "totalDuration": 29039,
-      "tokenCount": 41,
       "phases": {
         "prefill": {
           "duration": 24515,
@@ -668604,12 +668646,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761944055709_Llama_Q8_0_medium_rag_technical_explanation_4",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761944127701_Llama_Q8_0_medium_rag_technical_explanation_5",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 974,
       "prompt": [
         {
           "role": "system",
@@ -668624,7 +668667,6 @@
       "startTime": 1761944170640,
       "endTime": 1761944201123,
       "totalDuration": 30483,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 24737,
@@ -683362,12 +683404,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761944127701_Llama_Q8_0_medium_rag_technical_explanation_5",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761944201123_Llama_Q8_0_medium_rag_technical_explanation_6",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 974,
       "prompt": [
         {
           "role": "system",
@@ -683382,7 +683425,6 @@
       "startTime": 1761944244079,
       "endTime": 1761944274884,
       "totalDuration": 30805,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 25250,
@@ -698344,12 +698386,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761944201123_Llama_Q8_0_medium_rag_technical_explanation_6",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761944274884_Llama_Q8_0_medium_rag_technical_explanation_7",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 974,
       "prompt": [
         {
           "role": "system",
@@ -698364,7 +698407,6 @@
       "startTime": 1761944317829,
       "endTime": 1761944347769,
       "totalDuration": 29940,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 24577,
@@ -713046,12 +713088,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761944274884_Llama_Q8_0_medium_rag_technical_explanation_7",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761944347769_Llama_Q8_0_medium_rag_technical_explanation_8",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 974,
       "prompt": [
         {
           "role": "system",
@@ -713066,7 +713109,6 @@
       "startTime": 1761944390680,
       "endTime": 1761944421161,
       "totalDuration": 30481,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 24862,
@@ -727804,12 +727846,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761944347769_Llama_Q8_0_medium_rag_technical_explanation_8",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761944421161_Llama_Q8_0_medium_rag_technical_explanation_9",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 974,
       "prompt": [
         {
           "role": "system",
@@ -727824,7 +727867,6 @@
       "startTime": 1761944464126,
       "endTime": 1761944494402,
       "totalDuration": 30276,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 24924,
@@ -742674,12 +742716,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761944421161_Llama_Q8_0_medium_rag_technical_explanation_9",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761944494403_Llama_Q8_0_medium_rag_technical_explanation_10",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 974,
       "prompt": [
         {
           "role": "system",
@@ -742694,7 +742737,6 @@
       "startTime": 1761944537321,
       "endTime": 1761944567566,
       "totalDuration": 30245,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 24830,
@@ -757488,12 +757530,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761944494403_Llama_Q8_0_medium_rag_technical_explanation_10",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761944568118_Llama_Q8_0_medium_rag_educational_content_1",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1200,
       "prompt": [
         {
           "role": "system",
@@ -757508,7 +757551,6 @@
       "startTime": 1761944611107,
       "endTime": 1761944650573,
       "totalDuration": 39466,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 33816,
@@ -776614,12 +776656,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761944568118_Llama_Q8_0_medium_rag_educational_content_1",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761944650573_Llama_Q8_0_medium_rag_educational_content_2",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1200,
       "prompt": [
         {
           "role": "system",
@@ -776634,7 +776677,6 @@
       "startTime": 1761944693518,
       "endTime": 1761944732113,
       "totalDuration": 38595,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 32978,
@@ -795292,12 +795334,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761944650573_Llama_Q8_0_medium_rag_educational_content_2",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761944732113_Llama_Q8_0_medium_rag_educational_content_3",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1200,
       "prompt": [
         {
           "role": "system",
@@ -795312,7 +795355,6 @@
       "startTime": 1761944775056,
       "endTime": 1761944814600,
       "totalDuration": 39544,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 33369,
@@ -814138,12 +814180,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761944732113_Llama_Q8_0_medium_rag_educational_content_3",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761944814600_Llama_Q8_0_medium_rag_educational_content_4",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1200,
       "prompt": [
         {
           "role": "system",
@@ -814158,7 +814201,6 @@
       "startTime": 1761944857537,
       "endTime": 1761944896825,
       "totalDuration": 39288,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 33338,
@@ -832984,12 +833026,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761944814600_Llama_Q8_0_medium_rag_educational_content_4",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761944896825_Llama_Q8_0_medium_rag_educational_content_5",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1200,
       "prompt": [
         {
           "role": "system",
@@ -833004,7 +833047,6 @@
       "startTime": 1761944939762,
       "endTime": 1761944979560,
       "totalDuration": 39798,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 33615,
@@ -851998,12 +852040,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761944896825_Llama_Q8_0_medium_rag_educational_content_5",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761944979560_Llama_Q8_0_medium_rag_educational_content_6",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1200,
       "prompt": [
         {
           "role": "system",
@@ -852018,7 +852061,6 @@
       "startTime": 1761945022528,
       "endTime": 1761945062277,
       "totalDuration": 39749,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 33754,
@@ -871068,12 +871110,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761944979560_Llama_Q8_0_medium_rag_educational_content_6",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761945062277_Llama_Q8_0_medium_rag_educational_content_7",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1200,
       "prompt": [
         {
           "role": "system",
@@ -871088,7 +871131,6 @@
       "startTime": 1761945105205,
       "endTime": 1761945145226,
       "totalDuration": 40021,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 34083,
@@ -890362,12 +890404,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761945062277_Llama_Q8_0_medium_rag_educational_content_7",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761945145226_Llama_Q8_0_medium_rag_educational_content_8",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1200,
       "prompt": [
         {
           "role": "system",
@@ -890382,7 +890425,6 @@
       "startTime": 1761945188139,
       "endTime": 1761945227545,
       "totalDuration": 39406,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 33486,
@@ -909320,12 +909362,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761945145226_Llama_Q8_0_medium_rag_educational_content_8",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761945227545_Llama_Q8_0_medium_rag_educational_content_9",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1200,
       "prompt": [
         {
           "role": "system",
@@ -909340,7 +909383,6 @@
       "startTime": 1761945270472,
       "endTime": 1761945309732,
       "totalDuration": 39260,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 33419,
@@ -928222,12 +928264,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761945227545_Llama_Q8_0_medium_rag_educational_content_9",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761945309733_Llama_Q8_0_medium_rag_educational_content_10",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1200,
       "prompt": [
         {
           "role": "system",
@@ -928242,7 +928285,6 @@
       "startTime": 1761945352677,
       "endTime": 1761945392231,
       "totalDuration": 39554,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 33825,
@@ -947348,12 +947390,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761945309733_Llama_Q8_0_medium_rag_educational_content_10",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761945392792_Llama_Q8_0_medium_rag_technical_detail_1",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 998,
       "prompt": [
         {
           "role": "system",
@@ -947368,7 +947411,6 @@
       "startTime": 1761945435784,
       "endTime": 1761945467940,
       "totalDuration": 32156,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 26564,
@@ -963002,12 +963044,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761945392792_Llama_Q8_0_medium_rag_technical_detail_1",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761945467940_Llama_Q8_0_medium_rag_technical_detail_2",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 998,
       "prompt": [
         {
           "role": "system",
@@ -963022,7 +963065,6 @@
       "startTime": 1761945510877,
       "endTime": 1761945542248,
       "totalDuration": 31371,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 25770,
@@ -978264,12 +978306,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761945467940_Llama_Q8_0_medium_rag_technical_detail_2",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761945542248_Llama_Q8_0_medium_rag_technical_detail_3",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 998,
       "prompt": [
         {
           "role": "system",
@@ -978284,7 +978327,6 @@
       "startTime": 1761945585208,
       "endTime": 1761945616850,
       "totalDuration": 31642,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 25958,
@@ -993638,12 +993680,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761945542248_Llama_Q8_0_medium_rag_technical_detail_3",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761945616850_Llama_Q8_0_medium_rag_technical_detail_4",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 998,
       "prompt": [
         {
           "role": "system",
@@ -993658,7 +993701,6 @@
       "startTime": 1761945659808,
       "endTime": 1761945691462,
       "totalDuration": 31654,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 25965,
@@ -1008956,12 +1008998,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761945616850_Llama_Q8_0_medium_rag_technical_detail_4",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761945691462_Llama_Q8_0_medium_rag_technical_detail_5",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 998,
       "prompt": [
         {
           "role": "system",
@@ -1008976,7 +1009019,6 @@
       "startTime": 1761945734455,
       "endTime": 1761945766332,
       "totalDuration": 31877,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 26299,
@@ -1024498,12 +1024540,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761945691462_Llama_Q8_0_medium_rag_technical_detail_5",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761945766333_Llama_Q8_0_medium_rag_technical_detail_6",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 998,
       "prompt": [
         {
           "role": "system",
@@ -1024518,7 +1024561,6 @@
       "startTime": 1761945809291,
       "endTime": 1761945840436,
       "totalDuration": 31145,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 25528,
@@ -1039704,12 +1039746,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761945766333_Llama_Q8_0_medium_rag_technical_detail_6",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761945840437_Llama_Q8_0_medium_rag_technical_detail_7",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 998,
       "prompt": [
         {
           "role": "system",
@@ -1039724,7 +1039767,6 @@
       "startTime": 1761945883409,
       "endTime": 1761945915498,
       "totalDuration": 32089,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 26117,
@@ -1055134,12 +1055176,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761945840437_Llama_Q8_0_medium_rag_technical_detail_7",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761945915498_Llama_Q8_0_medium_rag_technical_detail_8",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 998,
       "prompt": [
         {
           "role": "system",
@@ -1055154,7 +1055197,6 @@
       "startTime": 1761945958440,
       "endTime": 1761945989722,
       "totalDuration": 31282,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 25462,
@@ -1070284,12 +1070326,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761945915498_Llama_Q8_0_medium_rag_technical_detail_8",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761945989722_Llama_Q8_0_medium_rag_technical_detail_9",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 998,
       "prompt": [
         {
           "role": "system",
@@ -1070304,7 +1070347,6 @@
       "startTime": 1761946032675,
       "endTime": 1761946064801,
       "totalDuration": 32126,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 26062,
@@ -1085714,12 +1085756,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761945989722_Llama_Q8_0_medium_rag_technical_detail_9",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761946064801_Llama_Q8_0_medium_rag_technical_detail_10",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 998,
       "prompt": [
         {
           "role": "system",
@@ -1085734,7 +1085777,6 @@
       "startTime": 1761946107743,
       "endTime": 1761946138932,
       "totalDuration": 31189,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 25726,
@@ -1100976,12 +1101018,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761946064801_Llama_Q8_0_medium_rag_technical_detail_10",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761946139520_Llama_Q8_0_medium_rag_ombudsman_service_1",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1063,
       "prompt": [
         {
           "role": "system",
@@ -1100996,7 +1101039,6 @@
       "startTime": 1761946182514,
       "endTime": 1761946216822,
       "totalDuration": 34308,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 28419,
@@ -1117526,12 +1117568,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761946139520_Llama_Q8_0_medium_rag_ombudsman_service_1",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761946216823_Llama_Q8_0_medium_rag_ombudsman_service_2",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1063,
       "prompt": [
         {
           "role": "system",
@@ -1117546,7 +1117589,6 @@
       "startTime": 1761946259769,
       "endTime": 1761946293511,
       "totalDuration": 33742,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 28009,
@@ -1133908,12 +1133950,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761946216823_Llama_Q8_0_medium_rag_ombudsman_service_2",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761946293511_Llama_Q8_0_medium_rag_ombudsman_service_3",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1063,
       "prompt": [
         {
           "role": "system",
@@ -1133928,7 +1133971,6 @@
       "startTime": 1761946336444,
       "endTime": 1761946370453,
       "totalDuration": 34009,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 28343,
@@ -1150402,12 +1150444,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761946293511_Llama_Q8_0_medium_rag_ombudsman_service_3",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761946370453_Llama_Q8_0_medium_rag_ombudsman_service_4",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1063,
       "prompt": [
         {
           "role": "system",
@@ -1150422,7 +1150465,6 @@
       "startTime": 1761946413493,
       "endTime": 1761946447642,
       "totalDuration": 34149,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 28539,
@@ -1166952,12 +1166994,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761946370453_Llama_Q8_0_medium_rag_ombudsman_service_4",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761946447642_Llama_Q8_0_medium_rag_ombudsman_service_5",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1063,
       "prompt": [
         {
           "role": "system",
@@ -1166972,7 +1167015,6 @@
       "startTime": 1761946490619,
       "endTime": 1761946524578,
       "totalDuration": 33959,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 28276,
@@ -1182830,12 +1182872,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761946447642_Llama_Q8_0_medium_rag_ombudsman_service_5",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761946524578_Llama_Q8_0_medium_rag_ombudsman_service_6",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1063,
       "prompt": [
         {
           "role": "system",
@@ -1182850,7 +1182893,6 @@
       "startTime": 1761946567516,
       "endTime": 1761946601744,
       "totalDuration": 34228,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 28036,
@@ -1199156,12 +1199198,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761946524578_Llama_Q8_0_medium_rag_ombudsman_service_6",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761946601744_Llama_Q8_0_medium_rag_ombudsman_service_7",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1063,
       "prompt": [
         {
           "role": "system",
@@ -1199176,7 +1199219,6 @@
       "startTime": 1761946644705,
       "endTime": 1761946679069,
       "totalDuration": 34364,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 28727,
@@ -1215818,12 +1215860,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761946601744_Llama_Q8_0_medium_rag_ombudsman_service_7",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761946679070_Llama_Q8_0_medium_rag_ombudsman_service_8",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1063,
       "prompt": [
         {
           "role": "system",
@@ -1215838,7 +1215881,6 @@
       "startTime": 1761946722010,
       "endTime": 1761946756058,
       "totalDuration": 34048,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 28286,
@@ -1232256,12 +1232298,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761946679070_Llama_Q8_0_medium_rag_ombudsman_service_8",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761946756058_Llama_Q8_0_medium_rag_ombudsman_service_9",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1063,
       "prompt": [
         {
           "role": "system",
@@ -1232276,7 +1232319,6 @@
       "startTime": 1761946798989,
       "endTime": 1761946832811,
       "totalDuration": 33822,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 27895,
@@ -1248526,12 +1248568,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761946756058_Llama_Q8_0_medium_rag_ombudsman_service_9",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761946832812_Llama_Q8_0_medium_rag_ombudsman_service_10",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1063,
       "prompt": [
         {
           "role": "system",
@@ -1248546,7 +1248589,6 @@
       "startTime": 1761946875770,
       "endTime": 1761946910167,
       "totalDuration": 34397,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 28870,
@@ -1265300,12 +1265342,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761946832812_Llama_Q8_0_medium_rag_ombudsman_service_10",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761946910718_Llama_Q8_0_medium_rag_regulatory_framework_1",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1108,
       "prompt": [
         {
           "role": "system",
@@ -1265320,7 +1265363,6 @@
       "startTime": 1761946953669,
       "endTime": 1761946990052,
       "totalDuration": 36383,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 30214,
@@ -1282354,12 +1282396,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761946910718_Llama_Q8_0_medium_rag_regulatory_framework_1",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761946990052_Llama_Q8_0_medium_rag_regulatory_framework_2",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1108,
       "prompt": [
         {
           "role": "system",
@@ -1282374,7 +1282417,6 @@
       "startTime": 1761947033009,
       "endTime": 1761947069488,
       "totalDuration": 36479,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 30372,
@@ -1299800,12 +1299842,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761946990052_Llama_Q8_0_medium_rag_regulatory_framework_2",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761947069488_Llama_Q8_0_medium_rag_regulatory_framework_3",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1108,
       "prompt": [
         {
           "role": "system",
@@ -1299820,7 +1299863,6 @@
       "startTime": 1761947112437,
       "endTime": 1761947148517,
       "totalDuration": 36080,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 30109,
@@ -1317134,12 +1317176,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761947069488_Llama_Q8_0_medium_rag_regulatory_framework_3",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761947148517_Llama_Q8_0_medium_rag_regulatory_framework_4",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1108,
       "prompt": [
         {
           "role": "system",
@@ -1317154,7 +1317197,6 @@
       "startTime": 1761947191469,
       "endTime": 1761947227113,
       "totalDuration": 35644,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 30000,
@@ -1334412,12 +1334454,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761947148517_Llama_Q8_0_medium_rag_regulatory_framework_4",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761947227113_Llama_Q8_0_medium_rag_regulatory_framework_5",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1108,
       "prompt": [
         {
           "role": "system",
@@ -1334432,7 +1334475,6 @@
       "startTime": 1761947270094,
       "endTime": 1761947305762,
       "totalDuration": 35668,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 30105,
@@ -1351746,12 +1351788,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761947227113_Llama_Q8_0_medium_rag_regulatory_framework_5",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761947305762_Llama_Q8_0_medium_rag_regulatory_framework_6",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1108,
       "prompt": [
         {
           "role": "system",
@@ -1351766,7 +1351809,6 @@
       "startTime": 1761947348711,
       "endTime": 1761947384259,
       "totalDuration": 35548,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 29901,
@@ -1368856,12 +1368898,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761947305762_Llama_Q8_0_medium_rag_regulatory_framework_6",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761947384259_Llama_Q8_0_medium_rag_regulatory_framework_7",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1108,
       "prompt": [
         {
           "role": "system",
@@ -1368876,7 +1368919,6 @@
       "startTime": 1761947427205,
       "endTime": 1761947462502,
       "totalDuration": 35297,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 29646,
@@ -1385910,12 +1385952,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761947384259_Llama_Q8_0_medium_rag_regulatory_framework_7",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761947462502_Llama_Q8_0_medium_rag_regulatory_framework_8",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1108,
       "prompt": [
         {
           "role": "system",
@@ -1385930,7 +1385973,6 @@
       "startTime": 1761947505463,
       "endTime": 1761947541743,
       "totalDuration": 36280,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 30584,
@@ -1403468,12 +1403510,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761947462502_Llama_Q8_0_medium_rag_regulatory_framework_8",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761947541743_Llama_Q8_0_medium_rag_regulatory_framework_9",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1108,
       "prompt": [
         {
           "role": "system",
@@ -1403488,7 +1403531,6 @@
       "startTime": 1761947584728,
       "endTime": 1761947620883,
       "totalDuration": 36155,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 30439,
@@ -1420970,12 +1421012,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761947541743_Llama_Q8_0_medium_rag_regulatory_framework_9",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761947620884_Llama_Q8_0_medium_rag_regulatory_framework_10",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1108,
       "prompt": [
         {
           "role": "system",
@@ -1420990,7 +1421033,6 @@
       "startTime": 1761947663836,
       "endTime": 1761947700337,
       "totalDuration": 36501,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 30384,
@@ -1436736,12 +1436778,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761947620884_Llama_Q8_0_medium_rag_regulatory_framework_10",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761947733381_Llama_Q8_0_heavy_rag_technical_explanation_1",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2300,
       "prompt": [
         {
           "role": "system",
@@ -1436756,7 +1436799,6 @@
       "startTime": 1761947786004,
       "endTime": 1761947877576,
       "totalDuration": 91572,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 85180,
@@ -1471486,12 +1471528,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761947733381_Llama_Q8_0_heavy_rag_technical_explanation_1",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761947877576_Llama_Q8_0_heavy_rag_technical_explanation_2",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2300,
       "prompt": [
         {
           "role": "system",
@@ -1471506,7 +1471549,6 @@
       "startTime": 1761947930532,
       "endTime": 1761948022122,
       "totalDuration": 91590,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 85175,
@@ -1506236,12 +1506278,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761947877576_Llama_Q8_0_heavy_rag_technical_explanation_2",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761948022122_Llama_Q8_0_heavy_rag_technical_explanation_3",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2300,
       "prompt": [
         {
           "role": "system",
@@ -1506256,7 +1506299,6 @@
       "startTime": 1761948075055,
       "endTime": 1761948167256,
       "totalDuration": 92201,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 85799,
@@ -1541266,12 +1541308,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761948022122_Llama_Q8_0_heavy_rag_technical_explanation_3",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761948167256_Llama_Q8_0_heavy_rag_technical_explanation_4",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2300,
       "prompt": [
         {
           "role": "system",
@@ -1541286,7 +1541329,6 @@
       "startTime": 1761948220190,
       "endTime": 1761948311952,
       "totalDuration": 91762,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 85400,
@@ -1576072,12 +1576114,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761948167256_Llama_Q8_0_heavy_rag_technical_explanation_4",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761948311952_Llama_Q8_0_heavy_rag_technical_explanation_5",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2300,
       "prompt": [
         {
           "role": "system",
@@ -1576092,7 +1576135,6 @@
       "startTime": 1761948364956,
       "endTime": 1761948457162,
       "totalDuration": 92206,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 85764,
@@ -1611046,12 +1611088,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761948311952_Llama_Q8_0_heavy_rag_technical_explanation_5",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761948457162_Llama_Q8_0_heavy_rag_technical_explanation_6",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2300,
       "prompt": [
         {
           "role": "system",
@@ -1611066,7 +1611109,6 @@
       "startTime": 1761948510070,
       "endTime": 1761948601783,
       "totalDuration": 91713,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 85318,
@@ -1646020,12 +1646062,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761948457162_Llama_Q8_0_heavy_rag_technical_explanation_6",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761948601783_Llama_Q8_0_heavy_rag_technical_explanation_7",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2300,
       "prompt": [
         {
           "role": "system",
@@ -1646040,7 +1646083,6 @@
       "startTime": 1761948654766,
       "endTime": 1761948746937,
       "totalDuration": 92171,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 85759,
@@ -1680938,12 +1680980,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761948601783_Llama_Q8_0_heavy_rag_technical_explanation_7",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761948746938_Llama_Q8_0_heavy_rag_technical_explanation_8",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2300,
       "prompt": [
         {
           "role": "system",
@@ -1680958,7 +1681001,6 @@
       "startTime": 1761948799874,
       "endTime": 1761948891475,
       "totalDuration": 91601,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 85201,
@@ -1715632,12 +1715674,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761948746938_Llama_Q8_0_heavy_rag_technical_explanation_8",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761948891475_Llama_Q8_0_heavy_rag_technical_explanation_9",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2300,
       "prompt": [
         {
           "role": "system",
@@ -1715652,7 +1715695,6 @@
       "startTime": 1761948944429,
       "endTime": 1761949036531,
       "totalDuration": 92102,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 85695,
@@ -1750606,12 +1750648,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761948891475_Llama_Q8_0_heavy_rag_technical_explanation_9",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761949036531_Llama_Q8_0_heavy_rag_technical_explanation_10",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2300,
       "prompt": [
         {
           "role": "system",
@@ -1750626,7 +1750669,6 @@
       "startTime": 1761949089483,
       "endTime": 1761949180876,
       "totalDuration": 91393,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 85013,
@@ -1785356,12 +1785398,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761949036531_Llama_Q8_0_heavy_rag_technical_explanation_10",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761949181511_Llama_Q8_0_heavy_rag_educational_content_1",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2284,
       "prompt": [
         {
           "role": "system",
@@ -1785376,7 +1785419,6 @@
       "startTime": 1761949234470,
       "endTime": 1761949325310,
       "totalDuration": 90840,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 84511,
@@ -1819826,12 +1819868,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761949181511_Llama_Q8_0_heavy_rag_educational_content_1",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761949325310_Llama_Q8_0_heavy_rag_educational_content_2",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2284,
       "prompt": [
         {
           "role": "system",
@@ -1819846,7 +1819889,6 @@
       "startTime": 1761949378273,
       "endTime": 1761949469889,
       "totalDuration": 91616,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 85213,
@@ -1854744,12 +1854786,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761949325310_Llama_Q8_0_heavy_rag_educational_content_2",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761949469889_Llama_Q8_0_heavy_rag_educational_content_3",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2284,
       "prompt": [
         {
           "role": "system",
@@ -1854764,7 +1854807,6 @@
       "startTime": 1761949522841,
       "endTime": 1761949613905,
       "totalDuration": 91064,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 84633,
@@ -1889382,12 +1889424,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761949469889_Llama_Q8_0_heavy_rag_educational_content_3",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761949613905_Llama_Q8_0_heavy_rag_educational_content_4",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2284,
       "prompt": [
         {
           "role": "system",
@@ -1889402,7 +1889445,6 @@
       "startTime": 1761949666896,
       "endTime": 1761949758635,
       "totalDuration": 91739,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 85253,
@@ -1924020,12 +1924062,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761949613905_Llama_Q8_0_heavy_rag_educational_content_4",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761949758636_Llama_Q8_0_heavy_rag_educational_content_5",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2284,
       "prompt": [
         {
           "role": "system",
@@ -1924040,7 +1924083,6 @@
       "startTime": 1761949811633,
       "endTime": 1761949902776,
       "totalDuration": 91143,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 84713,
@@ -1958546,12 +1958588,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761949758636_Llama_Q8_0_heavy_rag_educational_content_5",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761949902777_Llama_Q8_0_heavy_rag_educational_content_6",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2284,
       "prompt": [
         {
           "role": "system",
@@ -1958566,7 +1958609,6 @@
       "startTime": 1761949955773,
       "endTime": 1761950047149,
       "totalDuration": 91376,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 84960,
@@ -1993240,12 +1993282,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761949902777_Llama_Q8_0_heavy_rag_educational_content_6",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761950047149_Llama_Q8_0_heavy_rag_educational_content_7",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2284,
       "prompt": [
         {
           "role": "system",
@@ -1993260,7 +1993303,6 @@
       "startTime": 1761950100124,
       "endTime": 1761950191562,
       "totalDuration": 91438,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 85084,
@@ -2029838,12 +2029880,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761950047149_Llama_Q8_0_heavy_rag_educational_content_7",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761950191563_Llama_Q8_0_heavy_rag_educational_content_8",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2284,
       "prompt": [
         {
           "role": "system",
@@ -2029858,7 +2029901,6 @@
       "startTime": 1761950244571,
       "endTime": 1761950335710,
       "totalDuration": 91139,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 84751,
@@ -2064476,12 +2064518,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761950191563_Llama_Q8_0_heavy_rag_educational_content_8",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761950335711_Llama_Q8_0_heavy_rag_educational_content_9",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2284,
       "prompt": [
         {
           "role": "system",
@@ -2064496,7 +2064539,6 @@
       "startTime": 1761950388659,
       "endTime": 1761950479827,
       "totalDuration": 91168,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 84749,
@@ -2099058,12 +2099100,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761950335711_Llama_Q8_0_heavy_rag_educational_content_9",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761950479827_Llama_Q8_0_heavy_rag_educational_content_10",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2284,
       "prompt": [
         {
           "role": "system",
@@ -2099078,7 +2099121,6 @@
       "startTime": 1761950532793,
       "endTime": 1761950624295,
       "totalDuration": 91502,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 85121,
@@ -2133696,12 +2133738,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761950479827_Llama_Q8_0_heavy_rag_educational_content_10",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761950624980_Llama_Q8_0_heavy_rag_technical_detail_1",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2129,
       "prompt": [
         {
           "role": "system",
@@ -2133716,7 +2133759,6 @@
       "startTime": 1761950678052,
       "endTime": 1761950761685,
       "totalDuration": 83633,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 77365,
@@ -2165478,12 +2165520,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761950624980_Llama_Q8_0_heavy_rag_technical_detail_1",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761950761685_Llama_Q8_0_heavy_rag_technical_detail_2",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2129,
       "prompt": [
         {
           "role": "system",
@@ -2165498,7 +2165541,6 @@
       "startTime": 1761950814647,
       "endTime": 1761950897780,
       "totalDuration": 83133,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 76776,
@@ -2198436,12 +2198478,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761950761685_Llama_Q8_0_heavy_rag_technical_detail_2",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761950897780_Llama_Q8_0_heavy_rag_technical_detail_3",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2129,
       "prompt": [
         {
           "role": "system",
@@ -2198456,7 +2198499,6 @@
       "startTime": 1761950950750,
       "endTime": 1761951033297,
       "totalDuration": 82547,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 76290,
@@ -2229770,12 +2229812,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761950897780_Llama_Q8_0_heavy_rag_technical_detail_3",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761951033297_Llama_Q8_0_heavy_rag_technical_detail_4",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2129,
       "prompt": [
         {
           "role": "system",
@@ -2229790,7 +2229833,6 @@
       "startTime": 1761951086271,
       "endTime": 1761951169522,
       "totalDuration": 83251,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 76964,
@@ -2261440,12 +2261482,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761951033297_Llama_Q8_0_heavy_rag_technical_detail_4",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761951169522_Llama_Q8_0_heavy_rag_technical_detail_5",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2129,
       "prompt": [
         {
           "role": "system",
@@ -2261460,7 +2261503,6 @@
       "startTime": 1761951222511,
       "endTime": 1761951305189,
       "totalDuration": 82678,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 76415,
@@ -2292942,12 +2292984,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761951169522_Llama_Q8_0_heavy_rag_technical_detail_5",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761951305189_Llama_Q8_0_heavy_rag_technical_detail_6",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2129,
       "prompt": [
         {
           "role": "system",
@@ -2292962,7 +2293005,6 @@
       "startTime": 1761951358191,
       "endTime": 1761951441982,
       "totalDuration": 83791,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 77510,
@@ -2324836,12 +2324878,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761951305189_Llama_Q8_0_heavy_rag_technical_detail_6",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761951441982_Llama_Q8_0_heavy_rag_technical_detail_7",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2129,
       "prompt": [
         {
           "role": "system",
@@ -2324856,7 +2324899,6 @@
       "startTime": 1761951494949,
       "endTime": 1761951578048,
       "totalDuration": 83099,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 76713,
@@ -2356394,12 +2356436,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761951441982_Llama_Q8_0_heavy_rag_technical_detail_7",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761951578048_Llama_Q8_0_heavy_rag_technical_detail_8",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2129,
       "prompt": [
         {
           "role": "system",
@@ -2356414,7 +2356457,6 @@
       "startTime": 1761951631019,
       "endTime": 1761951713907,
       "totalDuration": 82888,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 76572,
@@ -2387840,12 +2387882,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761951578048_Llama_Q8_0_heavy_rag_technical_detail_8",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761951713907_Llama_Q8_0_heavy_rag_technical_detail_9",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2129,
       "prompt": [
         {
           "role": "system",
@@ -2387860,7 +2387903,6 @@
       "startTime": 1761951766894,
       "endTime": 1761951850019,
       "totalDuration": 83125,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 76846,
@@ -2419510,12 +2419552,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761951713907_Llama_Q8_0_heavy_rag_technical_detail_9",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761951850019_Llama_Q8_0_heavy_rag_technical_detail_10",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2129,
       "prompt": [
         {
           "role": "system",
@@ -2419530,7 +2419573,6 @@
       "startTime": 1761951903003,
       "endTime": 1761951985743,
       "totalDuration": 82740,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 76402,
@@ -2451012,12 +2451054,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761951850019_Llama_Q8_0_heavy_rag_technical_detail_10",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761951986391_Llama_Q8_0_heavy_rag_ombudsman_service_1",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2207,
       "prompt": [
         {
           "role": "system",
@@ -2451032,7 +2451075,6 @@
       "startTime": 1761952039405,
       "endTime": 1761952126499,
       "totalDuration": 87094,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 80777,
@@ -2484082,12 +2484124,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761951986391_Llama_Q8_0_heavy_rag_ombudsman_service_1",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761952126499_Llama_Q8_0_heavy_rag_ombudsman_service_2",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2207,
       "prompt": [
         {
           "role": "system",
@@ -2484102,7 +2484145,6 @@
       "startTime": 1761952179487,
       "endTime": 1761952266524,
       "totalDuration": 87037,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 80704,
@@ -2517096,12 +2517138,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761952126499_Llama_Q8_0_heavy_rag_ombudsman_service_2",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761952266524_Llama_Q8_0_heavy_rag_ombudsman_service_3",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2207,
       "prompt": [
         {
           "role": "system",
@@ -2517116,7 +2517159,6 @@
       "startTime": 1761952319541,
       "endTime": 1761952406697,
       "totalDuration": 87156,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 80857,
@@ -2550278,12 +2550320,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761952266524_Llama_Q8_0_heavy_rag_ombudsman_service_3",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761952406697_Llama_Q8_0_heavy_rag_ombudsman_service_4",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2207,
       "prompt": [
         {
           "role": "system",
@@ -2550298,7 +2550341,6 @@
       "startTime": 1761952459741,
       "endTime": 1761952547055,
       "totalDuration": 87314,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 80962,
@@ -2583684,12 +2583726,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761952406697_Llama_Q8_0_heavy_rag_ombudsman_service_4",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761952547056_Llama_Q8_0_heavy_rag_ombudsman_service_5",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2207,
       "prompt": [
         {
           "role": "system",
@@ -2583704,7 +2583747,6 @@
       "startTime": 1761952600004,
       "endTime": 1761952686572,
       "totalDuration": 86568,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 80292,
@@ -2616530,12 +2616572,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761952547056_Llama_Q8_0_heavy_rag_ombudsman_service_5",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761952686572_Llama_Q8_0_heavy_rag_ombudsman_service_6",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2207,
       "prompt": [
         {
           "role": "system",
@@ -2616550,7 +2616593,6 @@
       "startTime": 1761952739551,
       "endTime": 1761952826740,
       "totalDuration": 87189,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 80834,
@@ -2649656,12 +2649698,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761952686572_Llama_Q8_0_heavy_rag_ombudsman_service_6",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761952826740_Llama_Q8_0_heavy_rag_ombudsman_service_7",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2207,
       "prompt": [
         {
           "role": "system",
@@ -2649676,7 +2649719,6 @@
       "startTime": 1761952879752,
       "endTime": 1761952966639,
       "totalDuration": 86887,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 80592,
@@ -2682726,12 +2682768,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761952826740_Llama_Q8_0_heavy_rag_ombudsman_service_7",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761952966639_Llama_Q8_0_heavy_rag_ombudsman_service_8",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2207,
       "prompt": [
         {
           "role": "system",
@@ -2682746,7 +2682789,6 @@
       "startTime": 1761953019611,
       "endTime": 1761953106657,
       "totalDuration": 87046,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 80700,
@@ -2715740,12 +2715782,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761952966639_Llama_Q8_0_heavy_rag_ombudsman_service_8",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761953106658_Llama_Q8_0_heavy_rag_ombudsman_service_9",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2207,
       "prompt": [
         {
           "role": "system",
@@ -2715760,7 +2715803,6 @@
       "startTime": 1761953159649,
       "endTime": 1761953246586,
       "totalDuration": 86937,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 80596,
@@ -2748754,12 +2748796,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761953106658_Llama_Q8_0_heavy_rag_ombudsman_service_9",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761953246587_Llama_Q8_0_heavy_rag_ombudsman_service_10",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2207,
       "prompt": [
         {
           "role": "system",
@@ -2748774,7 +2748817,6 @@
       "startTime": 1761953299582,
       "endTime": 1761953386654,
       "totalDuration": 87072,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 80739,
@@ -2781768,12 +2781810,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761953246587_Llama_Q8_0_heavy_rag_ombudsman_service_10",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761953387313_Llama_Q8_0_heavy_rag_regulatory_framework_1",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2384,
       "prompt": [
         {
           "role": "system",
@@ -2781788,7 +2781831,6 @@
       "startTime": 1761953440326,
       "endTime": 1761953537335,
       "totalDuration": 97009,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 90559,
@@ -2818534,12 +2818576,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761953387313_Llama_Q8_0_heavy_rag_regulatory_framework_1",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761953537335_Llama_Q8_0_heavy_rag_regulatory_framework_2",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2384,
       "prompt": [
         {
           "role": "system",
@@ -2818554,7 +2818597,6 @@
       "startTime": 1761953590352,
       "endTime": 1761953687384,
       "totalDuration": 97032,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 90580,
@@ -2855300,12 +2855342,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761953537335_Llama_Q8_0_heavy_rag_regulatory_framework_2",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761953687384_Llama_Q8_0_heavy_rag_regulatory_framework_3",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2384,
       "prompt": [
         {
           "role": "system",
@@ -2855320,7 +2855363,6 @@
       "startTime": 1761953740386,
       "endTime": 1761953837141,
       "totalDuration": 96755,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 90094,
@@ -2891898,12 +2891940,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761953687384_Llama_Q8_0_heavy_rag_regulatory_framework_3",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761953837141_Llama_Q8_0_heavy_rag_regulatory_framework_4",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2384,
       "prompt": [
         {
           "role": "system",
@@ -2891918,7 +2891961,6 @@
       "startTime": 1761953890232,
       "endTime": 1761953987808,
       "totalDuration": 97576,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 91062,
@@ -2928832,12 +2928874,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761953837141_Llama_Q8_0_heavy_rag_regulatory_framework_4",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761953987808_Llama_Q8_0_heavy_rag_regulatory_framework_5",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2384,
       "prompt": [
         {
           "role": "system",
@@ -2928852,7 +2928895,6 @@
       "startTime": 1761954040793,
       "endTime": 1761954137565,
       "totalDuration": 96772,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 90184,
@@ -2965486,12 +2965528,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761953987808_Llama_Q8_0_heavy_rag_regulatory_framework_5",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761954137565_Llama_Q8_0_heavy_rag_regulatory_framework_6",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2384,
       "prompt": [
         {
           "role": "system",
@@ -2965506,7 +2965549,6 @@
       "startTime": 1761954190647,
       "endTime": 1761954288558,
       "totalDuration": 97911,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 91513,
@@ -3002644,12 +3002686,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761954137565_Llama_Q8_0_heavy_rag_regulatory_framework_6",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761954288558_Llama_Q8_0_heavy_rag_regulatory_framework_7",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2384,
       "prompt": [
         {
           "role": "system",
@@ -3002664,7 +3002707,6 @@
       "startTime": 1761954341555,
       "endTime": 1761954438494,
       "totalDuration": 96939,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 90308,
@@ -3039298,12 +3039340,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761954288558_Llama_Q8_0_heavy_rag_regulatory_framework_7",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761954438494_Llama_Q8_0_heavy_rag_regulatory_framework_8",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2384,
       "prompt": [
         {
           "role": "system",
@@ -3039318,7 +3039361,6 @@
       "startTime": 1761954491576,
       "endTime": 1761954588695,
       "totalDuration": 97119,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 90438,
@@ -3077800,12 +3077842,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761954438494_Llama_Q8_0_heavy_rag_regulatory_framework_8",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761954588695_Llama_Q8_0_heavy_rag_regulatory_framework_9",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2384,
       "prompt": [
         {
           "role": "system",
@@ -3077820,7 +3077863,6 @@
       "startTime": 1761954641779,
       "endTime": 1761954739562,
       "totalDuration": 97783,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 91102,
@@ -3116918,12 +3116960,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761954588695_Llama_Q8_0_heavy_rag_regulatory_framework_9",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761954739562_Llama_Q8_0_heavy_rag_regulatory_framework_10",
+      "model": "Llama-3.2-1B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2384,
       "prompt": [
         {
           "role": "system",
@@ -3116938,7 +3116981,6 @@
       "startTime": 1761954792650,
       "endTime": 1761954890020,
       "totalDuration": 97370,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 90669,
@@ -3153628,14 +3153670,12 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761954739562_Llama_Q8_0_heavy_rag_regulatory_framework_10",
-      "model": "Llama-3.2-1B-Instruct"
+      }
     }
   ],
   "exportMetadata": {
-    "mergedAt": "2025-11-02T13:28:37.468026",
-    "schemaVersion": "4.0.0",
+    "mergedAt": "2025-11-06T08:29:42.749212",
+    "schemaVersion": "5.0.0",
     "note": "Merged from incremental RAG config exports for analysis convenience",
     "sourceFiles": [
       "performance_experiment_Llama-3.2-1B-Instruct_Q8_0.gguf_no_rag_1761940116383.json",

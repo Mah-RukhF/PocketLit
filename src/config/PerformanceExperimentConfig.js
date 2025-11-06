@@ -15,8 +15,8 @@ export const PERFORMANCE_EXPERIMENT_CONFIG = {
   // Models to test across different parameter sizes (0.5B to 3.8B)
   // Only include models that are actually downloaded
   models: [
-    "gemma-3-270m-it",
-    //"Qwen2.5-0.5B-Instruct",           // 0.5B parameters - smallest model (user has this)
+    //"gemma-3-270m-it",
+    "Qwen2.5-0.5B-Instruct",           // 0.5B parameters - smallest model (user has this)
     //"Llama-3.2-1B-Instruct",           // 1B parameters - balanced performance (user has this)
     //"google_gemma-3n-E2B-it"
   ],
@@ -76,6 +76,7 @@ export const PERFORMANCE_EXPERIMENT_CONFIG = {
       expectedLength: "medium", // Expected response length for analysis
       category: "factual"
     },
+    // /*
     {
       id: "educational_content", 
       query: "Explain how compound interest works.",
@@ -101,11 +102,12 @@ export const PERFORMANCE_EXPERIMENT_CONFIG = {
       expectedLength: "long",
       category: "regulatory"
     }
+    // */
   ],
   
   // Statistical parameters for academic rigor
   //Made it 10 reps
-  repetitionsPerConfig: 2,     // Number of repetitions for statistical significance
+  repetitionsPerConfig: 10,     // Number of repetitions for statistical significance
   // Made this 2mins instead of 1min
   maxInferenceTime: 120000,     // 120 seconds timeout per inference
   maxTokensPerInference: 50,   // Limit tokens for consistent comparison

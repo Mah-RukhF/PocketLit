@@ -1,8 +1,8 @@
 {
   "metadata": {
     "experimentType": "performance_evaluation",
-    "dataSource": "performance_experiment_runner_v5.0.0",
-    "schemaVersion": "5.0.0",
+    "dataSource": "performance_experiment_runner_v6.0.0",
+    "schemaVersion": "6.0.0",
     "sessionId": "performance_experiment_1761940112426",
     "sessionType": "experiment",
     "startTime": 1761940112426,
@@ -31,11 +31,12 @@
       "maxTokensPerInference": 50,
       "cooldownStrategy": "dynamic",
       "clearKVCacheBetweenReps": true
-    }
+    },
+    "ragConfig": "no_rag",
+    "ragTargetTokens": 35
   },
   "inferences": [
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -2573,7 +2574,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -5111,7 +5111,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -7649,7 +7648,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -10187,7 +10185,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -11927,7 +11924,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -14465,7 +14461,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -16205,7 +16200,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -18743,7 +18737,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -21281,7 +21274,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -23819,7 +23811,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -27097,7 +27088,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -30319,7 +30309,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -33541,7 +33530,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -36763,7 +36751,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -40041,7 +40028,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -43263,7 +43249,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -46541,7 +46526,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -49819,7 +49803,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -53097,7 +53080,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -56375,7 +56357,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -59597,7 +59578,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -62819,7 +62799,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -66041,7 +66020,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -69263,7 +69241,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -72485,7 +72462,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -75707,7 +75683,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -78929,7 +78904,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -82151,7 +82125,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -85373,7 +85346,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -88595,7 +88567,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -91929,7 +91900,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -95263,7 +95233,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -98597,7 +98566,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -101931,7 +101899,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -105265,7 +105232,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -108599,7 +108565,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -111933,7 +111898,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -115267,7 +115231,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -118601,7 +118564,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -121935,7 +121897,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -125213,7 +125174,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -128547,7 +128507,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -131825,7 +131784,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -135103,7 +135061,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -138381,7 +138338,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -141659,7 +141615,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -144937,7 +144892,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -148215,7 +148169,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -151493,7 +151446,6 @@
       "model": "Llama-3.2-1B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",

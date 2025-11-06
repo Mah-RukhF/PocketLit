@@ -1,18 +1,61 @@
 {
   "sessionInfo": {
+    "experimentType": "performance_evaluation",
+    "dataSource": "performance_experiment_runner_v5.0.0",
+    "schemaVersion": "5.0.0",
+    "sessionId": "performance_experiment_1761814350556",
+    "sessionType": "experiment",
+    "startTime": 1761814350556,
+    "endTime": 1761815168366,
+    "duration": 817810,
+    "exportTimestamp": "2025-10-30T09:06:08.367Z",
+    "totalInferences": 200,
+    "config": {
+      "models": [
+        "Qwen2.5-0.5B-Instruct"
+      ],
+      "quantizations": [
+        "Q8_0.gguf"
+      ],
+      "ragConfigs": [
+        "no_rag",
+        "light_rag",
+        "medium_rag",
+        "heavy_rag"
+      ],
+      "queries": [
+        "educational_content",
+        "ombudsman_service",
+        "regulatory_framework",
+        "technical_detail",
+        "technical_explanation"
+      ],
+      "repetitions": 10,
+      "maxTokensPerInference": 50,
+      "cooldownStrategy": "dynamic",
+      "clearKVCacheBetweenReps": true
+    },
     "mergedFrom": [
       "performance_experiment_Qwen2.5-0.5B-Instruct_Q8_0.gguf_no_rag_1761814352396.json",
       "performance_experiment_Qwen2.5-0.5B-Instruct_Q8_0.gguf_light_rag_1761814352396.json",
       "performance_experiment_Qwen2.5-0.5B-Instruct_Q8_0.gguf_medium_rag_1761814352396.json",
       "performance_experiment_Qwen2.5-0.5B-Instruct_Q8_0.gguf_heavy_rag_1761814352396.json"
     ],
-    "totalInferences": 200,
     "ragConfigurationsIncluded": 4,
-    "mergedAt": "2025-11-02T13:28:39.173730"
+    "mergedAt": "2025-11-06T08:29:45.521645",
+    "ragConfigTargets": {
+      "no_rag": 35,
+      "light_rag": 700,
+      "medium_rag": 1200,
+      "heavy_rag": 2400
+    }
   },
   "inferences": [
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814352402_Qwen2.5_Q8_0_no_rag_technical_explanation_1",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 30,
       "prompt": [
         {
           "role": "system",
@@ -27,7 +70,6 @@
       "startTime": 1761814366376,
       "endTime": 1761814368603,
       "totalDuration": 2227,
-      "tokenCount": 41,
       "phases": {
         "prefill": {
           "duration": 235,
@@ -2548,12 +2590,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814352402_Qwen2.5_Q8_0_no_rag_technical_explanation_1",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814368896_Qwen2.5_Q8_0_no_rag_technical_explanation_2",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 30,
       "prompt": [
         {
           "role": "system",
@@ -2568,7 +2611,6 @@
       "startTime": 1761814382872,
       "endTime": 1761814384789,
       "totalDuration": 1917,
-      "tokenCount": 41,
       "phases": {
         "prefill": {
           "duration": 272,
@@ -5201,12 +5243,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814368896_Qwen2.5_Q8_0_no_rag_technical_explanation_2",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814384790_Qwen2.5_Q8_0_no_rag_technical_explanation_3",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 30,
       "prompt": [
         {
           "role": "system",
@@ -5221,7 +5264,6 @@
       "startTime": 1761814398719,
       "endTime": 1761814400661,
       "totalDuration": 1942,
-      "tokenCount": 41,
       "phases": {
         "prefill": {
           "duration": 237,
@@ -7798,12 +7840,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814384790_Qwen2.5_Q8_0_no_rag_technical_explanation_3",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814400661_Qwen2.5_Q8_0_no_rag_technical_explanation_4",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 30,
       "prompt": [
         {
           "role": "system",
@@ -7818,7 +7861,6 @@
       "startTime": 1761814414597,
       "endTime": 1761814416573,
       "totalDuration": 1976,
-      "tokenCount": 41,
       "phases": {
         "prefill": {
           "duration": 234,
@@ -10395,12 +10437,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814400661_Qwen2.5_Q8_0_no_rag_technical_explanation_4",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814416573_Qwen2.5_Q8_0_no_rag_technical_explanation_5",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 30,
       "prompt": [
         {
           "role": "system",
@@ -10415,7 +10458,6 @@
       "startTime": 1761814430525,
       "endTime": 1761814432453,
       "totalDuration": 1928,
-      "tokenCount": 41,
       "phases": {
         "prefill": {
           "duration": 233,
@@ -12992,12 +13034,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814416573_Qwen2.5_Q8_0_no_rag_technical_explanation_5",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814432453_Qwen2.5_Q8_0_no_rag_technical_explanation_6",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 30,
       "prompt": [
         {
           "role": "system",
@@ -13012,7 +13055,6 @@
       "startTime": 1761814446400,
       "endTime": 1761814448771,
       "totalDuration": 2371,
-      "tokenCount": 43,
       "phases": {
         "prefill": {
           "duration": 227,
@@ -15647,12 +15689,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814432453_Qwen2.5_Q8_0_no_rag_technical_explanation_6",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814448772_Qwen2.5_Q8_0_no_rag_technical_explanation_7",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 30,
       "prompt": [
         {
           "role": "system",
@@ -15667,7 +15710,6 @@
       "startTime": 1761814462739,
       "endTime": 1761814464901,
       "totalDuration": 2162,
-      "tokenCount": 41,
       "phases": {
         "prefill": {
           "duration": 229,
@@ -18244,12 +18286,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814448772_Qwen2.5_Q8_0_no_rag_technical_explanation_7",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814464901_Qwen2.5_Q8_0_no_rag_technical_explanation_8",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 30,
       "prompt": [
         {
           "role": "system",
@@ -18264,7 +18307,6 @@
       "startTime": 1761814478848,
       "endTime": 1761814481443,
       "totalDuration": 2595,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 232,
@@ -21354,12 +21396,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814464901_Qwen2.5_Q8_0_no_rag_technical_explanation_8",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814481443_Qwen2.5_Q8_0_no_rag_technical_explanation_9",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 30,
       "prompt": [
         {
           "role": "system",
@@ -21374,7 +21417,6 @@
       "startTime": 1761814495388,
       "endTime": 1761814497703,
       "totalDuration": 2315,
-      "tokenCount": 48,
       "phases": {
         "prefill": {
           "duration": 276,
@@ -24406,12 +24448,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814481443_Qwen2.5_Q8_0_no_rag_technical_explanation_9",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814497703_Qwen2.5_Q8_0_no_rag_technical_explanation_10",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 30,
       "prompt": [
         {
           "role": "system",
@@ -24426,7 +24469,6 @@
       "startTime": 1761814511662,
       "endTime": 1761814513915,
       "totalDuration": 2253,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 231,
@@ -27516,12 +27558,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814497703_Qwen2.5_Q8_0_no_rag_technical_explanation_10",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814513917_Qwen2.5_Q8_0_no_rag_educational_content_1",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 31,
       "prompt": [
         {
           "role": "system",
@@ -27536,7 +27579,6 @@
       "startTime": 1761814527868,
       "endTime": 1761814530221,
       "totalDuration": 2353,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 242,
@@ -30626,12 +30668,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814513917_Qwen2.5_Q8_0_no_rag_educational_content_1",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814530221_Qwen2.5_Q8_0_no_rag_educational_content_2",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 31,
       "prompt": [
         {
           "role": "system",
@@ -30646,7 +30689,6 @@
       "startTime": 1761814544160,
       "endTime": 1761814546522,
       "totalDuration": 2362,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 240,
@@ -33736,12 +33778,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814530221_Qwen2.5_Q8_0_no_rag_educational_content_2",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814546522_Qwen2.5_Q8_0_no_rag_educational_content_3",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 31,
       "prompt": [
         {
           "role": "system",
@@ -33756,7 +33799,6 @@
       "startTime": 1761814560478,
       "endTime": 1761814562868,
       "totalDuration": 2390,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 246,
@@ -36846,12 +36888,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814546522_Qwen2.5_Q8_0_no_rag_educational_content_3",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814562868_Qwen2.5_Q8_0_no_rag_educational_content_4",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 31,
       "prompt": [
         {
           "role": "system",
@@ -36866,7 +36909,6 @@
       "startTime": 1761814576828,
       "endTime": 1761814579129,
       "totalDuration": 2301,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 239,
@@ -39956,12 +39998,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814562868_Qwen2.5_Q8_0_no_rag_educational_content_4",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814579129_Qwen2.5_Q8_0_no_rag_educational_content_5",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 31,
       "prompt": [
         {
           "role": "system",
@@ -39976,7 +40019,6 @@
       "startTime": 1761814593079,
       "endTime": 1761814595330,
       "totalDuration": 2251,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 239,
@@ -43066,12 +43108,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814579129_Qwen2.5_Q8_0_no_rag_educational_content_5",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814595330_Qwen2.5_Q8_0_no_rag_educational_content_6",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 31,
       "prompt": [
         {
           "role": "system",
@@ -43086,7 +43129,6 @@
       "startTime": 1761814609287,
       "endTime": 1761814611976,
       "totalDuration": 2689,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 240,
@@ -46176,12 +46218,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814595330_Qwen2.5_Q8_0_no_rag_educational_content_6",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814611977_Qwen2.5_Q8_0_no_rag_educational_content_7",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 31,
       "prompt": [
         {
           "role": "system",
@@ -46196,7 +46239,6 @@
       "startTime": 1761814625979,
       "endTime": 1761814628220,
       "totalDuration": 2241,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 283,
@@ -49342,12 +49384,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814611977_Qwen2.5_Q8_0_no_rag_educational_content_7",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814628220_Qwen2.5_Q8_0_no_rag_educational_content_8",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 31,
       "prompt": [
         {
           "role": "system",
@@ -49362,7 +49405,6 @@
       "startTime": 1761814642180,
       "endTime": 1761814644484,
       "totalDuration": 2304,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 244,
@@ -52452,12 +52494,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814628220_Qwen2.5_Q8_0_no_rag_educational_content_8",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814644485_Qwen2.5_Q8_0_no_rag_educational_content_9",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 31,
       "prompt": [
         {
           "role": "system",
@@ -52472,7 +52515,6 @@
       "startTime": 1761814658463,
       "endTime": 1761814660728,
       "totalDuration": 2265,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 241,
@@ -55562,12 +55604,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814644485_Qwen2.5_Q8_0_no_rag_educational_content_9",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814660728_Qwen2.5_Q8_0_no_rag_educational_content_10",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 31,
       "prompt": [
         {
           "role": "system",
@@ -55582,7 +55625,6 @@
       "startTime": 1761814674672,
       "endTime": 1761814676929,
       "totalDuration": 2257,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 237,
@@ -58672,12 +58714,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814660728_Qwen2.5_Q8_0_no_rag_educational_content_10",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814676931_Qwen2.5_Q8_0_no_rag_technical_detail_1",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 29,
       "prompt": [
         {
           "role": "system",
@@ -58692,7 +58735,6 @@
       "startTime": 1761814690880,
       "endTime": 1761814693472,
       "totalDuration": 2592,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 274,
@@ -61838,12 +61880,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814676931_Qwen2.5_Q8_0_no_rag_technical_detail_1",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814693472_Qwen2.5_Q8_0_no_rag_technical_detail_2",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 29,
       "prompt": [
         {
           "role": "system",
@@ -61858,7 +61901,6 @@
       "startTime": 1761814707430,
       "endTime": 1761814709830,
       "totalDuration": 2400,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 237,
@@ -64948,12 +64990,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814693472_Qwen2.5_Q8_0_no_rag_technical_detail_2",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814709831_Qwen2.5_Q8_0_no_rag_technical_detail_3",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 29,
       "prompt": [
         {
           "role": "system",
@@ -64968,7 +65011,6 @@
       "startTime": 1761814723786,
       "endTime": 1761814726169,
       "totalDuration": 2383,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 224,
@@ -68058,12 +68100,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814709831_Qwen2.5_Q8_0_no_rag_technical_detail_3",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814726170_Qwen2.5_Q8_0_no_rag_technical_detail_4",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 29,
       "prompt": [
         {
           "role": "system",
@@ -68078,7 +68121,6 @@
       "startTime": 1761814740128,
       "endTime": 1761814742401,
       "totalDuration": 2273,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 230,
@@ -71168,12 +71210,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814726170_Qwen2.5_Q8_0_no_rag_technical_detail_4",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814742401_Qwen2.5_Q8_0_no_rag_technical_detail_5",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 29,
       "prompt": [
         {
           "role": "system",
@@ -71188,7 +71231,6 @@
       "startTime": 1761814756364,
       "endTime": 1761814758608,
       "totalDuration": 2244,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 224,
@@ -74278,12 +74320,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814742401_Qwen2.5_Q8_0_no_rag_technical_detail_5",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814758608_Qwen2.5_Q8_0_no_rag_technical_detail_6",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 29,
       "prompt": [
         {
           "role": "system",
@@ -74298,7 +74341,6 @@
       "startTime": 1761814772565,
       "endTime": 1761814774848,
       "totalDuration": 2283,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 231,
@@ -77388,12 +77430,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814758608_Qwen2.5_Q8_0_no_rag_technical_detail_6",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814774848_Qwen2.5_Q8_0_no_rag_technical_detail_7",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 29,
       "prompt": [
         {
           "role": "system",
@@ -77408,7 +77451,6 @@
       "startTime": 1761814788779,
       "endTime": 1761814791272,
       "totalDuration": 2493,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 232,
@@ -80442,12 +80484,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814774848_Qwen2.5_Q8_0_no_rag_technical_detail_7",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814791272_Qwen2.5_Q8_0_no_rag_technical_detail_8",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 29,
       "prompt": [
         {
           "role": "system",
@@ -80462,7 +80505,6 @@
       "startTime": 1761814805230,
       "endTime": 1761814807501,
       "totalDuration": 2271,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 231,
@@ -83552,12 +83594,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814791272_Qwen2.5_Q8_0_no_rag_technical_detail_8",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814807501_Qwen2.5_Q8_0_no_rag_technical_detail_9",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 29,
       "prompt": [
         {
           "role": "system",
@@ -83572,7 +83615,6 @@
       "startTime": 1761814821415,
       "endTime": 1761814823845,
       "totalDuration": 2430,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 235,
@@ -86662,12 +86704,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814807501_Qwen2.5_Q8_0_no_rag_technical_detail_9",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814823845_Qwen2.5_Q8_0_no_rag_technical_detail_10",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 29,
       "prompt": [
         {
           "role": "system",
@@ -86682,7 +86725,6 @@
       "startTime": 1761814837778,
       "endTime": 1761814840010,
       "totalDuration": 2232,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 224,
@@ -89772,12 +89814,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814823845_Qwen2.5_Q8_0_no_rag_technical_detail_10",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814840013_Qwen2.5_Q8_0_no_rag_ombudsman_service_1",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 40,
       "prompt": [
         {
           "role": "system",
@@ -89792,7 +89835,6 @@
       "startTime": 1761814853955,
       "endTime": 1761814856240,
       "totalDuration": 2285,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 374,
@@ -93050,12 +93092,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814840013_Qwen2.5_Q8_0_no_rag_ombudsman_service_1",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814856240_Qwen2.5_Q8_0_no_rag_ombudsman_service_2",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 40,
       "prompt": [
         {
           "role": "system",
@@ -93070,7 +93113,6 @@
       "startTime": 1761814870197,
       "endTime": 1761814872684,
       "totalDuration": 2487,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 301,
@@ -96216,12 +96258,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814856240_Qwen2.5_Q8_0_no_rag_ombudsman_service_2",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814872684_Qwen2.5_Q8_0_no_rag_ombudsman_service_3",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 40,
       "prompt": [
         {
           "role": "system",
@@ -96236,7 +96279,6 @@
       "startTime": 1761814886621,
       "endTime": 1761814889318,
       "totalDuration": 2697,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 291,
@@ -99326,12 +99368,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814872684_Qwen2.5_Q8_0_no_rag_ombudsman_service_3",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814889319_Qwen2.5_Q8_0_no_rag_ombudsman_service_4",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 40,
       "prompt": [
         {
           "role": "system",
@@ -99346,7 +99389,6 @@
       "startTime": 1761814903298,
       "endTime": 1761814905633,
       "totalDuration": 2335,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 362,
@@ -102548,12 +102590,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814889319_Qwen2.5_Q8_0_no_rag_ombudsman_service_4",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814905633_Qwen2.5_Q8_0_no_rag_ombudsman_service_5",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 40,
       "prompt": [
         {
           "role": "system",
@@ -102568,7 +102611,6 @@
       "startTime": 1761814919578,
       "endTime": 1761814921894,
       "totalDuration": 2316,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 309,
@@ -105714,12 +105756,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814905633_Qwen2.5_Q8_0_no_rag_ombudsman_service_5",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814921894_Qwen2.5_Q8_0_no_rag_ombudsman_service_6",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 40,
       "prompt": [
         {
           "role": "system",
@@ -105734,7 +105777,6 @@
       "startTime": 1761814935848,
       "endTime": 1761814938267,
       "totalDuration": 2419,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 302,
@@ -108880,12 +108922,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814921894_Qwen2.5_Q8_0_no_rag_ombudsman_service_6",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814938267_Qwen2.5_Q8_0_no_rag_ombudsman_service_7",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 40,
       "prompt": [
         {
           "role": "system",
@@ -108900,7 +108943,6 @@
       "startTime": 1761814952223,
       "endTime": 1761814954691,
       "totalDuration": 2468,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 295,
@@ -111990,12 +112032,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814938267_Qwen2.5_Q8_0_no_rag_ombudsman_service_7",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814954691_Qwen2.5_Q8_0_no_rag_ombudsman_service_8",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 40,
       "prompt": [
         {
           "role": "system",
@@ -112010,7 +112053,6 @@
       "startTime": 1761814968633,
       "endTime": 1761814971208,
       "totalDuration": 2575,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 300,
@@ -115156,12 +115198,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814954691_Qwen2.5_Q8_0_no_rag_ombudsman_service_8",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814971208_Qwen2.5_Q8_0_no_rag_ombudsman_service_9",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 40,
       "prompt": [
         {
           "role": "system",
@@ -115176,7 +115219,6 @@
       "startTime": 1761814985167,
       "endTime": 1761814987483,
       "totalDuration": 2316,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 300,
@@ -118266,12 +118308,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814971208_Qwen2.5_Q8_0_no_rag_ombudsman_service_9",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761814987484_Qwen2.5_Q8_0_no_rag_ombudsman_service_10",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 40,
       "prompt": [
         {
           "role": "system",
@@ -118286,7 +118329,6 @@
       "startTime": 1761815001452,
       "endTime": 1761815003766,
       "totalDuration": 2314,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 296,
@@ -121376,12 +121418,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761814987484_Qwen2.5_Q8_0_no_rag_ombudsman_service_10",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761815003768_Qwen2.5_Q8_0_no_rag_regulatory_framework_1",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 36,
       "prompt": [
         {
           "role": "system",
@@ -121396,7 +121439,6 @@
       "startTime": 1761815017717,
       "endTime": 1761815020441,
       "totalDuration": 2724,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 272,
@@ -124486,12 +124528,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761815003768_Qwen2.5_Q8_0_no_rag_regulatory_framework_1",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761815020443_Qwen2.5_Q8_0_no_rag_regulatory_framework_2",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 36,
       "prompt": [
         {
           "role": "system",
@@ -124506,7 +124549,6 @@
       "startTime": 1761815034393,
       "endTime": 1761815036899,
       "totalDuration": 2506,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 274,
@@ -127596,12 +127638,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761815020443_Qwen2.5_Q8_0_no_rag_regulatory_framework_2",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761815036899_Qwen2.5_Q8_0_no_rag_regulatory_framework_3",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 36,
       "prompt": [
         {
           "role": "system",
@@ -127616,7 +127659,6 @@
       "startTime": 1761815050858,
       "endTime": 1761815053324,
       "totalDuration": 2466,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 278,
@@ -130706,12 +130748,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761815036899_Qwen2.5_Q8_0_no_rag_regulatory_framework_3",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761815053324_Qwen2.5_Q8_0_no_rag_regulatory_framework_4",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 36,
       "prompt": [
         {
           "role": "system",
@@ -130726,7 +130769,6 @@
       "startTime": 1761815067295,
       "endTime": 1761815070044,
       "totalDuration": 2749,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 271,
@@ -133816,12 +133858,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761815053324_Qwen2.5_Q8_0_no_rag_regulatory_framework_4",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761815070045_Qwen2.5_Q8_0_no_rag_regulatory_framework_5",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 36,
       "prompt": [
         {
           "role": "system",
@@ -133836,7 +133879,6 @@
       "startTime": 1761815084038,
       "endTime": 1761815086296,
       "totalDuration": 2258,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 272,
@@ -136926,12 +136968,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761815070045_Qwen2.5_Q8_0_no_rag_regulatory_framework_5",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761815086296_Qwen2.5_Q8_0_no_rag_regulatory_framework_6",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 36,
       "prompt": [
         {
           "role": "system",
@@ -136946,7 +136989,6 @@
       "startTime": 1761815100237,
       "endTime": 1761815102633,
       "totalDuration": 2396,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 277,
@@ -140036,12 +140078,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761815086296_Qwen2.5_Q8_0_no_rag_regulatory_framework_6",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761815102633_Qwen2.5_Q8_0_no_rag_regulatory_framework_7",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 36,
       "prompt": [
         {
           "role": "system",
@@ -140056,7 +140099,6 @@
       "startTime": 1761815116577,
       "endTime": 1761815119248,
       "totalDuration": 2671,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 270,
@@ -143146,12 +143188,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761815102633_Qwen2.5_Q8_0_no_rag_regulatory_framework_7",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761815119248_Qwen2.5_Q8_0_no_rag_regulatory_framework_8",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 36,
       "prompt": [
         {
           "role": "system",
@@ -143166,7 +143209,6 @@
       "startTime": 1761815133193,
       "endTime": 1761815135637,
       "totalDuration": 2444,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 275,
@@ -146256,12 +146298,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761815119248_Qwen2.5_Q8_0_no_rag_regulatory_framework_8",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761815135638_Qwen2.5_Q8_0_no_rag_regulatory_framework_9",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 36,
       "prompt": [
         {
           "role": "system",
@@ -146276,7 +146319,6 @@
       "startTime": 1761815149601,
       "endTime": 1761815151884,
       "totalDuration": 2283,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 283,
@@ -149366,12 +149408,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761815135638_Qwen2.5_Q8_0_no_rag_regulatory_framework_9",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 35,
+      "experimentId": "exp_1761815151884_Qwen2.5_Q8_0_no_rag_regulatory_framework_10",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "no_rag",
+      "actualContextLength": 36,
       "prompt": [
         {
           "role": "system",
@@ -149386,7 +149429,6 @@
       "startTime": 1761815165840,
       "endTime": 1761815168366,
       "totalDuration": 2526,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 269,
@@ -152476,12 +152518,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761815151884_Qwen2.5_Q8_0_no_rag_regulatory_framework_10",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761815186514_Qwen2.5_Q8_0_light_rag_technical_explanation_1",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 568,
       "prompt": [
         {
           "role": "system",
@@ -152496,7 +152539,6 @@
       "startTime": 1761815213488,
       "endTime": 1761815220073,
       "totalDuration": 6585,
-      "tokenCount": 34,
       "phases": {
         "prefill": {
           "duration": 5091,
@@ -157362,12 +157404,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761815186514_Qwen2.5_Q8_0_light_rag_technical_explanation_1",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761815220073_Qwen2.5_Q8_0_light_rag_technical_explanation_2",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 568,
       "prompt": [
         {
           "role": "system",
@@ -157382,7 +157425,6 @@
       "startTime": 1761815247037,
       "endTime": 1761815253620,
       "totalDuration": 6583,
-      "tokenCount": 34,
       "phases": {
         "prefill": {
           "duration": 5093,
@@ -162248,12 +162290,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761815220073_Qwen2.5_Q8_0_light_rag_technical_explanation_2",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761815253620_Qwen2.5_Q8_0_light_rag_technical_explanation_3",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 568,
       "prompt": [
         {
           "role": "system",
@@ -162268,7 +162311,6 @@
       "startTime": 1761815280586,
       "endTime": 1761815287894,
       "totalDuration": 7308,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 5065,
@@ -167990,12 +168032,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761815253620_Qwen2.5_Q8_0_light_rag_technical_explanation_3",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761815287894_Qwen2.5_Q8_0_light_rag_technical_explanation_4",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 568,
       "prompt": [
         {
           "role": "system",
@@ -168010,7 +168053,6 @@
       "startTime": 1761815314866,
       "endTime": 1761815322147,
       "totalDuration": 7281,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 5053,
@@ -173732,12 +173774,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761815287894_Qwen2.5_Q8_0_light_rag_technical_explanation_4",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761815322147_Qwen2.5_Q8_0_light_rag_technical_explanation_5",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 568,
       "prompt": [
         {
           "role": "system",
@@ -173752,7 +173795,6 @@
       "startTime": 1761815349115,
       "endTime": 1761815356417,
       "totalDuration": 7302,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 5071,
@@ -179474,12 +179516,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761815322147_Qwen2.5_Q8_0_light_rag_technical_explanation_5",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761815356418_Qwen2.5_Q8_0_light_rag_technical_explanation_6",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 568,
       "prompt": [
         {
           "role": "system",
@@ -179494,7 +179537,6 @@
       "startTime": 1761815383393,
       "endTime": 1761815390698,
       "totalDuration": 7305,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 5135,
@@ -185328,12 +185370,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761815356418_Qwen2.5_Q8_0_light_rag_technical_explanation_6",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761815390698_Qwen2.5_Q8_0_light_rag_technical_explanation_7",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 568,
       "prompt": [
         {
           "role": "system",
@@ -185348,7 +185391,6 @@
       "startTime": 1761815417647,
       "endTime": 1761815424273,
       "totalDuration": 6626,
-      "tokenCount": 34,
       "phases": {
         "prefill": {
           "duration": 5069,
@@ -190158,12 +190200,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761815390698_Qwen2.5_Q8_0_light_rag_technical_explanation_7",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761815424273_Qwen2.5_Q8_0_light_rag_technical_explanation_8",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 568,
       "prompt": [
         {
           "role": "system",
@@ -190178,7 +190221,6 @@
       "startTime": 1761815451234,
       "endTime": 1761815457856,
       "totalDuration": 6622,
-      "tokenCount": 34,
       "phases": {
         "prefill": {
           "duration": 5061,
@@ -194988,12 +195030,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761815424273_Qwen2.5_Q8_0_light_rag_technical_explanation_8",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761815457856_Qwen2.5_Q8_0_light_rag_technical_explanation_9",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 568,
       "prompt": [
         {
           "role": "system",
@@ -195008,7 +195051,6 @@
       "startTime": 1761815484830,
       "endTime": 1761815492134,
       "totalDuration": 7304,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 5110,
@@ -200786,12 +200828,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761815457856_Qwen2.5_Q8_0_light_rag_technical_explanation_9",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761815492135_Qwen2.5_Q8_0_light_rag_technical_explanation_10",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 568,
       "prompt": [
         {
           "role": "system",
@@ -200806,7 +200849,6 @@
       "startTime": 1761815519103,
       "endTime": 1761815526467,
       "totalDuration": 7364,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 5153,
@@ -206640,12 +206682,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761815492135_Qwen2.5_Q8_0_light_rag_technical_explanation_10",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761815539561_Qwen2.5_Q8_0_light_rag_educational_content_1",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 413,
       "prompt": [
         {
           "role": "system",
@@ -206660,7 +206703,6 @@
       "startTime": 1761815566514,
       "endTime": 1761815572139,
       "totalDuration": 5625,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 3433,
@@ -211486,12 +211528,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761815539561_Qwen2.5_Q8_0_light_rag_educational_content_1",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761815572139_Qwen2.5_Q8_0_light_rag_educational_content_2",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 413,
       "prompt": [
         {
           "role": "system",
@@ -211506,7 +211549,6 @@
       "startTime": 1761815599095,
       "endTime": 1761815604895,
       "totalDuration": 5800,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 3428,
@@ -216332,12 +216374,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761815572139_Qwen2.5_Q8_0_light_rag_educational_content_2",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761815604895_Qwen2.5_Q8_0_light_rag_educational_content_3",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 413,
       "prompt": [
         {
           "role": "system",
@@ -216352,7 +216395,6 @@
       "startTime": 1761815631875,
       "endTime": 1761815637659,
       "totalDuration": 5784,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 3411,
@@ -221178,12 +221220,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761815604895_Qwen2.5_Q8_0_light_rag_educational_content_3",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761815637659_Qwen2.5_Q8_0_light_rag_educational_content_4",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 413,
       "prompt": [
         {
           "role": "system",
@@ -221198,7 +221241,6 @@
       "startTime": 1761815664608,
       "endTime": 1761815670249,
       "totalDuration": 5641,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 3489,
@@ -226080,12 +226122,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761815637659_Qwen2.5_Q8_0_light_rag_educational_content_4",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761815670250_Qwen2.5_Q8_0_light_rag_educational_content_5",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 413,
       "prompt": [
         {
           "role": "system",
@@ -226100,7 +226143,6 @@
       "startTime": 1761815697228,
       "endTime": 1761815702857,
       "totalDuration": 5629,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 3437,
@@ -230926,12 +230968,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761815670250_Qwen2.5_Q8_0_light_rag_educational_content_5",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761815702857_Qwen2.5_Q8_0_light_rag_educational_content_6",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 413,
       "prompt": [
         {
           "role": "system",
@@ -230946,7 +230989,6 @@
       "startTime": 1761815729840,
       "endTime": 1761815735458,
       "totalDuration": 5618,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 3408,
@@ -235772,12 +235814,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761815702857_Qwen2.5_Q8_0_light_rag_educational_content_6",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761815735458_Qwen2.5_Q8_0_light_rag_educational_content_7",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 413,
       "prompt": [
         {
           "role": "system",
@@ -235792,7 +235835,6 @@
       "startTime": 1761815762426,
       "endTime": 1761815768020,
       "totalDuration": 5594,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 3404,
@@ -240618,12 +240660,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761815735458_Qwen2.5_Q8_0_light_rag_educational_content_7",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761815768021_Qwen2.5_Q8_0_light_rag_educational_content_8",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 413,
       "prompt": [
         {
           "role": "system",
@@ -240638,7 +240681,6 @@
       "startTime": 1761815795009,
       "endTime": 1761815800609,
       "totalDuration": 5600,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 3407,
@@ -245408,12 +245450,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761815768021_Qwen2.5_Q8_0_light_rag_educational_content_8",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761815800609_Qwen2.5_Q8_0_light_rag_educational_content_9",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 413,
       "prompt": [
         {
           "role": "system",
@@ -245428,7 +245471,6 @@
       "startTime": 1761815827588,
       "endTime": 1761815833179,
       "totalDuration": 5591,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 3447,
@@ -250310,12 +250352,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761815800609_Qwen2.5_Q8_0_light_rag_educational_content_9",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761815833179_Qwen2.5_Q8_0_light_rag_educational_content_10",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 413,
       "prompt": [
         {
           "role": "system",
@@ -250330,7 +250373,6 @@
       "startTime": 1761815860127,
       "endTime": 1761815865676,
       "totalDuration": 5549,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 3386,
@@ -255100,12 +255142,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761815833179_Qwen2.5_Q8_0_light_rag_educational_content_10",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761815866115_Qwen2.5_Q8_0_light_rag_technical_detail_1",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 597,
       "prompt": [
         {
           "role": "system",
@@ -255120,7 +255163,6 @@
       "startTime": 1761815893078,
       "endTime": 1761815900737,
       "totalDuration": 7659,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 5391,
@@ -261010,12 +261052,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761815866115_Qwen2.5_Q8_0_light_rag_technical_detail_1",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761815900737_Qwen2.5_Q8_0_light_rag_technical_detail_2",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 597,
       "prompt": [
         {
           "role": "system",
@@ -261030,7 +261073,6 @@
       "startTime": 1761815927696,
       "endTime": 1761815935354,
       "totalDuration": 7658,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 5377,
@@ -266920,12 +266962,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761815900737_Qwen2.5_Q8_0_light_rag_technical_detail_2",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761815935354_Qwen2.5_Q8_0_light_rag_technical_detail_3",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 597,
       "prompt": [
         {
           "role": "system",
@@ -266940,7 +266983,6 @@
       "startTime": 1761815962360,
       "endTime": 1761815970000,
       "totalDuration": 7640,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 5383,
@@ -272830,12 +272872,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761815935354_Qwen2.5_Q8_0_light_rag_technical_detail_3",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761815970001_Qwen2.5_Q8_0_light_rag_technical_detail_4",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 597,
       "prompt": [
         {
           "role": "system",
@@ -272850,7 +272893,6 @@
       "startTime": 1761815996947,
       "endTime": 1761816004600,
       "totalDuration": 7653,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 5415,
@@ -278796,12 +278838,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761815970001_Qwen2.5_Q8_0_light_rag_technical_detail_4",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761816004600_Qwen2.5_Q8_0_light_rag_technical_detail_5",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 597,
       "prompt": [
         {
           "role": "system",
@@ -278816,7 +278859,6 @@
       "startTime": 1761816031572,
       "endTime": 1761816039243,
       "totalDuration": 7671,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 5428,
@@ -284762,12 +284804,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761816004600_Qwen2.5_Q8_0_light_rag_technical_detail_5",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761816039243_Qwen2.5_Q8_0_light_rag_technical_detail_6",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 597,
       "prompt": [
         {
           "role": "system",
@@ -284782,7 +284825,6 @@
       "startTime": 1761816066213,
       "endTime": 1761816073871,
       "totalDuration": 7658,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 5452,
@@ -290728,12 +290770,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761816039243_Qwen2.5_Q8_0_light_rag_technical_detail_6",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761816073871_Qwen2.5_Q8_0_light_rag_technical_detail_7",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 597,
       "prompt": [
         {
           "role": "system",
@@ -290748,7 +290791,6 @@
       "startTime": 1761816100847,
       "endTime": 1761816108480,
       "totalDuration": 7633,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 5399,
@@ -296694,12 +296736,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761816073871_Qwen2.5_Q8_0_light_rag_technical_detail_7",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761816108480_Qwen2.5_Q8_0_light_rag_technical_detail_8",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 597,
       "prompt": [
         {
           "role": "system",
@@ -296714,7 +296757,6 @@
       "startTime": 1761816135450,
       "endTime": 1761816143139,
       "totalDuration": 7689,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 5432,
@@ -302660,12 +302702,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761816108480_Qwen2.5_Q8_0_light_rag_technical_detail_8",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761816143139_Qwen2.5_Q8_0_light_rag_technical_detail_9",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 597,
       "prompt": [
         {
           "role": "system",
@@ -302680,7 +302723,6 @@
       "startTime": 1761816170090,
       "endTime": 1761816177973,
       "totalDuration": 7883,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 5617,
@@ -308794,12 +308836,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761816143139_Qwen2.5_Q8_0_light_rag_technical_detail_9",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761816177973_Qwen2.5_Q8_0_light_rag_technical_detail_10",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 597,
       "prompt": [
         {
           "role": "system",
@@ -308814,7 +308857,6 @@
       "startTime": 1761816204942,
       "endTime": 1761816212581,
       "totalDuration": 7639,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 5400,
@@ -314760,12 +314802,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761816177973_Qwen2.5_Q8_0_light_rag_technical_detail_10",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761816214814_Qwen2.5_Q8_0_light_rag_ombudsman_service_1",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 588,
       "prompt": [
         {
           "role": "system",
@@ -314780,7 +314823,6 @@
       "startTime": 1761816241805,
       "endTime": 1761816249388,
       "totalDuration": 7583,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 5321,
@@ -320614,12 +320656,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761816214814_Qwen2.5_Q8_0_light_rag_ombudsman_service_1",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761816249388_Qwen2.5_Q8_0_light_rag_ombudsman_service_2",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 588,
       "prompt": [
         {
           "role": "system",
@@ -320634,7 +320677,6 @@
       "startTime": 1761816276360,
       "endTime": 1761816283500,
       "totalDuration": 7140,
-      "tokenCount": 40,
       "phases": {
         "prefill": {
           "duration": 5357,
@@ -326010,12 +326052,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761816249388_Qwen2.5_Q8_0_light_rag_ombudsman_service_2",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761816283500_Qwen2.5_Q8_0_light_rag_ombudsman_service_3",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 588,
       "prompt": [
         {
           "role": "system",
@@ -326030,7 +326073,6 @@
       "startTime": 1761816310474,
       "endTime": 1761816317662,
       "totalDuration": 7188,
-      "tokenCount": 40,
       "phases": {
         "prefill": {
           "duration": 5348,
@@ -331350,12 +331392,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761816283500_Qwen2.5_Q8_0_light_rag_ombudsman_service_3",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761816317662_Qwen2.5_Q8_0_light_rag_ombudsman_service_4",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 588,
       "prompt": [
         {
           "role": "system",
@@ -331370,7 +331413,6 @@
       "startTime": 1761816344630,
       "endTime": 1761816352236,
       "totalDuration": 7606,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 5338,
@@ -337260,12 +337302,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761816317662_Qwen2.5_Q8_0_light_rag_ombudsman_service_4",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761816352236_Qwen2.5_Q8_0_light_rag_ombudsman_service_5",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 588,
       "prompt": [
         {
           "role": "system",
@@ -337280,7 +337323,6 @@
       "startTime": 1761816379216,
       "endTime": 1761816386784,
       "totalDuration": 7568,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 5338,
@@ -343170,12 +343212,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761816352236_Qwen2.5_Q8_0_light_rag_ombudsman_service_5",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761816386784_Qwen2.5_Q8_0_light_rag_ombudsman_service_6",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 588,
       "prompt": [
         {
           "role": "system",
@@ -343190,7 +343233,6 @@
       "startTime": 1761816413754,
       "endTime": 1761816421339,
       "totalDuration": 7585,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 5377,
@@ -349136,12 +349178,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761816386784_Qwen2.5_Q8_0_light_rag_ombudsman_service_6",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761816421339_Qwen2.5_Q8_0_light_rag_ombudsman_service_7",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 588,
       "prompt": [
         {
           "role": "system",
@@ -349156,7 +349199,6 @@
       "startTime": 1761816448331,
       "endTime": 1761816456078,
       "totalDuration": 7747,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 5343,
@@ -355046,12 +355088,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761816421339_Qwen2.5_Q8_0_light_rag_ombudsman_service_7",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761816456078_Qwen2.5_Q8_0_light_rag_ombudsman_service_8",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 588,
       "prompt": [
         {
           "role": "system",
@@ -355066,7 +355109,6 @@
       "startTime": 1761816483051,
       "endTime": 1761816490598,
       "totalDuration": 7547,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 5306,
@@ -360956,12 +360998,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761816456078_Qwen2.5_Q8_0_light_rag_ombudsman_service_8",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761816490598_Qwen2.5_Q8_0_light_rag_ombudsman_service_9",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 588,
       "prompt": [
         {
           "role": "system",
@@ -360976,7 +361019,6 @@
       "startTime": 1761816517572,
       "endTime": 1761816525136,
       "totalDuration": 7564,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 5319,
@@ -366866,12 +366908,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761816490598_Qwen2.5_Q8_0_light_rag_ombudsman_service_9",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761816525136_Qwen2.5_Q8_0_light_rag_ombudsman_service_10",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 588,
       "prompt": [
         {
           "role": "system",
@@ -366886,7 +366929,6 @@
       "startTime": 1761816552129,
       "endTime": 1761816559714,
       "totalDuration": 7585,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 5330,
@@ -372720,12 +372762,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761816525136_Qwen2.5_Q8_0_light_rag_ombudsman_service_10",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761816563794_Qwen2.5_Q8_0_light_rag_regulatory_framework_1",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 666,
       "prompt": [
         {
           "role": "system",
@@ -372740,7 +372783,6 @@
       "startTime": 1761816590768,
       "endTime": 1761816599332,
       "totalDuration": 8564,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 6286,
@@ -379134,12 +379176,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761816563794_Qwen2.5_Q8_0_light_rag_regulatory_framework_1",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761816599332_Qwen2.5_Q8_0_light_rag_regulatory_framework_2",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 666,
       "prompt": [
         {
           "role": "system",
@@ -379154,7 +379197,6 @@
       "startTime": 1761816626304,
       "endTime": 1761816634847,
       "totalDuration": 8543,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 6279,
@@ -385548,12 +385590,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761816599332_Qwen2.5_Q8_0_light_rag_regulatory_framework_2",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761816634847_Qwen2.5_Q8_0_light_rag_regulatory_framework_3",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 666,
       "prompt": [
         {
           "role": "system",
@@ -385568,7 +385611,6 @@
       "startTime": 1761816661824,
       "endTime": 1761816670360,
       "totalDuration": 8536,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 6244,
@@ -391962,12 +392004,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761816634847_Qwen2.5_Q8_0_light_rag_regulatory_framework_3",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761816670360_Qwen2.5_Q8_0_light_rag_regulatory_framework_4",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 666,
       "prompt": [
         {
           "role": "system",
@@ -391982,7 +392025,6 @@
       "startTime": 1761816697325,
       "endTime": 1761816705855,
       "totalDuration": 8530,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 6254,
@@ -398376,12 +398418,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761816670360_Qwen2.5_Q8_0_light_rag_regulatory_framework_4",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761816705855_Qwen2.5_Q8_0_light_rag_regulatory_framework_5",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 666,
       "prompt": [
         {
           "role": "system",
@@ -398396,7 +398439,6 @@
       "startTime": 1761816732831,
       "endTime": 1761816741400,
       "totalDuration": 8569,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 6265,
@@ -404790,12 +404832,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761816705855_Qwen2.5_Q8_0_light_rag_regulatory_framework_5",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761816741400_Qwen2.5_Q8_0_light_rag_regulatory_framework_6",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 666,
       "prompt": [
         {
           "role": "system",
@@ -404810,7 +404853,6 @@
       "startTime": 1761816768377,
       "endTime": 1761816776943,
       "totalDuration": 8566,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 6280,
@@ -411204,12 +411246,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761816741400_Qwen2.5_Q8_0_light_rag_regulatory_framework_6",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761816776943_Qwen2.5_Q8_0_light_rag_regulatory_framework_7",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 666,
       "prompt": [
         {
           "role": "system",
@@ -411224,7 +411267,6 @@
       "startTime": 1761816803938,
       "endTime": 1761816812488,
       "totalDuration": 8550,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 6270,
@@ -417618,12 +417660,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761816776943_Qwen2.5_Q8_0_light_rag_regulatory_framework_7",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761816812489_Qwen2.5_Q8_0_light_rag_regulatory_framework_8",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 666,
       "prompt": [
         {
           "role": "system",
@@ -417638,7 +417681,6 @@
       "startTime": 1761816839459,
       "endTime": 1761816848006,
       "totalDuration": 8547,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 6258,
@@ -424032,12 +424074,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761816812489_Qwen2.5_Q8_0_light_rag_regulatory_framework_8",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761816848006_Qwen2.5_Q8_0_light_rag_regulatory_framework_9",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 666,
       "prompt": [
         {
           "role": "system",
@@ -424052,7 +424095,6 @@
       "startTime": 1761816874979,
       "endTime": 1761816883530,
       "totalDuration": 8551,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 6309,
@@ -430502,12 +430544,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761816848006_Qwen2.5_Q8_0_light_rag_regulatory_framework_9",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 700,
+      "experimentId": "exp_1761816883530_Qwen2.5_Q8_0_light_rag_regulatory_framework_10",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "light_rag",
+      "actualContextLength": 666,
       "prompt": [
         {
           "role": "system",
@@ -430522,7 +430565,6 @@
       "startTime": 1761816910499,
       "endTime": 1761816919075,
       "totalDuration": 8576,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 6281,
@@ -436916,12 +436958,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761816883530_Qwen2.5_Q8_0_light_rag_regulatory_framework_10",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761816931745_Qwen2.5_Q8_0_medium_rag_technical_explanation_1",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1020,
       "prompt": [
         {
           "role": "system",
@@ -436936,7 +436979,6 @@
       "startTime": 1761816968747,
       "endTime": 1761816981240,
       "totalDuration": 12493,
-      "tokenCount": 30,
       "phases": {
         "prefill": {
           "duration": 11003,
@@ -444878,12 +444920,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761816931745_Qwen2.5_Q8_0_medium_rag_technical_explanation_1",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761816981240_Qwen2.5_Q8_0_medium_rag_technical_explanation_2",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1020,
       "prompt": [
         {
           "role": "system",
@@ -444898,7 +444941,6 @@
       "startTime": 1761817018225,
       "endTime": 1761817031707,
       "totalDuration": 13482,
-      "tokenCount": 49,
       "phases": {
         "prefill": {
           "duration": 10931,
@@ -453867,12 +453909,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761816981240_Qwen2.5_Q8_0_medium_rag_technical_explanation_2",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761817031707_Qwen2.5_Q8_0_medium_rag_technical_explanation_3",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1020,
       "prompt": [
         {
           "role": "system",
@@ -453887,7 +453930,6 @@
       "startTime": 1761817068692,
       "endTime": 1761817082246,
       "totalDuration": 13554,
-      "tokenCount": 49,
       "phases": {
         "prefill": {
           "duration": 10991,
@@ -462856,12 +462898,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761817031707_Qwen2.5_Q8_0_medium_rag_technical_explanation_3",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761817082246_Qwen2.5_Q8_0_medium_rag_technical_explanation_4",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1020,
       "prompt": [
         {
           "role": "system",
@@ -462876,7 +462919,6 @@
       "startTime": 1761817119235,
       "endTime": 1761817131825,
       "totalDuration": 12590,
-      "tokenCount": 30,
       "phases": {
         "prefill": {
           "duration": 10993,
@@ -470762,12 +470804,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761817082246_Qwen2.5_Q8_0_medium_rag_technical_explanation_4",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761817131825_Qwen2.5_Q8_0_medium_rag_technical_explanation_5",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1020,
       "prompt": [
         {
           "role": "system",
@@ -470782,7 +470825,6 @@
       "startTime": 1761817168752,
       "endTime": 1761817182300,
       "totalDuration": 13548,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 11040,
@@ -479864,12 +479906,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761817131825_Qwen2.5_Q8_0_medium_rag_technical_explanation_5",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761817182300_Qwen2.5_Q8_0_medium_rag_technical_explanation_6",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1020,
       "prompt": [
         {
           "role": "system",
@@ -479884,7 +479927,6 @@
       "startTime": 1761817219266,
       "endTime": 1761817231862,
       "totalDuration": 12596,
-      "tokenCount": 30,
       "phases": {
         "prefill": {
           "duration": 11024,
@@ -487826,12 +487868,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761817182300_Qwen2.5_Q8_0_medium_rag_technical_explanation_6",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761817231862_Qwen2.5_Q8_0_medium_rag_technical_explanation_7",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1020,
       "prompt": [
         {
           "role": "system",
@@ -487846,7 +487889,6 @@
       "startTime": 1761817268839,
       "endTime": 1761817281409,
       "totalDuration": 12570,
-      "tokenCount": 30,
       "phases": {
         "prefill": {
           "duration": 10990,
@@ -495732,12 +495774,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761817231862_Qwen2.5_Q8_0_medium_rag_technical_explanation_7",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761817281409_Qwen2.5_Q8_0_medium_rag_technical_explanation_8",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1020,
       "prompt": [
         {
           "role": "system",
@@ -495752,7 +495795,6 @@
       "startTime": 1761817318393,
       "endTime": 1761817331011,
       "totalDuration": 12618,
-      "tokenCount": 30,
       "phases": {
         "prefill": {
           "duration": 11037,
@@ -503694,12 +503736,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761817281409_Qwen2.5_Q8_0_medium_rag_technical_explanation_8",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761817331011_Qwen2.5_Q8_0_medium_rag_technical_explanation_9",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1020,
       "prompt": [
         {
           "role": "system",
@@ -503714,7 +503757,6 @@
       "startTime": 1761817368012,
       "endTime": 1761817380558,
       "totalDuration": 12546,
-      "tokenCount": 30,
       "phases": {
         "prefill": {
           "duration": 11027,
@@ -511656,12 +511698,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761817331011_Qwen2.5_Q8_0_medium_rag_technical_explanation_9",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761817380558_Qwen2.5_Q8_0_medium_rag_technical_explanation_10",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1020,
       "prompt": [
         {
           "role": "system",
@@ -511676,7 +511719,6 @@
       "startTime": 1761817417560,
       "endTime": 1761817431092,
       "totalDuration": 13532,
-      "tokenCount": 48,
       "phases": {
         "prefill": {
           "duration": 11049,
@@ -520644,12 +520686,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761817380558_Qwen2.5_Q8_0_medium_rag_technical_explanation_10",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761817431569_Qwen2.5_Q8_0_medium_rag_educational_content_1",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 989,
       "prompt": [
         {
           "role": "system",
@@ -520664,7 +520707,6 @@
       "startTime": 1761817468578,
       "endTime": 1761817481736,
       "totalDuration": 13158,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 10563,
@@ -529466,12 +529508,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761817431569_Qwen2.5_Q8_0_medium_rag_educational_content_1",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761817481736_Qwen2.5_Q8_0_medium_rag_educational_content_2",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 989,
       "prompt": [
         {
           "role": "system",
@@ -529486,7 +529529,6 @@
       "startTime": 1761817518724,
       "endTime": 1761817531820,
       "totalDuration": 13096,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 10545,
@@ -538288,12 +538330,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761817481736_Qwen2.5_Q8_0_medium_rag_educational_content_2",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761817531821_Qwen2.5_Q8_0_medium_rag_educational_content_3",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 989,
       "prompt": [
         {
           "role": "system",
@@ -538308,7 +538351,6 @@
       "startTime": 1761817568790,
       "endTime": 1761817581842,
       "totalDuration": 13052,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 10537,
@@ -547110,12 +547152,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761817531821_Qwen2.5_Q8_0_medium_rag_educational_content_3",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761817581842_Qwen2.5_Q8_0_medium_rag_educational_content_4",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 989,
       "prompt": [
         {
           "role": "system",
@@ -547130,7 +547173,6 @@
       "startTime": 1761817618819,
       "endTime": 1761817632014,
       "totalDuration": 13195,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 10615,
@@ -555988,12 +556030,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761817581842_Qwen2.5_Q8_0_medium_rag_educational_content_4",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761817632015_Qwen2.5_Q8_0_medium_rag_educational_content_5",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 989,
       "prompt": [
         {
           "role": "system",
@@ -556008,7 +556051,6 @@
       "startTime": 1761817669002,
       "endTime": 1761817682159,
       "totalDuration": 13157,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 10592,
@@ -564810,12 +564852,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761817632015_Qwen2.5_Q8_0_medium_rag_educational_content_5",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761817682159_Qwen2.5_Q8_0_medium_rag_educational_content_6",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 989,
       "prompt": [
         {
           "role": "system",
@@ -564830,7 +564873,6 @@
       "startTime": 1761817719144,
       "endTime": 1761817732382,
       "totalDuration": 13238,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 10597,
@@ -573688,12 +573730,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761817682159_Qwen2.5_Q8_0_medium_rag_educational_content_6",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761817732382_Qwen2.5_Q8_0_medium_rag_educational_content_7",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 989,
       "prompt": [
         {
           "role": "system",
@@ -573708,7 +573751,6 @@
       "startTime": 1761817769367,
       "endTime": 1761817782543,
       "totalDuration": 13176,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 10609,
@@ -582566,12 +582608,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761817732382_Qwen2.5_Q8_0_medium_rag_educational_content_7",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761817782543_Qwen2.5_Q8_0_medium_rag_educational_content_8",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 989,
       "prompt": [
         {
           "role": "system",
@@ -582586,7 +582629,6 @@
       "startTime": 1761817819497,
       "endTime": 1761817832646,
       "totalDuration": 13149,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 10574,
@@ -591388,12 +591430,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761817782543_Qwen2.5_Q8_0_medium_rag_educational_content_8",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761817832646_Qwen2.5_Q8_0_medium_rag_educational_content_9",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 989,
       "prompt": [
         {
           "role": "system",
@@ -591408,7 +591451,6 @@
       "startTime": 1761817869623,
       "endTime": 1761817882764,
       "totalDuration": 13141,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 10585,
@@ -600658,12 +600700,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761817832646_Qwen2.5_Q8_0_medium_rag_educational_content_9",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761817882765_Qwen2.5_Q8_0_medium_rag_educational_content_10",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 989,
       "prompt": [
         {
           "role": "system",
@@ -600678,7 +600721,6 @@
       "startTime": 1761817919727,
       "endTime": 1761817933349,
       "totalDuration": 13622,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 10632,
@@ -609480,12 +609522,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761817882765_Qwen2.5_Q8_0_medium_rag_educational_content_10",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761817933862_Qwen2.5_Q8_0_medium_rag_technical_detail_1",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1058,
       "prompt": [
         {
           "role": "system",
@@ -609500,7 +609543,6 @@
       "startTime": 1761817970849,
       "endTime": 1761817985090,
       "totalDuration": 14241,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 11635,
@@ -618918,12 +618960,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761817933862_Qwen2.5_Q8_0_medium_rag_technical_detail_1",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761817985090_Qwen2.5_Q8_0_medium_rag_technical_detail_2",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1058,
       "prompt": [
         {
           "role": "system",
@@ -618938,7 +618981,6 @@
       "startTime": 1761818022076,
       "endTime": 1761818036325,
       "totalDuration": 14249,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 11656,
@@ -628356,12 +628398,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761817985090_Qwen2.5_Q8_0_medium_rag_technical_detail_2",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761818036325_Qwen2.5_Q8_0_medium_rag_technical_detail_3",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1058,
       "prompt": [
         {
           "role": "system",
@@ -628376,7 +628419,6 @@
       "startTime": 1761818073384,
       "endTime": 1761818087659,
       "totalDuration": 14275,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 11660,
@@ -637794,12 +637836,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761818036325_Qwen2.5_Q8_0_medium_rag_technical_detail_3",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761818087659_Qwen2.5_Q8_0_medium_rag_technical_detail_4",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1058,
       "prompt": [
         {
           "role": "system",
@@ -637814,7 +637857,6 @@
       "startTime": 1761818124648,
       "endTime": 1761818138895,
       "totalDuration": 14247,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 11631,
@@ -647232,12 +647274,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761818087659_Qwen2.5_Q8_0_medium_rag_technical_detail_4",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761818138895_Qwen2.5_Q8_0_medium_rag_technical_detail_5",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1058,
       "prompt": [
         {
           "role": "system",
@@ -647252,7 +647295,6 @@
       "startTime": 1761818175894,
       "endTime": 1761818190188,
       "totalDuration": 14294,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 11696,
@@ -656726,12 +656768,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761818138895_Qwen2.5_Q8_0_medium_rag_technical_detail_5",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761818190188_Qwen2.5_Q8_0_medium_rag_technical_detail_6",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1058,
       "prompt": [
         {
           "role": "system",
@@ -656746,7 +656789,6 @@
       "startTime": 1761818227175,
       "endTime": 1761818241366,
       "totalDuration": 14191,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 11616,
@@ -666164,12 +666206,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761818190188_Qwen2.5_Q8_0_medium_rag_technical_detail_6",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761818241366_Qwen2.5_Q8_0_medium_rag_technical_detail_7",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1058,
       "prompt": [
         {
           "role": "system",
@@ -666184,7 +666227,6 @@
       "startTime": 1761818278360,
       "endTime": 1761818292630,
       "totalDuration": 14270,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 11701,
@@ -675658,12 +675700,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761818241366_Qwen2.5_Q8_0_medium_rag_technical_detail_7",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761818292630_Qwen2.5_Q8_0_medium_rag_technical_detail_8",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1058,
       "prompt": [
         {
           "role": "system",
@@ -675678,7 +675721,6 @@
       "startTime": 1761818329630,
       "endTime": 1761818343917,
       "totalDuration": 14287,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 11673,
@@ -685096,12 +685138,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761818292630_Qwen2.5_Q8_0_medium_rag_technical_detail_8",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761818343918_Qwen2.5_Q8_0_medium_rag_technical_detail_9",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1058,
       "prompt": [
         {
           "role": "system",
@@ -685116,7 +685159,6 @@
       "startTime": 1761818380908,
       "endTime": 1761818395151,
       "totalDuration": 14243,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 11658,
@@ -694534,12 +694576,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761818343918_Qwen2.5_Q8_0_medium_rag_technical_detail_9",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761818395152_Qwen2.5_Q8_0_medium_rag_technical_detail_10",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1058,
       "prompt": [
         {
           "role": "system",
@@ -694554,7 +694597,6 @@
       "startTime": 1761818432195,
       "endTime": 1761818446402,
       "totalDuration": 14207,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 11697,
@@ -704028,12 +704070,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761818395152_Qwen2.5_Q8_0_medium_rag_technical_detail_10",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761818446953_Qwen2.5_Q8_0_medium_rag_ombudsman_service_1",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1124,
       "prompt": [
         {
           "role": "system",
@@ -704048,7 +704091,6 @@
       "startTime": 1761818484058,
       "endTime": 1761818499378,
       "totalDuration": 15320,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 12651,
@@ -714026,12 +714068,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761818446953_Qwen2.5_Q8_0_medium_rag_ombudsman_service_1",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761818499378_Qwen2.5_Q8_0_medium_rag_ombudsman_service_2",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1124,
       "prompt": [
         {
           "role": "system",
@@ -714046,7 +714089,6 @@
       "startTime": 1761818536479,
       "endTime": 1761818551807,
       "totalDuration": 15328,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 12695,
@@ -724024,12 +724066,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761818499378_Qwen2.5_Q8_0_medium_rag_ombudsman_service_2",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761818551807_Qwen2.5_Q8_0_medium_rag_ombudsman_service_3",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1124,
       "prompt": [
         {
           "role": "system",
@@ -724044,7 +724087,6 @@
       "startTime": 1761818588895,
       "endTime": 1761818604222,
       "totalDuration": 15327,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 12638,
@@ -734022,12 +734064,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761818551807_Qwen2.5_Q8_0_medium_rag_ombudsman_service_3",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761818604222_Qwen2.5_Q8_0_medium_rag_ombudsman_service_4",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1124,
       "prompt": [
         {
           "role": "system",
@@ -734042,7 +734085,6 @@
       "startTime": 1761818641246,
       "endTime": 1761818656564,
       "totalDuration": 15318,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 12725,
@@ -744076,12 +744118,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761818604222_Qwen2.5_Q8_0_medium_rag_ombudsman_service_4",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761818656564_Qwen2.5_Q8_0_medium_rag_ombudsman_service_5",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1124,
       "prompt": [
         {
           "role": "system",
@@ -744096,7 +744139,6 @@
       "startTime": 1761818693681,
       "endTime": 1761818709096,
       "totalDuration": 15415,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 12727,
@@ -754074,12 +754116,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761818656564_Qwen2.5_Q8_0_medium_rag_ombudsman_service_5",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761818709097_Qwen2.5_Q8_0_medium_rag_ombudsman_service_6",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1124,
       "prompt": [
         {
           "role": "system",
@@ -754094,7 +754137,6 @@
       "startTime": 1761818746204,
       "endTime": 1761818761624,
       "totalDuration": 15420,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 12731,
@@ -764128,12 +764170,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761818709097_Qwen2.5_Q8_0_medium_rag_ombudsman_service_6",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761818761624_Qwen2.5_Q8_0_medium_rag_ombudsman_service_7",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1124,
       "prompt": [
         {
           "role": "system",
@@ -764148,7 +764191,6 @@
       "startTime": 1761818798726,
       "endTime": 1761818814126,
       "totalDuration": 15400,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 12727,
@@ -774182,12 +774224,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761818761624_Qwen2.5_Q8_0_medium_rag_ombudsman_service_7",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761818814126_Qwen2.5_Q8_0_medium_rag_ombudsman_service_8",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1124,
       "prompt": [
         {
           "role": "system",
@@ -774202,7 +774245,6 @@
       "startTime": 1761818851082,
       "endTime": 1761818866489,
       "totalDuration": 15407,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 12773,
@@ -784236,12 +784278,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761818814126_Qwen2.5_Q8_0_medium_rag_ombudsman_service_8",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761818866489_Qwen2.5_Q8_0_medium_rag_ombudsman_service_9",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1124,
       "prompt": [
         {
           "role": "system",
@@ -784256,7 +784299,6 @@
       "startTime": 1761818903606,
       "endTime": 1761818919039,
       "totalDuration": 15433,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 12753,
@@ -794346,12 +794388,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761818866489_Qwen2.5_Q8_0_medium_rag_ombudsman_service_9",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761818919039_Qwen2.5_Q8_0_medium_rag_ombudsman_service_10",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1124,
       "prompt": [
         {
           "role": "system",
@@ -794366,7 +794409,6 @@
       "startTime": 1761818956127,
       "endTime": 1761818971398,
       "totalDuration": 15271,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 12704,
@@ -804344,12 +804386,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761818919039_Qwen2.5_Q8_0_medium_rag_ombudsman_service_10",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761818971932_Qwen2.5_Q8_0_medium_rag_regulatory_framework_1",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1172,
       "prompt": [
         {
           "role": "system",
@@ -804364,7 +804407,6 @@
       "startTime": 1761819009023,
       "endTime": 1761819025134,
       "totalDuration": 16111,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 13529,
@@ -814846,12 +814888,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761818971932_Qwen2.5_Q8_0_medium_rag_regulatory_framework_1",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761819025134_Qwen2.5_Q8_0_medium_rag_regulatory_framework_2",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1172,
       "prompt": [
         {
           "role": "system",
@@ -814866,7 +814909,6 @@
       "startTime": 1761819062232,
       "endTime": 1761819078287,
       "totalDuration": 16055,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 13446,
@@ -825292,12 +825334,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761819025134_Qwen2.5_Q8_0_medium_rag_regulatory_framework_2",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761819078287_Qwen2.5_Q8_0_medium_rag_regulatory_framework_3",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1172,
       "prompt": [
         {
           "role": "system",
@@ -825312,7 +825355,6 @@
       "startTime": 1761819115347,
       "endTime": 1761819131390,
       "totalDuration": 16043,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 13470,
@@ -835738,12 +835780,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761819078287_Qwen2.5_Q8_0_medium_rag_regulatory_framework_3",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761819131391_Qwen2.5_Q8_0_medium_rag_regulatory_framework_4",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1172,
       "prompt": [
         {
           "role": "system",
@@ -835758,7 +835801,6 @@
       "startTime": 1761819168455,
       "endTime": 1761819184523,
       "totalDuration": 16068,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 13492,
@@ -846184,12 +846226,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761819131391_Qwen2.5_Q8_0_medium_rag_regulatory_framework_4",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761819184523_Qwen2.5_Q8_0_medium_rag_regulatory_framework_5",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1172,
       "prompt": [
         {
           "role": "system",
@@ -846204,7 +846247,6 @@
       "startTime": 1761819221544,
       "endTime": 1761819237812,
       "totalDuration": 16268,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 13555,
@@ -856686,12 +856728,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761819184523_Qwen2.5_Q8_0_medium_rag_regulatory_framework_5",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761819237812_Qwen2.5_Q8_0_medium_rag_regulatory_framework_6",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1172,
       "prompt": [
         {
           "role": "system",
@@ -856706,7 +856749,6 @@
       "startTime": 1761819274960,
       "endTime": 1761819291326,
       "totalDuration": 16366,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 13614,
@@ -867244,12 +867286,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761819237812_Qwen2.5_Q8_0_medium_rag_regulatory_framework_6",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761819291326_Qwen2.5_Q8_0_medium_rag_regulatory_framework_7",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1172,
       "prompt": [
         {
           "role": "system",
@@ -867264,7 +867307,6 @@
       "startTime": 1761819328494,
       "endTime": 1761819344629,
       "totalDuration": 16135,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 13471,
@@ -877690,12 +877732,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761819291326_Qwen2.5_Q8_0_medium_rag_regulatory_framework_7",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761819344629_Qwen2.5_Q8_0_medium_rag_regulatory_framework_8",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1172,
       "prompt": [
         {
           "role": "system",
@@ -877710,7 +877753,6 @@
       "startTime": 1761819381660,
       "endTime": 1761819397847,
       "totalDuration": 16187,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 13515,
@@ -888192,12 +888234,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761819344629_Qwen2.5_Q8_0_medium_rag_regulatory_framework_8",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761819397847_Qwen2.5_Q8_0_medium_rag_regulatory_framework_9",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1172,
       "prompt": [
         {
           "role": "system",
@@ -888212,7 +888255,6 @@
       "startTime": 1761819434957,
       "endTime": 1761819451221,
       "totalDuration": 16264,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 13513,
@@ -898694,12 +898736,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761819397847_Qwen2.5_Q8_0_medium_rag_regulatory_framework_9",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 1200,
+      "experimentId": "exp_1761819451221_Qwen2.5_Q8_0_medium_rag_regulatory_framework_10",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "medium_rag",
+      "actualContextLength": 1172,
       "prompt": [
         {
           "role": "system",
@@ -898714,7 +898757,6 @@
       "startTime": 1761819488281,
       "endTime": 1761819504437,
       "totalDuration": 16156,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 13494,
@@ -909140,12 +909182,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761819451221_Qwen2.5_Q8_0_medium_rag_regulatory_framework_10",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761819524408_Qwen2.5_Q8_0_heavy_rag_technical_explanation_1",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2173,
       "prompt": [
         {
           "role": "system",
@@ -909160,7 +909203,6 @@
       "startTime": 1761819566541,
       "endTime": 1761819604984,
       "totalDuration": 38443,
-      "tokenCount": 48,
       "phases": {
         "prefill": {
           "duration": 35129,
@@ -928768,12 +928810,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761819524408_Qwen2.5_Q8_0_heavy_rag_technical_explanation_1",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761819604985_Qwen2.5_Q8_0_heavy_rag_technical_explanation_2",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2173,
       "prompt": [
         {
           "role": "system",
@@ -928788,7 +928831,6 @@
       "startTime": 1761819647198,
       "endTime": 1761819685934,
       "totalDuration": 38736,
-      "tokenCount": 46,
       "phases": {
         "prefill": {
           "duration": 35059,
@@ -948282,12 +948324,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761819604985_Qwen2.5_Q8_0_heavy_rag_technical_explanation_2",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761819685934_Qwen2.5_Q8_0_heavy_rag_technical_explanation_3",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2173,
       "prompt": [
         {
           "role": "system",
@@ -948302,7 +948345,6 @@
       "startTime": 1761819728186,
       "endTime": 1761819767294,
       "totalDuration": 39108,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 35121,
@@ -968024,12 +968066,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761819685934_Qwen2.5_Q8_0_heavy_rag_technical_explanation_3",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761819767294_Qwen2.5_Q8_0_heavy_rag_technical_explanation_4",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2173,
       "prompt": [
         {
           "role": "system",
@@ -968044,7 +968087,6 @@
       "startTime": 1761819809576,
       "endTime": 1761819848291,
       "totalDuration": 38715,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 35127,
@@ -987822,12 +987864,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761819767294_Qwen2.5_Q8_0_heavy_rag_technical_explanation_4",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761819848291_Qwen2.5_Q8_0_heavy_rag_technical_explanation_5",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2173,
       "prompt": [
         {
           "role": "system",
@@ -987842,7 +987885,6 @@
       "startTime": 1761819890568,
       "endTime": 1761819929617,
       "totalDuration": 39049,
-      "tokenCount": 40,
       "phases": {
         "prefill": {
           "duration": 35833,
@@ -1007330,12 +1007372,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761819848291_Qwen2.5_Q8_0_heavy_rag_technical_explanation_5",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761819929618_Qwen2.5_Q8_0_heavy_rag_technical_explanation_6",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2173,
       "prompt": [
         {
           "role": "system",
@@ -1007350,7 +1007393,6 @@
       "startTime": 1761819971911,
       "endTime": 1761820011903,
       "totalDuration": 39992,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 36029,
@@ -1027520,12 +1027562,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761819929618_Qwen2.5_Q8_0_heavy_rag_technical_explanation_6",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761820011904_Qwen2.5_Q8_0_heavy_rag_technical_explanation_7",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2173,
       "prompt": [
         {
           "role": "system",
@@ -1027540,7 +1027583,6 @@
       "startTime": 1761820054164,
       "endTime": 1761820094383,
       "totalDuration": 40219,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 36311,
@@ -1047878,12 +1047920,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761820011904_Qwen2.5_Q8_0_heavy_rag_technical_explanation_7",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761820094383_Qwen2.5_Q8_0_heavy_rag_technical_explanation_8",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2173,
       "prompt": [
         {
           "role": "system",
@@ -1047898,7 +1047941,6 @@
       "startTime": 1761820136649,
       "endTime": 1761820176432,
       "totalDuration": 39783,
-      "tokenCount": 46,
       "phases": {
         "prefill": {
           "duration": 36059,
@@ -1067840,12 +1067882,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761820094383_Qwen2.5_Q8_0_heavy_rag_technical_explanation_8",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761820176432_Qwen2.5_Q8_0_heavy_rag_technical_explanation_9",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2173,
       "prompt": [
         {
           "role": "system",
@@ -1067860,7 +1067903,6 @@
       "startTime": 1761820218721,
       "endTime": 1761820258467,
       "totalDuration": 39746,
-      "tokenCount": 48,
       "phases": {
         "prefill": {
           "duration": 35903,
@@ -1087860,12 +1087902,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761820176432_Qwen2.5_Q8_0_heavy_rag_technical_explanation_9",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761820258468_Qwen2.5_Q8_0_heavy_rag_technical_explanation_10",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2173,
       "prompt": [
         {
           "role": "system",
@@ -1087880,7 +1087923,6 @@
       "startTime": 1761820300747,
       "endTime": 1761820339929,
       "totalDuration": 39182,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 35215,
@@ -1107658,12 +1107700,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761820258468_Qwen2.5_Q8_0_heavy_rag_technical_explanation_10",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761820340687_Qwen2.5_Q8_0_heavy_rag_educational_content_1",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2378,
       "prompt": [
         {
           "role": "system",
@@ -1107678,7 +1107721,6 @@
       "startTime": 1761820383004,
       "endTime": 1761820429308,
       "totalDuration": 46304,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 42195,
@@ -1130760,12 +1130802,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761820340687_Qwen2.5_Q8_0_heavy_rag_educational_content_1",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761820429308_Qwen2.5_Q8_0_heavy_rag_educational_content_2",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2378,
       "prompt": [
         {
           "role": "system",
@@ -1130780,7 +1130823,6 @@
       "startTime": 1761820471592,
       "endTime": 1761820517459,
       "totalDuration": 45867,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 41886,
@@ -1153806,12 +1153848,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761820429308_Qwen2.5_Q8_0_heavy_rag_educational_content_2",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761820517459_Qwen2.5_Q8_0_heavy_rag_educational_content_3",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2378,
       "prompt": [
         {
           "role": "system",
@@ -1153826,7 +1153869,6 @@
       "startTime": 1761820559756,
       "endTime": 1761820605966,
       "totalDuration": 46210,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 42000,
@@ -1176796,12 +1176838,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761820517459_Qwen2.5_Q8_0_heavy_rag_educational_content_3",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761820605966_Qwen2.5_Q8_0_heavy_rag_educational_content_4",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2378,
       "prompt": [
         {
           "role": "system",
@@ -1176816,7 +1176859,6 @@
       "startTime": 1761820648266,
       "endTime": 1761820693970,
       "totalDuration": 45704,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 41616,
@@ -1199730,12 +1199772,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761820605966_Qwen2.5_Q8_0_heavy_rag_educational_content_4",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761820693970_Qwen2.5_Q8_0_heavy_rag_educational_content_5",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2378,
       "prompt": [
         {
           "role": "system",
@@ -1199750,7 +1199793,6 @@
       "startTime": 1761820736257,
       "endTime": 1761820782627,
       "totalDuration": 46370,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 42327,
@@ -1222944,12 +1222986,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761820693970_Qwen2.5_Q8_0_heavy_rag_educational_content_5",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761820782627_Qwen2.5_Q8_0_heavy_rag_educational_content_6",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2378,
       "prompt": [
         {
           "role": "system",
@@ -1222964,7 +1223007,6 @@
       "startTime": 1761820824944,
       "endTime": 1761820870989,
       "totalDuration": 46045,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 42018,
@@ -1245990,12 +1246032,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761820782627_Qwen2.5_Q8_0_heavy_rag_educational_content_6",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761820870989_Qwen2.5_Q8_0_heavy_rag_educational_content_7",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2378,
       "prompt": [
         {
           "role": "system",
@@ -1246010,7 +1246053,6 @@
       "startTime": 1761820913286,
       "endTime": 1761820958831,
       "totalDuration": 45545,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 41507,
@@ -1268924,12 +1268966,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761820870989_Qwen2.5_Q8_0_heavy_rag_educational_content_7",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761820958831_Qwen2.5_Q8_0_heavy_rag_educational_content_8",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2378,
       "prompt": [
         {
           "role": "system",
@@ -1268944,7 +1268987,6 @@
       "startTime": 1761821001126,
       "endTime": 1761821047648,
       "totalDuration": 46522,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 42523,
@@ -1292250,12 +1292292,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761820958831_Qwen2.5_Q8_0_heavy_rag_educational_content_8",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761821047648_Qwen2.5_Q8_0_heavy_rag_educational_content_9",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2378,
       "prompt": [
         {
           "role": "system",
@@ -1292270,7 +1292313,6 @@
       "startTime": 1761821089935,
       "endTime": 1761821136098,
       "totalDuration": 46163,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 42097,
@@ -1315296,12 +1315338,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761821047648_Qwen2.5_Q8_0_heavy_rag_educational_content_9",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761821136099_Qwen2.5_Q8_0_heavy_rag_educational_content_10",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2378,
       "prompt": [
         {
           "role": "system",
@@ -1315316,7 +1315359,6 @@
       "startTime": 1761821178416,
       "endTime": 1761821224991,
       "totalDuration": 46575,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 42489,
@@ -1338622,12 +1338664,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761821136099_Qwen2.5_Q8_0_heavy_rag_educational_content_10",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761821225764_Qwen2.5_Q8_0_heavy_rag_technical_detail_1",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2266,
       "prompt": [
         {
           "role": "system",
@@ -1338642,7 +1338685,6 @@
       "startTime": 1761821268036,
       "endTime": 1761821311719,
       "totalDuration": 43683,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 39685,
@@ -1360660,12 +1360702,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761821225764_Qwen2.5_Q8_0_heavy_rag_technical_detail_1",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761821311719_Qwen2.5_Q8_0_heavy_rag_technical_detail_2",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2266,
       "prompt": [
         {
           "role": "system",
@@ -1360680,7 +1360723,6 @@
       "startTime": 1761821354045,
       "endTime": 1761821396572,
       "totalDuration": 42527,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 38569,
@@ -1382082,12 +1382124,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761821311719_Qwen2.5_Q8_0_heavy_rag_technical_detail_2",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761821396572_Qwen2.5_Q8_0_heavy_rag_technical_detail_3",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2266,
       "prompt": [
         {
           "role": "system",
@@ -1382102,7 +1382145,6 @@
       "startTime": 1761821438857,
       "endTime": 1761821482308,
       "totalDuration": 43451,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 39455,
@@ -1403952,12 +1403994,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761821396572_Qwen2.5_Q8_0_heavy_rag_technical_detail_3",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761821482308_Qwen2.5_Q8_0_heavy_rag_technical_detail_4",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2266,
       "prompt": [
         {
           "role": "system",
@@ -1403972,7 +1404015,6 @@
       "startTime": 1761821524614,
       "endTime": 1761821567465,
       "totalDuration": 42851,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 38804,
@@ -1425486,12 +1425528,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761821482308_Qwen2.5_Q8_0_heavy_rag_technical_detail_4",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761821567465_Qwen2.5_Q8_0_heavy_rag_technical_detail_5",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2266,
       "prompt": [
         {
           "role": "system",
@@ -1425506,7 +1425549,6 @@
       "startTime": 1761821609765,
       "endTime": 1761821652640,
       "totalDuration": 42875,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 38870,
@@ -1447020,12 +1447062,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761821567465_Qwen2.5_Q8_0_heavy_rag_technical_detail_5",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761821652640_Qwen2.5_Q8_0_heavy_rag_technical_detail_6",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2266,
       "prompt": [
         {
           "role": "system",
@@ -1447040,7 +1447083,6 @@
       "startTime": 1761821694950,
       "endTime": 1761821738012,
       "totalDuration": 43062,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 39086,
@@ -1468722,12 +1468764,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761821652640_Qwen2.5_Q8_0_heavy_rag_technical_detail_6",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761821738012_Qwen2.5_Q8_0_heavy_rag_technical_detail_7",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2266,
       "prompt": [
         {
           "role": "system",
@@ -1468742,7 +1468785,6 @@
       "startTime": 1761821780324,
       "endTime": 1761821823311,
       "totalDuration": 42987,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 38978,
@@ -1490368,12 +1490410,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761821738012_Qwen2.5_Q8_0_heavy_rag_technical_detail_7",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761821823311_Qwen2.5_Q8_0_heavy_rag_technical_detail_8",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2266,
       "prompt": [
         {
           "role": "system",
@@ -1490388,7 +1490431,6 @@
       "startTime": 1761821865635,
       "endTime": 1761821908613,
       "totalDuration": 42978,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 38964,
@@ -1511958,12 +1512000,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761821823311_Qwen2.5_Q8_0_heavy_rag_technical_detail_8",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761821908613_Qwen2.5_Q8_0_heavy_rag_technical_detail_9",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2266,
       "prompt": [
         {
           "role": "system",
@@ -1511978,7 +1512021,6 @@
       "startTime": 1761821950922,
       "endTime": 1761821994004,
       "totalDuration": 43082,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 39109,
@@ -1533660,12 +1533702,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761821908613_Qwen2.5_Q8_0_heavy_rag_technical_detail_9",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761821994005_Qwen2.5_Q8_0_heavy_rag_technical_detail_10",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2266,
       "prompt": [
         {
           "role": "system",
@@ -1533680,7 +1533723,6 @@
       "startTime": 1761822036300,
       "endTime": 1761822079207,
       "totalDuration": 42907,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 38916,
@@ -1555250,12 +1555292,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761821994005_Qwen2.5_Q8_0_heavy_rag_technical_detail_10",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761822079983_Qwen2.5_Q8_0_heavy_rag_ombudsman_service_1",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2353,
       "prompt": [
         {
           "role": "system",
@@ -1555270,7 +1555313,6 @@
       "startTime": 1761822122308,
       "endTime": 1761822167093,
       "totalDuration": 44785,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 40684,
@@ -1577680,12 +1577722,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761822079983_Qwen2.5_Q8_0_heavy_rag_ombudsman_service_1",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761822167093_Qwen2.5_Q8_0_heavy_rag_ombudsman_service_2",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2353,
       "prompt": [
         {
           "role": "system",
@@ -1577700,7 +1577743,6 @@
       "startTime": 1761822209408,
       "endTime": 1761822254724,
       "totalDuration": 45316,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 41268,
@@ -1600390,12 +1600432,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761822167093_Qwen2.5_Q8_0_heavy_rag_ombudsman_service_2",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761822254725_Qwen2.5_Q8_0_heavy_rag_ombudsman_service_3",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2353,
       "prompt": [
         {
           "role": "system",
@@ -1600410,7 +1600453,6 @@
       "startTime": 1761822296983,
       "endTime": 1761822342790,
       "totalDuration": 45807,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 41807,
@@ -1623380,12 +1623422,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761822254725_Qwen2.5_Q8_0_heavy_rag_ombudsman_service_3",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761822342790_Qwen2.5_Q8_0_heavy_rag_ombudsman_service_4",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2353,
       "prompt": [
         {
           "role": "system",
@@ -1623400,7 +1623443,6 @@
       "startTime": 1761822385049,
       "endTime": 1761822430260,
       "totalDuration": 45211,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 41207,
@@ -1646034,12 +1646076,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761822342790_Qwen2.5_Q8_0_heavy_rag_ombudsman_service_4",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761822430260_Qwen2.5_Q8_0_heavy_rag_ombudsman_service_5",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2353,
       "prompt": [
         {
           "role": "system",
@@ -1646054,7 +1646097,6 @@
       "startTime": 1761822472548,
       "endTime": 1761822517776,
       "totalDuration": 45228,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 41216,
@@ -1668744,12 +1668786,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761822430260_Qwen2.5_Q8_0_heavy_rag_ombudsman_service_5",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761822517777_Qwen2.5_Q8_0_heavy_rag_ombudsman_service_6",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2353,
       "prompt": [
         {
           "role": "system",
@@ -1668764,7 +1668807,6 @@
       "startTime": 1761822560083,
       "endTime": 1761822605182,
       "totalDuration": 45099,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 41018,
@@ -1691342,12 +1691384,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761822517777_Qwen2.5_Q8_0_heavy_rag_ombudsman_service_6",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761822605183_Qwen2.5_Q8_0_heavy_rag_ombudsman_service_7",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2353,
       "prompt": [
         {
           "role": "system",
@@ -1691362,7 +1691405,6 @@
       "startTime": 1761822647507,
       "endTime": 1761822693161,
       "totalDuration": 45654,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 41680,
@@ -1714276,12 +1714318,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761822605183_Qwen2.5_Q8_0_heavy_rag_ombudsman_service_7",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761822693162_Qwen2.5_Q8_0_heavy_rag_ombudsman_service_8",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2353,
       "prompt": [
         {
           "role": "system",
@@ -1714296,7 +1714339,6 @@
       "startTime": 1761822735457,
       "endTime": 1761822781072,
       "totalDuration": 45615,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 41568,
@@ -1737154,12 +1737196,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761822693162_Qwen2.5_Q8_0_heavy_rag_ombudsman_service_8",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761822781073_Qwen2.5_Q8_0_heavy_rag_ombudsman_service_9",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2353,
       "prompt": [
         {
           "role": "system",
@@ -1737174,7 +1737217,6 @@
       "startTime": 1761822823384,
       "endTime": 1761822868445,
       "totalDuration": 45061,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 40965,
@@ -1759696,12 +1759738,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761822781073_Qwen2.5_Q8_0_heavy_rag_ombudsman_service_9",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761822868445_Qwen2.5_Q8_0_heavy_rag_ombudsman_service_10",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2353,
       "prompt": [
         {
           "role": "system",
@@ -1759716,7 +1759759,6 @@
       "startTime": 1761822910750,
       "endTime": 1761822956245,
       "totalDuration": 45495,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 41388,
@@ -1782462,12 +1782504,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761822868445_Qwen2.5_Q8_0_heavy_rag_ombudsman_service_10",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761822957007_Qwen2.5_Q8_0_heavy_rag_regulatory_framework_1",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2287,
       "prompt": [
         {
           "role": "system",
@@ -1782482,7 +1782525,6 @@
       "startTime": 1761822999326,
       "endTime": 1761823042573,
       "totalDuration": 43247,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 39221,
@@ -1804220,12 +1804262,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761822957007_Qwen2.5_Q8_0_heavy_rag_regulatory_framework_1",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761823042573_Qwen2.5_Q8_0_heavy_rag_regulatory_framework_2",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2287,
       "prompt": [
         {
           "role": "system",
@@ -1804240,7 +1804283,6 @@
       "startTime": 1761823084900,
       "endTime": 1761823128228,
       "totalDuration": 43328,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 39415,
@@ -1825978,12 +1826020,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761823042573_Qwen2.5_Q8_0_heavy_rag_regulatory_framework_2",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761823128228_Qwen2.5_Q8_0_heavy_rag_regulatory_framework_3",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2287,
       "prompt": [
         {
           "role": "system",
@@ -1825998,7 +1826041,6 @@
       "startTime": 1761823170544,
       "endTime": 1761823214257,
       "totalDuration": 43713,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 39692,
@@ -1847960,12 +1848002,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761823128228_Qwen2.5_Q8_0_heavy_rag_regulatory_framework_3",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761823214258_Qwen2.5_Q8_0_heavy_rag_regulatory_framework_4",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2287,
       "prompt": [
         {
           "role": "system",
@@ -1847980,7 +1848023,6 @@
       "startTime": 1761823256567,
       "endTime": 1761823300614,
       "totalDuration": 44047,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 40007,
@@ -1870166,12 +1870208,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761823214258_Qwen2.5_Q8_0_heavy_rag_regulatory_framework_4",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761823300614_Qwen2.5_Q8_0_heavy_rag_regulatory_framework_5",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2287,
       "prompt": [
         {
           "role": "system",
@@ -1870186,7 +1870229,6 @@
       "startTime": 1761823342938,
       "endTime": 1761823386401,
       "totalDuration": 43463,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 39433,
@@ -1891980,12 +1892022,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761823300614_Qwen2.5_Q8_0_heavy_rag_regulatory_framework_5",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761823386401_Qwen2.5_Q8_0_heavy_rag_regulatory_framework_6",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2287,
       "prompt": [
         {
           "role": "system",
@@ -1892000,7 +1892043,6 @@
       "startTime": 1761823428720,
       "endTime": 1761823472553,
       "totalDuration": 43833,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 39868,
@@ -1914018,12 +1914060,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761823386401_Qwen2.5_Q8_0_heavy_rag_regulatory_framework_6",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761823472554_Qwen2.5_Q8_0_heavy_rag_regulatory_framework_7",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2287,
       "prompt": [
         {
           "role": "system",
@@ -1914038,7 +1914081,6 @@
       "startTime": 1761823514831,
       "endTime": 1761823558068,
       "totalDuration": 43237,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 39266,
@@ -1935776,12 +1935818,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761823472554_Qwen2.5_Q8_0_heavy_rag_regulatory_framework_7",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761823558068_Qwen2.5_Q8_0_heavy_rag_regulatory_framework_8",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2287,
       "prompt": [
         {
           "role": "system",
@@ -1935796,7 +1935839,6 @@
       "startTime": 1761823600344,
       "endTime": 1761823643809,
       "totalDuration": 43465,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 39459,
@@ -1957646,12 +1957688,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761823558068_Qwen2.5_Q8_0_heavy_rag_regulatory_framework_8",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761823643809_Qwen2.5_Q8_0_heavy_rag_regulatory_framework_9",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2287,
       "prompt": [
         {
           "role": "system",
@@ -1957666,7 +1957709,6 @@
       "startTime": 1761823686130,
       "endTime": 1761823729591,
       "totalDuration": 43461,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 39437,
@@ -1979460,12 +1979502,13 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761823643809_Qwen2.5_Q8_0_heavy_rag_regulatory_framework_9",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     },
     {
-      "contextLength": 2400,
+      "experimentId": "exp_1761823729592_Qwen2.5_Q8_0_heavy_rag_regulatory_framework_10",
+      "model": "Qwen2.5-0.5B-Instruct",
+      "ragConfig": "heavy_rag",
+      "actualContextLength": 2287,
       "prompt": [
         {
           "role": "system",
@@ -1979480,7 +1979523,6 @@
       "startTime": 1761823771904,
       "endTime": 1761823815038,
       "totalDuration": 43134,
-      "tokenCount": 50,
       "phases": {
         "prefill": {
           "duration": 39117,
@@ -2001162,14 +2001204,12 @@
             }
           ]
         }
-      },
-      "experimentId": "exp_1761823729592_Qwen2.5_Q8_0_heavy_rag_regulatory_framework_10",
-      "model": "Qwen2.5-0.5B-Instruct"
+      }
     }
   ],
   "exportMetadata": {
-    "mergedAt": "2025-11-02T13:28:39.173739",
-    "schemaVersion": "4.0.0",
+    "mergedAt": "2025-11-06T08:29:45.521655",
+    "schemaVersion": "5.0.0",
     "note": "Merged from incremental RAG config exports for analysis convenience",
     "sourceFiles": [
       "performance_experiment_Qwen2.5-0.5B-Instruct_Q8_0.gguf_no_rag_1761814352396.json",

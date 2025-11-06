@@ -88,9 +88,10 @@ yarn-error.log
 # Large files exceeding GitHub limits (>50MB)
 # Use external storage or Git LFS for these files:
 rag_builder/hnsw_rag/embeddings.csv
-experiment_data/performance/raw_exports/Llama-3.2-1B-Instruct/performance_experiment_Llama-3.2-1B-Instruct_Q8_0.gguf_heavy_rag_*.json
+# experiment_data/performance/raw_exports/Llama-3.2-1B-Instruct/performance_experiment_Llama-3.2-1B-Instruct_Q8_0.gguf_heavy_rag_*.json
+experiment_data/performance/raw_exports/old/Llama-3.2-1B-Instruct/performance_experiment_Llama-3.2-1B-Instruct_Q8_0.gguf_heavy_rag_*.json
 # Pattern for other potentially large experiment files:
-experiment_data/performance/**/*_heavy_rag_*.json
+# experiment_data/performance/**/*_heavy_rag_*.json
 
 # Analysis outputs (can be regenerated, but kept for convenience)
 # Uncomment below to exclude if repo size becomes an issue:

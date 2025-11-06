@@ -1055,6 +1055,11 @@ class PerformanceExperimentRunner {
     const session = this.currentSession;
     const endTime = Date.now();
 
+    // Find the contextConfig for this RAG config to get target tokens
+    const contextConfig = currentRagConfig
+      ? PERFORMANCE_EXPERIMENT_CONFIG.contextLengths.find(c => c.label === currentRagConfig)
+      : null;
+
     // Prepare experiment configuration
     // If currentRagConfig is provided (incremental export), only include that config
     // Otherwise include all configs (full session export)
@@ -1073,10 +1078,11 @@ class PerformanceExperimentRunner {
 
     // Prepare inferences with nested phases for export
     // Transform flat readings back to nested structure for JSON
+    // NOTE: Removed contextLength field - use phases.prefill.tokenCount for actual context
     const inferences = this.completedInferences.map(inference => ({
       experimentId: inference.experimentId,
       model: inference.model,
-      contextLength: inference.contextLength,
+      // contextLength removed - redundant with ragTargetTokens in metadata
       prompt: inference.prompt,
       response: inference.response,
       startTime: inference.startTime,
@@ -1094,6 +1100,15 @@ class PerformanceExperimentRunner {
       }
     }));
 
+    // Prepare metadata with RAG config information
+    const exportMetadata = session.metadata ? { customMetadata: session.metadata } : {};
+
+    // Add RAG config and target tokens to metadata for this export
+    if (currentRagConfig && contextConfig) {
+      exportMetadata.ragConfig = currentRagConfig;
+      exportMetadata.ragTargetTokens = contextConfig.tokens;
+    }
+
     // Use shared formatter for consistency
     return formatPerformanceExport({
       sessionId: session.sessionId,
@@ -1102,7 +1117,7 @@ class PerformanceExperimentRunner {
       endTime: endTime,
       config,
       inferences,
-      customMetadata: session.metadata ? { customMetadata: session.metadata } : {}
+      customMetadata: exportMetadata
     });
   }
 

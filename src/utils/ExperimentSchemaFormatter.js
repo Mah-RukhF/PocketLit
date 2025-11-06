@@ -3,14 +3,14 @@
 // Ensures consistent export structure across experiment types
 
 /**
- * Unified Experiment Schema v5.0.0 (Performance) / v2.0.0 (Quality)
+ * Unified Experiment Schema v6.0.0 (Performance) / v2.0.0 (Quality)
  *
  * Top-level structure:
  * {
  *   metadata: {
  *     experimentType: "performance_evaluation" | "quality_evaluation",
  *     dataSource: "<runner>_v<version>",
- *     schemaVersion: "5.0.0" | "2.0.0",
+ *     schemaVersion: "6.0.0" | "2.0.0",
  *     sessionId, sessionType, startTime, endTime, duration,
  *     exportTimestamp, totalInferences,
  *     config: { ... }
@@ -24,8 +24,8 @@
  *
  * @param {Object} params - Formatting parameters
  * @param {string} params.experimentType - "performance_evaluation" or "quality_evaluation"
- * @param {string} params.dataSource - Source system with version (e.g., "performance_experiment_runner_v5.0.0")
- * @param {string} params.schemaVersion - Schema version (e.g., "5.0.0")
+ * @param {string} params.dataSource - Source system with version (e.g., "performance_experiment_runner_v6.0.0")
+ * @param {string} params.schemaVersion - Schema version (e.g., "6.0.0")
  * @param {string} params.sessionId - Unique session identifier
  * @param {string} params.sessionType - Session type classification
  * @param {number} params.startTime - Session start timestamp (Unix milliseconds)
@@ -101,8 +101,8 @@ export const formatPerformanceExport = ({
 }) => {
   return formatExperimentExport({
     experimentType: 'performance_evaluation',
-    dataSource: 'performance_experiment_runner_v5.0.0',
-    schemaVersion: '5.0.0',
+    dataSource: 'performance_experiment_runner_v6.0.0',
+    schemaVersion: '6.0.0',
     sessionId,
     sessionType: sessionType || 'performance_evaluation',
     startTime,

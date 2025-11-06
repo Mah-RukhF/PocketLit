@@ -8,8 +8,10 @@ This dataset contains comprehensive measurements from controlled experiments tes
 
 Both experiment types use a **unified schema** for consistency and cross-analysis.
 
-### Schema Harmonization (v5.0.0 / v2.0.0)
-The experiment schemas have been harmonized to ensure consistency between performance and quality evaluations:
+### Schema Harmonization (v6.0.0 / v2.0.0)
+The experiment schemas have been harmonized to ensure consistency between performance and quality evaluations.
+
+**Note**: For schema version history and dataset organization, see [experiment_data/performance/README.md](experiment_data/performance/README.md).
 
 **Unified Metadata Structure:**
 - Both types use identical `metadata` top-level structure
@@ -36,9 +38,9 @@ The experiment schemas have been harmonized to ensure consistency between perfor
 
 **Performance Experiments:**
 - **Format**: JSON
-- **Schema Version**: 5.0.0
+- **Schema Version**: 6.0.0
 - **Filename Pattern**: `performance_experiment_{modelName}_{quantization}_{ragConfig}_{timestamp}.json`
-- **Data Source**: `performance_experiment_runner_v5.0.0`
+- **Data Source**: `performance_experiment_runner_v6.0.0`
 
 **Quality Experiments:**
 - **Format**: JSON
@@ -52,7 +54,7 @@ The experiment schemas have been harmonized to ensure consistency between perfor
   "metadata": {
     "experimentType": "performance_evaluation" | "quality_evaluation",
     "dataSource": "<source>_v<version>",
-    "schemaVersion": "5.0.0" | "2.0.0",
+    "schemaVersion": "6.0.0" | "2.0.0",
     "sessionId": "performance_experiment_<timestamp>",
     "sessionType": "performance_evaluation" | "quality_evaluation",
     "startTime": 1761940112426,
@@ -60,7 +62,9 @@ The experiment schemas have been harmonized to ensure consistency between perfor
     "duration": 37574,
     "exportTimestamp": "2025-10-31T...",
     "totalInferences": 80,
-    "config": { /* Explicit experiment configuration */ }
+    "config": { /* Explicit experiment configuration */ },
+    "ragConfig": "light_rag",          // Performance only: RAG config for this file
+    "ragTargetTokens": 700             // Performance only: Target token budget
   },
   "inferences": [ /* Array of individual experiments */ ]
 }
@@ -70,8 +74,8 @@ The experiment schemas have been harmonized to ensure consistency between perfor
 
 ### Metadata Fields (Unified Across Both Experiment Types)
 - **experimentType**: Type of experiment ("performance_evaluation" or "quality_evaluation")
-- **dataSource**: Source system with version (e.g., "performance_experiment_runner_v5.0.0")
-- **schemaVersion**: Schema version for data compatibility ("5.0.0" for performance, "2.0.0" for quality)
+- **dataSource**: Source system with version (e.g., "performance_experiment_runner_v6.0.0")
+- **schemaVersion**: Schema version for data compatibility ("6.0.0" for performance, "2.0.0" for quality)
 - **sessionId**: Unique identifier for experimental session
 - **sessionType**: Session classification for tracking
 - **startTime/endTime**: Session timestamps (Unix milliseconds)
@@ -79,6 +83,8 @@ The experiment schemas have been harmonized to ensure consistency between perfor
 - **exportTimestamp**: ISO 8601 timestamp of when data was exported
 - **totalInferences**: Total number of inferences in this session
 - **config**: Explicit experiment configuration (models, quantizations, RAG configs, queries, repetitions, etc.)
+- **ragConfig**: (Performance only) RAG configuration label for this export file ("no_rag", "light_rag", "medium_rag", "heavy_rag")
+- **ragTargetTokens**: (Performance only) Target token budget for this RAG configuration (35, 700, 1200, or 2400)
 
 ### Individual Experiment Records
 Each inference record represents one complete experiment with these key dimensions:
@@ -90,15 +96,12 @@ Each inference record represents one complete experiment with these key dimensio
 - **startTime/endTime**: Unix millisecond timestamps for temporal analysis (performance experiments)
 
 #### **Experiment Configuration**
-- **contextLength**: Not the actual context used, but the target configuration
+- **ragConfig**: (Performance only) RAG configuration label ("no_rag", "light_rag", "medium_rag", "heavy_rag") - added during merge for easy filtering
+- **actualContextLength**: (Performance only) Actual context tokens processed (flattened from `phases.prefill.tokenCount` during merge for convenient access)
 - **prompt**: The exact query posed to the model
 - **response**: Generated text response (capped at configured token limit for performance, full response for quality)
 
-#### **RAG Configuration** 
-- **contextLength**: Target context size in tokens (100, 700, 1200, or 1900)
-- **contextConfig.label**: Human-readable label ("no_rag", "light_rag", "medium_rag", "heavy_rag")
-- **contextConfig.ragChunks**: Number of knowledge base chunks retrieved (varies by configuration)
-- **contextConfig.tokens**: Actual context size achieved in tokens
+**Note**: Raw performance exports (v6.0.0+) do not include `contextLength` field in individual inferences. Use `phases.prefill.tokenCount` for actual context length, or `actualContextLength` in merged files. Target token budgets are in `metadata.ragTargetTokens`.
 
 #### **Performance Metrics**
 - **totalDuration**: End-to-end inference time (milliseconds)
@@ -163,10 +166,12 @@ Recent improvements to the data collection system enable unprecedented analysis 
 
 ### 1. RAG Impact Analysis
 Compare performance across different RAG configurations:
-- **no_rag (100 tokens)**: Baseline model performance without retrieval
+- **no_rag (35 tokens)**: Baseline model performance without retrieval (system prompt only)
 - **light_rag (700 tokens)**: Light context with minimal RAG overhead
 - **medium_rag (1200 tokens)**: Moderate context with balanced performance/accuracy
-- **heavy_rag (1900 tokens)**: Maximum context for comprehensive retrieval
+- **heavy_rag (2400 tokens)**: Maximum context for comprehensive retrieval
+
+**Note**: These values represent target token budgets. Actual context lengths may vary slightly based on retrieved document sizes. See `actualContextLength` field in merged files or `phases.prefill.tokenCount` in raw exports.
 
 **Key Questions**:
 - How does RAG context size affect inference speed?

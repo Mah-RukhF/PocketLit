@@ -1,8 +1,8 @@
 {
   "metadata": {
     "experimentType": "performance_evaluation",
-    "dataSource": "performance_experiment_runner_v5.0.0",
-    "schemaVersion": "5.0.0",
+    "dataSource": "performance_experiment_runner_v6.0.0",
+    "schemaVersion": "6.0.0",
     "sessionId": "performance_experiment_1761814350556",
     "sessionType": "experiment",
     "startTime": 1761814350556,
@@ -31,11 +31,12 @@
       "maxTokensPerInference": 50,
       "cooldownStrategy": "dynamic",
       "clearKVCacheBetweenReps": true
-    }
+    },
+    "ragConfig": "no_rag",
+    "ragTargetTokens": 35
   },
   "inferences": [
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -2576,7 +2577,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -5229,7 +5229,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -7826,7 +7825,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -10423,7 +10421,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -13020,7 +13017,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -15675,7 +15671,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -18272,7 +18267,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -21382,7 +21376,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -24434,7 +24427,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -27544,7 +27536,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -30654,7 +30645,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -33764,7 +33754,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -36874,7 +36863,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -39984,7 +39972,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -43094,7 +43081,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -46204,7 +46190,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -49370,7 +49355,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -52480,7 +52464,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -55590,7 +55573,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -58700,7 +58682,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -58711,7 +58692,7 @@
           "content": "How do trusts work?"
         }
       ],
-      "response": "Trusts are complex financial arrangements that allow individuals or entities to transfer assets and manage them in a way that aligns with their wishes. Here’s a basic overview of how trusts work:\n\n1. **Purpose**: A trust is typically set up with a",
+      "response": "Trusts are complex financial arrangements that allow individuals or entities to transfer assets and manage them in a way that aligns with their wishes. Here\u2019s a basic overview of how trusts work:\n\n1. **Purpose**: A trust is typically set up with a",
       "startTime": 1761814690880,
       "endTime": 1761814693472,
       "totalDuration": 2592,
@@ -61866,7 +61847,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -64976,7 +64956,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -68086,7 +68065,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -71196,7 +71174,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -74306,7 +74283,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -74317,7 +74293,7 @@
           "content": "How do trusts work?"
         }
       ],
-      "response": "Trusts are legal arrangements that allow individuals or entities to hold assets and manage them for the benefit of a designated beneficiary. Here’s how trusts work:\n\n1. **Purpose**: A trust is typically set up with a specific purpose in mind, such as",
+      "response": "Trusts are legal arrangements that allow individuals or entities to hold assets and manage them for the benefit of a designated beneficiary. Here\u2019s how trusts work:\n\n1. **Purpose**: A trust is typically set up with a specific purpose in mind, such as",
       "startTime": 1761814772565,
       "endTime": 1761814774848,
       "totalDuration": 2283,
@@ -77416,7 +77392,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -80470,7 +80445,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -83580,7 +83554,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -83591,7 +83564,7 @@
           "content": "How do trusts work?"
         }
       ],
-      "response": "Trusts are legal arrangements that allow individuals or entities to transfer assets and manage them for the benefit of a designated beneficiary. Here’s how trusts work:\n\n1. **Purpose**: A trust is typically set up with a specific purpose in mind, such as",
+      "response": "Trusts are legal arrangements that allow individuals or entities to transfer assets and manage them for the benefit of a designated beneficiary. Here\u2019s how trusts work:\n\n1. **Purpose**: A trust is typically set up with a specific purpose in mind, such as",
       "startTime": 1761814821415,
       "endTime": 1761814823845,
       "totalDuration": 2430,
@@ -86690,7 +86663,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -89800,7 +89772,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -93078,7 +93049,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -96244,7 +96214,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -99354,7 +99323,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -102576,7 +102544,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -105742,7 +105709,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -108908,7 +108874,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -112018,7 +111983,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -115184,7 +115148,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -118294,7 +118257,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -121404,7 +121366,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -124514,7 +124475,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -127624,7 +127584,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -130734,7 +130693,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -133844,7 +133802,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -136954,7 +136911,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -140064,7 +140020,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -143174,7 +143129,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -146284,7 +146238,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",
@@ -149394,7 +149347,6 @@
       "model": "Qwen2.5-0.5B-Instruct"
     },
     {
-      "contextLength": 35,
       "prompt": [
         {
           "role": "system",

@@ -92,13 +92,23 @@ def merge_by_model(data_dir='.'):
         # Everything between 'experiment' and rag_config is the model name
         model = '_'.join(parts[2:rag_index])
 
-        # Quant is the part just before rag_config (usually ends with .gguf)
-        # Actually, model includes quant, so let's extract quant separately
-        # Looking at examples: Qwen2.5-0.5B-Instruct_Q8_0.gguf
+        # Extract quantization - handles both old (Q8_0.gguf) and new (Q8_0) formats
         model_parts = model.split('_')
-        if model_parts[-1].endswith('.gguf'):
-            quant = model_parts[-1]
-            model = '_'.join(model_parts[:-1])
+        if len(model_parts) >= 2 and model_parts[-1].endswith('.gguf'):
+            # Old format: could be Q8_0.gguf (split into [..., 'Q8', '0.gguf'])
+            last_without_ext = model_parts[-1].replace('.gguf', '')
+            if model_parts[-2].startswith('Q') and last_without_ext.isdigit():
+                # Q8_0.gguf format
+                quant = f"{model_parts[-2]}_{last_without_ext}.gguf"
+                model = '_'.join(model_parts[:-2])
+            else:
+                # Single part with .gguf
+                quant = model_parts[-1]
+                model = '_'.join(model_parts[:-1])
+        elif len(model_parts) >= 2 and model_parts[-2].startswith('Q') and model_parts[-1].isdigit():
+            # New format: Q8_0 (split into Q8 and 0)
+            quant = '_'.join(model_parts[-2:])
+            model = '_'.join(model_parts[:-2])
         else:
             # Fallback: assume quant is part of model name
             quant = 'unknown'
@@ -134,6 +144,8 @@ def merge_by_model(data_dir='.'):
         file_info_list.sort(key=lambda x: rag_order.index(x['rag_config']) if x['rag_config'] in rag_order else 999)
 
         # Load and combine all RAG configs for this model
+        schema_version = None
+        all_rag_configs = []  # Track all RAG configs included
         for file_info in file_info_list:
             filepath = file_info['path']
             rag_config = file_info['rag_config']
@@ -144,13 +156,45 @@ def merge_by_model(data_dir='.'):
                 with open(filepath, 'r') as f:
                     data = json.load(f)
 
+                # Add ragConfig field and flatten actualContextLength for easier filtering during analysis
+                # Reorder fields so ragConfig and actualContextLength appear before phases
+                for inference in data.get('inferences', []):
+                    # Remove misleading contextLength field if present (from old schema)
+                    inference.pop('contextLength', None)
+
+                    # Extract actual context length from prefill phase
+                    actual_ctx_length = None
+                    if 'phases' in inference and 'prefill' in inference['phases']:
+                        actual_ctx_length = inference['phases']['prefill'].get('tokenCount')
+
+                    # Create ordered dict with ragConfig and actualContextLength before phases
+                    ordered_inference = {}
+                    ordered_inference['experimentId'] = inference.get('experimentId')
+                    ordered_inference['model'] = inference.get('model')
+                    ordered_inference['ragConfig'] = rag_config
+                    ordered_inference['actualContextLength'] = actual_ctx_length
+                    ordered_inference['prompt'] = inference.get('prompt')
+                    ordered_inference['response'] = inference.get('response')
+                    ordered_inference['startTime'] = inference.get('startTime')
+                    ordered_inference['endTime'] = inference.get('endTime')
+                    ordered_inference['totalDuration'] = inference.get('totalDuration')
+                    ordered_inference['phases'] = inference.get('phases')
+
+                    # Replace with ordered version
+                    inference.clear()
+                    inference.update(ordered_inference)
+
                 inference_count = len(data.get('inferences', []))
                 merged_inferences.extend(data['inferences'])
                 source_files.append(file_info['filename'])
+                all_rag_configs.append(rag_config)
 
-                # Use session info from first file
+                # Use session info/metadata from first file
+                # Support both old (sessionInfo) and new (metadata) schemas
                 if session_info is None:
-                    session_info = data.get('sessionInfo', {})
+                    session_info = data.get('metadata', data.get('sessionInfo', {}))
+                    # Extract schema version for output
+                    schema_version = session_info.get('schemaVersion', '4.0.0')
 
                 print(f"✅ ({inference_count} inferences)")
 
@@ -162,19 +206,34 @@ def merge_by_model(data_dir='.'):
             print(f"  ⚠️  No valid data found for {model_key}, skipping...")
             continue
 
+        # Determine metadata key based on schema version
+        # v6.0.0+ uses 'metadata', older versions use 'sessionInfo'
+        metadata_key = 'metadata' if schema_version and schema_version >= '6.0.0' else 'sessionInfo'
+
+        # Update config.ragConfigs to reflect all merged configs
+        if 'config' in session_info and isinstance(session_info['config'], dict):
+            session_info['config']['ragConfigs'] = all_rag_configs
+
         # Create merged file with enhanced metadata
         merged = {
-            'sessionInfo': {
+            metadata_key: {
                 **session_info,
                 'mergedFrom': source_files,
                 'totalInferences': len(merged_inferences),
                 'ragConfigurationsIncluded': len(file_info_list),
-                'mergedAt': datetime.now().isoformat()
+                'mergedAt': datetime.now().isoformat(),
+                # Add RAG config target token mapping for reference
+                'ragConfigTargets': {
+                    'no_rag': 35,
+                    'light_rag': 700,
+                    'medium_rag': 1200,
+                    'heavy_rag': 2400
+                }
             },
             'inferences': merged_inferences,
             'exportMetadata': {
                 'mergedAt': datetime.now().isoformat(),
-                'schemaVersion': '4.0.0',
+                'schemaVersion': schema_version or '4.0.0',
                 'note': 'Merged from incremental RAG config exports for analysis convenience',
                 'sourceFiles': source_files
             }

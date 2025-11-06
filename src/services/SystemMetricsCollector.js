@@ -162,7 +162,7 @@ class SystemMetricsCollector {
       }
     }
 
-    console.log('🛑 SystemMetricsCollector: Stopped metrics collection');
+    //console.log('🛑 SystemMetricsCollector: Stopped metrics collection');
 
     // Publish final metrics collection stopped event (flat structure)
     const emptyMetrics = this.getEmptyMetrics();

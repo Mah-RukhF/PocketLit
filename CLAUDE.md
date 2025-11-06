@@ -80,7 +80,7 @@ See [App.tsx:249-404](App.tsx#L249-L404) for initialization chain implementation
 - Main method: `runPerformanceExperiments()` - handles model loading, RAG prep, inference, export
 - Session lifecycle: `startSession()`, `stopSession()`, `exportSession()`
 - Collects structured inference data (prefill/decode phases)
-- Exports JSON datasets with schema v5.0.0 incrementally per RAG config
+- Exports JSON datasets incrementally per RAG config (schema v6.0.0+)
 - Tracks system metrics per token/phase via EventBus
 - Architecture matches QualityExperimentRunner (clean delegation pattern)
 - Listens to: INFERENCE_STARTED, INFERENCE_COMPLETED, PREFILL_COMPLETED, DECODE_COMPLETED, TOKEN_GENERATED, METRICS_COLLECTED
@@ -139,9 +139,10 @@ See [system_architecture.md](system_architecture.md) for detailed diagrams.
 **Token-Based RAG Control:**
 The experiment system uses **token-based retrieval** for precise context control:
 - Configuration: `contextLengths` in [PerformanceExperimentConfig.js](src/config/PerformanceExperimentConfig.js)
-- Each config specifies target tokens (100, 700, 1200, 1900)
-- RAG retrieves documents to match target token count exactly
+- Each config specifies target token budgets (35, 700, 1200, 2400)
+- RAG retrieves documents to fit within budget (actual context varies by document sizes)
 - Enables consistent comparison across different RAG intensities
+- Note: `contextLength` in exports reflects actual tokens used per inference
 
 **Experiment Workflow (Clean Delegation Pattern):**
 1. User triggers experiment from [ModelSelectionPage.tsx](src/components/ModelSelectionPage.tsx)
@@ -168,9 +169,9 @@ The experiment system uses **token-based retrieval** for precise context control
 - **Prefill phase**: High-frequency sampling (50ms) to capture power ramp-up
 - **Decode phase**: Per-token metrics for generation analysis
 - **System metrics**: Battery, thermal, memory, DVFS at each sample
-- **Dataset output**: Structured JSON with schema v5.0.0
+- **Dataset output**: Structured JSON exports
 
-See [DATASET_DOCUMENTATION.md](DATASET_DOCUMENTATION.md) for export schema details.
+See [DATASET_DOCUMENTATION.md](DATASET_DOCUMENTATION.md) for schema details, or [experiment_data/performance/README.md](experiment_data/performance/README.md) for dataset generations and differences.
 
 ## Important Patterns & Constraints
 
@@ -231,48 +232,13 @@ The metrics collection pipeline has been heavily optimized for minimal overhead:
 
 ## Experiment Data Organization
 
-### On-Device Export Paths
-Experiments auto-organize exports into subdirectories on the phone:
+**Performance datasets**: See [experiment_data/performance/README.md](experiment_data/performance/README.md) for:
+- Dataset generations (pre/post-refactor, schema v5.0.0 vs v6.0.0)
+- File organization and naming conventions
+- Transfer commands and merge script usage
+- Analysis guidelines
 
-**Performance:**
-```
-/data/user/0/com.smartva/files/experiments/performance/<model_name>/<quantization>/
-  ├── performance_experiment_<model>_<quant>_no_rag_<timestamp>.json
-  ├── performance_experiment_<model>_<quant>_light_rag_<timestamp>.json
-  ├── performance_experiment_<model>_<quant>_medium_rag_<timestamp>.json
-  └── performance_experiment_<model>_<quant>_heavy_rag_<timestamp>.json
-```
-
-**Quality:**
-```
-/data/user/0/com.smartva/files/experiments/quality/<model_name>/<quantization>/
-  └── quality_responses_<model>_<quant>_<timestamp>.json
-```
-
-### Desktop Organization (After Transfer)
-Manually organize transferred files in repo:
-
-```
-experiment_data/
-├── performance/
-│   ├── raw_exports/           # Direct transfers from phone
-│   │   ├── <model>/<quant>/   # Organized by model/quant
-│   │   └── ...
-│   └── merged/                # Python-merged files (all RAG configs)
-└── quality/
-    └── quality_responses_*.json  # All quality experiments
-```
-
-### Transfer Commands
-```bash
-# Transfer performance experiments for specific model
-adb pull /data/user/0/com.smartva/files/experiments/performance/Qwen2.5-0.5B-Instruct/ \
-  ./experiment_data/performance/raw_exports/Qwen2.5-0.5B-Instruct/
-
-# Transfer all quality experiments
-adb pull /data/user/0/com.smartva/files/experiments/quality/ \
-  ./experiment_data/quality/
-```
+**Quality datasets**: Organized in `experiment_data/quality/` with simpler structure (single file per experiment session).
 
 ## Project Structure
 
@@ -305,7 +271,7 @@ GoLLM/
 │   ├── embed_docs.py                # Character-based chunking
 │   └── embed_docs_token_based.py    # Token-based chunking
 ├── android/                          # Android native code
-│   └── app/src/main/java/com/smartva/
+│   └── app/src/main/java/com/gollm/
 │       ├── HNSWModule.java          # Native HNSW bridge
 │       └── PerfettoLLMModule.java   # Perfetto native interface
 ├── ios/                              # iOS native code
@@ -353,7 +319,7 @@ cargo build --release --target aarch64-linux-android  # Android
 
 ### Adding Native Metrics
 1. Update PerfettoNativeInterface method signatures
-2. Implement in Android: [PerfettoLLMModule.java](android/app/src/main/java/com/smartva/PerfettoLLMModule.java)
+2. Implement in Android: [PerfettoLLMModule.java](android/app/src/main/java/com/gollm/PerfettoLLMModule.java)
 3. Implement in iOS: Objective-C bindings (if needed)
 4. Expose via [PerfettoLLMTracer.js](src/services/PerfettoLLMTracer.js)
 5. Update [SystemMetricsCollector.js](src/services/SystemMetricsCollector.js) to use new metrics

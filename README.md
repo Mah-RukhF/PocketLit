@@ -42,7 +42,7 @@ See [CLAUDE.md - Performance Optimizations](CLAUDE.md#performance-optimizations)
 - **Repetitions**: 10 per configuration
 - **Cooldowns**: Dynamic (10-60s based on thermal state)
 - **Metrics**: Battery drain, CPU/GPU frequency, temperature, memory, per-token latency
-- **Export**: `performance_experiment_*.json` (schema v5.0.0)
+- **Export**: `performance_experiment_*.json` (see [experiment_data/performance/README.md](experiment_data/performance/README.md) for schema details)
 
 **2. Quality Evaluation Experiments** (src/services/QualityExperimentRunner.js)
 - **Goal**: Measure output quality (factual accuracy, hallucination)
@@ -84,11 +84,13 @@ GoLLM/
 │       └── BundledTokenizer.js         # BERT tokenizer
 │
 ├── experiment_data/                     # Experimental datasets (kept in repo)
-│   ├── performance/
+│   ├── performance/                    # Performance datasets (see subdirectory README)
+│   │   ├── README.md                   # Dataset documentation & merge guide
 │   │   ├── raw_exports/                # Per-model raw exports from phone
 │   │   │   ├── Qwen2.5-0.5B-Instruct/
 │   │   │   └── Llama-3.2-1B-Instruct/
-│   │   └── merged/                     # Merged datasets (all RAG configs)
+│   │   ├── merged/                     # Merged datasets (all RAG configs)
+│   │   └── merge_experiment_data.py    # Merge script for RAG configs
 │   └── quality/                        # Quality experiment exports
 │       ├── quality_responses_Qwen*.json
 │       └── quality_responses_Llama*.json
@@ -206,14 +208,19 @@ sudo open ios/GoLLM.xcworkspace
 5. Export: `/data/user/0/com.gollm/files/experiments/quality/<model>/<quant>/quality_responses_*.json`
 
 **Transfer files from phone:**
-- Android: `adb pull /data/user/0/com.gollm/files/experiments/ ./experiment_data/`
+- Android: See [experiment_data/performance/README.md](experiment_data/performance/README.md) for transfer commands
 - iOS: iTunes File Sharing or Xcode Devices
 
 ### Analyzing Results
 
 **Performance:**
 ```bash
-cd analysis/performance
+# First merge RAG configs (see experiment_data/performance/README.md)
+cd experiment_data/performance
+python merge_experiment_data.py
+
+# Then analyze
+cd ../../analysis/performance
 python analyze_experiments_enhanced.py \
   --input ../../experiment_data/performance/merged/performance_experiment_*.json \
   --output outputs/
@@ -231,7 +238,7 @@ python evaluate_financial_quality.py \
 ## 📊 Key Features
 
 ### Token-Based RAG Control
-- Precise context length control (100, 700, 1200, 1900 tokens)
+- Precise context length control (35, 700, 1200, 2400 tokens)
 - Consistent comparison across RAG intensities
 - Enables prefill scaling analysis
 
@@ -271,7 +278,8 @@ python evaluate_financial_quality.py \
 ## 📖 Documentation
 
 - **CLAUDE.md**: Detailed guidance for AI assistants working on this codebase
-- **DATASET_DOCUMENTATION.md**: Export schema v5.0.0 specification
+- **experiment_data/performance/README.md**: Performance dataset documentation & analysis guide
+- **DATASET_DOCUMENTATION.md**: Export schema specification
 - **EXPERIMENT_METHODOLOGY.md**: Scientific justification for design choices
 - **system_architecture.md**: Technical architecture diagrams
 - **quality_evaluation/README.md**: Quality evaluation pipeline guide
