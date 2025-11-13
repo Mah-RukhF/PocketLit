@@ -14,9 +14,9 @@ A React Native mobile application for on-device Large Language Model (LLM) infer
 See [RESEARCH_WORKFLOW.md](RESEARCH_WORKFLOW.md) for methodology details.
 
 **Quick Single Model Analysis Report References:**
-Gemma-3-270m [REPORT](/analysis/performance/gemma3_270m/ANALYSIS_REPORT.md)
-Qwen2.5-0.5B [REPORT](/analysis/performance/qwen/ANALYSIS_REPORT.md)
-Llama-3.2-1B [REPORT](/analysis/performance/llama/ANALYSIS_REPORT.md)
+- Gemma-3-270m [REPORT](/analysis/performance/gemma3_270m/outputs/ANALYSIS_REPORT.md)
+- Qwen2.5-0.5B [REPORT](/analysis/performance/qwen/outputs/ANALYSIS_REPORT.md)
+- Llama-3.2-1B [REPORT](/analysis/performance/llama/outputs/ANALYSIS_REPORT.md)
 
 ## 🏗️ Architecture Overview
 
