@@ -42,12 +42,12 @@ export const MODEL_CONFIGS = {
     ragChunks: 8,
     description: "Large context, latest model"
   },
-  "gemma-3n-E2B-it": {
+  "Gemma-3n-E2B-it": {
     contextWindow: 32768,
     ragChunks: 7,
     description: "Efficient small model"
   },
-  "gemma-3-270m-it": {
+  "Gemma-3-270m-it": {
     contextWindow: 32768,
     ragChunks: 7,
     description: "Ultra-compact model"
@@ -64,8 +64,8 @@ export const HF_TO_GGUF = {
   "Phi-2-2.8B": "TheBloke/phi-2-GGUF",
   "Phi-3.5-mini-instruct-3.8B": "bartowski/Phi-3.5-mini-instruct-GGUF",
   "Phi-4-mini-instruct-3.8B": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
-  "gemma-3n-E2B-it": "bartowski/google_gemma-3n-E2B-it-GGUF",
-  "gemma-3-270m-it": "unsloth/gemma-3-270m-it-GGUF",
+  "Gemma-3n-E2B-it": "bartowski/google_gemma-3n-E2B-it-GGUF",
+  "Gemma-3-270m-it": "unsloth/gemma-3-270m-it-GGUF",
 };
 
 // Model formats for selection

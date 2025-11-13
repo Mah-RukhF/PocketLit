@@ -6,10 +6,17 @@ A React Native mobile application for on-device Large Language Model (LLM) infer
 
 **Academic Research**: Investigating the performance-quality tradeoffs of on-device LLM inference with RAG on resource-constrained mobile devices.
 
-**Key Research Questions:**
-- How does RAG intensity affect inference latency, energy consumption, and thermal behavior?
-- What is the quality-performance tradeoff for different RAG configurations?
-- How do model size and quantization impact system-level metrics and output quality?
+**Research Methodology**: This project follows a rigorous **2-phase, 2-cycle approach** for reproducible research:
+1. **Exploration** (Tier 1): Discover unexpected patterns, generate hypotheses
+2. **Analysis** (Tier 2): Test hypotheses with statistical rigor
+3. **Single-Model** first, then **Multi-Model** comparison
+
+See [RESEARCH_WORKFLOW.md](RESEARCH_WORKFLOW.md) for methodology details.
+
+**Quick Single Model Analysis Report References:**
+Gemma-3-270m [REPORT](/analysis/performance/gemma3_270m/ANALYSIS_REPORT.md)
+Qwen2.5-0.5B [REPORT](/analysis/performance/qwen/ANALYSIS_REPORT.md)
+Llama-3.2-1B [REPORT](/analysis/performance/llama/ANALYSIS_REPORT.md)
 
 ## 🏗️ Architecture Overview
 
@@ -31,8 +38,6 @@ The metrics collection pipeline has been heavily optimized for minimal overhead:
 - **Removed dead code**: ~278 lines of unused validation removed
 
 **Result**: ~2-5 seconds saved per experiment with significantly reduced "slow collection" warnings.
-
-See [CLAUDE.md - Performance Optimizations](CLAUDE.md#performance-optimizations) for technical details.
 
 ### Dual Experiment Systems
 
@@ -83,26 +88,33 @@ GoLLM/
 │       ├── DocumentProcessor.js        # Text chunking
 │       └── BundledTokenizer.js         # BERT tokenizer
 │
-├── experiment_data/                     # Experimental datasets (kept in repo)
-│   ├── performance/                    # Performance datasets (see subdirectory README)
-│   │   ├── README.md                   # Dataset documentation & merge guide
-│   │   ├── raw_exports/                # Per-model raw exports from phone
-│   │   │   ├── Qwen2.5-0.5B-Instruct/
-│   │   │   └── Llama-3.2-1B-Instruct/
-│   │   ├── merged/                     # Merged datasets (all RAG configs)
-│   │   └── merge_experiment_data.py    # Merge script for RAG configs
-│   └── quality/                        # Quality experiment exports
-│       ├── quality_responses_Qwen*.json
-│       └── quality_responses_Llama*.json
+├── experiment_data/                     # Raw experimental datasets
+│   ├── performance/                    # Performance datasets
+│   │   ├── README.md                   # Dataset documentation
+│   │   ├── raw_exports/                # Phone exports (by model)
+│   │   └── merged/                     # Merged datasets (all RAG configs)
+│   └── quality/                        # Quality datasets
 │
-├── analysis/                            # Data analysis scripts & outputs
+├── exploration/                         # Phase 1: Hypothesis Generation
 │   ├── performance/
-│   │   ├── analyze_experiments.py      # Basic statistical analysis
-│   │   ├── analyze_experiments_enhanced.py  # Advanced analysis (thermal, DVFS)
-│   │   └── outputs/                    # Generated graphs, CSV tables
+│   │   ├── llama/                      # Single-model exploration
+│   │   │   ├── tier1_exploration.py
+│   │   │   └── outputs/
+│   │   └── comparative/                # Multi-model exploration
 │   └── quality/
-│       ├── evaluate_financial_quality.py    # RAGAS + GPT-4-as-judge evaluation
-│       └── outputs/                    # Quality metrics, LaTeX tables
+│       ├── llama/
+│       └── comparative/
+│
+├── analysis/                            # Phase 2: Hypothesis Testing
+│   ├── performance/
+│   │   ├── metrics_utils.py            # Shared research utilities
+│   │   ├── llama/                      # Single-model analysis
+│   │   │   ├── tier2_analysis.py
+│   │   │   └── outputs/
+│   │   └── comparative/                # Multi-model analysis
+│   └── quality/
+│       ├── llama/
+│       └── comparative/
 │
 ├── research_paper/                      # LaTeX paper drafts
 │   ├── 2_Introduction.tex
@@ -211,29 +223,35 @@ sudo open ios/GoLLM.xcworkspace
 - Android: See [experiment_data/performance/README.md](experiment_data/performance/README.md) for transfer commands
 - iOS: iTunes File Sharing or Xcode Devices
 
-### Analyzing Results
+### Research Analysis
 
-**Performance:**
+Follow the **2-phase research workflow**:
+
+**Phase 1: Exploration (Hypothesis Generation)**
 ```bash
-# First merge RAG configs (see experiment_data/performance/README.md)
-cd experiment_data/performance
-python merge_experiment_data.py
+# Performance exploration
+cd exploration/performance/llama/
+python tier1_exploration.py
+# → Generates outputs/EXPLORATION_FINDINGS.md with research questions
 
-# Then analyze
-cd ../../analysis/performance
-python analyze_experiments_enhanced.py \
-  --input ../../experiment_data/performance/merged/performance_experiment_*.json \
-  --output outputs/
+# Quality exploration
+cd exploration/quality/llama/
+python tier1_exploration.py
 ```
 
-**Quality:**
+**Phase 2: Analysis (Hypothesis Testing)**
 ```bash
-cd analysis/quality
-pip install -r ../../quality_evaluation/requirements.txt
-python evaluate_financial_quality.py \
-  --input ../../experiment_data/quality/quality_responses_*.json \
-  --output outputs/
+# Performance analysis
+cd analysis/performance/llama/
+python tier2_analysis.py
+# → Generates outputs/ANALYSIS_REPORT.md with validated findings
+
+# Quality analysis
+cd analysis/quality/llama/
+python tier2_analysis.py
 ```
+
+**See [RESEARCH_WORKFLOW.md](RESEARCH_WORKFLOW.md) for complete methodology.**
 
 ## 📊 Key Features
 
@@ -277,12 +295,16 @@ python evaluate_financial_quality.py \
 
 ## 📖 Documentation
 
-- **CLAUDE.md**: Detailed guidance for AI assistants working on this codebase
-- **experiment_data/performance/README.md**: Performance dataset documentation & analysis guide
-- **DATASET_DOCUMENTATION.md**: Export schema specification
-- **EXPERIMENT_METHODOLOGY.md**: Scientific justification for design choices
-- **system_architecture.md**: Technical architecture diagrams
-- **quality_evaluation/README.md**: Quality evaluation pipeline guide
+**Core Documentation** (lean approach):
+- **[RESEARCH_WORKFLOW.md](RESEARCH_WORKFLOW.md)**: Research methodology (2-phase, 2-cycle)
+- **[DATASET_DOCUMENTATION.md](DATASET_DOCUMENTATION.md)**: Dataset schema reference
+- **[CLAUDE.md](CLAUDE.md)**: Technical implementation guide for AI assistants
+- **Script docstrings**: Usage details in `tier1_exploration.py` and `tier2_analysis.py`
+
+**Additional References**:
+- **[experiment_data/performance/README.md](experiment_data/performance/README.md)**: Dataset structure
+- **[system_architecture.md](system_architecture.md)**: Technical architecture
+- **[quality_evaluation/README.md](quality_evaluation/README.md)**: Quality evaluation pipeline
 
 ## 🧪 Research Output
 

@@ -5,20 +5,20 @@
 // Token count constants - single source of truth for experiment token targets
 // Change these values to adjust token budgets across all experiments
 const TOKEN_COUNTS = {
-  noRAG: 35,
-  lightRAG: 700,
-  mediumRAG: 1200,
-  heavyRAG: 2400  // Reduced from 3000 to prevent OOM during export (with EventBus pre-clearing)
+  noRAG: 35,        // Approximate baseline (actual: 31-42 depending on query length)
+  lightRAG: 700,    // Maximum RAG context budget
+  mediumRAG: 1200,  // Maximum RAG context budget
+  heavyRAG: 2400    // Maximum RAG context budget (reduced from 3000 to prevent OOM)
 };
 
 export const PERFORMANCE_EXPERIMENT_CONFIG = {
   // Models to test across different parameter sizes (0.5B to 3.8B)
   // Only include models that are actually downloaded
   models: [
-    //"gemma-3-270m-it",
-    "Qwen2.5-0.5B-Instruct",           // 0.5B parameters - smallest model (user has this)
+    //"Gemma-3-270m-it",
+    //"Qwen2.5-0.5B-Instruct",           // 0.5B parameters - smallest model (user has this)
     //"Llama-3.2-1B-Instruct",           // 1B parameters - balanced performance (user has this)
-    //"google_gemma-3n-E2B-it"
+    "Gemma-3n-E2B-it"
   ],
 
   // Quantization levels to test performance vs quality trade-offs
@@ -42,7 +42,7 @@ export const PERFORMANCE_EXPERIMENT_CONFIG = {
   // Larger models have longer inference times → need slower collection to avoid overlap warnings
   // Structure: { "model-name": { no_rag: ms, light_rag: ms, medium_rag: ms, heavy_rag: ms } }
   modelSpecificFrequencies: {
-    "gemma-3-270m-it": {
+    "Gemma-3-270m-it": {
       no_rag: 30,      // 270M: Very fast, can sample every 30ms
       light_rag: 60,
       medium_rag: 60,
@@ -60,11 +60,11 @@ export const PERFORMANCE_EXPERIMENT_CONFIG = {
       medium_rag: 120,
       heavy_rag: 140
     },
-    "google_gemma-3n-E2B-it": {
+    "Gemma-3n-E2B-it": {
       no_rag: 100,      // 2B effective: Much slower inference
-      light_rag: 120,
-      medium_rag: 120,
-      heavy_rag: 140
+      light_rag: 150,
+      medium_rag: 150,
+      heavy_rag: 180
     }
   },
   
@@ -171,7 +171,7 @@ export const PERFORMANCE_EXPERIMENT_CONFIG = {
    * Structure: { "model-name": { no_rag: ms, light_rag: ms, medium_rag: ms, heavy_rag: ms } }
    */
   modelSpecificCooldowns: {
-    "gemma-3-270m-it": {
+    "Gemma-3-270m-it": {
       [TOKEN_COUNTS.noRAG]: 10000,
       [TOKEN_COUNTS.lightRAG]: 20000,
       [TOKEN_COUNTS.mediumRAG]: 30000,
@@ -189,7 +189,7 @@ export const PERFORMANCE_EXPERIMENT_CONFIG = {
       [TOKEN_COUNTS.mediumRAG]: 40000,
       [TOKEN_COUNTS.heavyRAG]: 50000
     },
-    "google_gemma-3n-E2B-it": {
+    "Gemma-3n-E2B-it": {
       [TOKEN_COUNTS.noRAG]: 20000,     // 2B generates ~3x heat
       [TOKEN_COUNTS.lightRAG]: 40000,
       [TOKEN_COUNTS.mediumRAG]: 50000,

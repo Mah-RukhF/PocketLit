@@ -101,3 +101,14 @@ experiment_data/performance/raw_exports/old/Llama-3.2-1B-Instruct/performance_ex
 # Research paper drafts (LaTeX source kept, PDFs excluded)
 # Uncomment below if you want to exclude the paper directory:
 research_paper/
+
+exploration/performance/llama_*
+exploration/performance/qwen_*
+exploration/performance/gemma3_270m_*
+exploration/performance/comparative_*
+
+
+analysis/performance/llama_*
+analysis/performance/qwen_*
+analysis/performance/gemma3_270m_*
+analysis/performance/comparative_*

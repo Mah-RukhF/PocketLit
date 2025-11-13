@@ -145,7 +145,8 @@ def merge_by_model(data_dir='.'):
 
         # Load and combine all RAG configs for this model
         schema_version = None
-        all_rag_configs = []  # Track all RAG configs included
+        ragConfigurations = {}  # Collect singular ragConfiguration from each file
+
         for file_info in file_info_list:
             filepath = file_info['path']
             rag_config = file_info['rag_config']
@@ -187,7 +188,49 @@ def merge_by_model(data_dir='.'):
                 inference_count = len(data.get('inferences', []))
                 merged_inferences.extend(data['inferences'])
                 source_files.append(file_info['filename'])
-                all_rag_configs.append(rag_config)
+
+                # Collect this file's ragConfiguration (singular) into ragConfigurations (plural)
+                if 'config' in data.get('metadata', data.get('sessionInfo', {})):
+                    file_config = data.get('metadata', data.get('sessionInfo', {}))['config']
+
+                    if 'ragConfiguration' in file_config and file_config['ragConfiguration']:
+                        # New format: Merge this file's singular config into collected plural configs
+                        ragConfigurations.update(file_config['ragConfiguration'])
+                    else:
+                        # Old format: Reconstruct ragConfiguration from filename (rag_config variable)
+                        # and hardcoded target tokens / cooldown mappings
+                        model_name = file_config.get('models', [None])[0]
+
+                        # Target tokens by RAG config (from PerformanceExperimentConfig.js)
+                        target_tokens_lookup = {
+                            'no_rag': 35,
+                            'light_rag': 700,
+                            'medium_rag': 1200,
+                            'heavy_rag': 2400
+                        }
+
+                        # Model-specific cooldowns
+                        cooldown_lookup = {
+                            "Gemma-3-270m-it": {35: 10000, 700: 20000, 1200: 30000, 2400: 35000},
+                            "Qwen2.5-0.5B-Instruct": {35: 12000, 700: 25000, 1200: 35000, 2400: 40000},
+                            "Llama-3.2-1B-Instruct": {35: 15000, 700: 30000, 1200: 40000, 2400: 50000},
+                            "Gemma-3n-E2B-it": {35: 20000, 700: 40000, 1200: 50000, 2400: 60000}
+                        }
+
+                        # Get target tokens for this RAG config
+                        target_tokens = target_tokens_lookup.get(rag_config, 700)
+
+                        # Get cooldown for this model + target tokens
+                        cooldown_ms = 30000  # Default
+                        if model_name in cooldown_lookup and target_tokens in cooldown_lookup[model_name]:
+                            cooldown_ms = cooldown_lookup[model_name][target_tokens]
+
+                        ragConfigurations[rag_config] = {
+                            'targetTokens': target_tokens,
+                            'cooldownMs': cooldown_ms
+                        }
+
+                        print(f" [old format, upgraded]", end='')
 
                 # Use session info/metadata from first file
                 # Support both old (sessionInfo) and new (metadata) schemas
@@ -210,33 +253,29 @@ def merge_by_model(data_dir='.'):
         # v6.0.0+ uses 'metadata', older versions use 'sessionInfo'
         metadata_key = 'metadata' if schema_version and schema_version >= '6.0.0' else 'sessionInfo'
 
-        # Update config.ragConfigs to reflect all merged configs
+        # Update config with collected ragConfigurations (plural)
         if 'config' in session_info and isinstance(session_info['config'], dict):
-            session_info['config']['ragConfigs'] = all_rag_configs
+            # Replace old fields with new consolidated ragConfigurations
+            session_info['config'].pop('ragConfiguration', None)  # Remove singular if present
+            session_info['config'].pop('ragConfigs', None)  # Remove old array format
+            session_info['config']['ragConfigurations'] = ragConfigurations
 
-        # Create merged file with enhanced metadata
+        # Create merged file with clean consolidated metadata
         merged = {
             metadata_key: {
                 **session_info,
                 'mergedFrom': source_files,
-                'totalInferences': len(merged_inferences),
-                'ragConfigurationsIncluded': len(file_info_list),
                 'mergedAt': datetime.now().isoformat(),
-                # Add RAG config target token mapping for reference
-                'ragConfigTargets': {
-                    'no_rag': 35,
-                    'light_rag': 700,
-                    'medium_rag': 1200,
-                    'heavy_rag': 2400
+                # Dataset structure explanation for reproducibility
+                'datasetStructure': {
+                    'totalInferences': len(merged_inferences),
+                    'inferencesPerRAGConfig': len(merged_inferences) // len(ragConfigurations) if ragConfigurations else 0,
+                    'testQueries': len(session_info.get('config', {}).get('queries', [])),
+                    'repetitionsPerQuery': session_info.get('config', {}).get('repetitions', 0),
+                    'explanation': 'Each RAG config has exactly 5 unique context lengths (one per test query). All 10 repetitions of the same query have identical context (deterministic). Variance between queries reflects real-world RAG behavior where document boundaries and query-specific retrieval matter.'
                 }
             },
-            'inferences': merged_inferences,
-            'exportMetadata': {
-                'mergedAt': datetime.now().isoformat(),
-                'schemaVersion': schema_version or '4.0.0',
-                'note': 'Merged from incremental RAG config exports for analysis convenience',
-                'sourceFiles': source_files
-            }
+            'inferences': merged_inferences
         }
 
         # Save merged file with new naming convention

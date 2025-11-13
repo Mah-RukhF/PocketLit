@@ -1,0 +1,7 @@
+,contextLength,contextLength,contextLength,contextLength,prefill_duration,prefill_duration,prefill_tps,prefill_tps,decode_duration,decode_duration,decode_tps,decode_tps,totalDuration,totalDuration
+,mean,std,min,max,mean,std,mean,std,mean,std,mean,std,mean,std
+ragConfig,,,,,,,,,,,,,,
+heavy_rag,1849.8,107.62,1698,2027,9080.6,671.95,203.93,3.28,1213.68,307.27,36.42,1.29,10294.28,723.58
+light_rag,732.4,75.66,662,840,2743.12,376.29,268.12,8.81,1250.42,111.53,38.69,1.0,3993.54,376.81
+medium_rag,1171.6,110.06,1068,1365,5066.36,609.69,231.9,5.73,1107.32,314.92,37.89,1.43,6173.68,721.79
+no_rag,29.4,3.42,26,34,82.1,8.2,355.62,15.6,966.78,311.46,36.6,4.28,1048.88,316.78

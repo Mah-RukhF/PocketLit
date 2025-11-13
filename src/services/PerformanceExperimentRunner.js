@@ -1055,20 +1055,32 @@ class PerformanceExperimentRunner {
     const session = this.currentSession;
     const endTime = Date.now();
 
-    // Find the contextConfig for this RAG config to get target tokens
+    // Find the contextConfig for this RAG config to get target tokens and cooldown
     const contextConfig = currentRagConfig
       ? PERFORMANCE_EXPERIMENT_CONFIG.contextLengths.find(c => c.label === currentRagConfig)
       : null;
 
+    // Build ragConfiguration object (singular - only this export's config)
+    let ragConfiguration = null;
+    if (currentRagConfig && contextConfig) {
+      const cooldownMs = this.appContext.getCooldownTime(
+        contextConfig,
+        PERFORMANCE_EXPERIMENT_CONFIG.models[0]
+      );
+
+      ragConfiguration = {
+        [currentRagConfig]: {
+          targetTokens: contextConfig.tokens,
+          cooldownMs: cooldownMs
+        }
+      };
+    }
+
     // Prepare experiment configuration
-    // If currentRagConfig is provided (incremental export), only include that config
-    // Otherwise include all configs (full session export)
     const config = {
       models: PERFORMANCE_EXPERIMENT_CONFIG.models,
       quantizations: PERFORMANCE_EXPERIMENT_CONFIG.quantizationLevels,
-      ragConfigs: currentRagConfig
-        ? [currentRagConfig]
-        : PERFORMANCE_EXPERIMENT_CONFIG.contextLengths.map(c => c.label),
+      ragConfiguration: ragConfiguration,  // Singular - only this export's config
       queries: PERFORMANCE_EXPERIMENT_CONFIG.testQueries.map(q => q.id),
       repetitions: PERFORMANCE_EXPERIMENT_CONFIG.repetitionsPerConfig,
       maxTokensPerInference: PERFORMANCE_EXPERIMENT_CONFIG.maxTokensPerInference,
@@ -1100,14 +1112,10 @@ class PerformanceExperimentRunner {
       }
     }));
 
-    // Prepare metadata with RAG config information
+    // Prepare custom metadata (if any)
     const exportMetadata = session.metadata ? { customMetadata: session.metadata } : {};
 
-    // Add RAG config and target tokens to metadata for this export
-    if (currentRagConfig && contextConfig) {
-      exportMetadata.ragConfig = currentRagConfig;
-      exportMetadata.ragTargetTokens = contextConfig.tokens;
-    }
+    // Note: RAG config info now in config.ragConfiguration, no need for separate fields
 
     // Use shared formatter for consistency
     return formatPerformanceExport({

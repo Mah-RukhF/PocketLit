@@ -50,6 +50,21 @@ npm test
 npm lint
 ```
 
+### Python Analysis Scripts
+```bash
+# IMPORTANT: All Python analysis scripts use the 'gollm' conda environment
+# Activate before running any scripts in analysis/ directory
+
+source /opt/miniconda3/etc/profile.d/conda.sh
+conda activate gollm
+
+# Run analysis scripts
+python tier1_exploration.py
+python tier2_analysis.py
+
+# Environment includes: pandas, numpy, matplotlib, seaborn, scipy, statsmodels, scikit-learn
+```
+
 ### RAG Data Pipeline (Python)
 ```bash
 # Build RAG knowledge base from documents (offline)
@@ -349,9 +364,8 @@ Generated assets are copied to:
 ### Supported Models
 - Llama-3.2-1B-Instruct (recommended)
 - Qwen2.5-0.5B-Instruct
-- DeepSeek-R1-Distill-Qwen-1.5B
-- Phi-3.5/4-mini-instruct-3.8B
-- SmolLM2-1.7B-Instruct
+- Gemma-3-270m-it
+- Gemma-3n-E2B-it
 
 ### Quantization Levels
 - Q4_K_M: Fastest, lowest quality
