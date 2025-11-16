@@ -66,6 +66,11 @@ This unified statistical analysis framework rigorously tests 9 research question
 
 ## MAH COMMENT: 
 - May be reduce the RQs from 9 to 3/4, as most state similar information</span>
+- Run separate experiments for RAG class, so that there results are independent from each other
+- No need for 1st subplot (which is from combine prefill and decode)
+- Where possible depict multiple axis in same plot (e.g. x-axis 1: Temperature, x-axis 2: Sequence Position, y-axis: Throughput)
+- Retain only most significant results.
+  
 
 ---
 
