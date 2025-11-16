@@ -64,8 +64,8 @@ This unified statistical analysis framework rigorously tests 9 research question
 - **Decode**: Both predictors weak (frequency ρ=-0.037, memory ρ=-0.148)
 - Multiple regression confirms memory dominance in prefill (t=-24.57 vs t=4.48)
 
-## MAH COMMENTS: 
-- May be reduce the RQs from 9 to 3/4, as most state similar information
+<span style="color:red">## MAH COMMENTS: 
+- May be reduce the RQs from 9 to 3/4, as most state similar information</span>
 
 ---
 
