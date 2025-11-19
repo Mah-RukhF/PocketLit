@@ -13,9 +13,9 @@ A React Native mobile application for on-device Large Language Model (LLM) infer
 
 #### Single-Model Performance Analysis (Cycle 1)
 Statistical analysis of system-level performance metrics per model:
-- **[Gemma-3-270m Analysis](analysis/performance/gemma3_270m/outputs/ANALYSIS_REPORT.md)** - 9 research questions, mixed-effects models, ANOVA
-- **[Qwen2.5-0.5B Analysis](analysis/performance/qwen/outputs/ANALYSIS_REPORT.md)** - Comparative thermal/power analysis
-- **[Llama-3.2-1B Analysis](analysis/performance/llama/outputs/ANALYSIS_REPORT.md)** - Context scaling, memory bottlenecks
+- **[Gemma-3-270m Analysis](analysis/performance/gemma3_270m/outputs/ANALYSIS_REPORT.md)**
+- **[Qwen2.5-0.5B Analysis](analysis/performance/qwen/outputs/ANALYSIS_REPORT.md)**
+- **[Llama-3.2-1B Analysis](analysis/performance/llama/outputs/ANALYSIS_REPORT.md)**
 
 #### Comparative Performance Exploration
 - **[Multi-Model Exploratory Findings](exploration/performance/comparative/outputs/COMPARATIVE_EXPLORATION_FINDINGS.md)** - Cross-model patterns, hypothesis generation for Cycle 2
