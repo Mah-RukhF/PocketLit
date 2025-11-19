@@ -1,0 +1,11 @@
+metric1,metric2,correlation
+actualContextLength,prefill_tps,-0.9857686591691347
+actualContextLength,prefill_duration,0.984375474490897
+prefill_tps,prefill_avg_battery_temp,-0.963059434695558
+actualContextLength,prefill_avg_battery_temp,0.9534622135734556
+prefill_duration,prefill_tps,-0.9435646730517332
+prefill_tps,prefill_avg_memory_process,-0.9254774144843526
+prefill_duration,prefill_avg_battery_temp,0.9132188844210919
+prefill_avg_cpu,prefill_avg_memory_process,0.9009534212756395
+prefill_avg_memory_process,prefill_avg_battery_temp,0.8888297850404998
+actualContextLength,prefill_avg_memory_process,0.8795045479633258

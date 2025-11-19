@@ -2,9 +2,31 @@
 
 A React Native mobile application for on-device Large Language Model (LLM) inference with integrated Retrieval-Augmented Generation (RAG). Built for academic research on mobile AI performance, energy efficiency, and output quality.
 
+## 📚 Quick Navigation
+
+### 🔬 Experiment Design & Methodology
+- **[Proposed Experiment Specification](PROPOSED_EXPERIMENT_SPEC.md)** - Next-generation experiment design with enhanced controls and measurements
+- **[Research Workflow](RESEARCH_WORKFLOW.md)** - 2-phase, 2-cycle methodology (exploration → analysis)
+- **[Dataset Documentation](DATASET_DOCUMENTATION.md)** - Complete schema reference for all experiment outputs
+
+### 📊 Analysis Reports
+
+#### Single-Model Performance Analysis (Cycle 1)
+Statistical analysis of system-level performance metrics per model:
+- **[Gemma-3-270m Analysis](analysis/performance/gemma3_270m/outputs/ANALYSIS_REPORT.md)** - 9 research questions, mixed-effects models, ANOVA
+- **[Qwen2.5-0.5B Analysis](analysis/performance/qwen/outputs/ANALYSIS_REPORT.md)** - Comparative thermal/power analysis
+- **[Llama-3.2-1B Analysis](analysis/performance/llama/outputs/ANALYSIS_REPORT.md)** - Context scaling, memory bottlenecks
+
+#### Comparative Performance Exploration
+- **[Multi-Model Exploratory Findings](exploration/performance/comparative/outputs/COMPARATIVE_EXPLORATION_FINDINGS.md)** - Cross-model patterns, hypothesis generation for Cycle 2
+
 ## 🎯 Project Purpose
 
 **Academic Research**: Investigating the performance-quality tradeoffs of on-device LLM inference with RAG on resource-constrained mobile devices.
+
+**Experimental Hardware (Cycle 1)**:
+- **Test Device:** Samsung Galaxy A35 5G (Exynos 1380, 8GB RAM, Android 15)
+- **Note:** All Cycle 1 experiments conducted on this single device. Results may be device-specific and may not generalize to other SoCs (Snapdragon, MediaTek, Google Tensor) or thermal designs.
 
 **Research Methodology**: This project follows a rigorous **2-phase, 2-cycle approach** for reproducible research:
 1. **Exploration** (Tier 1): Discover unexpected patterns, generate hypotheses
@@ -13,10 +35,6 @@ A React Native mobile application for on-device Large Language Model (LLM) infer
 
 See [RESEARCH_WORKFLOW.md](RESEARCH_WORKFLOW.md) for methodology details.
 
-**Quick Single Model Analysis Report References:**
-- Gemma-3-270m [REPORT](/analysis/performance/gemma3_270m/outputs/ANALYSIS_REPORT.md)
-- Qwen2.5-0.5B [REPORT](/analysis/performance/qwen/outputs/ANALYSIS_REPORT.md)
-- Llama-3.2-1B [REPORT](/analysis/performance/llama/outputs/ANALYSIS_REPORT.md)
 
 ## 🏗️ Architecture Overview
 

@@ -10,6 +10,18 @@ This file provides **technical implementation guidance** for Claude Code (claude
 
 GoLLM is a React Native mobile application (iOS/Android) for on-device LLM inference with Retrieval-Augmented Generation (RAG). The app enables mobile AI research by running quantized language models entirely offline with integrated RAG, performance monitoring, and performance experiment capabilities.
 
+**Experimental Hardware (Cycle 1):**
+- **Device:** Samsung Galaxy A35 5G (Model: SM-A356E/DS)
+- **SoC:** Samsung Exynos 1380 (5nm process)
+- **CPU:** Octa-core (4×2.4 GHz Cortex-A78 + 4×2.0 GHz Cortex-A55)
+- **GPU:** Mali-G68 MP5
+- **RAM:** 8GB LPDDR4X
+- **Storage:** 128GB UFS 2.2
+- **Thermal Design:** Passive cooling (no vapor chamber or active cooling)
+- **Android Version:** 15 (One UI 7.0)
+
+*All Cycle 1 performance experiments conducted on this single device. Device-specific thermal/DVFS characteristics may affect generalizability to other Android devices (Snapdragon, MediaTek, Google Tensor SoCs).*
+
 **Repository Organization:**
 - `experiment_data/` - All experimental datasets (system-level and quality)
 - `analysis/` - Python analysis scripts and outputs (graphs, tables)

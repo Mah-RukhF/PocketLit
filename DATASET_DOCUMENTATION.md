@@ -8,10 +8,17 @@ This dataset contains comprehensive measurements from controlled experiments tes
 
 Both experiment types use a **unified schema** for consistency and cross-analysis.
 
-### Schema Harmonization (v6.0.0 / v2.0.0)
+### Schema Harmonization (v6.1.0 / v2.0.0)
 The experiment schemas have been harmonized to ensure consistency between performance and quality evaluations.
 
 **Note**: For schema version history and dataset organization, see [experiment_data/performance/README.md](experiment_data/performance/README.md).
+
+**IMPORTANT - Schema Change in v6.1.0:**
+Starting with schema v6.1.0, the `cpu` field in readings has been restructured to clarify measurement limitations:
+- **Old format (v6.0.0)**: `"cpu": 37.8` (scalar value, ambiguous whether process or system)
+- **New format (v6.1.0)**: `"cpu": { "process": 37.8 }` (explicit object structure)
+
+This change makes it explicit that CPU measurements are **process-level only** (app-specific usage), not system-level (device-wide). System-level CPU requires `READ_PROC_STAT` permission unavailable in Android user builds.
 
 **Unified Metadata Structure:**
 - Both types use identical `metadata` top-level structure
@@ -38,9 +45,9 @@ The experiment schemas have been harmonized to ensure consistency between perfor
 
 **Performance Experiments:**
 - **Format**: JSON
-- **Schema Version**: 6.0.0
+- **Schema Version**: 6.1.0 (latest), 6.0.0 (legacy)
 - **Filename Pattern**: `performance_experiment_{modelName}_{quantization}_{ragConfig}_{timestamp}.json`
-- **Data Source**: `performance_experiment_runner_v6.0.0`
+- **Data Source**: `performance_experiment_runner_v6.1.0` (latest), `performance_experiment_runner_v6.0.0` (legacy)
 
 **Quality Experiments:**
 - **Format**: JSON
@@ -54,7 +61,7 @@ The experiment schemas have been harmonized to ensure consistency between perfor
   "metadata": {
     "experimentType": "performance_evaluation" | "quality_evaluation",
     "dataSource": "<source>_v<version>",
-    "schemaVersion": "6.0.0" | "2.0.0",
+    "schemaVersion": "6.1.0" | "6.0.0" | "2.0.0",
     "sessionId": "performance_experiment_<timestamp>",
     "sessionType": "performance_evaluation" | "quality_evaluation",
     "startTime": 1761940112426,
@@ -164,6 +171,7 @@ The dataset stores **raw measurements only**. Derived metrics must be computed d
 - `enrich_readings_dataframe(df)` → Add all computed fields to DataFrame in one call
 
 **Raw Fields (stored in dataset):**
+- **cpu.process**: Process-level CPU usage percentage (app-specific, 0-100%) ⚠️ **NOT system-level** - Android permission constraints limit this to per-app usage only. System-wide CPU unavailable.
 - **memory.system**: Total device RAM usage (MB)
 - **memory.process**: App-specific memory usage (MB)
 - **battery.level**: Battery percentage (0-100)

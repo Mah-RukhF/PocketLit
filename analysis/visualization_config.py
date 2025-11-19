@@ -189,10 +189,30 @@ RAG_VISUAL_GEMMA3N = {
     }
 }
 
-# Phase Colors
+# Phase Colors (DEPRECATED - phase encoding now uses fillstyle: full=prefill, none=decode)
+# Colors preserved for backward compatibility but no longer actively used
 PHASE_COLORS = {
-    'prefill': '#6A4C93',     # Purple
-    'decode': '#E63946',      # Red
+    'prefill': '#6A4C93',     # Purple (now used for metrics)
+    'decode': '#E63946',      # Red (reserved)
+}
+
+# System Metrics (for twin-axis plots - distinct but non-conflicting with RAG/model colors)
+# Design principle: Vibrant enough to be visible, distinct from model colors (green/blue/orange/red)
+# Used for secondary y-axes showing context variables (temperature, memory, etc.)
+METRIC_COLORS = {
+    'temperature': "#3D0986",      # Purple (repurposed from PHASE_COLORS - most commonly used)
+    'memory': '#95A5A6',           # Light gray
+    'cpu_freq': '#34495E',         # Dark gray
+    'cpu_util': '#576574',         # Medium-dark gray
+    'power': '#BDC3C7',            # Very light gray
+}
+
+METRIC_MARKERS = {
+    'temperature': 'x',            # X marker (distinct from RAG: D, ^, o, s)
+    'memory': '+',                 # Plus marker
+    'cpu_freq': '2',               # Tri-down marker
+    'cpu_util': '3',               # Tri-left marker
+    'power': '1',                  # Tri-up marker
 }
 
 # General purpose palette (for other categorical data)
@@ -430,6 +450,86 @@ def get_model_colors(models=None):
 def get_phase_colors():
     """Get consistent colors for inference phases."""
     return PHASE_COLORS.copy()
+
+
+def get_metric_color(metric):
+    """
+    Get neutral color for system metrics (for twin-axis plots).
+
+    Parameters:
+    -----------
+    metric : str
+        Metric name: 'temperature', 'memory', 'cpu_freq', 'cpu_util', 'power'
+
+    Returns:
+    --------
+    str
+        Hex color code
+
+    Example:
+    --------
+    >>> ax2.set_ylabel('Temperature (°C)', color=get_metric_color('temperature'))
+    """
+    if metric not in METRIC_COLORS:
+        raise ValueError(f"Unknown metric '{metric}'. Available: {list(METRIC_COLORS.keys())}")
+    return METRIC_COLORS[metric]
+
+
+def get_metric_marker(metric):
+    """
+    Get marker style for system metrics (for twin-axis plots).
+
+    Parameters:
+    -----------
+    metric : str
+        Metric name: 'temperature', 'memory', 'cpu_freq', 'cpu_util', 'power'
+
+    Returns:
+    --------
+    str
+        Matplotlib marker code
+
+    Example:
+    --------
+    >>> ax2.scatter(x, y, marker=get_metric_marker('temperature'))
+    """
+    if metric not in METRIC_MARKERS:
+        raise ValueError(f"Unknown metric '{metric}'. Available: {list(METRIC_MARKERS.keys())}")
+    return METRIC_MARKERS[metric]
+
+
+def get_metric_props(metric, alpha=0.5, markersize=30):
+    """
+    Get complete visual properties for system metrics (for twin-axis plots).
+
+    Parameters:
+    -----------
+    metric : str
+        Metric name: 'temperature', 'memory', 'cpu_freq', 'cpu_util', 'power'
+    alpha : float, default=0.5
+        Transparency (0-1). Default 0.5 to not overpower primary data.
+    markersize : int, default=30
+        Size of markers
+
+    Returns:
+    --------
+    dict
+        Visual properties ready for matplotlib unpacking with **
+
+    Example:
+    --------
+    >>> # Twin-axis plot
+    >>> ax1.scatter(x, throughput, **get_rag_props('qwen', 'heavy_rag'))
+    >>> ax2.scatter(x, temperature, **get_metric_props('temperature'))
+    """
+    return {
+        'color': METRIC_COLORS[metric],
+        'marker': METRIC_MARKERS[metric],
+        'alpha': alpha,
+        's': markersize,
+        'edgecolors': 'black',
+        'linewidths': 0.8
+    }
 
 
 def format_axis_labels(ax, xlabel=None, ylabel=None, title=None):

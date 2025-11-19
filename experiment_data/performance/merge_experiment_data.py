@@ -6,6 +6,10 @@ Merges incremental RAG configuration exports into consolidated files (one per mo
 This script combines the 4 RAG intensity files (no_rag, light_rag, medium_rag, heavy_rag)
 for each model into a single file for easier analysis.
 
+Schema Migration:
+    Automatically upgrades v6.0.0 schema (cpu as scalar) to v6.1.0 (cpu.process as object)
+    Output files always use latest schema (v6.1.0)
+
 Usage:
     cd experiment_data/performance/
     python merge_experiment_data.py
@@ -24,6 +28,33 @@ import glob
 import os
 from collections import defaultdict
 from datetime import datetime
+
+
+def upgrade_reading_schema(reading):
+    """
+    Upgrade reading from v6.0.0 (cpu as scalar) to v6.1.0 (cpu.process as object)
+
+    Args:
+        reading: Reading dict from inference phases
+
+    Returns:
+        Upgraded reading (modifies in-place and returns for chaining)
+    """
+    if 'cpu' in reading:
+        cpu_value = reading['cpu']
+
+        # Check if already new format (cpu is dict with 'process' key)
+        if isinstance(cpu_value, dict) and 'process' in cpu_value:
+            # Already new format, no change needed
+            return reading
+
+        # Old format (cpu is scalar or None) - upgrade to new format
+        if isinstance(cpu_value, (int, float)) or cpu_value is None:
+            reading['cpu'] = {
+                'process': cpu_value
+            }
+
+    return reading
 
 
 def merge_by_model(data_dir='.'):
@@ -159,6 +190,7 @@ def merge_by_model(data_dir='.'):
 
                 # Add ragConfig field and flatten actualContextLength for easier filtering during analysis
                 # Reorder fields so ragConfig and actualContextLength appear before phases
+                # ALSO: Upgrade schema v6.0.0 → v6.1.0 (cpu scalar → cpu.process object)
                 for inference in data.get('inferences', []):
                     # Remove misleading contextLength field if present (from old schema)
                     inference.pop('contextLength', None)
@@ -167,6 +199,17 @@ def merge_by_model(data_dir='.'):
                     actual_ctx_length = None
                     if 'phases' in inference and 'prefill' in inference['phases']:
                         actual_ctx_length = inference['phases']['prefill'].get('tokenCount')
+
+                        # Upgrade readings schema in prefill phase
+                        prefill_readings = inference['phases']['prefill'].get('readings', [])
+                        for reading in prefill_readings:
+                            upgrade_reading_schema(reading)
+
+                    # Upgrade readings schema in decode phase
+                    if 'phases' in inference and 'decode' in inference['phases']:
+                        decode_readings = inference['phases']['decode'].get('readings', [])
+                        for reading in decode_readings:
+                            upgrade_reading_schema(reading)
 
                     # Create ordered dict with ragConfig and actualContextLength before phases
                     ordered_inference = {}
@@ -235,9 +278,10 @@ def merge_by_model(data_dir='.'):
                 # Use session info/metadata from first file
                 # Support both old (sessionInfo) and new (metadata) schemas
                 if session_info is None:
-                    session_info = data.get('metadata', data.get('sessionInfo', {}))
-                    # Extract schema version for output
-                    schema_version = session_info.get('schemaVersion', '4.0.0')
+                    session_info = data.get('metadata', data.get('sessionInfo', {})).copy()
+                    # Extract original schema version (will be upgraded to 6.1.0 in output)
+                    input_schema_version = session_info.get('schemaVersion', '4.0.0')
+                    schema_version = input_schema_version
 
                 print(f"✅ ({inference_count} inferences)")
 
@@ -249,9 +293,12 @@ def merge_by_model(data_dir='.'):
             print(f"  ⚠️  No valid data found for {model_key}, skipping...")
             continue
 
-        # Determine metadata key based on schema version
-        # v6.0.0+ uses 'metadata', older versions use 'sessionInfo'
-        metadata_key = 'metadata' if schema_version and schema_version >= '6.0.0' else 'sessionInfo'
+        # Always output with latest schema (v6.1.0) and 'metadata' key
+        metadata_key = 'metadata'
+
+        # Update session_info to reflect upgraded schema
+        session_info['schemaVersion'] = '6.1.0'
+        session_info['dataSource'] = 'performance_experiment_runner_v6.1.0'
 
         # Update config with collected ragConfigurations (plural)
         if 'config' in session_info and isinstance(session_info['config'], dict):
@@ -266,6 +313,7 @@ def merge_by_model(data_dir='.'):
                 **session_info,
                 'mergedFrom': source_files,
                 'mergedAt': datetime.now().isoformat(),
+                'schemaUpgrade': f'{schema_version} → 6.1.0' if schema_version != '6.1.0' else None,
                 # Dataset structure explanation for reproducibility
                 'datasetStructure': {
                     'totalInferences': len(merged_inferences),
@@ -291,6 +339,8 @@ def merge_by_model(data_dir='.'):
 
             print(f"✅")
             print(f"  📊 Total inferences: {len(merged_inferences)}")
+            if schema_version != '6.1.0':
+                print(f"  🔄 Schema upgraded: {schema_version} → 6.1.0")
             print(f"  📁 Output: merged/{os.path.basename(output_file)}")
             print(f"  💾 Size: {file_size_mb:.2f} MB")
 

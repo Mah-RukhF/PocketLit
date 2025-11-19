@@ -1020,7 +1020,12 @@ class PerformanceExperimentRunner {
     return {
       ...(flatReading.tokenId !== undefined && { tokenId: flatReading.tokenId }),
       timestamp: flatReading.timestamp,
-      cpu: flatReading.processCpu,
+      cpu: {
+        // IMPORTANT: Only process-level CPU available due to Android permission constraints
+        // System-level CPU requires READ_PROC_STAT permission (unavailable in user builds)
+        // Process CPU = this app's CPU usage percentage (not device-wide)
+        process: flatReading.processCpu
+      },
       memory: {
         system: flatReading.systemMemory,
         process: flatReading.processMemory

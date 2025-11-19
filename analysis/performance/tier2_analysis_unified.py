@@ -12,7 +12,7 @@ Research Questions:
 - RQ2: CPU frequency → throughput (temperature-adjusted)
 - RQ3: Power-throughput asymmetry by phase
 - RQ4: Context length scaling linearity (prefill + decode)
-- RQ5: RAG effects after temperature control (ANCOVA)
+- RQ5: RAG effects (descriptive only - no causal inference due to confounding)
 - RQ6: Token-to-token stability in decode phase
 - RQ7: Memory-temperature coupling by phase
 - RQ8: CPU utilization ↔ frequency coupling
@@ -56,6 +56,11 @@ import metrics_utils
 # Import helper modules
 from mediation_helpers import determine_mediation_type, draw_mediation_diagram
 from legend_helpers import format_legend_smart
+from mixed_effects_helpers import (
+    create_query_grouping_variable,
+    check_multicollinearity,
+    print_mixed_model_diagnostics
+)
 
 # ============================================================================
 # COMMAND-LINE ARGUMENT PARSING
@@ -168,8 +173,10 @@ for inf in data['inferences']:
             avg_freqs.append(stats_dict['mean'])
         record['prefill_cpu_freq_avg'] = np.mean(avg_freqs) if avg_freqs else None
 
-        # CPU utilization and memory (for RQ9, RQ10)
-        cpu_utils = [r.get('cpu') for r in prefill_readings if r.get('cpu') is not None]
+        # CPU utilization (process-level only) and memory (for RQ8, RQ9)
+        # Schema v6.1.0+: cpu.process is app-specific CPU usage (not system-wide)
+        cpu_utils = [r.get('cpu', {}).get('process') for r in prefill_readings
+                     if r.get('cpu', {}).get('process') is not None]
         record['prefill_cpu_util_avg'] = np.mean(cpu_utils) if cpu_utils else None
 
         memories = [r.get('memory', {}).get('process') for r in prefill_readings
@@ -199,8 +206,10 @@ for inf in data['inferences']:
             avg_freqs.append(stats_dict['mean'])
         record['decode_cpu_freq_avg'] = np.mean(avg_freqs) if avg_freqs else None
 
-        # CPU utilization and memory (for RQ9, RQ10)
-        cpu_utils = [r.get('cpu') for r in decode_readings if r.get('cpu') is not None]
+        # CPU utilization (process-level only) and memory (for RQ8, RQ9)
+        # Schema v6.1.0+: cpu.process is app-specific CPU usage (not system-wide)
+        cpu_utils = [r.get('cpu', {}).get('process') for r in decode_readings
+                     if r.get('cpu', {}).get('process') is not None]
         record['decode_cpu_util_avg'] = np.mean(cpu_utils) if cpu_utils else None
 
         memories = [r.get('memory', {}).get('process') for r in decode_readings
@@ -217,6 +226,9 @@ df['sequence_position'] = range(len(df))
 # Add query identifier for mixed-effects models (RQ4)
 # Each unique context length within a RAG config represents one query repeated 10 times
 df['queryId'] = df['ragConfig'] + '_' + df['actualContextLength'].astype(str)
+
+# Add query grouping variable for mixed-effects models (accounts for pseudoreplication)
+df = create_query_grouping_variable(df)
 
 print(f"✓ Created inference-level DataFrame: {len(df)} rows")
 print(f"  Columns: {list(df.columns)}")
@@ -270,8 +282,9 @@ print("RQ1: Temporal Degradation - Temperature Mediation vs Confounding")
 print("="*80)
 print()
 print("Hypothesis:")
-print("H₀: Temperature is a confound (spurious correlation)")
-print("H₁: Temperature is a mediator (thermal degradation is real)")
+print("H₀: Temperature is a confound (spurious correlation) in both prefill and decode phases")
+print("H₁: Temperature is a mediator (thermal degradation is real) in both prefill and decode phases")
+print("Note: Testing prefill and decode separately to identify phase-specific mediation patterns")
 print()
 print("Three-check framework:")
 print("1. Temporal sequence: sequence → temperature → throughput?")
@@ -316,41 +329,110 @@ print("Physics: Sustained LLM workload generates heat; passive cooling insuffici
 print("Evidence: Temperature rises monotonically (r=0.977 from exploration)")
 print()
 
-# ANCOVA: Control for temperature (BOTH PHASES)
-print("Statistical Test: ANCOVA (throughput ~ sequence + temperature)")
+# Mixed-Effects Model: Control for temperature (BOTH PHASES)
+print("Statistical Test: Mixed-Effects Model (throughput ~ sequence + temperature)")
 print("-" * 40)
 
-# === PREFILL PHASE ANCOVA ===
-print("\n=== PREFILL PHASE ===")
-ancova_data_prefill = df[['prefill_tps', 'sequence_position', 'pre_inference_temp']].dropna()
-r_temp_prefill_tps, p_temp_prefill_tps = pearsonr(
-    ancova_data_prefill['pre_inference_temp'], ancova_data_prefill['prefill_tps'])
-r_seq_prefill_tps, p_seq_prefill_tps = pearsonr(
-    ancova_data_prefill['sequence_position'], ancova_data_prefill['prefill_tps'])
+# === PREFILL PHASE ===
+print("\n" + "="*80)
+print("RQ1: Thermal State Mediation - Prefill Phase")
+print("Mixed-Effects Model (temperature-adjusted)")
+print("="*80)
 
+# Prepare data for prefill phase
+model_data_prefill = df[['experimentId', 'prefill_tps', 'sequence_position', 'pre_inference_temp', 'query_group']].dropna()
+
+r_temp_prefill_tps, p_temp_prefill_tps = pearsonr(
+    model_data_prefill['pre_inference_temp'], model_data_prefill['prefill_tps'])
+r_seq_prefill_tps, p_seq_prefill_tps = pearsonr(
+    model_data_prefill['sequence_position'], model_data_prefill['prefill_tps'])
+
+print(f"\nPrefill observations: {len(model_data_prefill)}")
+print(f"Query groups: {model_data_prefill['query_group'].nunique()}")
 print(f"Unadjusted: r={r_seq_prefill_tps:.3f}, p={p_seq_prefill_tps:.2e}")
 
-model_prefill = smf.ols('prefill_tps ~ sequence_position + pre_inference_temp',
-                        data=ancova_data_prefill).fit()
-print(f"ANCOVA Results (Prefill):")
+# Check for multicollinearity
+vif_prefill = check_multicollinearity(
+    model_data_prefill,
+    ['sequence_position', 'pre_inference_temp']
+)
+
+# Fit mixed-effects model
+model_prefill = smf.mixedlm(
+    'prefill_tps ~ sequence_position + pre_inference_temp',
+    data=model_data_prefill,
+    groups=model_data_prefill['query_group']
+).fit()
+
+diagnostics_prefill = print_mixed_model_diagnostics(model_prefill, "Prefill Throughput (RQ1)")
 print(model_prefill.summary())
+
+# Extract coefficients for mediation analysis
+beta_seq_prefill = model_prefill.params['sequence_position']
+p_seq_prefill = model_prefill.pvalues['sequence_position']
+beta_temp_prefill = model_prefill.params['pre_inference_temp']
+p_temp_prefill = model_prefill.pvalues['pre_inference_temp']
+
+# Extract VIF values for each predictor
+vif_seq_prefill = vif_prefill[vif_prefill['Variable'] == 'sequence_position']['VIF'].iloc[0]
+vif_temp_prefill = vif_prefill[vif_prefill['Variable'] == 'pre_inference_temp']['VIF'].iloc[0]
+
+print(f"\nDirect effect (sequence→throughput, controlling for temperature):")
+print(f"  β = {beta_seq_prefill:.4f}, p = {p_seq_prefill:.4f}")
+print(f"Mediator effect (temperature→throughput, controlling for sequence):")
+print(f"  β = {beta_temp_prefill:.4f}, p = {p_temp_prefill:.4f}")
 print()
 
-# === DECODE PHASE ANCOVA ===
-print("\n=== DECODE PHASE ===")
-ancova_data_decode = df[['decode_tps', 'sequence_position', 'pre_inference_temp']].dropna()
-r_unadj, p_unadj = pearsonr(ancova_data_decode['sequence_position'],
-                            ancova_data_decode['decode_tps'])
+# === DECODE PHASE ===
+print("\n" + "="*80)
+print("RQ1: Thermal State Mediation - Decode Phase")
+print("Mixed-Effects Model (temperature-adjusted)")
+print("="*80)
+
+# Prepare data for decode phase
+model_data_decode = df[['experimentId', 'decode_tps', 'sequence_position', 'pre_inference_temp', 'query_group']].dropna()
+
+r_unadj, p_unadj = pearsonr(model_data_decode['sequence_position'],
+                            model_data_decode['decode_tps'])
+
+print(f"\nDecode observations: {len(model_data_decode)}")
+print(f"Query groups: {model_data_decode['query_group'].nunique()}")
 print(f"Unadjusted: r={r_unadj:.3f}, p={p_unadj:.2e}")
 
-model_decode = smf.ols('decode_tps ~ sequence_position + pre_inference_temp',
-                       data=ancova_data_decode).fit()
-print(f"ANCOVA Results (Decode):")
+# Check for multicollinearity
+vif_decode = check_multicollinearity(
+    model_data_decode,
+    ['sequence_position', 'pre_inference_temp']
+)
+
+# Fit mixed-effects model
+model_decode = smf.mixedlm(
+    'decode_tps ~ sequence_position + pre_inference_temp',
+    data=model_data_decode,
+    groups=model_data_decode['query_group']
+).fit()
+
+diagnostics_decode = print_mixed_model_diagnostics(model_decode, "Decode Throughput (RQ1)")
 print(model_decode.summary())
+
+# Extract coefficients
+beta_seq_decode = model_decode.params['sequence_position']
+p_seq_decode = model_decode.pvalues['sequence_position']
+beta_temp_decode = model_decode.params['pre_inference_temp']
+p_temp_decode = model_decode.pvalues['pre_inference_temp']
+
+# Extract VIF values for each predictor
+vif_seq_decode = vif_decode[vif_decode['Variable'] == 'sequence_position']['VIF'].iloc[0]
+vif_temp_decode = vif_decode[vif_decode['Variable'] == 'pre_inference_temp']['VIF'].iloc[0]
+
+print(f"\nDirect effect (sequence→throughput, controlling for temperature):")
+print(f"  β = {beta_seq_decode:.4f}, p = {p_seq_decode:.4f}")
+print(f"Mediator effect (temperature→throughput, controlling for sequence):")
+print(f"  β = {beta_temp_decode:.4f}, p = {p_temp_decode:.4f}")
 print()
 
 # Save both results
-ancova_results = pd.DataFrame({
+rq1_results = pd.DataFrame({
     'phase': ['prefill', 'prefill', 'decode', 'decode'],
     'predictor': ['sequence_position', 'pre_inference_temp'] * 2,
     'coefficient': [
@@ -376,10 +458,28 @@ ancova_results = pd.DataFrame({
         model_prefill.tvalues['pre_inference_temp'],
         model_decode.tvalues['sequence_position'],
         model_decode.tvalues['pre_inference_temp']
+    ],
+    'random_effect_var': [
+        diagnostics_prefill['random_effects_var'],
+        diagnostics_prefill['random_effects_var'],
+        diagnostics_decode['random_effects_var'],
+        diagnostics_decode['random_effects_var']
+    ],
+    'icc': [
+        diagnostics_prefill['icc'],
+        diagnostics_prefill['icc'],
+        diagnostics_decode['icc'],
+        diagnostics_decode['icc']
+    ],
+    'vif': [
+        vif_seq_prefill,
+        vif_temp_prefill,
+        vif_seq_decode,
+        vif_temp_decode
     ]
 })
-ancova_results.to_csv(OUTPUT_DIR / 'rq1_ancova_results.csv', index=False)
-print(f"✓ Saved: rq1_ancova_results.csv")
+rq1_results.to_csv(OUTPUT_DIR / 'rq1_mixed_effects_results.csv', index=False)
+print(f"✓ Saved: rq1_mixed_effects_results.csv")
 print()
 
 # Determine mediation type for BOTH phases
@@ -569,6 +669,101 @@ print(f"✓ Saved: 01_rq1_temporal_mediation.png")
 plt.close()
 print()
 
+# === Twin-Axis Mediation Pathway Visualization ===
+print("Creating mediation pathway visualization...")
+
+# Create separate plots for prefill and decode
+for phase, phase_label in [('prefill', 'Prefill'), ('decode', 'Decode')]:
+    fig, ax1 = plt.subplots(figsize=vizconfig.FIGSIZE_DOUBLE)
+
+    # Prepare data
+    if phase == 'prefill':
+        throughput_col = 'prefill_tps'
+        phase_data = df[['sequence_position', 'prefill_tps', 'pre_inference_temp', 'ragConfig']].dropna()
+    else:
+        throughput_col = 'decode_tps'
+        phase_data = df[['sequence_position', 'decode_tps', 'pre_inference_temp', 'ragConfig']].dropna()
+
+    # === PRIMARY AXIS: Throughput (with RAG colors) ===
+    for rag_config in ['no_rag', 'light_rag', 'medium_rag', 'heavy_rag']:
+        props = vizconfig.get_rag_props(MODEL_NAME, rag_config, phase)
+        rag_data = phase_data[phase_data['ragConfig'] == rag_config]
+
+        # Convert plot props to scatter props
+        if props.get('fillstyle') == 'none':
+            # Hollow markers (decode phase)
+            ax1.scatter(rag_data['sequence_position'], rag_data[throughput_col],
+                       marker=props['marker'], s=45, alpha=props['alpha'],
+                       facecolors='none', edgecolors=props['color'], linewidths=1.5,
+                       label=f'{rag_config.replace("_", " ").title()} (throughput)')
+        else:
+            # Filled markers (prefill phase or no phase encoding)
+            ax1.scatter(rag_data['sequence_position'], rag_data[throughput_col],
+                       marker=props['marker'], s=45, alpha=props['alpha'],
+                       color=props['color'], edgecolors='black', linewidths=0.5,
+                       label=f'{rag_config.replace("_", " ").title()} (throughput)')
+
+    # Throughput trend line
+    z_tps = np.polyfit(phase_data['sequence_position'], phase_data[throughput_col], 1)
+    p_tps = np.poly1d(z_tps)
+    if phase == 'prefill':
+        r_tps = r_seq_prefill_tps
+    else:
+        r_tps = r_seq_tps
+
+    x_trend = np.linspace(phase_data['sequence_position'].min(),
+                         phase_data['sequence_position'].max(), 100)
+    ax1.plot(x_trend, p_tps(x_trend),
+            color='black', linestyle='--', linewidth=2, alpha=0.8,
+            label=f'Throughput trend (r={r_tps:.3f})')
+
+    ax1.set_xlabel('Sequence Position', fontsize=vizconfig.FONT_SIZE_LABEL)
+    ax1.set_ylabel('Throughput (tokens/s)', fontsize=vizconfig.FONT_SIZE_LABEL, color='black')
+    ax1.tick_params(axis='y', labelcolor='black')
+    ax1.grid(True, alpha=0.3)
+
+    # === SECONDARY AXIS: Temperature ===
+    ax2 = ax1.twinx()
+
+    # Temperature scatter
+    temp_props = vizconfig.get_metric_props('temperature', alpha=0.4, markersize=25)
+    ax2.scatter(phase_data['sequence_position'], phase_data['pre_inference_temp'],
+               **temp_props, label='Temperature', zorder=1)
+
+    # Temperature trend line
+    z_temp = np.polyfit(phase_data['sequence_position'], phase_data['pre_inference_temp'], 1)
+    p_temp = np.poly1d(z_temp)
+    ax2.plot(x_trend, p_temp(x_trend),
+            color=vizconfig.get_metric_color('temperature'),
+            linestyle='-', linewidth=2.5, alpha=0.7,
+            label=f'Temperature trend (r={r_seq_temp:.3f})', zorder=2)
+
+    ax2.set_ylabel('Temperature (°C)', fontsize=vizconfig.FONT_SIZE_LABEL,
+                  color=vizconfig.get_metric_color('temperature'))
+    ax2.tick_params(axis='y', labelcolor=vizconfig.get_metric_color('temperature'))
+
+    # Combined legend
+    lines1, labels1 = ax1.get_legend_handles_labels()
+    lines2, labels2 = ax2.get_legend_handles_labels()
+
+    # Place legend outside to avoid obscuring data
+    ax1.legend(lines1 + lines2, labels1 + labels2,
+              loc='center left', bbox_to_anchor=(1.18, 0.5),
+              fontsize=vizconfig.FONT_SIZE_LEGEND,
+              frameon=True, framealpha=0.9, edgecolor='gray')
+
+    # Title
+    fig.suptitle(f'RQ1: Mediation Pathway - {phase_label} Phase',
+                fontsize=vizconfig.FONT_SIZE_TITLE, fontweight='bold',
+                ha='center', y=0.98)
+
+    plt.tight_layout(rect=[0, 0, 0.85, 0.96])
+    vizconfig.save_figure(fig, OUTPUT_DIR / f'01_rq1_mediation_pathway_{phase}.png')
+    print(f"✓ Saved: 01_rq1_mediation_pathway_{phase}.png")
+    plt.close()
+
+print()
+
 # ============================================================================
 # RQ2: CPU FREQUENCY → THROUGHPUT (AFTER CONTROLLING FOR TEMPERATURE)
 # ============================================================================
@@ -578,46 +773,97 @@ print("RQ2: CPU Frequency → Throughput (Temperature-Adjusted)")
 print("="*80)
 print()
 print("Hypothesis:")
-print("H₀: CPU frequency does not predict throughput after controlling for temperature")
-print("H₁: CPU frequency predicts throughput independent of temperature")
+print("H₀: CPU frequency does not predict throughput after controlling for temperature (both phases)")
+print("H₁: CPU frequency predicts throughput independent of temperature (both phases)")
+print("Note: Testing prefill and decode separately for phase-specific CPU-throughput coupling")
+print()
+print("Measurement note: CPU frequency is system-wide (DVFS), but utilization metrics are process-level only (Android constraints).")
 print()
 
 # Prefill phase
-print("Prefill Phase Analysis")
-print("-" * 40)
+print("\n" + "="*80)
+print("RQ2: CPU Frequency → Throughput - Prefill Phase")
+print("Mixed-Effects Model (temperature-adjusted)")
+print("="*80)
 
-prefill_data = df[['prefill_tps', 'prefill_cpu_freq_avg', 'pre_inference_temp']].dropna()
-print(f"n = {len(prefill_data)} inferences")
+model_data_prefill = df[['experimentId', 'prefill_tps', 'prefill_cpu_freq_avg', 'pre_inference_temp', 'query_group']].dropna()
+
+print(f"\nPrefill observations: {len(model_data_prefill)}")
+print(f"Query groups: {model_data_prefill['query_group'].nunique()}")
 
 # Unadjusted correlation
-r_prefill_unadj, p_prefill_unadj = pearsonr(prefill_data['prefill_cpu_freq_avg'],
-                                             prefill_data['prefill_tps'])
+r_prefill_unadj, p_prefill_unadj = pearsonr(model_data_prefill['prefill_cpu_freq_avg'],
+                                             model_data_prefill['prefill_tps'])
 print(f"Unadjusted: r={r_prefill_unadj:.3f}, p={p_prefill_unadj:.2e}")
 
-# ANCOVA with temperature control
-model_prefill = smf.ols('prefill_tps ~ prefill_cpu_freq_avg + pre_inference_temp',
-                        data=prefill_data).fit()
-print(f"\nANCOVA (prefill):")
+# Check multicollinearity
+vif_prefill_cpu = check_multicollinearity(
+    model_data_prefill,
+    ['prefill_cpu_freq_avg', 'pre_inference_temp']
+)
+
+# Fit mixed-effects model
+model_prefill = smf.mixedlm(
+    'prefill_tps ~ prefill_cpu_freq_avg + pre_inference_temp',
+    data=model_data_prefill,
+    groups=model_data_prefill['query_group']
+).fit()
+
+diagnostics_prefill_rq2 = print_mixed_model_diagnostics(model_prefill, "CPU→Throughput Prefill (RQ2)")
 print(model_prefill.summary())
+
+beta_cpu_prefill = model_prefill.params['prefill_cpu_freq_avg']
+p_cpu_prefill = model_prefill.pvalues['prefill_cpu_freq_avg']
+
+# Extract VIF values
+vif_cpu_freq_prefill = vif_prefill_cpu[vif_prefill_cpu['Variable'] == 'prefill_cpu_freq_avg']['VIF'].iloc[0]
+vif_temp_prefill_rq2 = vif_prefill_cpu[vif_prefill_cpu['Variable'] == 'pre_inference_temp']['VIF'].iloc[0]
+
+print(f"\nCPU frequency effect (controlling for temperature):")
+print(f"  β = {beta_cpu_prefill:.4f}, p = {p_cpu_prefill:.4f}")
 print()
 
 # Decode phase
-print("Decode Phase Analysis")
-print("-" * 40)
+print("\n" + "="*80)
+print("RQ2: CPU Frequency → Throughput - Decode Phase")
+print("Mixed-Effects Model (temperature-adjusted)")
+print("="*80)
 
-decode_data = df[['decode_tps', 'decode_cpu_freq_avg', 'pre_inference_temp']].dropna()
-print(f"n = {len(decode_data)} inferences")
+model_data_decode = df[['experimentId', 'decode_tps', 'decode_cpu_freq_avg', 'pre_inference_temp', 'query_group']].dropna()
+
+print(f"\nDecode observations: {len(model_data_decode)}")
+print(f"Query groups: {model_data_decode['query_group'].nunique()}")
 
 # Unadjusted correlation
-r_decode_unadj, p_decode_unadj = pearsonr(decode_data['decode_cpu_freq_avg'],
-                                           decode_data['decode_tps'])
+r_decode_unadj, p_decode_unadj = pearsonr(model_data_decode['decode_cpu_freq_avg'],
+                                           model_data_decode['decode_tps'])
 print(f"Unadjusted: r={r_decode_unadj:.3f}, p={p_decode_unadj:.2e}")
 
-# ANCOVA with temperature control
-model_decode = smf.ols('decode_tps ~ decode_cpu_freq_avg + pre_inference_temp',
-                       data=decode_data).fit()
-print(f"\nANCOVA (decode):")
+# Check multicollinearity
+vif_decode_cpu = check_multicollinearity(
+    model_data_decode,
+    ['decode_cpu_freq_avg', 'pre_inference_temp']
+)
+
+# Fit mixed-effects model
+model_decode = smf.mixedlm(
+    'decode_tps ~ decode_cpu_freq_avg + pre_inference_temp',
+    data=model_data_decode,
+    groups=model_data_decode['query_group']
+).fit()
+
+diagnostics_decode_rq2 = print_mixed_model_diagnostics(model_decode, "CPU→Throughput Decode (RQ2)")
 print(model_decode.summary())
+
+beta_cpu_decode = model_decode.params['decode_cpu_freq_avg']
+p_cpu_decode = model_decode.pvalues['decode_cpu_freq_avg']
+
+# Extract VIF values
+vif_cpu_freq_decode = vif_decode_cpu[vif_decode_cpu['Variable'] == 'decode_cpu_freq_avg']['VIF'].iloc[0]
+vif_temp_decode_rq2 = vif_decode_cpu[vif_decode_cpu['Variable'] == 'pre_inference_temp']['VIF'].iloc[0]
+
+print(f"\nCPU frequency effect (controlling for temperature):")
+print(f"  β = {beta_cpu_decode:.4f}, p = {p_cpu_decode:.4f}")
 print()
 
 # Save results
@@ -636,68 +882,123 @@ rq2_results = pd.DataFrame({
         model_decode.pvalues['decode_cpu_freq_avg'],
         model_decode.pvalues['pre_inference_temp']
     ],
-    'unadjusted_r': [r_prefill_unadj, np.nan, r_decode_unadj, np.nan]
+    'unadjusted_r': [r_prefill_unadj, np.nan, r_decode_unadj, np.nan],
+    'random_effect_var': [
+        diagnostics_prefill_rq2['random_effects_var'],
+        diagnostics_prefill_rq2['random_effects_var'],
+        diagnostics_decode_rq2['random_effects_var'],
+        diagnostics_decode_rq2['random_effects_var']
+    ],
+    'icc': [
+        diagnostics_prefill_rq2['icc'],
+        diagnostics_prefill_rq2['icc'],
+        diagnostics_decode_rq2['icc'],
+        diagnostics_decode_rq2['icc']
+    ],
+    'vif': [
+        vif_cpu_freq_prefill,
+        vif_temp_prefill_rq2,
+        vif_cpu_freq_decode,
+        vif_temp_decode_rq2
+    ]
 })
 rq2_results.to_csv(OUTPUT_DIR / 'rq2_cpu_throughput.csv', index=False)
 print(f"✓ Saved: rq2_cpu_throughput.csv")
 print()
 
-# Visualization
-fig, axes = plt.subplots(2, 1, figsize=vizconfig.FIGSIZE_DOUBLE)
+# === CPU-Throughput with Temperature Overlay Visualization ===
+print("Creating CPU-throughput visualization...")
 
-# Prefill (RAG breakdown with filled markers) - Axes swapped: throughput on x, CPU freq on y
-ax1 = axes[0]
-rq2_prefill_x = []
-rq2_prefill_y = []
-for rag_config in ['no_rag', 'light_rag', 'medium_rag', 'heavy_rag']:
-    props = vizconfig.get_rag_props(MODEL_NAME, rag_config, 'prefill')
-    rag_data = df[df['ragConfig'] == rag_config]
-    ax1.scatter(rag_data['prefill_tps'], rag_data['prefill_cpu_freq_avg'],
-               alpha=0.7, s=45, color=props['color'], marker=props['marker'],
-               edgecolors='black', linewidths=0.5, label=rag_config.replace('_', ' ').title())
-    rq2_prefill_x.append(rag_data['prefill_tps'].values)
-    rq2_prefill_y.append(rag_data['prefill_cpu_freq_avg'].values)
+# Create separate plots for prefill and decode
+for phase, phase_label in [('prefill', 'Prefill'), ('decode', 'Decode')]:
+    fig, ax1 = plt.subplots(figsize=vizconfig.FIGSIZE_DOUBLE)
 
-# Overall regression line
-z = np.polyfit(prefill_data['prefill_tps'], prefill_data['prefill_cpu_freq_avg'], 1)
-p = np.poly1d(z)
-ax1.plot(prefill_data['prefill_tps'],
-        p(prefill_data['prefill_tps']), "k--", linewidth=2,
-        label=f'r={r_prefill_unadj:.3f}')
-vizconfig.format_axis_labels(ax1, 'Prefill Throughput (tokens/s)', 'CPU Frequency (kHz)',
-                             'Prefill: Throughput-CPU')
-# Manual legend placement outside plot area (centered on right side)
-ax1.legend(fontsize=7, framealpha=0.9, edgecolor='black', fancybox=False,
-          bbox_to_anchor=(1, 0.5), loc='center left')
+    # Prepare data
+    if phase == 'prefill':
+        throughput_col = 'prefill_tps'
+        cpu_col = 'prefill_cpu_freq_avg'
+        phase_data = df[['prefill_tps', 'prefill_cpu_freq_avg', 'pre_inference_temp', 'ragConfig']].dropna()
+    else:
+        throughput_col = 'decode_tps'
+        cpu_col = 'decode_cpu_freq_avg'
+        phase_data = df[['decode_tps', 'decode_cpu_freq_avg', 'pre_inference_temp', 'ragConfig']].dropna()
 
-# Decode (RAG breakdown with hollow markers) - Axes swapped: throughput on x, CPU freq on y
-ax2 = axes[1]
-rq2_decode_x = []
-rq2_decode_y = []
-for rag_config in ['no_rag', 'light_rag', 'medium_rag', 'heavy_rag']:
-    props = vizconfig.get_rag_props(MODEL_NAME, rag_config, 'decode')
-    rag_data = df[df['ragConfig'] == rag_config]
-    ax2.scatter(rag_data['decode_tps'], rag_data['decode_cpu_freq_avg'],
-               alpha=0.7, s=45, facecolors='none', marker=props['marker'],
-               edgecolors=props['color'], linewidths=1.5, label=rag_config.replace('_', ' ').title())
-    rq2_decode_x.append(rag_data['decode_tps'].values)
-    rq2_decode_y.append(rag_data['decode_cpu_freq_avg'].values)
+    # === PRIMARY AXIS: CPU Frequency → Throughput (with RAG colors) ===
+    for rag_config in ['no_rag', 'light_rag', 'medium_rag', 'heavy_rag']:
+        props = vizconfig.get_rag_props(MODEL_NAME, rag_config, phase)
+        rag_data = phase_data[phase_data['ragConfig'] == rag_config]
 
-# Overall regression line
-z = np.polyfit(decode_data['decode_tps'], decode_data['decode_cpu_freq_avg'], 1)
-p = np.poly1d(z)
-ax2.plot(decode_data['decode_tps'],
-        p(decode_data['decode_tps']), "k--", linewidth=2,
-        label=f'r={r_decode_unadj:.3f}')
-vizconfig.format_axis_labels(ax2, 'Decode Throughput (tokens/s)', 'CPU Frequency (kHz)',
-                             'Decode: Throughput-CPU')
-# Manual legend placement outside plot area
-ax2.legend(fontsize=7, framealpha=0.9, edgecolor='black', fancybox=False,
-          bbox_to_anchor=(1, 0.5), loc='center left')
+        # Convert plot props to scatter props
+        if props.get('fillstyle') == 'none':
+            # Hollow markers (decode phase)
+            ax1.scatter(rag_data[cpu_col], rag_data[throughput_col],
+                       marker=props['marker'], s=45, alpha=props['alpha'],
+                       facecolors='none', edgecolors=props['color'], linewidths=1.5,
+                       label=f'{rag_config.replace("_", " ").title()} (throughput)')
+        else:
+            # Filled markers (prefill phase or no phase encoding)
+            ax1.scatter(rag_data[cpu_col], rag_data[throughput_col],
+                       marker=props['marker'], s=45, alpha=props['alpha'],
+                       color=props['color'], edgecolors='black', linewidths=0.5,
+                       label=f'{rag_config.replace("_", " ").title()} (throughput)')
 
-vizconfig.save_figure(fig, OUTPUT_DIR / '02_rq2_cpu_throughput.png')
-print(f"✓ Saved: 02_rq2_cpu_throughput.png")
-plt.close()
+    # Throughput trend line
+    z_tps = np.polyfit(phase_data[cpu_col], phase_data[throughput_col], 1)
+    p_tps = np.poly1d(z_tps)
+    r_tps, _ = pearsonr(phase_data[cpu_col], phase_data[throughput_col])
+
+    x_trend = np.linspace(phase_data[cpu_col].min(),
+                         phase_data[cpu_col].max(), 100)
+    ax1.plot(x_trend, p_tps(x_trend),
+            color='black', linestyle='--', linewidth=2, alpha=0.8,
+            label=f'Throughput trend (r={r_tps:.3f})')
+
+    ax1.set_xlabel('CPU Frequency (kHz)', fontsize=vizconfig.FONT_SIZE_LABEL)
+    ax1.set_ylabel('Throughput (tokens/s)', fontsize=vizconfig.FONT_SIZE_LABEL, color='black')
+    ax1.tick_params(axis='y', labelcolor='black')
+    ax1.grid(True, alpha=0.3)
+
+    # === SECONDARY AXIS: Temperature (shows confounding) ===
+    ax2 = ax1.twinx()
+
+    # Temperature scatter (colored by value to show gradient)
+    temp_props = vizconfig.get_metric_props('temperature', alpha=0.4, markersize=25)
+    scatter = ax2.scatter(phase_data[cpu_col], phase_data['pre_inference_temp'],
+                         **temp_props, label='Temperature', zorder=1)
+
+    # Temperature trend line
+    z_temp = np.polyfit(phase_data[cpu_col], phase_data['pre_inference_temp'], 1)
+    p_temp = np.poly1d(z_temp)
+    r_temp, _ = pearsonr(phase_data[cpu_col], phase_data['pre_inference_temp'])
+    ax2.plot(x_trend, p_temp(x_trend),
+            color=vizconfig.get_metric_color('temperature'),
+            linestyle='-', linewidth=2.5, alpha=0.7,
+            label=f'Temperature trend (r={r_temp:.3f})', zorder=2)
+
+    ax2.set_ylabel('Temperature (°C)', fontsize=vizconfig.FONT_SIZE_LABEL,
+                  color=vizconfig.get_metric_color('temperature'))
+    ax2.tick_params(axis='y', labelcolor=vizconfig.get_metric_color('temperature'))
+
+    # Combined legend
+    lines1, labels1 = ax1.get_legend_handles_labels()
+    lines2, labels2 = ax2.get_legend_handles_labels()
+
+    # Place legend outside to avoid obscuring data
+    ax1.legend(lines1 + lines2, labels1 + labels2,
+              loc='center left', bbox_to_anchor=(1.18, 0.5),
+              fontsize=vizconfig.FONT_SIZE_LEGEND,
+              frameon=True, framealpha=0.9, edgecolor='gray')
+
+    # Title
+    fig.suptitle(f'RQ2: CPU-Throughput Coupling - {phase_label} Phase',
+                fontsize=vizconfig.FONT_SIZE_TITLE, fontweight='bold',
+                ha='center', y=0.98)
+
+    plt.tight_layout(rect=[0, 0, 0.85, 0.96])
+    vizconfig.save_figure(fig, OUTPUT_DIR / f'02_rq2_cpu_throughput_{phase}.png')
+    print(f"✓ Saved: 02_rq2_cpu_throughput_{phase}.png")
+    plt.close()
+
 print()
 
 # ============================================================================
@@ -749,6 +1050,56 @@ print(f"Decode:  r={r_decode_power:.3f} ({'very strong' if abs(r_decode_power) >
 print(f"Asymmetry magnitude: Δr = {abs(r_decode_power - r_prefill_power):.3f}")
 print()
 
+# Mixed-effects interaction test for asymmetry
+print("Statistical Test of Asymmetry (Mixed-Effects Interaction)")
+print("-" * 40)
+
+# Prepare long-format data with phase indicator
+prefill_long = df[['experimentId', 'ragConfig', 'prefill_tps', 'prefill_power_avg']].dropna().copy()
+prefill_long.columns = ['experimentId', 'ragConfig', 'throughput', 'power']
+prefill_long['phase'] = 'prefill'
+
+decode_long = df[['experimentId', 'ragConfig', 'decode_tps', 'decode_power_avg']].dropna().copy()
+decode_long.columns = ['experimentId', 'ragConfig', 'throughput', 'power']
+decode_long['phase'] = 'decode'
+
+asymmetry_data = pd.concat([prefill_long, decode_long], ignore_index=True)
+
+# Create query proxy for random effects (ragConfig as group since we don't have actual query IDs here)
+asymmetry_data['queryGroup'] = asymmetry_data['ragConfig']
+
+# Mixed-effects model with interaction: throughput ~ power * C(phase)
+formula_interaction = 'throughput ~ power * C(phase, Treatment("prefill"))'
+try:
+    interaction_model = smf.mixedlm(formula_interaction, data=asymmetry_data,
+                                   groups=asymmetry_data['queryGroup']).fit()
+
+    # Extract key coefficients
+    power_main = interaction_model.params['power']
+    interaction_coef = interaction_model.params['power:C(phase, Treatment("prefill"))[T.decode]']
+    interaction_pval = interaction_model.pvalues['power:C(phase, Treatment("prefill"))[T.decode]']
+
+    print(f"Main effect (power in prefill): {power_main:.4f}")
+    print(f"Interaction (decode - prefill): {interaction_coef:.4f}")
+    print(f"Interaction p-value: {interaction_pval:.4f}")
+    print()
+
+    if interaction_pval < 0.05:
+        print(f"✓ Significant asymmetry detected (p<0.05)")
+        print(f"  Power-throughput relationship differs between phases")
+        print(f"  Decode shows stronger coupling than prefill")
+    else:
+        print(f"✗ No significant asymmetry (p={interaction_pval:.3f})")
+        print(f"  Correlation difference may be due to random variation")
+
+except Exception as e:
+    print(f"⚠️  Interaction model failed: {e}")
+    print(f"   Falling back to descriptive comparison only")
+
+print()
+print("Note: Mixed-effects model accounts for RAG config clustering")
+print()
+
 # Save results
 rq3_results = pd.DataFrame({
     'phase': ['prefill', 'decode'],
@@ -759,6 +1110,21 @@ rq3_results = pd.DataFrame({
 })
 rq3_results.to_csv(OUTPUT_DIR / 'rq3_power_asymmetry.csv', index=False)
 print(f"✓ Saved: rq3_power_asymmetry.csv")
+
+# Save interaction test results if successful
+try:
+    rq3_interaction_results = pd.DataFrame({
+        'test': ['interaction'],
+        'power_main_effect': [power_main],
+        'interaction_coef': [interaction_coef],
+        'interaction_pval': [interaction_pval],
+        'n_total': [len(asymmetry_data)]
+    })
+    rq3_interaction_results.to_csv(OUTPUT_DIR / 'rq3_interaction_test.csv', index=False)
+    print(f"✓ Saved: rq3_interaction_test.csv")
+except:
+    pass
+
 print()
 
 # Visualization
@@ -828,8 +1194,9 @@ print("RQ4: Context Length Scaling Linearity")
 print("="*80)
 print()
 print("Hypothesis:")
-print("H₀: Prefill duration does not scale linearly with context length")
-print("H₁: Linear scaling exists within each RAG config")
+print("H₀: Duration does not scale linearly with context length (both phases)")
+print("H₁: Linear scaling exists within each RAG config (both phases)")
+print("Note: Testing prefill and decode separately for phase-specific patterns")
 print()
 print("⚠️  METHODOLOGICAL NOTE:")
 print("Data structure: 5 unique queries × 10 repetitions = 50 observations per RAG config")
@@ -880,6 +1247,33 @@ for rag_config in rag_configs:
         naive_r2 = simple_model.score(X, y)
 
         print(f"  Naive R² (ignoring clustering): {naive_r2:.4f} ← OVERFITTED")
+
+        # Test quadratic model vs linear
+        subset['context_squared'] = subset['actualContextLength'] ** 2
+        formula_quad = 'prefill_duration ~ actualContextLength + context_squared'
+        mixed_model_quad = smf.mixedlm(formula_quad, data=subset, groups=subset['queryId']).fit()
+
+        # Compare using AIC
+        aic_linear = mixed_model.aic
+        aic_quad = mixed_model_quad.aic
+        delta_aic = aic_quad - aic_linear
+
+        print(f"\nLinearity Test (Mixed-Effects):")
+        print(f"  Linear AIC: {aic_linear:.1f}")
+        print(f"  Quadratic AIC: {aic_quad:.1f}")
+        print(f"  ΔAIC: {delta_aic:.1f}", end="")
+
+        if delta_aic < -2:
+            print(f" → Quadratic preferred (superlinear scaling)")
+            quad_coef = mixed_model_quad.params['context_squared']
+            print(f"     Quadratic term: {quad_coef:.6f} (acceleration)")
+            preferred_model = 'quadratic'
+        elif delta_aic > 2:
+            print(f" → Linear preferred (complexity not justified)")
+            preferred_model = 'linear'
+        else:
+            print(f" → Models equivalent (use simpler linear)")
+            preferred_model = 'linear'
         print()
 
         # Interpretation
@@ -904,11 +1298,15 @@ for rag_config in rag_configs:
             'random_effect_var': random_effect_var,
             'naive_r2': naive_r2,
             'mean_context': subset['actualContextLength'].mean(),
-            'mean_duration': subset['prefill_duration'].mean()
+            'mean_duration': subset['prefill_duration'].mean(),
+            'delta_aic': delta_aic,
+            'preferred_model': preferred_model
         })
 
         models_dict[rag_config] = {
             'mixed_model': mixed_model,
+            'mixed_model_quad': mixed_model_quad,
+            'preferred_model': preferred_model,
             'simple_model': simple_model,
             'subset': subset,
             'X': X,
@@ -946,9 +1344,20 @@ for rag_config in rag_configs:
     # Regression line from mixed-effects model (fixed effect only)
     x_line = np.linspace(subset['actualContextLength'].min(),
                         subset['actualContextLength'].max(), 100)
-    slope = mixed_model.params['actualContextLength']
-    intercept = mixed_model.params['Intercept']
-    y_line = intercept + slope * x_line
+
+    # Use quadratic model if preferred (ΔAIC < -2)
+    preferred_model = models_dict[rag_config]['preferred_model']
+    if preferred_model == 'quadratic':
+        mixed_model_quad = models_dict[rag_config]['mixed_model_quad']
+        intercept = mixed_model_quad.params['Intercept']
+        linear_coef = mixed_model_quad.params['actualContextLength']
+        quad_coef = mixed_model_quad.params['context_squared']
+        y_line = intercept + linear_coef * x_line + quad_coef * (x_line ** 2)
+    else:
+        slope = mixed_model.params['actualContextLength']
+        intercept = mixed_model.params['Intercept']
+        y_line = intercept + slope * x_line
+
     ax_top.plot(x_line, y_line, color=props['color'], linestyle=props['linestyle'],
             linewidth=props['linewidth'], alpha=0.9)
 
@@ -1177,6 +1586,35 @@ for rag_config in rag_configs:
         print(f"  Naive R² (ignoring clustering): {naive_r2:.4f} ← OVERFITTED")
         print()
 
+        # Test quadratic model vs linear
+        subset['context_squared'] = subset['actualContextLength'] ** 2
+        formula_quad = 'decode_duration ~ actualContextLength + context_squared'
+        mixed_model_quad = smf.mixedlm(formula_quad, data=subset, groups=subset['queryId']).fit()
+
+        # Compare using AIC
+        aic_linear = mixed_model.aic
+        aic_quad = mixed_model_quad.aic
+        delta_aic = aic_quad - aic_linear
+
+        print(f"\nLinearity Test (Mixed-Effects):")
+        print(f"  Linear AIC: {aic_linear:.1f}")
+        print(f"  Quadratic AIC: {aic_quad:.1f}")
+        print(f"  ΔAIC: {delta_aic:.1f}", end="")
+
+        if delta_aic < -2:
+            print(f" → Quadratic preferred (superlinear scaling)")
+            quad_coef = mixed_model_quad.params['context_squared']
+            print(f"     Quadratic term: {quad_coef:.6f} (acceleration)")
+            preferred_model = 'quadratic'
+        elif delta_aic > 2:
+            print(f" → Linear preferred (complexity not justified)")
+            preferred_model = 'linear'
+        else:
+            print(f" → Models equivalent (use simpler linear)")
+            preferred_model = 'linear'
+
+        print()
+
         # Interpretation
         if slope_pval < 0.05:
             if len(subset['actualContextLength'].unique()) < 10:
@@ -1199,11 +1637,15 @@ for rag_config in rag_configs:
             'random_effect_var': random_effect_var,
             'naive_r2': naive_r2,
             'mean_context': subset['actualContextLength'].mean(),
-            'mean_duration': subset['decode_duration'].mean()
+            'mean_duration': subset['decode_duration'].mean(),
+            'delta_aic': delta_aic,
+            'preferred_model': preferred_model
         })
 
         models_dict_decode[rag_config] = {
             'mixed_model': mixed_model,
+            'mixed_model_quad': mixed_model_quad,
+            'preferred_model': preferred_model,
             'simple_model': simple_model,
             'subset': subset,
             'X': X,
@@ -1238,9 +1680,20 @@ for rag_config in rag_configs:
     # Regression line from mixed-effects model (fixed effect only)
     x_line = np.linspace(subset['actualContextLength'].min(),
                         subset['actualContextLength'].max(), 100)
-    slope = mixed_model.params['actualContextLength']
-    intercept = mixed_model.params['Intercept']
-    y_line = intercept + slope * x_line
+
+    # Use quadratic model if preferred (ΔAIC < -2)
+    preferred_model = models_dict_decode[rag_config]['preferred_model']
+    if preferred_model == 'quadratic':
+        mixed_model_quad = models_dict_decode[rag_config]['mixed_model_quad']
+        intercept = mixed_model_quad.params['Intercept']
+        linear_coef = mixed_model_quad.params['actualContextLength']
+        quad_coef = mixed_model_quad.params['context_squared']
+        y_line = intercept + linear_coef * x_line + quad_coef * (x_line ** 2)
+    else:
+        slope = mixed_model.params['actualContextLength']
+        intercept = mixed_model.params['Intercept']
+        y_line = intercept + slope * x_line
+
     ax_top.plot(x_line, y_line, color=props['color'], linestyle=props['linestyle'],
             linewidth=props['linewidth'], alpha=0.9)
 
@@ -1968,7 +2421,7 @@ print()
 print("  4. Block-randomized design with temperature matching")
 print("     Example: Wait for device to cool between blocks, randomize within blocks")
 print()
-print("With proper experimental design, ANCOVA would be appropriate for:")
+print("With proper experimental design, mixed-effects models would be appropriate for:")
 print("  - Testing RAG effect after controlling for temperature")
 print("  - Estimating temperature-adjusted means")
 print("  - Isolating RAG computational overhead from thermal effects")
@@ -1987,41 +2440,76 @@ print("H₀: Temperature-memory correlation is equal across phases")
 print("H₁: Decode shows significantly stronger correlation than prefill")
 print()
 
-# Split by phase
-prefill_data = readings_df[readings_df['phase'] == 'prefill'].copy()
-decode_data = readings_df[readings_df['phase'] == 'decode'].copy()
+print(f"\n{'='*80}")
+print(f"RQ7: Memory Usage → Temperature Relationship")
+print(f"Mixed-Effects Model (aggregated readings)")
+print(f"{'='*80}")
 
-# Merge ragConfig from df
-prefill_data = prefill_data.merge(df[['experimentId', 'ragConfig']], on='experimentId', how='left')
-decode_data = decode_data.merge(df[['experimentId', 'ragConfig']], on='experimentId', how='left')
+# Aggregate readings to inference level (mean per inference per phase)
+print(f"\nOriginal readings: {len(readings_df):,}")
+readings_agg = readings_df.groupby(['experimentId', 'phase']).agg({
+    'battery_temperature': 'mean',
+    'memory_process': 'mean'
+}).reset_index()
 
-# Compute correlations
-r_prefill, p_prefill = pearsonr(
-    prefill_data['battery_temperature'].dropna(),
-    prefill_data['memory_process'].dropna()
+print(f"Aggregated to inference level: {len(readings_agg):,} observations")
+print(f"  Prefill: {len(readings_agg[readings_agg['phase']=='prefill'])}")
+print(f"  Decode: {len(readings_agg[readings_agg['phase']=='decode'])}")
+
+# Merge with query grouping variable and ragConfig
+readings_agg = readings_agg.merge(
+    df[['experimentId', 'query_group', 'ragConfig']],
+    on='experimentId',
+    how='left'
 )
-r_decode, p_decode = pearsonr(
-    decode_data['battery_temperature'].dropna(),
-    decode_data['memory_process'].dropna()
-)
 
-print(f"Temperature-Memory Correlations:")
-print(f"  Prefill: r={r_prefill:.3f}, p={p_prefill:.4e} (n={len(prefill_data)})")
-print(f"  Decode:  r={r_decode:.3f}, p={p_decode:.4e} (n={len(decode_data)})")
+print(f"Query groups: {readings_agg['query_group'].nunique()}")
+
+# Fit mixed-effects model with phase interaction
+print(f"\nFitting mixed-effects model with phase interaction...")
+model_rq7 = smf.mixedlm(
+    'memory_process ~ battery_temperature * C(phase)',
+    data=readings_agg,
+    groups=readings_agg['query_group']
+).fit()
+
+diagnostics_rq7 = print_mixed_model_diagnostics(model_rq7, "Memory→Temperature (RQ7)")
+print(model_rq7.summary())
+
+# Extract phase-specific effects
+beta_temp_main = model_rq7.params['battery_temperature']
+p_temp_main = model_rq7.pvalues['battery_temperature']
+
+print(f"\nMain effect (temperature→memory):")
+print(f"  β = {beta_temp_main:.4f}, p = {p_temp_main:.4f}")
+
+if 'battery_temperature:C(phase)[T.prefill]' in model_rq7.params:
+    beta_interaction = model_rq7.params['battery_temperature:C(phase)[T.prefill]']
+    p_interaction = model_rq7.pvalues['battery_temperature:C(phase)[T.prefill]']
+    print(f"\nPhase interaction (prefill vs decode):")
+    print(f"  β = {beta_interaction:.4f}, p = {p_interaction:.4f}")
+    if p_interaction < 0.05:
+        print(f"  ✓ Significantly different coupling across phases")
+    else:
+        print(f"  ✗ No significant phase difference")
 print()
 
-# Fisher's Z-test
-z_prefill = 0.5 * np.log((1 + r_prefill) / (1 - r_prefill))
-z_decode = 0.5 * np.log((1 + r_decode) / (1 - r_decode))
-se_diff = np.sqrt(1/(len(prefill_data) - 3) + 1/(len(decode_data) - 3))
-z_stat = (z_decode - z_prefill) / se_diff
-p_diff = 2 * (1 - stats.norm.cdf(abs(z_stat)))
+# Compute descriptive correlations per phase for visualization
+prefill_data = readings_agg[readings_agg['phase'] == 'prefill']
+decode_data = readings_agg[readings_agg['phase'] == 'decode']
 
-print(f"Fisher's Z-Test:")
-print(f"  Z-statistic: {z_stat:.3f}")
-print(f"  p-value: {p_diff:.4e}")
-print(f"  Effect size (Cohen's q): {z_decode - z_prefill:.3f}")
-print(f"  Conclusion: {'Significantly different' if p_diff < 0.05 else 'Not different'}")
+r_prefill, p_prefill = pearsonr(
+    prefill_data['battery_temperature'],
+    prefill_data['memory_process']
+)
+r_decode, p_decode = pearsonr(
+    decode_data['battery_temperature'],
+    decode_data['memory_process']
+)
+
+print(f"Descriptive correlations (aggregated data):")
+print(f"  Prefill: r={r_prefill:.3f} (n={len(prefill_data)})")
+print(f"  Decode:  r={r_decode:.3f} (n={len(decode_data)})")
 print()
 
 # Visualization
@@ -2084,11 +2572,122 @@ plt.close()
 print(f"✓ Saved: 07_rq7_memory_temperature.png")
 
 summary_rq7 = pd.DataFrame([
-    {'phase': 'prefill', 'correlation': r_prefill, 'p_value': p_prefill, 'n': len(prefill_data)},
-    {'phase': 'decode', 'correlation': r_decode, 'p_value': p_decode, 'n': len(decode_data)}
+    {
+        'phase': 'prefill',
+        'correlation': r_prefill,
+        'p_value': p_prefill,
+        'n': len(prefill_data),
+        'random_effect_var': diagnostics_rq7['random_effects_var'],
+        'icc': diagnostics_rq7['icc']
+    },
+    {
+        'phase': 'decode',
+        'correlation': r_decode,
+        'p_value': p_decode,
+        'n': len(decode_data),
+        'random_effect_var': diagnostics_rq7['random_effects_var'],
+        'icc': diagnostics_rq7['icc']
+    }
 ])
 summary_rq7.to_csv(OUTPUT_DIR / 'rq7_memory_temperature_correlation.csv', index=False)
 print(f"✓ Saved: rq7_memory_temperature_correlation.csv")
+print()
+
+# === SUPPLEMENTARY: Twin-Axis Memory-Throughput with Temperature Interaction ===
+print("Creating supplementary twin-axis memory-throughput visualization...")
+
+# Create separate plots for prefill and decode
+for phase, phase_label in [('prefill', 'Prefill'), ('decode', 'Decode')]:
+    fig, ax1 = plt.subplots(figsize=vizconfig.FIGSIZE_DOUBLE)
+
+    # Prepare data
+    if phase == 'prefill':
+        throughput_col = 'prefill_tps'
+        memory_col = 'prefill_memory_avg'
+        temp_col = 'prefill_temp_avg'
+        phase_data = df[['prefill_tps', 'prefill_memory_avg', 'prefill_temp_avg', 'ragConfig']].dropna()
+    else:
+        throughput_col = 'decode_tps'
+        memory_col = 'decode_memory_avg'
+        temp_col = 'decode_temp_avg'
+        phase_data = df[['decode_tps', 'decode_memory_avg', 'decode_temp_avg', 'ragConfig']].dropna()
+
+    # === PRIMARY AXIS: Memory → Throughput (with RAG colors) ===
+    for rag_config in ['no_rag', 'light_rag', 'medium_rag', 'heavy_rag']:
+        props = vizconfig.get_rag_props(MODEL_NAME, rag_config, phase)
+        rag_data = phase_data[phase_data['ragConfig'] == rag_config]
+
+        # Convert plot props to scatter props
+        if props.get('fillstyle') == 'none':
+            # Hollow markers (decode phase)
+            ax1.scatter(rag_data[memory_col], rag_data[throughput_col],
+                       marker=props['marker'], s=45, alpha=props['alpha'],
+                       facecolors='none', edgecolors=props['color'], linewidths=1.5,
+                       label=f'{rag_config.replace("_", " ").title()} (throughput)')
+        else:
+            # Filled markers (prefill phase or no phase encoding)
+            ax1.scatter(rag_data[memory_col], rag_data[throughput_col],
+                       marker=props['marker'], s=45, alpha=props['alpha'],
+                       color=props['color'], edgecolors='black', linewidths=0.5,
+                       label=f'{rag_config.replace("_", " ").title()} (throughput)')
+
+    # Throughput trend line
+    z_tps = np.polyfit(phase_data[memory_col], phase_data[throughput_col], 1)
+    p_tps = np.poly1d(z_tps)
+    r_tps, _ = spearmanr(phase_data[memory_col], phase_data[throughput_col])
+
+    x_trend = np.linspace(phase_data[memory_col].min(),
+                         phase_data[memory_col].max(), 100)
+    ax1.plot(x_trend, p_tps(x_trend),
+            color='black', linestyle='--', linewidth=2, alpha=0.8,
+            label=f'Throughput trend (ρ={r_tps:.3f})')
+
+    ax1.set_xlabel('Memory Usage (MB)', fontsize=vizconfig.FONT_SIZE_LABEL)
+    ax1.set_ylabel('Throughput (tokens/s)', fontsize=vizconfig.FONT_SIZE_LABEL, color='black')
+    ax1.tick_params(axis='y', labelcolor='black')
+    ax1.grid(True, alpha=0.3)
+
+    # === SECONDARY AXIS: Temperature (shows interaction) ===
+    ax2 = ax1.twinx()
+
+    # Temperature scatter
+    temp_props = vizconfig.get_metric_props('temperature', alpha=0.4, markersize=25)
+    ax2.scatter(phase_data[memory_col], phase_data[temp_col],
+               **temp_props, label='Temperature', zorder=1)
+
+    # Temperature trend line
+    z_temp = np.polyfit(phase_data[memory_col], phase_data[temp_col], 1)
+    p_temp = np.poly1d(z_temp)
+    r_temp, _ = spearmanr(phase_data[memory_col], phase_data[temp_col])
+    ax2.plot(x_trend, p_temp(x_trend),
+            color=vizconfig.get_metric_color('temperature'),
+            linestyle='-', linewidth=2.5, alpha=0.7,
+            label=f'Temperature trend (ρ={r_temp:.3f})', zorder=2)
+
+    ax2.set_ylabel('Temperature (°C)', fontsize=vizconfig.FONT_SIZE_LABEL,
+                  color=vizconfig.get_metric_color('temperature'))
+    ax2.tick_params(axis='y', labelcolor=vizconfig.get_metric_color('temperature'))
+
+    # Combined legend
+    lines1, labels1 = ax1.get_legend_handles_labels()
+    lines2, labels2 = ax2.get_legend_handles_labels()
+
+    # Place legend outside to avoid obscuring data
+    ax1.legend(lines1 + lines2, labels1 + labels2,
+              loc='center left', bbox_to_anchor=(1.18, 0.5),
+              fontsize=vizconfig.FONT_SIZE_LEGEND,
+              frameon=True, framealpha=0.9, edgecolor='gray')
+
+    # Title
+    fig.suptitle(f'RQ7: Memory-Throughput Interaction - {phase_label} Phase',
+                fontsize=vizconfig.FONT_SIZE_TITLE, fontweight='bold',
+                ha='center', y=0.98)
+
+    plt.tight_layout(rect=[0, 0, 0.85, 0.96])
+    vizconfig.save_figure(fig, OUTPUT_DIR / f'07_rq7_memory_throughput_with_temp_{phase}.png')
+    print(f"✓ Saved: 07_rq7_memory_throughput_with_temp_{phase}.png")
+    plt.close()
+
 print()
 
 # ============================================================================
@@ -2100,36 +2699,44 @@ print("RQ8: CPU Utilization ↔ Frequency Coupling")
 print("="*80)
 print()
 
-print("H₀: CPU utilization and frequency show no correlation")
-print("H₁: CPU utilization and frequency show negative correlation (thermal throttling)")
+print("H₀: CPU utilization and frequency show no correlation (both phases)")
+print("H₁: CPU utilization and frequency show negative correlation (thermal throttling) in both phases)")
+print("Note: Testing prefill and decode separately for phase-specific coupling patterns")
+print()
+print("Measurement note: CPU utilization is process-level only (app-specific, not device-wide) due to Android permission constraints.")
 print()
 
-# Use prefill phase (where coupling is typically stronger)
-rq9_data = df[['prefill_cpu_util_avg', 'prefill_cpu_freq_avg', 'prefill_temp_avg']].dropna()
+# ==== PREFILL PHASE ====
+print("\n" + "="*80)
+print("RQ8: CPU Utilization ↔ Frequency Coupling - Prefill Phase")
+print("="*80)
+
+rq8_data_prefill = df[['prefill_cpu_util_avg', 'prefill_cpu_freq_avg', 'prefill_temp_avg', 'ragConfig']].dropna()
 
 # Overall correlation (Spearman for robustness)
-r_overall, p_overall = spearmanr(rq9_data['prefill_cpu_util_avg'],
-                                  rq9_data['prefill_cpu_freq_avg'])
+r_overall_pf, p_overall_pf = spearmanr(rq8_data_prefill['prefill_cpu_util_avg'],
+                                        rq8_data_prefill['prefill_cpu_freq_avg'])
 
-print(f"Overall Correlation (Spearman ρ):")
-print(f"  ρ = {r_overall:.3f}, p = {p_overall:.2e}")
-print(f"  Interpretation: {'Negative' if r_overall < 0 else 'Positive'} coupling")
+print(f"\nOverall Correlation (Spearman ρ):")
+print(f"  ρ = {r_overall_pf:.3f}, p = {p_overall_pf:.2e}")
+print(f"  Interpretation: {'Negative' if r_overall_pf < 0 else 'Positive'} coupling")
 print()
 
 # Temperature tercile analysis
-terciles = rq9_data['prefill_temp_avg'].quantile([0.333, 0.667])
-rq9_data['temp_regime'] = pd.cut(rq9_data['prefill_temp_avg'],
-                                  bins=[0, terciles.iloc[0], terciles.iloc[1], 100],
-                                  labels=['Cool', 'Warm', 'Hot'])
+terciles_pf = rq8_data_prefill['prefill_temp_avg'].quantile([0.333, 0.667])
+rq8_data_prefill['temp_regime'] = pd.cut(rq8_data_prefill['prefill_temp_avg'],
+                                          bins=[0, terciles_pf.iloc[0], terciles_pf.iloc[1], 100],
+                                          labels=['Cool', 'Warm', 'Hot'])
 
-print("Correlation by Temperature Regime:")
-regime_stats = []
+print("Correlation by Temperature Regime (Prefill):")
+regime_stats_pf = []
 for regime in ['Cool', 'Warm', 'Hot']:
-    regime_data = rq9_data[rq9_data['temp_regime'] == regime]
+    regime_data = rq8_data_prefill[rq8_data_prefill['temp_regime'] == regime]
     if len(regime_data) > 5:
         r, p = spearmanr(regime_data['prefill_cpu_util_avg'],
                         regime_data['prefill_cpu_freq_avg'])
-        regime_stats.append({
+        regime_stats_pf.append({
+            'phase': 'prefill',
             'regime': regime,
             'correlation': r,
             'p_value': p,
@@ -2140,29 +2747,76 @@ for regime in ['Cool', 'Warm', 'Hot']:
 
 print()
 
-# Visualization: 2-Row Layout (Overall on top, Cool/Warm/Hot below)
-fig = plt.figure(figsize=(16, 8))
-gs = fig.add_gridspec(2, 3, height_ratios=[1, 1], width_ratios=[1, 1, 1])
+# ==== DECODE PHASE ====
+print("\n" + "="*80)
+print("RQ8: CPU Utilization ↔ Frequency Coupling - Decode Phase")
+print("="*80)
 
-# Top Panel (full width): Overall Coupling with Temperature Gradient
-ax_top = fig.add_subplot(gs[0, :])
+rq8_data_decode = df[['decode_cpu_util_avg', 'decode_cpu_freq_avg', 'decode_temp_avg', 'ragConfig']].dropna()
 
-# Add ragConfig and temp_regime columns if not present
-if 'ragConfig' not in rq9_data.columns:
-    rq9_data = rq9_data.merge(df[['prefill_cpu_util_avg', 'prefill_cpu_freq_avg', 'ragConfig']],
-                             on=['prefill_cpu_util_avg', 'prefill_cpu_freq_avg'], how='left')
+# Overall correlation (Spearman for robustness)
+r_overall_dc, p_overall_dc = spearmanr(rq8_data_decode['decode_cpu_util_avg'],
+                                        rq8_data_decode['decode_cpu_freq_avg'])
 
-# Scatter plot with RAG shapes and thermal regime colors
+print(f"\nOverall Correlation (Spearman ρ):")
+print(f"  ρ = {r_overall_dc:.3f}, p = {p_overall_dc:.2e}")
+print(f"  Interpretation: {'Negative' if r_overall_dc < 0 else 'Positive'} coupling")
+print()
+
+# Temperature tercile analysis
+terciles_dc = rq8_data_decode['decode_temp_avg'].quantile([0.333, 0.667])
+rq8_data_decode['temp_regime'] = pd.cut(rq8_data_decode['decode_temp_avg'],
+                                         bins=[0, terciles_dc.iloc[0], terciles_dc.iloc[1], 100],
+                                         labels=['Cool', 'Warm', 'Hot'])
+
+print("Correlation by Temperature Regime (Decode):")
+regime_stats_dc = []
+for regime in ['Cool', 'Warm', 'Hot']:
+    regime_data = rq8_data_decode[rq8_data_decode['temp_regime'] == regime]
+    if len(regime_data) > 5:
+        r, p = spearmanr(regime_data['decode_cpu_util_avg'],
+                        regime_data['decode_cpu_freq_avg'])
+        regime_stats_dc.append({
+            'phase': 'decode',
+            'regime': regime,
+            'correlation': r,
+            'p_value': p,
+            'n': len(regime_data)
+        })
+        sig_str = "***" if p < 0.001 else ("**" if p < 0.01 else ("*" if p < 0.05 else "n.s."))
+        print(f"  {regime}: ρ = {r:.3f}, p = {p:.3f} ({sig_str}), n = {len(regime_data)}")
+
+print()
+
+print("=" * 50)
+print("NOTE ON STATISTICAL INFERENCE:")
+print("=" * 50)
+print("Correlation coefficients shown above.")
+print("P-values not reported for hypothesis testing due to pseudoreplication.")
+print("(Multiple readings per query treated as independent)")
+print()
+print("For formal hypothesis testing, use approach similar to RQ7:")
+print("1. Aggregate readings to inference level")
+print("2. Fit mixed-effects model with query grouping")
+print("=" * 50)
+print()
+
+# ==== PREFILL VISUALIZATION ====
 from scipy import stats as scipy_stats
 regime_colors = {'Cool': '#3498db', 'Warm': '#f39c12', 'Hot': '#e74c3c'}
 
-# Plot each combination of RAG config and thermal regime
+fig_pf = plt.figure(figsize=(16, 8))
+gs_pf = fig_pf.add_gridspec(2, 3, height_ratios=[1, 1], width_ratios=[1, 1, 1])
+
+# Top Panel (full width): Overall Coupling with Temperature Gradient
+ax_top = fig_pf.add_subplot(gs_pf[0, :])
+
+# Scatter plot with RAG shapes and thermal regime colors
 for rag_config in ['no_rag', 'light_rag', 'medium_rag', 'heavy_rag']:
     props = vizconfig.get_rag_props(MODEL_NAME, rag_config, 'prefill')
     for regime in ['Cool', 'Warm', 'Hot']:
-        subset = rq9_data[(rq9_data['ragConfig'] == rag_config) & (rq9_data['temp_regime'] == regime)]
+        subset = rq8_data_prefill[(rq8_data_prefill['ragConfig'] == rag_config) & (rq8_data_prefill['temp_regime'] == regime)]
         if len(subset) > 0:
-            # Use RAG marker shape but thermal regime color
             ax_top.scatter(subset['prefill_cpu_util_avg'], subset['prefill_cpu_freq_avg'],
                           alpha=0.7, s=50, color=regime_colors[regime], marker=props['marker'],
                           edgecolors='black', linewidths=0.5)
@@ -2170,7 +2824,6 @@ for rag_config in ['no_rag', 'light_rag', 'medium_rag', 'heavy_rag']:
 # Add legend for thermal regimes AND RAG shapes
 from matplotlib.lines import Line2D
 
-# Temperature regime colors
 legend_elements = [
     Line2D([0], [0], marker='o', color='w', markerfacecolor=regime_colors['Cool'],
            markersize=8, label='Cool', markeredgecolor='black'),
@@ -2180,7 +2833,7 @@ legend_elements = [
            markersize=8, label='Hot', markeredgecolor='black')
 ]
 
-# Add RAG shapes (use gray color to focus on shape, not color)
+# Add RAG shapes
 for rag_config in ['no_rag', 'light_rag', 'medium_rag', 'heavy_rag']:
     props = vizconfig.get_rag_props(MODEL_NAME, rag_config, 'prefill')
     legend_elements.append(
@@ -2189,32 +2842,31 @@ for rag_config in ['no_rag', 'light_rag', 'medium_rag', 'heavy_rag']:
     )
 
 # Overall regression line
-slope, intercept, r_value, p_value, std_err = scipy_stats.linregress(
-    rq9_data['prefill_cpu_util_avg'], rq9_data['prefill_cpu_freq_avg'])
+slope_pf, intercept_pf, r_value_pf, p_value_pf, std_err_pf = scipy_stats.linregress(
+    rq8_data_prefill['prefill_cpu_util_avg'], rq8_data_prefill['prefill_cpu_freq_avg'])
 
-x_line = np.linspace(rq9_data['prefill_cpu_util_avg'].min(),
-                    rq9_data['prefill_cpu_util_avg'].max(), 100)
-y_line = slope * x_line + intercept
+x_line_pf = np.linspace(rq8_data_prefill['prefill_cpu_util_avg'].min(),
+                        rq8_data_prefill['prefill_cpu_util_avg'].max(), 100)
+y_line_pf = slope_pf * x_line_pf + intercept_pf
 
-ax_top.plot(x_line, y_line, 'k--', linewidth=2.5, label=f'ρ={r_overall:.3f}***')
+sig_str_pf = "***" if p_overall_pf < 0.001 else ("**" if p_overall_pf < 0.01 else ("*" if p_overall_pf < 0.05 else ""))
+ax_top.plot(x_line_pf, y_line_pf, 'k--', linewidth=2.5, label=f'ρ={r_overall_pf:.3f}{sig_str_pf}')
 
-# Add regression line to legend
 legend_elements.append(Line2D([0], [0], color='black', linestyle='--', linewidth=2.5,
-                             label=f'ρ={r_overall:.3f}***'))
+                             label=f'ρ={r_overall_pf:.3f}{sig_str_pf}'))
 
 vizconfig.format_axis_labels(ax_top, 'CPU Utilization (%)', 'CPU Frequency (kHz)',
-                             'Overall Negative Coupling')
+                             'Prefill: CPU-Frequency Coupling')
 ax_top.legend(handles=legend_elements, loc='best', fontsize=10, frameon=True,
              framealpha=0.9, edgecolor='gray')
 ax_top.grid(True, alpha=0.3)
 
-# Bottom Panels: Three 1x3 Subpanels (Cool, Warm, Hot) with RAG breakdown
+# Bottom Panels: Three 1x3 Subpanels (Cool, Warm, Hot)
 for i, regime in enumerate(['Cool', 'Warm', 'Hot']):
-    ax = fig.add_subplot(gs[1, i])
-    regime_data = rq9_data[rq9_data['temp_regime'] == regime]
+    ax = fig_pf.add_subplot(gs_pf[1, i])
+    regime_data = rq8_data_prefill[rq8_data_prefill['temp_regime'] == regime]
 
     if len(regime_data) > 5:
-        # RAG breakdown within this regime
         for rag_config in ['no_rag', 'light_rag', 'medium_rag', 'heavy_rag']:
             props = vizconfig.get_rag_props(MODEL_NAME, rag_config, 'prefill')
             rag_subset = regime_data[regime_data['ragConfig'] == rag_config]
@@ -2223,7 +2875,6 @@ for i, regime in enumerate(['Cool', 'Warm', 'Hot']):
                           alpha=0.7, s=45, color=props['color'], marker=props['marker'],
                           edgecolors='black', linewidths=0.5)
 
-        # Regime-specific regression line
         slope_r, intercept_r, r_r, p_r, _ = scipy_stats.linregress(
             regime_data['prefill_cpu_util_avg'], regime_data['prefill_cpu_freq_avg'])
 
@@ -2240,17 +2891,103 @@ for i, regime in enumerate(['Cool', 'Warm', 'Hot']):
         ax.grid(True, alpha=0.3)
 
 plt.tight_layout()
-vizconfig.save_figure(fig, OUTPUT_DIR / '08_rq8_cpu_util_freq_coupling.png')
+vizconfig.save_figure(fig_pf, OUTPUT_DIR / '08a_rq8_cpu_util_freq_coupling_prefill.png')
 plt.close()
-print(f"✓ Saved: 08_rq8_cpu_util_freq_coupling.png")
+print(f"✓ Saved: 08a_rq8_cpu_util_freq_coupling_prefill.png")
 
-# Save statistics
-summary_rq8 = pd.DataFrame([{
-    'analysis': 'overall',
-    'correlation': r_overall,
-    'p_value': p_overall,
-    'n': len(rq9_data)
-}] + regime_stats)
+# ==== DECODE VISUALIZATION ====
+fig_dc = plt.figure(figsize=(16, 8))
+gs_dc = fig_dc.add_gridspec(2, 3, height_ratios=[1, 1], width_ratios=[1, 1, 1])
+
+# Top Panel (full width): Overall Coupling with Temperature Gradient
+ax_top = fig_dc.add_subplot(gs_dc[0, :])
+
+# Scatter plot with RAG shapes and thermal regime colors
+for rag_config in ['no_rag', 'light_rag', 'medium_rag', 'heavy_rag']:
+    props = vizconfig.get_rag_props(MODEL_NAME, rag_config, 'decode')
+    for regime in ['Cool', 'Warm', 'Hot']:
+        subset = rq8_data_decode[(rq8_data_decode['ragConfig'] == rag_config) & (rq8_data_decode['temp_regime'] == regime)]
+        if len(subset) > 0:
+            ax_top.scatter(subset['decode_cpu_util_avg'], subset['decode_cpu_freq_avg'],
+                          alpha=0.7, s=50, color=regime_colors[regime], marker=props['marker'],
+                          edgecolors='black', linewidths=0.5)
+
+# Add legend
+legend_elements = [
+    Line2D([0], [0], marker='o', color='w', markerfacecolor=regime_colors['Cool'],
+           markersize=8, label='Cool', markeredgecolor='black'),
+    Line2D([0], [0], marker='o', color='w', markerfacecolor=regime_colors['Warm'],
+           markersize=8, label='Warm', markeredgecolor='black'),
+    Line2D([0], [0], marker='o', color='w', markerfacecolor=regime_colors['Hot'],
+           markersize=8, label='Hot', markeredgecolor='black')
+]
+
+for rag_config in ['no_rag', 'light_rag', 'medium_rag', 'heavy_rag']:
+    props = vizconfig.get_rag_props(MODEL_NAME, rag_config, 'decode')
+    legend_elements.append(
+        Line2D([0], [0], marker=props['marker'], color='w', markerfacecolor='gray',
+               markersize=8, label=rag_config.replace('_', ' ').title(), markeredgecolor='black')
+    )
+
+# Overall regression line
+slope_dc, intercept_dc, r_value_dc, p_value_dc, std_err_dc = scipy_stats.linregress(
+    rq8_data_decode['decode_cpu_util_avg'], rq8_data_decode['decode_cpu_freq_avg'])
+
+x_line_dc = np.linspace(rq8_data_decode['decode_cpu_util_avg'].min(),
+                        rq8_data_decode['decode_cpu_util_avg'].max(), 100)
+y_line_dc = slope_dc * x_line_dc + intercept_dc
+
+sig_str_dc = "***" if p_overall_dc < 0.001 else ("**" if p_overall_dc < 0.01 else ("*" if p_overall_dc < 0.05 else ""))
+ax_top.plot(x_line_dc, y_line_dc, 'k--', linewidth=2.5, label=f'ρ={r_overall_dc:.3f}{sig_str_dc}')
+
+legend_elements.append(Line2D([0], [0], color='black', linestyle='--', linewidth=2.5,
+                             label=f'ρ={r_overall_dc:.3f}{sig_str_dc}'))
+
+vizconfig.format_axis_labels(ax_top, 'CPU Utilization (%)', 'CPU Frequency (kHz)',
+                             'Decode: CPU-Frequency Coupling')
+ax_top.legend(handles=legend_elements, loc='best', fontsize=10, frameon=True,
+             framealpha=0.9, edgecolor='gray')
+ax_top.grid(True, alpha=0.3)
+
+# Bottom Panels: Three 1x3 Subpanels (Cool, Warm, Hot)
+for i, regime in enumerate(['Cool', 'Warm', 'Hot']):
+    ax = fig_dc.add_subplot(gs_dc[1, i])
+    regime_data = rq8_data_decode[rq8_data_decode['temp_regime'] == regime]
+
+    if len(regime_data) > 5:
+        for rag_config in ['no_rag', 'light_rag', 'medium_rag', 'heavy_rag']:
+            props = vizconfig.get_rag_props(MODEL_NAME, rag_config, 'decode')
+            rag_subset = regime_data[regime_data['ragConfig'] == rag_config]
+            if len(rag_subset) > 0:
+                ax.scatter(rag_subset['decode_cpu_util_avg'], rag_subset['decode_cpu_freq_avg'],
+                          alpha=0.7, s=45, color=props['color'], marker=props['marker'],
+                          edgecolors='black', linewidths=0.5)
+
+        slope_r, intercept_r, r_r, p_r, _ = scipy_stats.linregress(
+            regime_data['decode_cpu_util_avg'], regime_data['decode_cpu_freq_avg'])
+
+        x_regime = np.linspace(regime_data['decode_cpu_util_avg'].min(),
+                              regime_data['decode_cpu_util_avg'].max(), 100)
+        y_regime = slope_r * x_regime + intercept_r
+
+        sig_str = "***" if p_r < 0.001 else ("**" if p_r < 0.01 else ("*" if p_r < 0.05 else ""))
+        ax.plot(x_regime, y_regime, 'k--', linewidth=2, label=f'ρ={r_r:.3f}{sig_str}')
+
+        vizconfig.format_axis_labels(ax, 'CPU Util. (%)', 'CPU Freq. (kHz)',
+                                     f'{regime}: ρ={r_r:.2f}')
+        ax.legend(loc='best', fontsize=8)
+        ax.grid(True, alpha=0.3)
+
+plt.tight_layout()
+vizconfig.save_figure(fig_dc, OUTPUT_DIR / '08b_rq8_cpu_util_freq_coupling_decode.png')
+plt.close()
+print(f"✓ Saved: 08b_rq8_cpu_util_freq_coupling_decode.png")
+
+# Save statistics for both phases
+summary_rq8 = pd.DataFrame([
+    {'phase': 'prefill', 'analysis': 'overall', 'correlation': r_overall_pf, 'p_value': p_overall_pf, 'n': len(rq8_data_prefill)},
+    {'phase': 'decode', 'analysis': 'overall', 'correlation': r_overall_dc, 'p_value': p_overall_dc, 'n': len(rq8_data_decode)}
+] + regime_stats_pf + regime_stats_dc)
 summary_rq8.to_csv(OUTPUT_DIR / 'rq8_cpu_util_freq_coupling.csv', index=False)
 print(f"✓ Saved: rq8_cpu_util_freq_coupling.csv")
 print()
@@ -2264,71 +3001,134 @@ print("RQ9: Memory Bottleneck Analysis")
 print("="*80)
 print()
 
-print("H₀: CPU frequency and memory usage correlate equally with throughput")
-print("H₁: Memory usage correlates more strongly (memory bottleneck dominates)")
+print("H₀: CPU frequency and memory usage correlate equally with throughput (both phases)")
+print("H₁: Memory usage correlates more strongly (memory bottleneck dominates) in both phases)")
+print("Note: Testing prefill and decode separately to detect phase-specific memory bottlenecks")
+print()
+print("Measurement note: CPU frequency is system-wide (DVFS-based), but utilization metrics are process-level only (Android constraints).")
 print()
 
 # ==== PREFILL PHASE ====
-print("PREFILL PHASE ANALYSIS")
-print("=" * 60)
+print("\n" + "="*80)
+print("RQ9: Memory Bottleneck - Prefill Phase")
+print("Mixed-Effects Model")
+print("="*80)
 
-rq10_prefill = df[['prefill_tps', 'prefill_cpu_freq_avg', 'prefill_memory_avg']].dropna()
+model_data_prefill = df[['experimentId', 'prefill_tps', 'prefill_cpu_freq_avg', 'prefill_memory_avg', 'query_group']].dropna()
 
-# Univariate correlations
-r_freq_pf, p_freq_pf = spearmanr(rq10_prefill['prefill_cpu_freq_avg'], rq10_prefill['prefill_tps'])
-r_mem_pf, p_mem_pf = spearmanr(rq10_prefill['prefill_memory_avg'], rq10_prefill['prefill_tps'])
+print(f"\nPrefill observations: {len(model_data_prefill)}")
+print(f"Query groups: {model_data_prefill['query_group'].nunique()}")
 
-print(f"Univariate Correlations with Prefill Throughput:")
-print(f"  CPU Frequency: ρ = {r_freq_pf:.3f}, p = {p_freq_pf:.2e}")
-print(f"  Memory Usage:  ρ = {r_mem_pf:.3f}, p = {p_mem_pf:.2e}")
-print()
+# Univariate correlations (descriptive)
+r_freq_pf, p_freq_pf = spearmanr(model_data_prefill['prefill_cpu_freq_avg'], model_data_prefill['prefill_tps'])
+r_mem_pf, p_mem_pf = spearmanr(model_data_prefill['prefill_memory_avg'], model_data_prefill['prefill_tps'])
 
-# Multiple linear regression
-X_pf = rq10_prefill[['prefill_cpu_freq_avg', 'prefill_memory_avg']].copy()
-X_pf = sm.add_constant(X_pf)
-y_pf = rq10_prefill['prefill_tps']
-model_pf = sm.OLS(y_pf, X_pf).fit()
+print(f"\nDescriptive Correlations with Prefill Throughput:")
+print(f"  CPU Frequency: ρ = {r_freq_pf:.3f}")
+print(f"  Memory Usage:  ρ = {r_mem_pf:.3f}")
 
-print(f"Multiple Regression: R² = {model_pf.rsquared:.3f}")
-print(f"  CPU Frequency: t={model_pf.tvalues['prefill_cpu_freq_avg']:.2f}")
-print(f"  Memory Usage:  t={model_pf.tvalues['prefill_memory_avg']:.2f}")
+# Check multicollinearity
+vif_mem_prefill = check_multicollinearity(
+    model_data_prefill,
+    ['prefill_cpu_freq_avg', 'prefill_memory_avg']
+)
+
+# Fit mixed-effects model
+model_pf = smf.mixedlm(
+    'prefill_tps ~ prefill_cpu_freq_avg + prefill_memory_avg',
+    data=model_data_prefill,
+    groups=model_data_prefill['query_group']
+).fit()
+
+diagnostics_prefill_rq9 = print_mixed_model_diagnostics(model_pf, "Memory Bottleneck Prefill (RQ9)")
+print(model_pf.summary())
+
+beta_cpu_pf = model_pf.params['prefill_cpu_freq_avg']
+p_cpu_pf = model_pf.pvalues['prefill_cpu_freq_avg']
+beta_mem_pf = model_pf.params['prefill_memory_avg']
+p_mem_pf = model_pf.pvalues['prefill_memory_avg']
+
+# Extract VIF values
+vif_cpu_freq_pf = vif_mem_prefill[vif_mem_prefill['Variable'] == 'prefill_cpu_freq_avg']['VIF'].iloc[0]
+vif_memory_pf = vif_mem_prefill[vif_mem_prefill['Variable'] == 'prefill_memory_avg']['VIF'].iloc[0]
+
+print(f"\nCPU frequency effect:")
+print(f"  β = {beta_cpu_pf:.6f}, p = {p_cpu_pf:.4f}")
+print(f"Memory usage effect:")
+print(f"  β = {beta_mem_pf:.4f}, p = {p_mem_pf:.4f}")
+
+if p_mem_pf < 0.05:
+    direction = "negative" if beta_mem_pf < 0 else "positive"
+    print(f"\n✓ Significant {direction} memory bottleneck effect detected (prefill)")
+else:
+    print(f"\n✗ No significant memory bottleneck effect (prefill)")
 print()
 
 # ==== DECODE PHASE ====
-print("DECODE PHASE ANALYSIS")
-print("=" * 60)
+print("\n" + "="*80)
+print("RQ9: Memory Bottleneck - Decode Phase")
+print("Mixed-Effects Model")
+print("="*80)
 
-rq10_decode = df[['decode_tps', 'decode_cpu_freq_avg', 'decode_memory_avg']].dropna()
+model_data_decode = df[['experimentId', 'decode_tps', 'decode_cpu_freq_avg', 'decode_memory_avg', 'query_group']].dropna()
 
-# Univariate correlations
-r_freq_dc, p_freq_dc = spearmanr(rq10_decode['decode_cpu_freq_avg'], rq10_decode['decode_tps'])
-r_mem_dc, p_mem_dc = spearmanr(rq10_decode['decode_memory_avg'], rq10_decode['decode_tps'])
+print(f"\nDecode observations: {len(model_data_decode)}")
+print(f"Query groups: {model_data_decode['query_group'].nunique()}")
 
-print(f"Univariate Correlations with Decode Throughput:")
-print(f"  CPU Frequency: ρ = {r_freq_dc:.3f}, p = {p_freq_dc:.2e}")
-print(f"  Memory Usage:  ρ = {r_mem_dc:.3f}, p = {p_mem_dc:.2e}")
-print()
+# Univariate correlations (descriptive)
+r_freq_dc, p_freq_dc = spearmanr(model_data_decode['decode_cpu_freq_avg'], model_data_decode['decode_tps'])
+r_mem_dc, p_mem_dc = spearmanr(model_data_decode['decode_memory_avg'], model_data_decode['decode_tps'])
 
-# Multiple linear regression
-X_dc = rq10_decode[['decode_cpu_freq_avg', 'decode_memory_avg']].copy()
-X_dc = sm.add_constant(X_dc)
-y_dc = rq10_decode['decode_tps']
-model_dc = sm.OLS(y_dc, X_dc).fit()
+print(f"\nDescriptive Correlations with Decode Throughput:")
+print(f"  CPU Frequency: ρ = {r_freq_dc:.3f}")
+print(f"  Memory Usage:  ρ = {r_mem_dc:.3f}")
 
-print(f"Multiple Regression: R² = {model_dc.rsquared:.3f}")
-print(f"  CPU Frequency: t={model_dc.tvalues['decode_cpu_freq_avg']:.2f}")
-print(f"  Memory Usage:  t={model_dc.tvalues['decode_memory_avg']:.2f}")
+# Check multicollinearity
+vif_mem_decode = check_multicollinearity(
+    model_data_decode,
+    ['decode_cpu_freq_avg', 'decode_memory_avg']
+)
+
+# Fit mixed-effects model
+model_dc = smf.mixedlm(
+    'decode_tps ~ decode_cpu_freq_avg + decode_memory_avg',
+    data=model_data_decode,
+    groups=model_data_decode['query_group']
+).fit()
+
+diagnostics_decode_rq9 = print_mixed_model_diagnostics(model_dc, "Memory Bottleneck Decode (RQ9)")
+print(model_dc.summary())
+
+beta_cpu_dc = model_dc.params['decode_cpu_freq_avg']
+p_cpu_dc = model_dc.pvalues['decode_cpu_freq_avg']
+beta_mem_dc = model_dc.params['decode_memory_avg']
+p_mem_dc = model_dc.pvalues['decode_memory_avg']
+
+# Extract VIF values
+vif_cpu_freq_dc = vif_mem_decode[vif_mem_decode['Variable'] == 'decode_cpu_freq_avg']['VIF'].iloc[0]
+vif_memory_dc = vif_mem_decode[vif_mem_decode['Variable'] == 'decode_memory_avg']['VIF'].iloc[0]
+
+print(f"\nCPU frequency effect:")
+print(f"  β = {beta_cpu_dc:.6f}, p = {p_cpu_dc:.4f}")
+print(f"Memory usage effect:")
+print(f"  β = {beta_mem_dc:.4f}, p = {p_mem_dc:.4f}")
+
+if p_mem_dc < 0.05:
+    direction = "negative" if beta_mem_dc < 0 else "positive"
+    print(f"\n✓ Significant {direction} memory bottleneck effect detected (decode)")
+else:
+    print(f"\n✗ No significant memory bottleneck effect (decode)")
 print()
 
 # ==== VISUALIZATION: Separate 2x1 Plots for Prefill and Decode ====
 
 # Add ragConfig if not present
-if 'ragConfig' not in rq10_prefill.columns:
-    rq10_prefill = rq10_prefill.merge(df[['prefill_tps', 'prefill_cpu_freq_avg', 'ragConfig']],
-                                     on=['prefill_tps', 'prefill_cpu_freq_avg'], how='left')
-if 'ragConfig' not in rq10_decode.columns:
-    rq10_decode = rq10_decode.merge(df[['decode_tps', 'decode_cpu_freq_avg', 'ragConfig']],
-                                   on=['decode_tps', 'decode_cpu_freq_avg'], how='left')
+if 'ragConfig' not in model_data_prefill.columns:
+    model_data_prefill = model_data_prefill.merge(df[['experimentId', 'ragConfig']],
+                                                  on='experimentId', how='left')
+if 'ragConfig' not in model_data_decode.columns:
+    model_data_decode = model_data_decode.merge(df[['experimentId', 'ragConfig']],
+                                                on='experimentId', how='left')
 
 # ==== PREFILL PLOT (2x1 stacked) - Axes swapped: throughput on x ====
 fig, axes = plt.subplots(2, 1, figsize=vizconfig.FIGSIZE_DOUBLE)
@@ -2339,7 +3139,7 @@ rq10_pf_cpu_x = []
 rq10_pf_cpu_y = []
 for rag_config in ['no_rag', 'light_rag', 'medium_rag', 'heavy_rag']:
     props = vizconfig.get_rag_props(MODEL_NAME, rag_config, 'prefill')
-    rag_data = rq10_prefill[rq10_prefill['ragConfig'] == rag_config]
+    rag_data = model_data_prefill[model_data_prefill['ragConfig'] == rag_config]
     ax.scatter(rag_data['prefill_tps'], rag_data['prefill_cpu_freq_avg'],
               alpha=0.7, s=45, color=props['color'], marker=props['marker'],
               edgecolors='black', linewidths=0.5,
@@ -2348,10 +3148,10 @@ for rag_config in ['no_rag', 'light_rag', 'medium_rag', 'heavy_rag']:
     rq10_pf_cpu_y.append(rag_data['prefill_cpu_freq_avg'].values)
 
 # Overall regression line
-z = np.polyfit(rq10_prefill['prefill_tps'], rq10_prefill['prefill_cpu_freq_avg'], 1)
+z = np.polyfit(model_data_prefill['prefill_tps'], model_data_prefill['prefill_cpu_freq_avg'], 1)
 p = np.poly1d(z)
-x_line = np.linspace(rq10_prefill['prefill_tps'].min(),
-                    rq10_prefill['prefill_tps'].max(), 100)
+x_line = np.linspace(model_data_prefill['prefill_tps'].min(),
+                    model_data_prefill['prefill_tps'].max(), 100)
 ax.plot(x_line, p(x_line), "k--", linewidth=2, label=f'ρ={r_freq_pf:.3f}')
 vizconfig.format_axis_labels(ax, 'Throughput (tokens/s)', 'CPU Frequency (kHz)',
                              'Prefill: Throughput-CPU')
@@ -2366,7 +3166,7 @@ rq10_pf_mem_x = []
 rq10_pf_mem_y = []
 for rag_config in ['no_rag', 'light_rag', 'medium_rag', 'heavy_rag']:
     props = vizconfig.get_rag_props(MODEL_NAME, rag_config, 'prefill')
-    rag_data = rq10_prefill[rq10_prefill['ragConfig'] == rag_config]
+    rag_data = model_data_prefill[model_data_prefill['ragConfig'] == rag_config]
     ax.scatter(rag_data['prefill_tps'], rag_data['prefill_memory_avg'],
               alpha=0.7, s=45, color=props['color'], marker=props['marker'],
               edgecolors='black', linewidths=0.5,
@@ -2375,10 +3175,10 @@ for rag_config in ['no_rag', 'light_rag', 'medium_rag', 'heavy_rag']:
     rq10_pf_mem_y.append(rag_data['prefill_memory_avg'].values)
 
 # Overall regression line
-z = np.polyfit(rq10_prefill['prefill_tps'], rq10_prefill['prefill_memory_avg'], 1)
+z = np.polyfit(model_data_prefill['prefill_tps'], model_data_prefill['prefill_memory_avg'], 1)
 p = np.poly1d(z)
-x_line = np.linspace(rq10_prefill['prefill_tps'].min(),
-                    rq10_prefill['prefill_tps'].max(), 100)
+x_line = np.linspace(model_data_prefill['prefill_tps'].min(),
+                    model_data_prefill['prefill_tps'].max(), 100)
 ax.plot(x_line, p(x_line), "k--", linewidth=2, label=f'ρ={r_mem_pf:.3f}')
 vizconfig.format_axis_labels(ax, 'Throughput (tokens/s)', 'Memory Usage (MB)',
                              'Prefill: Throughput-Memory')
@@ -2400,7 +3200,7 @@ rq10_dc_cpu_x = []
 rq10_dc_cpu_y = []
 for rag_config in ['no_rag', 'light_rag', 'medium_rag', 'heavy_rag']:
     props = vizconfig.get_rag_props(MODEL_NAME, rag_config, 'decode')
-    rag_data = rq10_decode[rq10_decode['ragConfig'] == rag_config]
+    rag_data = model_data_decode[model_data_decode['ragConfig'] == rag_config]
     ax.scatter(rag_data['decode_tps'], rag_data['decode_cpu_freq_avg'],
               alpha=0.7, s=45, facecolors='none', marker=props['marker'],
               edgecolors=props['color'], linewidths=1.5,
@@ -2409,10 +3209,10 @@ for rag_config in ['no_rag', 'light_rag', 'medium_rag', 'heavy_rag']:
     rq10_dc_cpu_y.append(rag_data['decode_cpu_freq_avg'].values)
 
 # Overall regression line
-z = np.polyfit(rq10_decode['decode_tps'], rq10_decode['decode_cpu_freq_avg'], 1)
+z = np.polyfit(model_data_decode['decode_tps'], model_data_decode['decode_cpu_freq_avg'], 1)
 p = np.poly1d(z)
-x_line = np.linspace(rq10_decode['decode_tps'].min(),
-                    rq10_decode['decode_tps'].max(), 100)
+x_line = np.linspace(model_data_decode['decode_tps'].min(),
+                    model_data_decode['decode_tps'].max(), 100)
 ax.plot(x_line, p(x_line), "k--", linewidth=2, label=f'ρ={r_freq_dc:.3f}')
 vizconfig.format_axis_labels(ax, 'Throughput (tokens/s)', 'CPU Frequency (kHz)',
                              'Decode: Throughput-CPU')
@@ -2427,7 +3227,7 @@ rq10_dc_mem_x = []
 rq10_dc_mem_y = []
 for rag_config in ['no_rag', 'light_rag', 'medium_rag', 'heavy_rag']:
     props = vizconfig.get_rag_props(MODEL_NAME, rag_config, 'decode')
-    rag_data = rq10_decode[rq10_decode['ragConfig'] == rag_config]
+    rag_data = model_data_decode[model_data_decode['ragConfig'] == rag_config]
     ax.scatter(rag_data['decode_tps'], rag_data['decode_memory_avg'],
               alpha=0.7, s=45, facecolors='none', marker=props['marker'],
               edgecolors=props['color'], linewidths=1.5,
@@ -2436,10 +3236,10 @@ for rag_config in ['no_rag', 'light_rag', 'medium_rag', 'heavy_rag']:
     rq10_dc_mem_y.append(rag_data['decode_memory_avg'].values)
 
 # Overall regression line
-z = np.polyfit(rq10_decode['decode_tps'], rq10_decode['decode_memory_avg'], 1)
+z = np.polyfit(model_data_decode['decode_tps'], model_data_decode['decode_memory_avg'], 1)
 p = np.poly1d(z)
-x_line = np.linspace(rq10_decode['decode_tps'].min(),
-                    rq10_decode['decode_tps'].max(), 100)
+x_line = np.linspace(model_data_decode['decode_tps'].min(),
+                    model_data_decode['decode_tps'].max(), 100)
 ax.plot(x_line, p(x_line), "k--", linewidth=2, label=f'ρ={r_mem_dc:.3f}')
 vizconfig.format_axis_labels(ax, 'Throughput (tokens/s)', 'Memory Usage (MB)',
                              'Decode: Throughput-Memory')
@@ -2454,14 +3254,50 @@ print(f"✓ Saved: 09b_rq9_memory_bottleneck_decode.png")
 
 # Save regression results for both phases
 summary_rq9 = pd.DataFrame([
-    {'phase': 'prefill', 'predictor': 'CPU_Frequency', 'correlation': r_freq_pf, 'p_value': p_freq_pf,
-     'coefficient': model_pf.params['prefill_cpu_freq_avg'], 't_value': model_pf.tvalues['prefill_cpu_freq_avg']},
-    {'phase': 'prefill', 'predictor': 'Memory_Usage', 'correlation': r_mem_pf, 'p_value': p_mem_pf,
-     'coefficient': model_pf.params['prefill_memory_avg'], 't_value': model_pf.tvalues['prefill_memory_avg']},
-    {'phase': 'decode', 'predictor': 'CPU_Frequency', 'correlation': r_freq_dc, 'p_value': p_freq_dc,
-     'coefficient': model_dc.params['decode_cpu_freq_avg'], 't_value': model_dc.tvalues['decode_cpu_freq_avg']},
-    {'phase': 'decode', 'predictor': 'Memory_Usage', 'correlation': r_mem_dc, 'p_value': p_mem_dc,
-     'coefficient': model_dc.params['decode_memory_avg'], 't_value': model_dc.tvalues['decode_memory_avg']}
+    {
+        'phase': 'prefill',
+        'predictor': 'CPU_Frequency',
+        'correlation': r_freq_pf,
+        'p_value': p_freq_pf,
+        'coefficient': model_pf.params['prefill_cpu_freq_avg'],
+        't_value': model_pf.tvalues['prefill_cpu_freq_avg'],
+        'random_effect_var': diagnostics_prefill_rq9['random_effects_var'],
+        'icc': diagnostics_prefill_rq9['icc'],
+        'vif': vif_cpu_freq_pf
+    },
+    {
+        'phase': 'prefill',
+        'predictor': 'Memory_Usage',
+        'correlation': r_mem_pf,
+        'p_value': p_mem_pf,
+        'coefficient': model_pf.params['prefill_memory_avg'],
+        't_value': model_pf.tvalues['prefill_memory_avg'],
+        'random_effect_var': diagnostics_prefill_rq9['random_effects_var'],
+        'icc': diagnostics_prefill_rq9['icc'],
+        'vif': vif_memory_pf
+    },
+    {
+        'phase': 'decode',
+        'predictor': 'CPU_Frequency',
+        'correlation': r_freq_dc,
+        'p_value': p_freq_dc,
+        'coefficient': model_dc.params['decode_cpu_freq_avg'],
+        't_value': model_dc.tvalues['decode_cpu_freq_avg'],
+        'random_effect_var': diagnostics_decode_rq9['random_effects_var'],
+        'icc': diagnostics_decode_rq9['icc'],
+        'vif': vif_cpu_freq_dc
+    },
+    {
+        'phase': 'decode',
+        'predictor': 'Memory_Usage',
+        'correlation': r_mem_dc,
+        'p_value': p_mem_dc,
+        'coefficient': model_dc.params['decode_memory_avg'],
+        't_value': model_dc.tvalues['decode_memory_avg'],
+        'random_effect_var': diagnostics_decode_rq9['random_effects_var'],
+        'icc': diagnostics_decode_rq9['icc'],
+        'vif': vif_memory_dc
+    }
 ])
 summary_rq9.to_csv(OUTPUT_DIR / 'rq9_memory_bottleneck.csv', index=False)
 print(f"✓ Saved: rq9_memory_bottleneck.csv")
@@ -2473,8 +3309,9 @@ print("="*80)
 print(f"✓ All results saved to: {OUTPUT_DIR}")
 print()
 print("Generated files:")
-print("  - rq1_ancova_results.csv")
+print("  - rq1_mixed_effects_results.csv")
 print("  - rq2_cpu_throughput.csv")
+print("  - rq3_interaction_test.csv")
 print("  - rq3_power_asymmetry.csv")
 print("  - rq4_context_scaling_prefill.csv + rq4_context_scaling_decode.csv")
 print("  - rq5_rag_descriptive.csv")
@@ -2484,15 +3321,19 @@ print("  - rq8_cpu_util_freq_coupling.csv")
 print("  - rq9_memory_bottleneck.csv")
 print()
 print("Generated visualizations:")
-print("  - 01_rq1_temporal_mediation.png")
-print("  - 02_rq2_cpu_throughput.png")
-print("  - 03_rq3_power_asymmetry.png")
-print("  - 04a_rq4_context_prefill.png + 04b_rq4_context_decode.png")
-print("  - 05_rq5_rag_descriptive.png")
-print("  - 06_rq6_decode_stability.png")
-print("  - 07_rq7_memory_temperature.png")
-print("  - 08_rq8_cpu_util_freq_coupling.png")
-print("  - 09a_rq9_memory_bottleneck_prefill.png + 09b_rq9_memory_bottleneck_decode.png")
+print("  Primary:")
+print("    - 01_rq1_temporal_mediation.png (4-panel mediation analysis)")
+print("    - 01_rq1_mediation_pathway_prefill.png + 01_rq1_mediation_pathway_decode.png (pathway visualizations)")
+print("    - 02_rq2_cpu_throughput_prefill.png + 02_rq2_cpu_throughput_decode.png (with temperature overlay)")
+print("    - 03_rq3_power_asymmetry.png")
+print("    - 04a_rq4_context_prefill.png + 04b_rq4_context_decode.png")
+print("    - 05_rq5_rag_descriptive.png")
+print("    - 06_rq6_decode_stability.png")
+print("    - 07_rq7_memory_temperature.png")
+print("    - 08a_rq8_cpu_util_freq_coupling_prefill.png + 08b_rq8_cpu_util_freq_coupling_decode.png")
+print("    - 09a_rq9_memory_bottleneck_prefill.png + 09b_rq9_memory_bottleneck_decode.png")
+print("  Supplementary (interaction overlay):")
+print("    - 07_rq7_memory_throughput_with_temp_prefill.png + 07_rq7_memory_throughput_with_temp_decode.png")
 print()
 print("Next step: Write ANALYSIS_REPORT.md with complete statistical reporting (9 RQs total)")
 print()

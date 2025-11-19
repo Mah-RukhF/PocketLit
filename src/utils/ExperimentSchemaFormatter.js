@@ -3,20 +3,25 @@
 // Ensures consistent export structure across experiment types
 
 /**
- * Unified Experiment Schema v6.0.0 (Performance) / v2.0.0 (Quality)
+ * Unified Experiment Schema v6.1.0 (Performance) / v2.0.0 (Quality)
  *
  * Top-level structure:
  * {
  *   metadata: {
  *     experimentType: "performance_evaluation" | "quality_evaluation",
  *     dataSource: "<runner>_v<version>",
- *     schemaVersion: "6.0.0" | "2.0.0",
+ *     schemaVersion: "6.1.0" | "2.0.0",
  *     sessionId, sessionType, startTime, endTime, duration,
  *     exportTimestamp, totalInferences,
  *     config: { ... }
  *   },
  *   inferences: [ ... ]
  * }
+ *
+ * CHANGELOG v6.1.0:
+ * - CPU field changed from scalar to object: cpu: { process: <value> }
+ * - Clarifies that CPU metrics are process-level (app-specific), not system-level
+ * - System CPU unavailable due to Android permission constraints
  */
 
 /**
@@ -101,8 +106,8 @@ export const formatPerformanceExport = ({
 }) => {
   return formatExperimentExport({
     experimentType: 'performance_evaluation',
-    dataSource: 'performance_experiment_runner_v6.0.0',
-    schemaVersion: '6.0.0',
+    dataSource: 'performance_experiment_runner_v6.1.0',
+    schemaVersion: '6.1.0',
     sessionId,
     sessionType: sessionType || 'performance_evaluation',
     startTime,
