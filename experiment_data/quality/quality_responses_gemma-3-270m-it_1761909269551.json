@@ -12,7 +12,7 @@
     "totalInferences": 60,
     "config": {
       "models": [
-        "gemma-3-270m-it"
+        "Gemma-3-270m-it"
       ],
       "ragConfigs": [
         "no_rag",
@@ -34,7 +34,7 @@
     {
       "experimentId": "quality_1761909271452_gemma_Q8_0_no_rag_technical_explanation_rep1",
       "timestamp": "2025-10-31T11:14:52.969Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "no_rag",
       "queryId": "technical_explanation",
@@ -76,7 +76,7 @@
     {
       "experimentId": "quality_1761909309867_gemma_Q8_0_no_rag_technical_explanation_rep2",
       "timestamp": "2025-10-31T11:15:20.527Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "no_rag",
       "queryId": "technical_explanation",
@@ -118,7 +118,7 @@
     {
       "experimentId": "quality_1761909337437_gemma_Q8_0_no_rag_technical_explanation_rep3",
       "timestamp": "2025-10-31T11:15:38.059Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "no_rag",
       "queryId": "technical_explanation",
@@ -160,7 +160,7 @@
     {
       "experimentId": "quality_1761909338059_gemma_Q8_0_no_rag_educational_content_rep1",
       "timestamp": "2025-10-31T11:16:01.407Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "no_rag",
       "queryId": "educational_content",
@@ -199,7 +199,7 @@
     {
       "experimentId": "quality_1761909378337_gemma_Q8_0_no_rag_educational_content_rep2",
       "timestamp": "2025-10-31T11:16:36.798Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "no_rag",
       "queryId": "educational_content",
@@ -238,7 +238,7 @@
     {
       "experimentId": "quality_1761909413732_gemma_Q8_0_no_rag_educational_content_rep3",
       "timestamp": "2025-10-31T11:17:14.342Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "no_rag",
       "queryId": "educational_content",
@@ -277,7 +277,7 @@
     {
       "experimentId": "quality_1761909434342_gemma_Q8_0_no_rag_technical_detail_rep1",
       "timestamp": "2025-10-31T11:17:53.690Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "no_rag",
       "queryId": "technical_detail",
@@ -319,7 +319,7 @@
     {
       "experimentId": "quality_1761909490683_gemma_Q8_0_no_rag_technical_detail_rep2",
       "timestamp": "2025-10-31T11:18:41.288Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "no_rag",
       "queryId": "technical_detail",
@@ -361,7 +361,7 @@
     {
       "experimentId": "quality_1761909538297_gemma_Q8_0_no_rag_technical_detail_rep3",
       "timestamp": "2025-10-31T11:19:23.238Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "no_rag",
       "queryId": "technical_detail",
@@ -403,7 +403,7 @@
     {
       "experimentId": "quality_1761909563238_gemma_Q8_0_no_rag_ombudsman_service_rep1",
       "timestamp": "2025-10-31T11:19:47.196Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "no_rag",
       "queryId": "ombudsman_service",
@@ -445,7 +445,7 @@
     {
       "experimentId": "quality_1761909604258_gemma_Q8_0_no_rag_ombudsman_service_rep2",
       "timestamp": "2025-10-31T11:20:05.084Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "no_rag",
       "queryId": "ombudsman_service",
@@ -487,7 +487,7 @@
     {
       "experimentId": "quality_1761909622015_gemma_Q8_0_no_rag_ombudsman_service_rep3",
       "timestamp": "2025-10-31T11:20:39.282Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "no_rag",
       "queryId": "ombudsman_service",
@@ -529,7 +529,7 @@
     {
       "experimentId": "quality_1761909639282_gemma_Q8_0_no_rag_regulatory_framework_rep1",
       "timestamp": "2025-10-31T11:20:39.766Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "no_rag",
       "queryId": "regulatory_framework",
@@ -568,7 +568,7 @@
     {
       "experimentId": "quality_1761909656813_gemma_Q8_0_no_rag_regulatory_framework_rep2",
       "timestamp": "2025-10-31T11:21:19.701Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "no_rag",
       "queryId": "regulatory_framework",
@@ -607,7 +607,7 @@
     {
       "experimentId": "quality_1761909696771_gemma_Q8_0_no_rag_regulatory_framework_rep3",
       "timestamp": "2025-10-31T11:22:04.617Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "no_rag",
       "queryId": "regulatory_framework",
@@ -646,7 +646,7 @@
     {
       "experimentId": "quality_1761909724618_gemma_Q8_0_light_rag_technical_explanation_rep1",
       "timestamp": "2025-10-31T11:22:13.031Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "light_rag",
       "queryId": "technical_explanation",
@@ -713,7 +713,7 @@
     {
       "experimentId": "quality_1761909750135_gemma_Q8_0_light_rag_technical_explanation_rep2",
       "timestamp": "2025-10-31T11:22:35.256Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "light_rag",
       "queryId": "technical_explanation",
@@ -780,7 +780,7 @@
     {
       "experimentId": "quality_1761909772180_gemma_Q8_0_light_rag_technical_explanation_rep3",
       "timestamp": "2025-10-31T11:23:01.583Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "light_rag",
       "queryId": "technical_explanation",
@@ -847,7 +847,7 @@
     {
       "experimentId": "quality_1761909781583_gemma_Q8_0_light_rag_educational_content_rep1",
       "timestamp": "2025-10-31T11:23:31.208Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "light_rag",
       "queryId": "educational_content",
@@ -911,7 +911,7 @@
     {
       "experimentId": "quality_1761909828365_gemma_Q8_0_light_rag_educational_content_rep2",
       "timestamp": "2025-10-31T11:24:22.470Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "light_rag",
       "queryId": "educational_content",
@@ -975,7 +975,7 @@
     {
       "experimentId": "quality_1761909879613_gemma_Q8_0_light_rag_educational_content_rep3",
       "timestamp": "2025-10-31T11:25:04.245Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "light_rag",
       "queryId": "educational_content",
@@ -1039,7 +1039,7 @@
     {
       "experimentId": "quality_1761909904246_gemma_Q8_0_light_rag_technical_detail_rep1",
       "timestamp": "2025-10-31T11:25:18.550Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "light_rag",
       "queryId": "technical_detail",
@@ -1106,7 +1106,7 @@
     {
       "experimentId": "quality_1761909935624_gemma_Q8_0_light_rag_technical_detail_rep2",
       "timestamp": "2025-10-31T11:25:45.477Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "light_rag",
       "queryId": "technical_detail",
@@ -1173,7 +1173,7 @@
     {
       "experimentId": "quality_1761909962416_gemma_Q8_0_light_rag_technical_detail_rep3",
       "timestamp": "2025-10-31T11:26:12.790Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "light_rag",
       "queryId": "technical_detail",
@@ -1240,7 +1240,7 @@
     {
       "experimentId": "quality_1761909972790_gemma_Q8_0_light_rag_ombudsman_service_rep1",
       "timestamp": "2025-10-31T11:26:45.048Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "light_rag",
       "queryId": "ombudsman_service",
@@ -1307,7 +1307,7 @@
     {
       "experimentId": "quality_1761910022284_gemma_Q8_0_light_rag_ombudsman_service_rep2",
       "timestamp": "2025-10-31T11:27:32.926Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "light_rag",
       "queryId": "ombudsman_service",
@@ -1374,7 +1374,7 @@
     {
       "experimentId": "quality_1761910070077_gemma_Q8_0_light_rag_ombudsman_service_rep3",
       "timestamp": "2025-10-31T11:28:20.106Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "light_rag",
       "queryId": "ombudsman_service",
@@ -1441,7 +1441,7 @@
     {
       "experimentId": "quality_1761910100107_gemma_Q8_0_light_rag_regulatory_framework_rep1",
       "timestamp": "2025-10-31T11:28:43.614Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "light_rag",
       "queryId": "regulatory_framework",
@@ -1505,7 +1505,7 @@
     {
       "experimentId": "quality_1761910140745_gemma_Q8_0_light_rag_regulatory_framework_rep2",
       "timestamp": "2025-10-31T11:30:08.216Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "light_rag",
       "queryId": "regulatory_framework",
@@ -1569,7 +1569,7 @@
     {
       "experimentId": "quality_1761910225367_gemma_Q8_0_light_rag_regulatory_framework_rep3",
       "timestamp": "2025-10-31T11:31:06.773Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "light_rag",
       "queryId": "regulatory_framework",
@@ -1633,7 +1633,7 @@
     {
       "experimentId": "quality_1761910266774_gemma_Q8_0_medium_rag_technical_explanation_rep1",
       "timestamp": "2025-10-31T11:31:20.051Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "medium_rag",
       "queryId": "technical_explanation",
@@ -1716,7 +1716,7 @@
     {
       "experimentId": "quality_1761910297211_gemma_Q8_0_medium_rag_technical_explanation_rep2",
       "timestamp": "2025-10-31T11:31:48.699Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "medium_rag",
       "queryId": "technical_explanation",
@@ -1799,7 +1799,7 @@
     {
       "experimentId": "quality_1761910325717_gemma_Q8_0_medium_rag_technical_explanation_rep3",
       "timestamp": "2025-10-31T11:32:17.915Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "medium_rag",
       "queryId": "technical_explanation",
@@ -1882,7 +1882,7 @@
     {
       "experimentId": "quality_1761910337915_gemma_Q8_0_medium_rag_educational_content_rep1",
       "timestamp": "2025-10-31T11:33:02.205Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "medium_rag",
       "queryId": "educational_content",
@@ -1962,7 +1962,7 @@
     {
       "experimentId": "quality_1761910399391_gemma_Q8_0_medium_rag_educational_content_rep2",
       "timestamp": "2025-10-31T11:34:03.049Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "medium_rag",
       "queryId": "educational_content",
@@ -2042,7 +2042,7 @@
     {
       "experimentId": "quality_1761910460210_gemma_Q8_0_medium_rag_educational_content_rep3",
       "timestamp": "2025-10-31T11:35:03.156Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "medium_rag",
       "queryId": "educational_content",
@@ -2122,7 +2122,7 @@
     {
       "experimentId": "quality_1761910503156_gemma_Q8_0_medium_rag_technical_detail_rep1",
       "timestamp": "2025-10-31T11:35:20.276Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "medium_rag",
       "queryId": "technical_detail",
@@ -2205,7 +2205,7 @@
     {
       "experimentId": "quality_1761910537460_gemma_Q8_0_medium_rag_technical_detail_rep2",
       "timestamp": "2025-10-31T11:36:02.482Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "medium_rag",
       "queryId": "technical_detail",
@@ -2288,7 +2288,7 @@
     {
       "experimentId": "quality_1761910579632_gemma_Q8_0_medium_rag_technical_detail_rep3",
       "timestamp": "2025-10-31T11:36:47.039Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "medium_rag",
       "queryId": "technical_detail",
@@ -2371,7 +2371,7 @@
     {
       "experimentId": "quality_1761910607039_gemma_Q8_0_medium_rag_ombudsman_service_rep1",
       "timestamp": "2025-10-31T11:37:15.929Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "medium_rag",
       "queryId": "ombudsman_service",
@@ -2454,7 +2454,7 @@
     {
       "experimentId": "quality_1761910653088_gemma_Q8_0_medium_rag_ombudsman_service_rep2",
       "timestamp": "2025-10-31T11:37:53.616Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "medium_rag",
       "queryId": "ombudsman_service",
@@ -2537,7 +2537,7 @@
     {
       "experimentId": "quality_1761910690727_gemma_Q8_0_medium_rag_ombudsman_service_rep3",
       "timestamp": "2025-10-31T11:38:39.322Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "medium_rag",
       "queryId": "ombudsman_service",
@@ -2620,7 +2620,7 @@
     {
       "experimentId": "quality_1761910719322_gemma_Q8_0_medium_rag_regulatory_framework_rep1",
       "timestamp": "2025-10-31T11:38:59.949Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "medium_rag",
       "queryId": "regulatory_framework",
@@ -2700,7 +2700,7 @@
     {
       "experimentId": "quality_1761910757068_gemma_Q8_0_medium_rag_regulatory_framework_rep2",
       "timestamp": "2025-10-31T11:39:46.274Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "medium_rag",
       "queryId": "regulatory_framework",
@@ -2780,7 +2780,7 @@
     {
       "experimentId": "quality_1761910803458_gemma_Q8_0_medium_rag_regulatory_framework_rep3",
       "timestamp": "2025-10-31T11:40:28.225Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "medium_rag",
       "queryId": "regulatory_framework",
@@ -2860,7 +2860,7 @@
     {
       "experimentId": "quality_1761910828225_gemma_Q8_0_heavy_rag_technical_explanation_rep1",
       "timestamp": "2025-10-31T11:40:50.493Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "heavy_rag",
       "queryId": "technical_explanation",
@@ -2967,7 +2967,7 @@
     {
       "experimentId": "quality_1761910867662_gemma_Q8_0_heavy_rag_technical_explanation_rep2",
       "timestamp": "2025-10-31T11:41:35.431Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "heavy_rag",
       "queryId": "technical_explanation",
@@ -3074,7 +3074,7 @@
     {
       "experimentId": "quality_1761910912518_gemma_Q8_0_heavy_rag_technical_explanation_rep3",
       "timestamp": "2025-10-31T11:42:11.184Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "heavy_rag",
       "queryId": "technical_explanation",
@@ -3181,7 +3181,7 @@
     {
       "experimentId": "quality_1761910931185_gemma_Q8_0_heavy_rag_educational_content_rep1",
       "timestamp": "2025-10-31T11:42:56.711Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "heavy_rag",
       "queryId": "educational_content",
@@ -3285,7 +3285,7 @@
     {
       "experimentId": "quality_1761910993823_gemma_Q8_0_heavy_rag_educational_content_rep2",
       "timestamp": "2025-10-31T11:44:01.766Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "heavy_rag",
       "queryId": "educational_content",
@@ -3389,7 +3389,7 @@
     {
       "experimentId": "quality_1761911058929_gemma_Q8_0_heavy_rag_educational_content_rep3",
       "timestamp": "2025-10-31T11:45:09.827Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "heavy_rag",
       "queryId": "educational_content",
@@ -3493,7 +3493,7 @@
     {
       "experimentId": "quality_1761911109827_gemma_Q8_0_heavy_rag_technical_detail_rep1",
       "timestamp": "2025-10-31T11:45:30.327Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "heavy_rag",
       "queryId": "technical_detail",
@@ -3600,7 +3600,7 @@
     {
       "experimentId": "quality_1761911147448_gemma_Q8_0_heavy_rag_technical_detail_rep2",
       "timestamp": "2025-10-31T11:46:05.450Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "heavy_rag",
       "queryId": "technical_detail",
@@ -3707,7 +3707,7 @@
     {
       "experimentId": "quality_1761911182471_gemma_Q8_0_heavy_rag_technical_detail_rep3",
       "timestamp": "2025-10-31T11:46:39.396Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "heavy_rag",
       "queryId": "technical_detail",
@@ -3814,7 +3814,7 @@
     {
       "experimentId": "quality_1761911199396_gemma_Q8_0_heavy_rag_ombudsman_service_rep1",
       "timestamp": "2025-10-31T11:47:09.687Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "heavy_rag",
       "queryId": "ombudsman_service",
@@ -3921,7 +3921,7 @@
     {
       "experimentId": "quality_1761911246832_gemma_Q8_0_heavy_rag_ombudsman_service_rep2",
       "timestamp": "2025-10-31T11:47:54.266Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "heavy_rag",
       "queryId": "ombudsman_service",
@@ -4028,7 +4028,7 @@
     {
       "experimentId": "quality_1761911291387_gemma_Q8_0_heavy_rag_ombudsman_service_rep3",
       "timestamp": "2025-10-31T11:48:42.894Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "heavy_rag",
       "queryId": "ombudsman_service",
@@ -4135,7 +4135,7 @@
     {
       "experimentId": "quality_1761911322894_gemma_Q8_0_heavy_rag_regulatory_framework_rep1",
       "timestamp": "2025-10-31T11:49:13.644Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "heavy_rag",
       "queryId": "regulatory_framework",
@@ -4239,7 +4239,7 @@
     {
       "experimentId": "quality_1761911370763_gemma_Q8_0_heavy_rag_regulatory_framework_rep2",
       "timestamp": "2025-10-31T11:50:16.740Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "heavy_rag",
       "queryId": "regulatory_framework",
@@ -4343,7 +4343,7 @@
     {
       "experimentId": "quality_1761911433915_gemma_Q8_0_heavy_rag_regulatory_framework_rep3",
       "timestamp": "2025-10-31T11:51:06.938Z",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "quantization": "Q8_0.gguf",
       "ragConfig": "heavy_rag",
       "queryId": "regulatory_framework",

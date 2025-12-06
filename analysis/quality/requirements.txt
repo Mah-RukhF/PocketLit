@@ -1,0 +1,27 @@
+# Quality Evaluation Pipeline Requirements
+# Install with: pip install -r requirements.txt
+# Versions pinned to match gollm conda environment (2025-12-06)
+
+# Core evaluation frameworks
+ragas==0.4.0                # RAG evaluation metrics (faithfulness, relevancy, context precision/recall)
+openai==2.8.1               # LLM-as-judge with FCA web search
+
+# Data validation
+pydantic==2.12.4            # Structured output validation
+
+# LangChain (for RAGAS backend)
+langchain==1.0.8
+langchain-community==0.4.1
+langchain-core==1.0.7
+
+# Data processing
+pandas==2.3.3               # DataFrames
+numpy==2.3.4                # Numerical operations
+datasets==4.4.1             # HuggingFace datasets (for RAGAS)
+
+# Visualization
+matplotlib==3.10.7          # Plotting
+seaborn==0.13.2             # Statistical visualization
+
+# Utilities
+python-dotenv==1.2.1        # Environment variable loading

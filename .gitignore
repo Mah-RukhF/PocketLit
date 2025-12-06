@@ -113,3 +113,13 @@ analysis/performance/llama_*
 analysis/performance/qwen_*
 analysis/performance/gemma3_270m_*
 analysis/performance/comparative_*
+/models/*
+!/models/README.md
+
+# Environment files (API keys, secrets)
+.env
+*.env
+.env.*
+
+# Test outputs (regeneratable)
+**/test_output/
