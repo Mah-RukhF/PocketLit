@@ -1,5 +1,5 @@
 // src/components/RAGComponents.js
-import React, { useState } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -8,12 +8,79 @@ import {
   StyleSheet,
   Platform,
   Modal,
+  Animated,
 } from 'react-native';
 import Markdown from 'react-native-markdown-display';
 import { getOptimalChunkCount } from '../config/ModelConfig';
+import { getTheme } from '../utils/Theme';
+
+// Animated status text with shimmer/wave effect
+const ShimmerText = ({ text, isDarkMode = false }) => {
+  const theme = useMemo(() => getTheme(isDarkMode), [isDarkMode]);
+  const shimmerAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    const animation = Animated.loop(
+      Animated.timing(shimmerAnim, {
+        toValue: 1,
+        duration: 1500,
+        useNativeDriver: false, // We need this for color interpolation
+      })
+    );
+    animation.start();
+    return () => animation.stop();
+  }, [shimmerAnim]);
+
+  // Create animated opacity that pulses
+  const opacity = shimmerAnim.interpolate({
+    inputRange: [0, 0.5, 1],
+    outputRange: [0.5, 1, 0.5],
+  });
+
+  return (
+    <View style={shimmerStyles.container}>
+      <Animated.Text
+        style={[
+          shimmerStyles.text,
+          {
+            color: theme.textSecondary,
+            opacity: opacity,
+          },
+        ]}
+      >
+        {text}
+      </Animated.Text>
+    </View>
+  );
+};
+
+// Generation status indicator with phase-aware text
+const GenerationIndicator = ({ generationPhase, isDarkMode = false }) => {
+  const text = generationPhase === 'decode' ? 'Responding...' : 'Thinking...';
+  return <ShimmerText text={text} isDarkMode={isDarkMode} />;
+};
+
+const shimmerStyles = StyleSheet.create({
+  container: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 4,
+  },
+  text: {
+    fontSize: 13,
+    fontWeight: '500',
+  },
+});
+
+// Helper function to format message timestamps (12-hour format)
+const formatMessageTime = (timestamp) => {
+  const date = new Date(timestamp);
+  return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true });
+};
 
 // MetricTooltip component for showing metric explanations
-const MetricTooltip = ({ visible, onClose, metric }) => {
+const MetricTooltip = ({ visible, onClose, metric, isDarkMode = false }) => {
+  const theme = useMemo(() => getTheme(isDarkMode), [isDarkMode]);
   const getMetricExplanation = (metric) => {
     switch (metric) {
       case 'tps':
@@ -68,10 +135,10 @@ const MetricTooltip = ({ visible, onClose, metric }) => {
         activeOpacity={1}
         onPress={onClose}
       >
-        <View style={styles.tooltipContainer}>
+        <View style={[styles.tooltipContainer, { backgroundColor: theme.surface }]}>
           <View style={styles.tooltipContent}>
-            <Text style={styles.tooltipTitle}>{title}</Text>
-            <Text style={styles.tooltipText}>{explanation}</Text>
+            <Text style={[styles.tooltipTitle, { color: theme.textPrimary }]}>{title}</Text>
+            <Text style={[styles.tooltipText, { color: theme.textSecondary }]}>{explanation}</Text>
             <TouchableOpacity
               style={styles.tooltipCloseButton}
               onPress={onClose}
@@ -102,10 +169,35 @@ export const EnhancedMessageBubble = ({
   onToggleContext,
   onToggleThought,
   userBubbleStyle,
-  llamaBubbleStyle
+  llamaBubbleStyle,
+  isDarkMode = false,
+  showMetrics = true,
+  isGenerating = false,
+  generationPhase = null,
 }) => {
   const [tooltipVisible, setTooltipVisible] = useState(false);
   const [activeMetric, setActiveMetric] = useState('');
+  const theme = useMemo(() => getTheme(isDarkMode), [isDarkMode]);
+
+  // Animation values for fade-in and slide-up
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const slideAnim = useRef(new Animated.Value(10)).current;
+
+  // Run entrance animation on mount
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 200,
+        useNativeDriver: true,
+      }),
+      Animated.timing(slideAnim, {
+        toValue: 0,
+        duration: 200,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [fadeAnim, slideAnim]);
 
   const showTooltip = (metric) => {
     setActiveMetric(metric);
@@ -117,7 +209,14 @@ export const EnhancedMessageBubble = ({
     setActiveMetric('');
   };
   return (
-    <View style={styles.messageWrapper}>
+    <Animated.View style={[
+      styles.messageWrapper,
+      message.role === "user" ? styles.userMessageWrapper : styles.assistantMessageWrapper,
+      {
+        opacity: fadeAnim,
+        transform: [{ translateY: slideAnim }],
+      },
+    ]}>
       <View
         style={[
           styles.messageBubble,
@@ -140,24 +239,24 @@ export const EnhancedMessageBubble = ({
 
         {/* Simplified Context Display */}
         {message.showContext && message.context && (
-          <View style={styles.contextContainer}>
-            <Text style={styles.contextTitle}>
+          <View style={[styles.contextContainer, { backgroundColor: theme.primaryLight, borderLeftColor: theme.primary }]}>
+            <Text style={[styles.contextTitle, { color: theme.primary }]}>
               📚 Retrieved Knowledge ({message.retrievedDocs?.length || 0} documents):
             </Text>
 
             {/* Show individual document sources */}
             {message.retrievedDocs?.map((doc, idx) => (
-              <View key={idx} style={styles.contextDocItem}>
-                <Text style={styles.contextDocHeader}>
+              <View key={idx} style={[styles.contextDocItem, { borderBottomColor: theme.border }]}>
+                <Text style={[styles.contextDocHeader, { color: theme.primary }]}>
                   📄 Doc {idx + 1}: {doc.metadata?.source || 'Unknown'}
                   {doc.distance && ` (${(1/(1+parseFloat(doc.distance))*100).toFixed(1)}% match)`}
                 </Text>
-                <Text style={styles.contextDocPreview}>
+                <Text style={[styles.contextDocPreview, { color: theme.textSecondary }]}>
                   {doc.content.substring(0, 200)}...
                 </Text>
               </View>
             )) || (
-              <Text style={styles.contextText}>{message.context}</Text>
+              <Text style={[styles.contextText, { color: theme.textPrimary }]}>{message.context}</Text>
             )}
           </View>
         )}
@@ -185,17 +284,17 @@ export const EnhancedMessageBubble = ({
         <Markdown
           style={{
             body: {
-              color: message.role === "user" ? "#FFFFFF" : "#334155",
+              color: message.role === "user" ? "#FFFFFF" : (isDarkMode ? "#E2E8F0" : "#334155"),
               fontSize: 16,
             },
             paragraph: {
-              color: message.role === "user" ? "#FFFFFF" : "#334155",
+              color: message.role === "user" ? "#FFFFFF" : (isDarkMode ? "#E2E8F0" : "#334155"),
               fontSize: 16,
               marginTop: 0,
               marginBottom: 8,
             },
             text: {
-              color: message.role === "user" ? "#FFFFFF" : "#334155",
+              color: message.role === "user" ? "#FFFFFF" : (isDarkMode ? "#E2E8F0" : "#334155"),
               fontSize: 16,
             }
           }}
@@ -204,8 +303,33 @@ export const EnhancedMessageBubble = ({
         </Markdown>
       </View>
 
-      {/* Fixed metrics display */}
-      {message.role === "assistant" && (
+      {/* Timestamp for user messages - right aligned */}
+      {message.role === "user" && message.timestamp && (
+        <View style={styles.userTimestampContainer}>
+          <Text style={[styles.timestamp, { color: theme.textTertiary }]}>
+            {formatMessageTime(message.timestamp)}
+          </Text>
+        </View>
+      )}
+
+      {/* Generating indicator - shimmer text for assistant messages being generated */}
+      {message.role === "assistant" && isGenerating && (
+        <View style={styles.generationIndicatorContainer}>
+          <GenerationIndicator generationPhase={generationPhase} isDarkMode={isDarkMode} />
+        </View>
+      )}
+
+      {/* Timestamp for assistant messages - only show after generation complete */}
+      {message.role === "assistant" && !isGenerating && message.timestamp && (
+        <View style={styles.assistantMetaContainer}>
+          <Text style={[styles.timestamp, { color: theme.textTertiary }]}>
+            {formatMessageTime(message.timestamp)}
+          </Text>
+        </View>
+      )}
+
+      {/* Fixed metrics display - only show when showMetrics is true */}
+      {showMetrics && message.role === "assistant" && !isGenerating && (
         <View style={styles.messageStatsContainer}>
           {(() => {
             // Calculate the correct index for performance data
@@ -216,11 +340,7 @@ export const EnhancedMessageBubble = ({
             const performanceData = tokensPerSecond[performanceIndex];
 
             if (!performanceData) {
-              return (
-                <Text style={styles.tokenInfo}>
-                  Processing...
-                </Text>
-              );
+              return null;
             }
 
             // Handle both old format (number) and new format (object)
@@ -293,8 +413,9 @@ export const EnhancedMessageBubble = ({
         visible={tooltipVisible}
         onClose={hideTooltip}
         metric={activeMetric}
+        isDarkMode={isDarkMode}
       />
-    </View>
+    </Animated.View>
   );
 };
 
@@ -443,16 +564,46 @@ const styles = StyleSheet.create({
   messageWrapper: {
     marginBottom: 16,
   },
+  userMessageWrapper: {
+    alignItems: 'flex-end',
+  },
+  assistantMessageWrapper: {
+    alignItems: 'flex-start',
+  },
   messageBubble: {
     padding: 12,
     borderRadius: 12,
     maxWidth: "80%",
+    overflow: 'hidden',
+  },
+  userTimestampContainer: {
+    alignItems: 'flex-end',
+    marginTop: 4,
+  },
+  assistantMetaContainer: {
+    alignItems: 'flex-start',
+    marginTop: 4,
+  },
+  timestamp: {
+    fontSize: 11,
+  },
+  generationIndicatorContainer: {
+    alignItems: 'flex-start',
+    marginTop: 4,
   },
   messageStatsContainer: {
     marginTop: 4,
   },
+  generatingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  generatingText: {
+    fontSize: 13,
+  },
   tokenInfoContainer: {
-    alignItems: 'flex-end',
+    alignItems: 'flex-start',
     gap: 2,
   },
   metricRow: {
@@ -488,7 +639,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   tooltipContainer: {
-    backgroundColor: 'white',
     borderRadius: 12,
     padding: 0,
     margin: 20,
