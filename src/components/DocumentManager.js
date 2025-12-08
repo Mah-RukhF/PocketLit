@@ -1,5 +1,5 @@
 // src/components/DocumentManager.js - Document management interface
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   View,
   Text,
@@ -16,13 +16,17 @@ import * as DocumentPicker from '@react-native-documents/picker';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import RAGService from '../services/RAGService';
 import DocumentProcessor from '../utils/DocumentProcessor';
+import { getTheme } from '../utils/Theme';
 
-const DocumentManager = ({ visible, onClose, onDocumentAdded }) => {
+const DocumentManager = ({ visible, onClose, onDocumentAdded, isDarkMode = false }) => {
   const [userDocuments, setUserDocuments] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [showTextInput, setShowTextInput] = useState(false);
   const [textTitle, setTextTitle] = useState('');
   const [textContent, setTextContent] = useState('');
+
+  const theme = useMemo(() => getTheme(isDarkMode), [isDarkMode]);
+  const themedStyles = useMemo(() => createThemedStyles(theme), [theme]);
 
   useEffect(() => {
     if (visible) {
@@ -178,21 +182,21 @@ const DocumentManager = ({ visible, onClose, onDocumentAdded }) => {
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet">
-      <View style={styles.container}>
-        <View style={styles.header}>
-          <Text style={styles.title}>Document Manager</Text>
+      <View style={themedStyles.container}>
+        <View style={themedStyles.header}>
+          <Text style={themedStyles.title}>Document Manager</Text>
           <TouchableOpacity onPress={onClose} style={styles.closeButton}>
-            <Icon name="times" size={24} color="#666" />
+            <Icon name="times" size={24} color={theme.textSecondary} />
           </TouchableOpacity>
         </View>
 
         <ScrollView style={styles.content}>
           {/* Add Document Section */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Add Documents</Text>
-            
-            <TouchableOpacity 
-              style={styles.actionButton} 
+            <Text style={themedStyles.sectionTitle}>Add Documents</Text>
+
+            <TouchableOpacity
+              style={styles.actionButton}
               onPress={handlePickDocument}
               disabled={isLoading}
             >
@@ -200,36 +204,36 @@ const DocumentManager = ({ visible, onClose, onDocumentAdded }) => {
               <Text style={styles.actionButtonText}>Pick File</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity 
-              style={[styles.actionButton, styles.secondaryButton]} 
+            <TouchableOpacity
+              style={[styles.actionButton, themedStyles.secondaryButton]}
               onPress={() => setShowTextInput(!showTextInput)}
               disabled={isLoading}
             >
-              <Icon name="edit" size={20} color="#3B82F6" />
-              <Text style={[styles.actionButtonText, styles.secondaryButtonText]}>Add Text</Text>
+              <Icon name="edit" size={20} color={theme.primary} />
+              <Text style={[styles.actionButtonText, themedStyles.secondaryButtonText]}>Add Text</Text>
             </TouchableOpacity>
 
             {/* Text Input Section */}
             {showTextInput && (
-              <View style={styles.textInputSection}>
+              <View style={themedStyles.textInputSection}>
                 <TextInput
-                  style={styles.titleInput}
+                  style={themedStyles.titleInput}
                   placeholder="Document title..."
-                  placeholderTextColor="#94A3B8"
+                  placeholderTextColor={theme.placeholder}
                   value={textTitle}
                   onChangeText={setTextTitle}
                 />
                 <TextInput
-                  style={styles.contentInput}
+                  style={themedStyles.contentInput}
                   placeholder="Document content..."
-                  placeholderTextColor="#94A3B8"
+                  placeholderTextColor={theme.placeholder}
                   value={textContent}
                   onChangeText={setTextContent}
                   multiline
                   numberOfLines={8}
                 />
                 <View style={styles.textInputButtons}>
-                  <TouchableOpacity 
+                  <TouchableOpacity
                     style={styles.cancelButton}
                     onPress={() => {
                       setShowTextInput(false);
@@ -237,9 +241,9 @@ const DocumentManager = ({ visible, onClose, onDocumentAdded }) => {
                       setTextContent('');
                     }}
                   >
-                    <Text style={styles.cancelButtonText}>Cancel</Text>
+                    <Text style={themedStyles.cancelButtonText}>Cancel</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity 
+                  <TouchableOpacity
                     style={styles.addButton}
                     onPress={handleAddTextDocument}
                     disabled={isLoading}
@@ -253,33 +257,33 @@ const DocumentManager = ({ visible, onClose, onDocumentAdded }) => {
 
           {/* Documents List */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>
+            <Text style={themedStyles.sectionTitle}>
               Your Documents ({userDocuments.length})
             </Text>
-            
+
             {userDocuments.length === 0 ? (
               <View style={styles.emptyState}>
-                <Icon name="folder-open-o" size={48} color="#CBD5E1" />
-                <Text style={styles.emptyStateText}>No documents added yet</Text>
-                <Text style={styles.emptyStateSubtext}>
+                <Icon name="folder-open-o" size={48} color={theme.textTertiary} />
+                <Text style={themedStyles.emptyStateText}>No documents added yet</Text>
+                <Text style={themedStyles.emptyStateSubtext}>
                   Add documents to enhance your AI's knowledge base
                 </Text>
               </View>
             ) : (
               userDocuments.map((doc) => (
-                <View key={doc.id} style={styles.documentItem}>
+                <View key={doc.id} style={themedStyles.documentItem}>
                   <View style={styles.documentInfo}>
-                    <Text style={styles.documentTitle}>{doc.title}</Text>
-                    <Text style={styles.documentMeta}>
+                    <Text style={themedStyles.documentTitle}>{doc.title}</Text>
+                    <Text style={themedStyles.documentMeta}>
                       {doc.type} • {doc.contentLength} chars • {formatTimestamp(doc.timestamp)}
                     </Text>
-                    <Text style={styles.documentPreview}>{doc.contentPreview}</Text>
+                    <Text style={themedStyles.documentPreview}>{doc.contentPreview}</Text>
                   </View>
                   <TouchableOpacity
                     style={styles.removeButton}
                     onPress={() => handleRemoveDocument(doc.id, doc.title)}
                   >
-                    <Icon name="trash-o" size={16} color="#EF4444" />
+                    <Icon name="trash-o" size={16} color={theme.error} />
                   </TouchableOpacity>
                 </View>
               ))
@@ -288,8 +292,8 @@ const DocumentManager = ({ visible, onClose, onDocumentAdded }) => {
 
           {/* Supported Formats */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Supported Formats</Text>
-            <Text style={styles.supportedFormats}>
+            <Text style={themedStyles.sectionTitle}>Supported Formats</Text>
+            <Text style={themedStyles.supportedFormats}>
               • Plain text (.txt, .md, .log)
               {'\n'}• JSON files (.json)
               {'\n'}• CSV files (.csv)
@@ -300,9 +304,9 @@ const DocumentManager = ({ visible, onClose, onDocumentAdded }) => {
         </ScrollView>
 
         {isLoading && (
-          <View style={styles.loadingOverlay}>
-            <ActivityIndicator size="large" color="#3B82F6" />
-            <Text style={styles.loadingText}>Processing document...</Text>
+          <View style={themedStyles.loadingOverlay}>
+            <ActivityIndicator size="large" color={theme.primary} />
+            <Text style={themedStyles.loadingText}>Processing document...</Text>
           </View>
         )}
       </View>
@@ -310,24 +314,8 @@ const DocumentManager = ({ visible, onClose, onDocumentAdded }) => {
   );
 };
 
+// Static styles that don't change with theme
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#FFFFFF',
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: '#1E293B',
-  },
   closeButton: {
     padding: 8,
   },
@@ -338,12 +326,6 @@ const styles = StyleSheet.create({
   section: {
     marginBottom: 24,
   },
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#374151',
-    marginBottom: 12,
-  },
   actionButton: {
     backgroundColor: '#3B82F6',
     flexDirection: 'row',
@@ -353,47 +335,11 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginBottom: 8,
   },
-  secondaryButton: {
-    backgroundColor: 'transparent',
-    borderWidth: 1,
-    borderColor: '#3B82F6',
-  },
   actionButtonText: {
     color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '600',
     marginLeft: 8,
-  },
-  secondaryButtonText: {
-    color: '#3B82F6',
-  },
-  textInputSection: {
-    marginTop: 16,
-    padding: 16,
-    backgroundColor: '#F8FAFC',
-    borderRadius: 8,
-  },
-  titleInput: {
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    color: "#334155",
-    borderRadius: 6,
-    padding: 12,
-    fontSize: 16,
-    marginBottom: 12,
-  },
-  contentInput: {
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    color: "#334155",
-    borderRadius: 6,
-    padding: 12,
-    fontSize: 16,
-    minHeight: 120,
-    textAlignVertical: 'top',
-    marginBottom: 12,
   },
   textInputButtons: {
     flexDirection: 'row',
@@ -404,11 +350,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 6,
-  },
-  cancelButtonText: {
-    color: '#6B7280',
-    fontSize: 14,
-    fontWeight: '500',
   },
   addButton: {
     backgroundColor: '#3B82F6',
@@ -421,31 +362,8 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
   },
-  documentItem: {
-    flexDirection: 'row',
-    backgroundColor: '#F8FAFC',
-    padding: 12,
-    borderRadius: 8,
-    marginBottom: 8,
-  },
   documentInfo: {
     flex: 1,
-  },
-  documentTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#1E293B',
-    marginBottom: 4,
-  },
-  documentMeta: {
-    fontSize: 12,
-    color: '#6B7280',
-    marginBottom: 4,
-  },
-  documentPreview: {
-    fontSize: 14,
-    color: '#374151',
-    lineHeight: 18,
   },
   removeButton: {
     padding: 8,
@@ -455,38 +373,133 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 32,
   },
-  emptyStateText: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: '#6B7280',
-    marginTop: 12,
-  },
-  emptyStateSubtext: {
-    fontSize: 14,
-    color: '#9CA3AF',
-    textAlign: 'center',
-    marginTop: 4,
-  },
-  supportedFormats: {
-    fontSize: 14,
-    color: '#6B7280',
-    lineHeight: 20,
-  },
-  loadingOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  loadingText: {
-    marginTop: 12,
-    fontSize: 16,
-    color: '#6B7280',
-  },
 });
+
+// Dynamic styles based on theme
+const createThemedStyles = (theme) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: theme.background,
+    },
+    header: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      padding: 16,
+      borderBottomWidth: 1,
+      borderBottomColor: theme.border,
+      backgroundColor: theme.headerBackground,
+    },
+    title: {
+      fontSize: 20,
+      fontWeight: '600',
+      color: theme.textPrimary,
+    },
+    sectionTitle: {
+      fontSize: 16,
+      fontWeight: '600',
+      color: theme.textPrimary,
+      marginBottom: 12,
+    },
+    secondaryButton: {
+      backgroundColor: 'transparent',
+      borderWidth: 1,
+      borderColor: theme.primary,
+    },
+    secondaryButtonText: {
+      color: theme.primary,
+    },
+    textInputSection: {
+      marginTop: 16,
+      padding: 16,
+      backgroundColor: theme.surfaceSecondary,
+      borderRadius: 8,
+    },
+    titleInput: {
+      backgroundColor: theme.surface,
+      borderWidth: 1,
+      borderColor: theme.border,
+      color: theme.textPrimary,
+      borderRadius: 6,
+      padding: 12,
+      fontSize: 16,
+      marginBottom: 12,
+    },
+    contentInput: {
+      backgroundColor: theme.surface,
+      borderWidth: 1,
+      borderColor: theme.border,
+      color: theme.textPrimary,
+      borderRadius: 6,
+      padding: 12,
+      fontSize: 16,
+      minHeight: 120,
+      textAlignVertical: 'top',
+      marginBottom: 12,
+    },
+    cancelButtonText: {
+      color: theme.textSecondary,
+      fontSize: 14,
+      fontWeight: '500',
+    },
+    documentItem: {
+      flexDirection: 'row',
+      backgroundColor: theme.surface,
+      padding: 12,
+      borderRadius: 8,
+      marginBottom: 8,
+      borderWidth: 1,
+      borderColor: theme.border,
+    },
+    documentTitle: {
+      fontSize: 16,
+      fontWeight: '600',
+      color: theme.textPrimary,
+      marginBottom: 4,
+    },
+    documentMeta: {
+      fontSize: 12,
+      color: theme.textSecondary,
+      marginBottom: 4,
+    },
+    documentPreview: {
+      fontSize: 14,
+      color: theme.textSecondary,
+      lineHeight: 18,
+    },
+    emptyStateText: {
+      fontSize: 16,
+      fontWeight: '500',
+      color: theme.textSecondary,
+      marginTop: 12,
+    },
+    emptyStateSubtext: {
+      fontSize: 14,
+      color: theme.textTertiary,
+      textAlign: 'center',
+      marginTop: 4,
+    },
+    supportedFormats: {
+      fontSize: 14,
+      color: theme.textSecondary,
+      lineHeight: 20,
+    },
+    loadingOverlay: {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      backgroundColor: theme.background + 'E6', // 90% opacity
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    loadingText: {
+      marginTop: 12,
+      fontSize: 16,
+      color: theme.textSecondary,
+    },
+  });
 
 export default DocumentManager;

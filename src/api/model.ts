@@ -1,5 +1,9 @@
 import RNFS from "react-native-fs";
 
+// Store current download job ID and path for cancellation
+let currentDownloadJobId: number | null = null;
+let currentDownloadPath: string | null = null;
+
 export const downloadModel = async (
   modelName: string,
   modelUrl: string,
@@ -17,7 +21,7 @@ export const downloadModel = async (
     console.log("right before download")
     console.log("modelUrl : ", modelUrl)
 
-    const downloadResult = await RNFS.downloadFile({
+    const downloadJob = RNFS.downloadFile({
       fromUrl: modelUrl,
       toFile: destPath,
       progressDivider: 5,
@@ -31,7 +35,16 @@ export const downloadModel = async (
         console.log("progress : ",progress)
         onProgress(Math.floor(progress));
       },
-    }).promise;
+    });
+
+    // Store job ID and path for potential cancellation
+    currentDownloadJobId = downloadJob.jobId;
+    currentDownloadPath = destPath;
+
+    const downloadResult = await downloadJob.promise;
+    currentDownloadJobId = null;
+    currentDownloadPath = null;
+
     console.log("right after download")
     if (downloadResult.statusCode === 200) {
       return destPath;
@@ -39,11 +52,36 @@ export const downloadModel = async (
       throw new Error(`Download failed with status code: ${downloadResult.statusCode}`);
     }
   } catch (error) {
+    currentDownloadJobId = null;
+    currentDownloadPath = null;
     if (error instanceof Error) {
       throw new Error(`Failed to download model: ${error.message}`);
     } else {
       throw new Error('Failed to download model: Unknown error');
     }
+  }
+};
+
+export const cancelDownload = async (): Promise<void> => {
+  if (currentDownloadJobId !== null) {
+    console.log(`Cancelling download job: ${currentDownloadJobId}`);
+    RNFS.stopDownload(currentDownloadJobId);
+
+    // Clean up partial file
+    if (currentDownloadPath) {
+      try {
+        const fileExists = await RNFS.exists(currentDownloadPath);
+        if (fileExists) {
+          await RNFS.unlink(currentDownloadPath);
+          console.log(`Deleted partial download: ${currentDownloadPath}`);
+        }
+      } catch (error) {
+        console.warn(`Failed to delete partial download: ${error}`);
+      }
+    }
+
+    currentDownloadJobId = null;
+    currentDownloadPath = null;
   }
 };
 
