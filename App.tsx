@@ -22,7 +22,7 @@ import { activateKeepAwake, deactivateKeepAwake } from '@sayem314/react-native-k
 import RAGService from './src/services/RAGService';
 import PerfettoLLMTracer from './src/services/PerfettoLLMTracer';
 import SystemMetricsCollector from './src/services/SystemMetricsCollector';
-import DocumentManager from './src/components/DocumentManager';
+// DocumentManager functionality is now integrated into KnowledgeBaseDrawer
 import {
   MODEL_FORMATS,
   getOptimalChunkCount,
@@ -161,7 +161,7 @@ function App(): React.JSX.Element {
   const [customDocCount, setCustomDocCount] = useState<number | null>(getDocCountFromRetrieval('light'));
 
   // Document manager state
-  const [showDocumentManager, setShowDocumentManager] = useState<boolean>(false);
+  // DocumentManager state removed - functionality now in KnowledgeBaseDrawer
 
   // Academic experiment state
   const [isExperimentRunning, setIsExperimentRunning] = useState<boolean>(false);
@@ -1607,7 +1607,7 @@ function App(): React.JSX.Element {
         ragEnabled={ragEnabled}
         onToggleRAG={toggleRAG}
         documents={getUserDocuments()}
-        onAddDocument={() => setShowDocumentManager(true)}
+        onDocumentAdded={handleDocumentAdded}
         onRemoveDocument={handleDocumentRemove}
         baseDocumentCount={ragStats.originalDocuments || 0}
         isDarkMode={isDarkMode}
@@ -1635,12 +1635,6 @@ function App(): React.JSX.Element {
         isDarkMode={isDarkMode}
       />
 
-      <DocumentManager
-        visible={showDocumentManager}
-        onClose={() => setShowDocumentManager(false)}
-        onDocumentAdded={handleDocumentAdded}
-        isDarkMode={isDarkMode}
-      />
 
       {/* Loading overlays */}
       {isLoadingRAG && (

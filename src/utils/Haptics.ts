@@ -1,80 +1,87 @@
 /**
  * Haptics.ts
- * Simple haptic feedback utility using React Native's Vibration API
- * with platform-specific optimizations
+ * Minimal haptic feedback utility
+ *
+ * Note: React Native's Vibration API doesn't support iOS's Taptic Engine.
+ * On iOS, Vibration always produces a notification-style vibration which is too strong.
+ * Therefore, we disable haptics on iOS and only use them sparingly on Android.
+ *
+ * For proper iOS haptics, consider using react-native-haptic-feedback library.
  */
 
 import { Platform, Vibration } from 'react-native';
 
-// Haptic feedback types
-export type HapticType = 'light' | 'medium' | 'heavy' | 'success' | 'warning' | 'error';
-
-// Vibration patterns (in ms) for different feedback types
-const HAPTIC_PATTERNS: Record<HapticType, number | number[]> = {
-  light: 10,
-  medium: 20,
-  heavy: 30,
-  success: Platform.OS === 'ios' ? 10 : [0, 10, 50, 10],
-  warning: Platform.OS === 'ios' ? 20 : [0, 20, 100, 20],
-  error: Platform.OS === 'ios' ? 30 : [0, 30, 50, 30, 50, 30],
-};
+// Only enable haptics on Android - iOS Vibration API is too aggressive
+const HAPTICS_ENABLED = Platform.OS === 'android';
 
 /**
- * Trigger haptic feedback
- * @param type - The type of haptic feedback
+ * Trigger haptic feedback for destructive actions (delete, clear)
+ * This is the only haptic we use - for important/destructive actions
  */
-export const triggerHaptic = (type: HapticType = 'light'): void => {
-  try {
-    const pattern = HAPTIC_PATTERNS[type];
+export const hapticWarning = (): void => {
+  if (!HAPTICS_ENABLED) return;
 
-    if (typeof pattern === 'number') {
-      Vibration.vibrate(pattern);
-    } else {
-      Vibration.vibrate(pattern);
-    }
+  try {
+    // Short vibration pattern for warning/destructive action
+    Vibration.vibrate(50);
   } catch (error) {
     // Silently fail - haptics are non-critical
-    console.debug('Haptic feedback not available:', error);
   }
 };
 
 /**
- * Trigger a light tap haptic - for button presses
+ * Light tap haptic - for button presses (Android only)
  */
 export const hapticTap = (): void => {
-  triggerHaptic('light');
+  if (!HAPTICS_ENABLED) return;
+
+  try {
+    Vibration.vibrate(10);
+  } catch (error) {
+    // Silently fail
+  }
 };
 
 /**
- * Trigger a medium impact haptic - for confirmations
+ * Medium impact haptic - for confirmations like send (Android only)
  */
 export const hapticImpact = (): void => {
-  triggerHaptic('medium');
+  if (!HAPTICS_ENABLED) return;
+
+  try {
+    Vibration.vibrate(20);
+  } catch (error) {
+    // Silently fail
+  }
 };
 
 /**
- * Trigger a success haptic - for successful actions
+ * Success haptic (Android only)
  */
 export const hapticSuccess = (): void => {
-  triggerHaptic('success');
+  if (!HAPTICS_ENABLED) return;
+
+  try {
+    Vibration.vibrate([0, 10, 50, 10]);
+  } catch (error) {
+    // Silently fail
+  }
 };
 
 /**
- * Trigger a warning haptic - for warnings
- */
-export const hapticWarning = (): void => {
-  triggerHaptic('warning');
-};
-
-/**
- * Trigger an error haptic - for errors
+ * Error haptic (Android only)
  */
 export const hapticError = (): void => {
-  triggerHaptic('error');
+  if (!HAPTICS_ENABLED) return;
+
+  try {
+    Vibration.vibrate([0, 30, 50, 30]);
+  } catch (error) {
+    // Silently fail
+  }
 };
 
 export default {
-  triggerHaptic,
   hapticTap,
   hapticImpact,
   hapticSuccess,
