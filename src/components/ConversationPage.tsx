@@ -1,3 +1,12 @@
+/**
+ * @deprecated This component has been replaced by the new UI architecture:
+ * - ChatScreen.tsx - Main conversation screen with new header
+ * - KnowledgeBaseDrawer.tsx - Slide-out drawer for document management
+ * - SettingsScreen.tsx - Debug panel and RAG settings
+ *
+ * This file is kept for reference during the transition period.
+ * TODO: Delete this file once the new UI is stable and tested.
+ */
 import React from 'react';
 import {
   View,

@@ -1,3 +1,20 @@
+# =============================================================================
+# Xcode 16 Compatibility Fix (MUST run before CocoaPods parses the project)
+# Xcode 16 upgrades objectVersion to 70/77 which older xcodeproj gems don't support.
+# This fix runs BEFORE any CocoaPods parsing happens to avoid the error:
+#   "Unable to find compatibility version string for object version 70"
+# =============================================================================
+project_path = File.join(__dir__, 'GoLLM.xcodeproj/project.pbxproj')
+if File.exist?(project_path)
+  content = File.read(project_path)
+  if content =~ /objectVersion = (70|77)/
+    content.gsub!(/objectVersion = \d+/, 'objectVersion = 54')
+    File.write(project_path, content)
+    puts "\e[33m[Xcode 16 Fix]\e[0m Fixed objectVersion to 54 for CocoaPods compatibility"
+  end
+end
+# =============================================================================
+
 # Resolve react_native_pods.rb with node to allow for hoisting
 require Pod::Executable.execute_command('node', ['-p',
   'require.resolve(
@@ -7,6 +24,11 @@ require Pod::Executable.execute_command('node', ['-p',
 
 platform :ios, min_ios_version_supported
 prepare_react_native_project!
+
+# Disable React Native's automatic PrivacyInfo.xcprivacy handling
+# We already have one in GoLLM/ folder that Xcode 16 auto-includes via PBXFileSystemSynchronizedRootGroup
+# This prevents the "Multiple commands produce PrivacyInfo.xcprivacy" build error
+ENV['RCT_AGGREGATE_PRIVACY_FILES'] = '0'
 
 linkage = ENV['USE_FRAMEWORKS']
 if linkage != nil
@@ -31,5 +53,6 @@ target 'GoLLM' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+
   end
 end

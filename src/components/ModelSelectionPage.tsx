@@ -1,3 +1,12 @@
+/**
+ * @deprecated This component has been replaced by the new UI architecture:
+ * - OnboardingScreen.tsx - First-run model selection
+ * - ModelPicker.tsx - Header dropdown for model switching
+ * - SettingsScreen.tsx - Research mode and experiment controls
+ *
+ * This file is kept for reference during the transition period.
+ * TODO: Delete this file once the new UI is stable and tested.
+ */
 import React from 'react';
 import {
   View,

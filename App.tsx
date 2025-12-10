@@ -1,4 +1,4 @@
-// App.tsx - Event-driven architecture with PerformanceExperimentRunner
+// App.tsx - Redesigned UI with conversation-first experience
 import React, { useState, useRef, useEffect } from "react";
 import {
   SafeAreaView,
@@ -7,17 +7,13 @@ import {
   Text,
   View,
   Alert,
-  TextInput,
-  TouchableOpacity,
-  KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
 } from "react-native";
-import Icon from 'react-native-vector-icons/FontAwesome';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { initLlama, LlamaContext } from "llama.rn";
-import { downloadModel } from "./src/api/model";
-import ProgressBar from "./src/components/ProgressBar";
+import { initLlama } from "llama.rn";
+import { downloadModel, cancelDownload } from "./src/api/model";
 import RNFS from "react-native-fs";
 import axios from 'axios/dist/browser/axios.cjs';
 import { activateKeepAwake, deactivateKeepAwake } from '@sayem314/react-native-keep-awake';
@@ -26,11 +22,11 @@ import { activateKeepAwake, deactivateKeepAwake } from '@sayem314/react-native-k
 import RAGService from './src/services/RAGService';
 import PerfettoLLMTracer from './src/services/PerfettoLLMTracer';
 import SystemMetricsCollector from './src/services/SystemMetricsCollector';
-import ConversationPage from './src/components/ConversationPage';
-import ModelSelectionPage from './src/components/ModelSelectionPage';
+// DocumentManager functionality is now integrated into KnowledgeBaseDrawer
 import {
-  HF_TO_GGUF,
+  MODEL_FORMATS,
   getOptimalChunkCount,
+  getModelDownloadInfo,
 } from './src/config/ModelConfig';
 import RAGUtils from './src/utils/RAGUtils';
 import PERFORMANCE_EXPERIMENT_CONFIG, {
@@ -51,6 +47,22 @@ import CPUBaselineManager from './src/services/CPUBaselineManager';
 import QualityExperimentRunner from './src/services/QualityExperimentRunner';
 import { QUALITY_EXPERIMENT_CONFIG } from './src/config/QualityExperimentConfig';
 
+// Import new UI components
+import { OnboardingScreen } from './src/screens/OnboardingScreen';
+import { ChatScreen } from './src/screens/ChatScreen';
+import { SettingsScreen } from './src/screens/SettingsScreen';
+import { ModelPicker } from './src/components/ModelPicker';
+import { ModelSwitchModal } from './src/components/ModelSwitchModal';
+import { KnowledgeBaseDrawer } from './src/components/KnowledgeBaseDrawer';
+import { LoadingOverlay } from './src/components/LoadingOverlay';
+import {
+  QualityLevel,
+  RetrievalAmount,
+  buildGGUFFilename,
+  getDocCountFromRetrieval,
+  QUALITY_TO_QUANTIZATION,
+} from './src/utils/QualityMapping';
+
 // Expose EventBus globally so native code can access it
 (global as any).EventBus = EventBus;
 
@@ -65,6 +77,7 @@ type Message = {
   queryTime?: number;
   cacheHits?: number;
   totalChunks?: number;
+  timestamp?: number;
 };
 
 const INITIAL_CONVERSATION: Message[] = [
@@ -73,6 +86,8 @@ const INITIAL_CONVERSATION: Message[] = [
     content: "This is a conversation between user and assistant, a friendly chatbot. The assistant has access to a knowledge base and will use it to provide accurate information when available.",
   },
 ];
+
+type ScreenType = 'chat' | 'settings';
 
 function App(): React.JSX.Element {
   // Core app state
@@ -86,11 +101,12 @@ function App(): React.JSX.Element {
   // Model management state
   const [selectedModelFormat, setSelectedModelFormat] = useState<string>("");
   const [selectedGGUF, setSelectedGGUF] = useState<string | null>(null);
-  const [availableGGUFs, setAvailableGGUFs] = useState<string[]>([]);
   const [downloadedModels, setDownloadedModels] = useState<string[]>([]);
   const [progress, setProgress] = useState<number>(0);
   const [isDownloading, setIsDownloading] = useState<boolean>(false);
-  const [isFetching, setIsFetching] = useState<boolean>(false);
+  const [downloadingModel, setDownloadingModel] = useState<string | null>(null);
+  const [isModelLoading, setIsModelLoading] = useState<boolean>(false);
+  const [loadingModelName, setLoadingModelName] = useState<string | null>(null);
 
   // Performance tracking
   const [tokensPerSecond, setTokensPerSecond] = useState<Array<{
@@ -114,18 +130,38 @@ function App(): React.JSX.Element {
     };
   } | number>>([]);
 
-  // Navigation state
-  const [currentPage, setCurrentPage] = useState<"modelSelection" | "conversation">("modelSelection");
+  // New navigation state
+  const [hasCompletedOnboarding, setHasCompletedOnboarding] = useState<boolean | null>(null);
+  const [currentScreen, setCurrentScreen] = useState<ScreenType>('chat');
+
+  // New UI state
+  const [selectedQuality, setSelectedQuality] = useState<QualityLevel>('quality');
+  const [retrievalAmount, setRetrievalAmount] = useState<RetrievalAmount>('light');
+  const [researchModeEnabled, setResearchModeEnabled] = useState<boolean>(false);
+  const [showModelPicker, setShowModelPicker] = useState<boolean>(false);
+  const [showModelSwitchModal, setShowModelSwitchModal] = useState<boolean>(false);
+  const [showKnowledgeBaseDrawer, setShowKnowledgeBaseDrawer] = useState<boolean>(false);
+  const [pendingModelSwitch, setPendingModelSwitch] = useState<{
+    model: string;
+    quality: QualityLevel;
+  } | null>(null);
+
+  // Appearance state
+  const [isDarkMode, setIsDarkMode] = useState<boolean>(true); // Default to dark mode
+
+  // Generation phase tracking
+  const [generationPhase, setGenerationPhase] = useState<'rag' | 'prefill' | 'decode' | null>(null);
+  const [stopRequested, setStopRequested] = useState<boolean>(false);
 
   // RAG state
   const [ragEnabled, setRagEnabled] = useState<boolean>(true);
   const [isLoadingRAG, setIsLoadingRAG] = useState<boolean>(false);
   const [isInitializingBaseline, setIsInitializingBaseline] = useState<boolean>(false);
   const [ragStats, setRagStats] = useState(RAGService.getStats());
-  const [customDocCount, setCustomDocCount] = useState<number | null>(null);
+  const [customDocCount, setCustomDocCount] = useState<number | null>(getDocCountFromRetrieval('light'));
 
   // Document manager state
-  const [showDocumentManager, setShowDocumentManager] = useState<boolean>(false);
+  // DocumentManager state removed - functionality now in KnowledgeBaseDrawer
 
   // Academic experiment state
   const [isExperimentRunning, setIsExperimentRunning] = useState<boolean>(false);
@@ -147,11 +183,52 @@ function App(): React.JSX.Element {
   const scrollViewRef = useRef<ScrollView>(null);
   const scrollPositionRef = useRef(0);
   const contentHeightRef = useRef(0);
+  const shouldCancelGeneration = useRef<boolean>(false);
+
+  // State for auto-loading last used model
+  const [pendingModelLoad, setPendingModelLoad] = useState<string | null>(null);
 
   // RAG stats update callback
   const updateRagStats = () => {
     setRagStats(RAGService.getStats());
   };
+
+  // Check onboarding status and load preferences on mount
+  useEffect(() => {
+    const loadPreferences = async () => {
+      try {
+        const completed = await AsyncStorage.getItem('hasCompletedOnboarding');
+        setHasCompletedOnboarding(completed === 'true');
+
+        // Load dark mode preference (default to true if not set)
+        const darkModePref = await AsyncStorage.getItem('isDarkMode');
+        if (darkModePref !== null) {
+          setIsDarkMode(darkModePref === 'true');
+        }
+
+        // Research mode always starts disabled on app launch
+        // User must explicitly enable it each session for safety
+        // (This prevents accidental data collection)
+
+        // Load last used model preferences if onboarding complete
+        if (completed === 'true') {
+          const lastModel = await AsyncStorage.getItem('lastSelectedModel');
+          const lastQuality = await AsyncStorage.getItem('lastSelectedQuality') as QualityLevel;
+          if (lastQuality) {
+            setSelectedQuality(lastQuality);
+          }
+          // Store model for auto-loading (will be loaded by a separate effect)
+          if (lastModel) {
+            setPendingModelLoad(lastModel);
+          }
+        }
+      } catch (error) {
+        console.error('Error loading preferences:', error);
+        setHasCompletedOnboarding(false);
+      }
+    };
+    loadPreferences();
+  }, []);
 
   // Poll for JSI ready flag from native code (Android only - iOS doesn't have Perfetto)
   useEffect(() => {
@@ -159,7 +236,6 @@ function App(): React.JSX.Element {
     if (Platform.OS === 'ios') {
       console.log('🍎 iOS detected: Skipping Perfetto initialization, proceeding to RAG...');
 
-      // Delay publishing PERFETTO_READY to ensure event listeners are set up first
       const timer = setTimeout(() => {
         console.log('📡 iOS: Publishing PERFETTO_READY event after listener setup...');
         EventBus.publish(EventTypes.PERFETTO_READY, {
@@ -168,7 +244,7 @@ function App(): React.JSX.Element {
           perfettoSkipped: true,
           timestamp: Date.now()
         });
-      }, 100); // Small delay to let other useEffects run
+      }, 100);
 
       return () => clearTimeout(timer);
     }
@@ -182,7 +258,6 @@ function App(): React.JSX.Element {
         console.log('✅ Perfetto initialized:', initialized);
 
         if (initialized) {
-          // Publish Perfetto ready event
           EventBus.publish(EventTypes.PERFETTO_READY, {
             initialized: true,
             timestamp: Date.now(),
@@ -190,7 +265,6 @@ function App(): React.JSX.Element {
             bindingsInstalled: true
           });
 
-          // Also publish JSI_READY event now that we know JSI is working
           EventBus.publish(EventTypes.JSI_READY, {
             timestamp: Date.now(),
             jsiBridge: true,
@@ -200,7 +274,6 @@ function App(): React.JSX.Element {
           const finalStatus = PerfettoLLMTracer.getStatus();
           console.log('📊 Perfetto status after JSI flag detection:', finalStatus);
 
-          // Quick verification test
           setTimeout(async () => {
             try {
               const traceStarted = await PerfettoLLMTracer.startTrace(['llm', 'test']);
@@ -228,8 +301,6 @@ function App(): React.JSX.Element {
 
       } catch (error) {
         console.error('❌ Perfetto initialization failed after JSI flag detection:', error);
-
-        // Publish failure event
         EventBus.publish(EventTypes.NATIVE_ERROR, {
           source: 'App_JSIFlagPolling',
           timestamp: Date.now(),
@@ -238,15 +309,13 @@ function App(): React.JSX.Element {
       }
     };
 
-    // Poll for the __JSI_READY__ flag set by native code
     let pollInterval: NodeJS.Timeout;
     let pollCount = 0;
-    const maxPolls = 50; // Poll for max 5 seconds (50 * 100ms)
+    const maxPolls = 50;
 
     const pollForJSIReady = () => {
       pollCount++;
 
-      // Check if global flag exists
       if ((globalThis as any).__JSI_READY__) {
         console.log('🎯 JSI_READY flag detected from native code after', pollCount * 100, 'ms');
         clearInterval(pollInterval);
@@ -257,8 +326,6 @@ function App(): React.JSX.Element {
       if (pollCount >= maxPolls) {
         console.warn('⚠️ JSI_READY flag not detected after 5 seconds, timing out');
         clearInterval(pollInterval);
-
-        // Publish timeout event
         EventBus.publish(EventTypes.NATIVE_ERROR, {
           source: 'App_JSIFlagPolling',
           timestamp: Date.now(),
@@ -267,12 +334,9 @@ function App(): React.JSX.Element {
       }
     };
 
-    // Start polling every 100ms
     pollInterval = setInterval(pollForJSIReady, 100);
-    
-    // Initial check in case flag is already set
     pollForJSIReady();
-    
+
     return () => {
       if (pollInterval) {
         clearInterval(pollInterval);
@@ -285,19 +349,16 @@ function App(): React.JSX.Element {
     console.log('🚀 Setting up event-driven initialization chain...');
 
     const unsubscribers: (() => void)[] = [];
-    
-    // 1. RAG Initialization Chain: PERFETTO_READY → RAG init → RAG_READY
+
     const unsubscribePerfettoReady = EventBus.subscribe(EventTypes.PERFETTO_READY, async () => {
       console.log('🔧 Perfetto ready, starting RAG initialization with full tracing...');
-      
-      // Now that Perfetto is ready, we can trace the entire RAG initialization
+
       try {
         if (ragEnabled) {
           await initializeRAG();
           console.log('✅ RAG initialization completed with Perfetto tracing active');
         } else {
           console.log('⚠️ RAG disabled, skipping RAG initialization');
-          // Still publish RAG_READY for chain continuation
           EventBus.publish(EventTypes.RAG_READY, {
             initialized: false,
             timestamp: Date.now(),
@@ -308,7 +369,6 @@ function App(): React.JSX.Element {
         }
       } catch (error) {
         console.error('❌ RAG initialization failed:', error);
-        // Publish RAG failure event if needed
         EventBus.publish(EventTypes.SYSTEM_ERROR, {
           type: 'rag_initialization_failed',
           service: 'AppStartup_RAG',
@@ -319,8 +379,7 @@ function App(): React.JSX.Element {
       }
     });
     unsubscribers.push(unsubscribePerfettoReady);
-    
-    // 2. RAG Test Chain: RAG_READY → test → RAG_TEST_COMPLETE
+
     const unsubscribeRAGReady = EventBus.subscribe(EventTypes.RAG_READY, async () => {
       console.log('🧪 RAG ready, starting RAG system test...');
       try {
@@ -341,61 +400,25 @@ function App(): React.JSX.Element {
       }
     });
     unsubscribers.push(unsubscribeRAGReady);
-    
-    // 3. CPU Baseline Chain: RAG_TEST_COMPLETE → CPU baselines → CPU_BASELINE_READY (Android only)
+
     const unsubscribeRAGTestComplete = EventBus.subscribe(EventTypes.RAG_TEST_COMPLETE, async () => {
-      // iOS: Skip CPU baseline (requires Perfetto native interface)
-      if (Platform.OS === 'ios') {
-        console.log('🍎 iOS: Skipping CPU baseline initialization (Android-only feature)');
-        // Publish mock CPU_BASELINE_READY to continue initialization chain
-        EventBus.publish(EventTypes.CPU_BASELINE_READY, {
-          baselines: false,
-          platform: 'ios',
-          skipped: true,
-          timestamp: Date.now()
-        });
-        return;
-      }
+      // Skip CPU baseline initialization on startup - only init when research mode is enabled
+      // This saves resources for normal users who don't need performance metrics
+      console.log('🔥 RAG test complete. CPU baseline will be initialized when research mode is enabled.');
 
-      // Android: Continue with CPU baseline initialization
-      console.log('🔥 RAG test complete, initializing CPU baselines...');
-      setIsInitializingBaseline(true);
-
-      try {
-        const baselineSuccess = await CPUBaselineManager.initialize();
-
-        if (baselineSuccess) {
-          console.log('✅ CPU baselines established successfully');
-          console.log('📊 CPU baseline summary:', CPUBaselineManager.getBaselineValues());
-
-          EventBus.publish(EventTypes.CPU_BASELINE_READY, {
-            baselines: true,
-            timestamp: Date.now(),
-            baselineValues: CPUBaselineManager.getBaselineValues(),
-            dvfsEnabled: true
-          });
-        } else {
-          throw new Error('CPU baseline establishment failed');
-        }
-      } catch (baselineError) {
-        console.error('❌ Error during CPU baseline initialization:', baselineError);
-        EventBus.publish(EventTypes.CPU_BASELINE_FAILED, {
-          error: (baselineError as Error).message,
-          timestamp: Date.now(),
-          reason: 'Initialization failed'
-        });
-      } finally {
-        setIsInitializingBaseline(false);
-      }
+      // Publish a "skipped" event so the chain can continue
+      EventBus.publish(EventTypes.CPU_BASELINE_READY, {
+        baselines: false,
+        skipped: true,
+        reason: 'Research mode not enabled',
+        timestamp: Date.now()
+      });
     });
     unsubscribers.push(unsubscribeRAGTestComplete);
-    
-    // 4. System Collector Chain: CPU_BASELINE_READY → SystemCollector → SYSTEM_COLLECTOR_READY (Android only)
+
     const unsubscribeCPUBaselineReady = EventBus.subscribe(EventTypes.CPU_BASELINE_READY, async () => {
-      // iOS: Skip SystemMetricsCollector (requires Perfetto native interface)
       if (Platform.OS === 'ios') {
         console.log('🍎 iOS: Skipping SystemMetricsCollector initialization (Android-only feature)');
-        // Publish mock SYSTEM_COLLECTOR_READY to continue initialization chain
         EventBus.publish(EventTypes.SYSTEM_COLLECTOR_READY, {
           initialized: false,
           platform: 'ios',
@@ -405,7 +428,6 @@ function App(): React.JSX.Element {
         return;
       }
 
-      // Android: Continue with SystemMetricsCollector initialization
       console.log('🔧 CPU baselines ready, initializing SystemMetricsCollector...');
 
       try {
@@ -425,7 +447,6 @@ function App(): React.JSX.Element {
         }
       } catch (error) {
         console.error('❌ SystemMetricsCollector initialization failed:', error);
-        // Continue anyway, publish ready but with warning
         EventBus.publish(EventTypes.SYSTEM_COLLECTOR_READY, {
           initialized: false,
           timestamp: Date.now(),
@@ -435,11 +456,10 @@ function App(): React.JSX.Element {
       }
     });
     unsubscribers.push(unsubscribeCPUBaselineReady);
-    
-    // 5. Final System Ready: SYSTEM_COLLECTOR_READY → SYSTEM_FULLY_READY
+
     const unsubscribeSystemCollectorReady = EventBus.subscribe(EventTypes.SYSTEM_COLLECTOR_READY, async () => {
       console.log('🎯 All systems initialized, publishing SYSTEM_FULLY_READY...');
-      
+
       EventBus.publish(EventTypes.SYSTEM_FULLY_READY, {
         allSystemsOnline: true,
         timestamp: Date.now(),
@@ -450,8 +470,7 @@ function App(): React.JSX.Element {
           systemCollectorReady: true
         }
       });
-      
-      // Also publish legacy SYSTEM_INITIALIZED for compatibility
+
       EventBus.publish(EventTypes.SYSTEM_INITIALIZED, {
         service: 'AppStartup_EventDriven',
         cpuBaselinesEstablished: true,
@@ -461,25 +480,22 @@ function App(): React.JSX.Element {
       });
     });
     unsubscribers.push(unsubscribeSystemCollectorReady);
-    
-    // Setup academic session event listeners
+
     const unsubscribeSessionStarted = EventBus.subscribe(EventTypes.SESSION_STARTED, (data: any) => {
       console.log('🎓 Academic session started:', data.sessionId);
     });
     unsubscribers.push(unsubscribeSessionStarted);
-    
+
     const unsubscribeSessionExported = EventBus.subscribe(EventTypes.SESSION_EXPORTED, (data: any) => {
       console.log('📊 Academic session exported:', data.exportPath);
     });
     unsubscribers.push(unsubscribeSessionExported);
-    
-    // Start basic app initialization (models check only - RAG waits for Perfetto)
+
     checkDownloadedModels();
-    
+
     return () => {
-      // Cleanup all event listeners
       unsubscribers.forEach(unsubscribe => unsubscribe());
-      
+
       if (context) {
         context.release();
       }
@@ -488,35 +504,20 @@ function App(): React.JSX.Element {
     };
   }, []);
 
-  // Check downloaded models when page changes
-  useEffect(() => {
-    if (currentPage === "modelSelection") {
-      checkDownloadedModels();
-    }
-  }, [currentPage]);
-
-  const initializeApp = async () => {
-    await checkDownloadedModels();
-    // Note: RAG initialization now waits for PERFETTO_READY event
-    // This prevents JSI conflicts and enables full tracing during RAG init
-  };
-
   const initializeRAG = async () => {
     setIsLoadingRAG(true);
     try {
       console.log("🚀 Initializing RAG system...");
       const success = await RAGService.initialize();
-      
+
       if (success) {
         console.log("✅ RAG system initialized successfully");
         setRagStats(RAGService.getStats());
-        
-        // Wait for RAG preloading to complete before publishing ready event
+
         console.log("⏳ Waiting for RAG preloading to complete...");
         await RAGService.waitForPreloadingComplete();
         console.log("✅ RAG preloading complete");
-        
-        // Publish RAG ready event
+
         EventBus.publish(EventTypes.RAG_READY, {
           initialized: true,
           timestamp: Date.now(),
@@ -565,99 +566,60 @@ function App(): React.JSX.Element {
     }
   };
 
-  const handleFormatSelection = (format: string) => {
-    setSelectedModelFormat(format);
-    setAvailableGGUFs([]);
-    fetchAvailableGGUFs(format);
-  };
-
-  const fetchAvailableGGUFs = async (modelFormat: string) => {
-    setIsFetching(true);
+  const handleDeleteModel = async (modelFilename: string) => {
     try {
-      const repoPath = HF_TO_GGUF[modelFormat as keyof typeof HF_TO_GGUF];
-      const response = await axios.get(`https://huggingface.co/api/models/${repoPath}`);
-      const files = response.data.siblings.filter((file: any) =>
-        file.rfilename.endsWith(".gguf")
-      );
-      setAvailableGGUFs(files.map((file: any) => file.rfilename));
-    } catch (error) {
-      Alert.alert("Error", "Failed to fetch .gguf files from Hugging Face API.");
-    } finally {
-      setIsFetching(false);
-    }
-  };
+      const destPath = `${RNFS.DocumentDirectoryPath}/${modelFilename}`;
 
-  const handleGGUFSelection = (file: string) => {
-    setSelectedGGUF(file);
-    Alert.alert(
-      "Confirm Download",
-      `Do you want to download ${file}?`,
-      [
-        { text: "No", onPress: () => setSelectedGGUF(null), style: "cancel" },
-        { text: "Yes", onPress: () => handleDownloadAndNavigate(file) },
-      ]
-    );
-  };
-
-  const handleLoadModel = async (file: string) => {
-    const result = await loadModel(file);
-    if (result.success) {
-      setCurrentPage("conversation");
-      setSelectedGGUF(file);
-    }
-    // Error handling already done in loadModel
-  };
-
-  const handleDownloadAndNavigate = async (file: string) => {
-    await handleDownloadModel(file);
-    setCurrentPage("conversation");
-  };
-
-  const handleDownloadModel = async (file: string) => {
-    const downloadUrl = `https://huggingface.co/${HF_TO_GGUF[selectedModelFormat as keyof typeof HF_TO_GGUF]}/resolve/main/${file}`;
-    setIsDownloading(true);
-    setProgress(0);
-
-    const destPath = `${RNFS.DocumentDirectoryPath}/${file}`;
-    
-    if (await RNFS.exists(destPath)) {
-      const result = await loadModel(file);
-      if (result.success) {
-        Alert.alert("Info", `File ${file} already exists, loading it directly.`);
-        setIsDownloading(false);
-        return;
+      // Check if this is the currently loaded model
+      if (selectedGGUF === modelFilename) {
+        // Release the context first
+        if (context) {
+          await context.release();
+          setContext(null);
+          setConversation(INITIAL_CONVERSATION);
+          setSelectedGGUF(null);
+        }
       }
-    }
 
-    try {
-      await downloadModel(file, downloadUrl, (progress) => setProgress(progress));
-      Alert.alert("Success", `Model downloaded successfully`);
-      await loadModel(file);
+      // Delete the file
+      if (await RNFS.exists(destPath)) {
+        await RNFS.unlink(destPath);
+        console.log(`Deleted model: ${modelFilename}`);
+      }
+
+      // Refresh the downloaded models list
+      const files = await RNFS.readDir(RNFS.DocumentDirectoryPath);
+      const ggufFiles = files
+        .filter((file) => file.name.endsWith(".gguf"))
+        .map((file) => file.name);
+      setDownloadedModels(ggufFiles);
+
+      // If no models left, reset to onboarding
+      if (ggufFiles.length === 0) {
+        await AsyncStorage.removeItem('hasCompletedOnboarding');
+        await AsyncStorage.removeItem('lastSelectedModel');
+        await AsyncStorage.removeItem('lastSelectedQuality');
+        setHasCompletedOnboarding(false);
+        setShowModelPicker(false);
+      }
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Unknown error";
-      Alert.alert("Error", `Download failed: ${errorMessage}`);
-    } finally {
-      setIsDownloading(false);
+      console.error("Error deleting model:", error);
+      Alert.alert('Error', 'Failed to delete model');
     }
   };
 
   const forceMemoryCleanup = async () => {
     try {
-      // 1. Release all Llama contexts
       if (context) {
         await context.release();
         setContext(null);
         setConversation(INITIAL_CONVERSATION);
       }
 
-      // 2. Don't clear RAG caches as requested - keep ONNX model loaded
-
-      // 3. Force garbage collection if available
       if (global.gc) {
         global.gc();
       }
 
-      // 4. Small delay to allow cleanup to complete
       await new Promise(resolve => setTimeout(resolve, 1000));
 
     } catch (error) {
@@ -665,103 +627,207 @@ function App(): React.JSX.Element {
     }
   };
 
-  // Modified loadModel function - returns context directly
   const loadModel = async (modelName: string, silentMode: boolean = false) => {
+    setIsModelLoading(true);
+    setLoadingModelName(modelName);
     try {
       const destPath = `${RNFS.DocumentDirectoryPath}/${modelName}`;
 
-      // Aggressive memory cleanup before loading new model
       await forceMemoryCleanup();
 
       const llamaContext = await initLlama({
         model: destPath,
         use_mlock: true,
-        n_ctx: 4096,  // Increased from 2048 to support experiments up to ~3500 tokens
+        n_ctx: 4096,
         n_gpu_layers: 1,
       });
 
-      // Set state AND return context
       setContext(llamaContext);
 
-      // Only show popup in normal usage, not during academic experiments
       if (!silentMode) {
-        Alert.alert("Model Loaded", `${modelName} loaded successfully.`);
+        // Toast notification instead of alert for cleaner UX
+        console.log(`✅ Model loaded: ${modelName}`);
       }
 
-      // Return the actual context object
       return { success: true, context: llamaContext };
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
-      
-      // Only show popup in normal usage, not during academic experiments
+
       if (!silentMode) {
         Alert.alert("Error Loading Model", errorMessage);
       } else {
         console.error(`❌ Silent model load failed: ${modelName} - ${errorMessage}`);
       }
       return { success: false, context: null, error: errorMessage };
+    } finally {
+      setIsModelLoading(false);
+      setLoadingModelName(null);
     }
   };
 
-  const handleBackToModelSelection = async () => {
-    console.log("🔙 Releasing model and navigating back");
+  // Auto-load last used model on startup
+  useEffect(() => {
+    const autoLoadModel = async () => {
+      if (pendingModelLoad && hasCompletedOnboarding) {
+        const modelToLoad = pendingModelLoad;
+        setPendingModelLoad(null); // Clear to prevent re-loading
 
-    try {
-      const modelName = selectedGGUF || 'unknown_model';
+        // Check if the model file exists before trying to load
+        const destPath = `${RNFS.DocumentDirectoryPath}/${modelToLoad}`;
+        const exists = await RNFS.exists(destPath);
 
-      // Record memory before release
-      EventBus.publish(EventTypes.MEMORY_EVENT, {
-        eventType: "MODEL_UNLOAD_START",
-        modelName,
-        timestamp: Date.now()
-      });
-
-      // 1. Release model with proper async handling (same as academic experiments)
-      if (context) {
-        console.log("🦙 Releasing context directly...");
-        await context.release();
-        setContext(null);
-      } else {
-        console.log("⚠️ No context to release");
+        if (exists) {
+          console.log(`🔄 Auto-loading last used model: ${modelToLoad}`);
+          const result = await loadModel(modelToLoad, true);
+          if (result.success) {
+            setSelectedGGUF(modelToLoad);
+            console.log(`✅ Auto-loaded model: ${modelToLoad}`);
+          } else {
+            console.log(`❌ Failed to auto-load model: ${modelToLoad}`);
+          }
+        } else {
+          console.log(`⚠️ Last used model not found on disk: ${modelToLoad}`);
+        }
       }
+    };
 
-      // Record memory after release
-      EventBus.publish(EventTypes.MEMORY_EVENT, {
-        eventType: "MODEL_UNLOAD_SUCCESS",
-        modelName,
-        timestamp: Date.now()
-      });
-      
-      EventBus.publish(EventTypes.MODEL_UNLOADED, {
-        modelName,
-        timestamp: Date.now()
-      });
-      
-      console.log("✅ Model unloaded successfully:", modelName);
+    autoLoadModel();
+  }, [pendingModelLoad, hasCompletedOnboarding]);
 
-    } catch (err) {
-      console.error("❌ Error during model release:", err);
-      const errorMessage = err instanceof Error ? err.message : String(err);
-      EventBus.publish(EventTypes.MEMORY_EVENT, {
-        eventType: "MODEL_UNLOAD_ERROR",
-        modelName: selectedGGUF || 'unknown_model',
-        timestamp: Date.now(),
-        additionalData: { error: errorMessage }
-      });
-      
-      EventBus.publish(EventTypes.MODEL_ERROR, {
-        modelName: selectedGGUF || 'unknown_model',
-        timestamp: Date.now(),
-        error: errorMessage
-      });
+  const handleDownloadModel = async (modelBaseName: string, quality: QualityLevel): Promise<boolean> => {
+    const quantSuffix = QUALITY_TO_QUANTIZATION[quality];
+
+    // Get download info from config
+    const downloadInfo = getModelDownloadInfo(modelBaseName, quantSuffix);
+    if (!downloadInfo) {
+      Alert.alert("Error", `No repository found for model: ${modelBaseName}`);
+      return false;
     }
 
-    // Reset UI state
-    setConversation(INITIAL_CONVERSATION);
-    setSelectedGGUF(null);
-    setTokensPerSecond([]);
-    setCustomDocCount(null);
-    setCurrentPage("modelSelection");
+    const { downloadUrl, localFilename } = downloadInfo;
+    setIsDownloading(true);
+    setDownloadingModel(modelBaseName);
+    setProgress(0);
+
+    const destPath = `${RNFS.DocumentDirectoryPath}/${localFilename}`;
+
+    if (await RNFS.exists(destPath)) {
+      console.log(`File ${localFilename} already exists`);
+      setIsDownloading(false);
+      setDownloadingModel(null);
+      return true;
+    }
+
+    try {
+      console.log(`Downloading from: ${downloadUrl}`);
+      console.log(`Saving to: ${localFilename}`);
+      await downloadModel(localFilename, downloadUrl, (progress) => setProgress(progress));
+      await checkDownloadedModels();
+      return true;
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : "Unknown error";
+      Alert.alert("Download Failed", `${errorMessage}\n\nURL: ${downloadUrl}`);
+      return false;
+    } finally {
+      setIsDownloading(false);
+      setDownloadingModel(null);
+    }
+  };
+
+  // Cancel download handler
+  const handleCancelDownload = async () => {
+    await cancelDownload();
+    setIsDownloading(false);
+    setDownloadingModel(null);
+    setProgress(0);
+  };
+
+  // Onboarding completion handler
+  const handleOnboardingComplete = async (model: string, quality: QualityLevel) => {
+    try {
+      // Download if needed
+      const ggufFilename = buildGGUFFilename(model, quality);
+      if (!downloadedModels.includes(ggufFilename)) {
+        const downloaded = await handleDownloadModel(model, quality);
+        if (!downloaded) return;
+      }
+
+      // Load model
+      const result = await loadModel(ggufFilename, true);
+      if (!result.success) {
+        Alert.alert("Error", "Failed to load the model. Please try again.");
+        return;
+      }
+
+      // Mark onboarding complete
+      await AsyncStorage.setItem('hasCompletedOnboarding', 'true');
+      await AsyncStorage.setItem('lastSelectedModel', ggufFilename);
+      await AsyncStorage.setItem('lastSelectedQuality', quality);
+
+      setHasCompletedOnboarding(true);
+      setSelectedGGUF(ggufFilename);
+      setSelectedQuality(quality);
+    } catch (error) {
+      console.error('Error completing onboarding:', error);
+      Alert.alert("Error", "Something went wrong. Please try again.");
+    }
+  };
+
+  // Model selection from picker
+  const handleModelSelect = async (modelBaseName: string, quality: QualityLevel) => {
+    // If there's an existing conversation, show switch modal
+    if (conversation.length > 1) {
+      setPendingModelSwitch({ model: modelBaseName, quality });
+      // Keep ModelPicker open, just show the modal on top
+      setShowModelSwitchModal(true);
+      return;
+    }
+
+    // No conversation, switch directly
+    await executeModelSwitch(modelBaseName, quality, false);
+  };
+
+  // Execute model switch
+  const executeModelSwitch = async (modelBaseName: string, quality: QualityLevel, keepConversation: boolean) => {
+    setShowModelSwitchModal(false);
+    // Re-open ModelPicker to show download/load progress
+    setShowModelPicker(true);
+
+    if (!keepConversation) {
+      setConversation(INITIAL_CONVERSATION);
+      setTokensPerSecond([]);
+    }
+
+    const ggufFilename = buildGGUFFilename(modelBaseName, quality);
+
+    // Download if needed
+    if (!downloadedModels.includes(ggufFilename)) {
+      const downloaded = await handleDownloadModel(modelBaseName, quality);
+      if (!downloaded) {
+        setPendingModelSwitch(null);
+        return;
+      }
+    }
+
+    // Load model
+    const result = await loadModel(ggufFilename, true);
+    if (result.success) {
+      setSelectedGGUF(ggufFilename);
+      setSelectedQuality(quality);
+      await AsyncStorage.setItem('lastSelectedModel', ggufFilename);
+      await AsyncStorage.setItem('lastSelectedQuality', quality);
+      // Close ModelPicker after successful load
+      setShowModelPicker(false);
+    }
+
+    setPendingModelSwitch(null);
+  };
+
+  // Get context warning for model switch
+  const getContextWarning = (modelBaseName: string | undefined): string | null => {
+    if (!modelBaseName) return null;
+    // Could compare context windows here
+    return null;
   };
 
   const toggleRAG = () => {
@@ -771,11 +837,81 @@ function App(): React.JSX.Element {
     }
   };
 
-  // Simplified performance experiment runner using clean delegation pattern
+  // Retrieval amount change
+  const handleRetrievalAmountChange = (amount: RetrievalAmount) => {
+    setRetrievalAmount(amount);
+    const docCount = getDocCountFromRetrieval(amount);
+    setCustomDocCount(docCount);
+  };
+
+  // Dark mode toggle handler
+  const handleToggleDarkMode = async () => {
+    const newValue = !isDarkMode;
+    setIsDarkMode(newValue);
+    try {
+      await AsyncStorage.setItem('isDarkMode', String(newValue));
+    } catch (error) {
+      console.error('Error saving dark mode preference:', error);
+    }
+  };
+
+  // Research mode toggle handler
+  const handleToggleResearchMode = async () => {
+    const newValue = !researchModeEnabled;
+    setResearchModeEnabled(newValue);
+
+    // Initialize CPU baseline when research mode is enabled (Android only)
+    if (newValue && Platform.OS === 'android') {
+      console.log('🔬 Research mode enabled, initializing CPU baselines...');
+      setIsInitializingBaseline(true);
+
+      try {
+        const baselineSuccess = await CPUBaselineManager.initialize();
+
+        if (baselineSuccess) {
+          console.log('✅ CPU baselines established for research mode');
+          console.log('📊 CPU baseline summary:', CPUBaselineManager.getBaselineValues());
+        } else {
+          console.warn('⚠️ CPU baseline initialization failed');
+        }
+      } catch (baselineError) {
+        console.error('❌ Error during CPU baseline initialization:', baselineError);
+      } finally {
+        setIsInitializingBaseline(false);
+      }
+    }
+
+    try {
+      await AsyncStorage.setItem('researchModeEnabled', String(newValue));
+    } catch (error) {
+      console.error('Error saving research mode preference:', error);
+    }
+  };
+
+  // Document removal handler
+  const handleDocumentRemove = async (docId: string) => {
+    try {
+      await RAGService.removeUserDocument(docId);
+      setRagStats(RAGService.getStats());
+    } catch (error) {
+      console.error('Error removing document:', error);
+      Alert.alert("Error", "Failed to remove document.");
+    }
+  };
+
+  // Get user documents for drawer
+  const getUserDocuments = () => {
+    try {
+      return RAGService.getUserDocuments() || [];
+    } catch {
+      return [];
+    }
+  };
+
+  // Performance experiments
   const startPerformanceExperiments = async () => {
     console.log('\n🔬 Starting performance experiments...\n');
 
-    // Quick validation
     const validation = validateExperimentConfig();
     if (!validation.valid) {
       Alert.alert(
@@ -786,7 +922,6 @@ function App(): React.JSX.Element {
       return;
     }
 
-    // Set UI state
     setIsExperimentRunning(true);
     setExperimentCancelled(false);
     setExperimentProgress({
@@ -800,12 +935,10 @@ function App(): React.JSX.Element {
     activateKeepAwake();
 
     try {
-      // Create app context with helper functions
       const appContext = {
-        // Model loading
         loadModel: loadModel,
         loadModelForExperiment: async (modelFile: string) => {
-          const result = await loadModel(modelFile, true); // silent=true
+          const result = await loadModel(modelFile, true);
           return {
             success: result.success,
             context: result.context || context,
@@ -813,32 +946,22 @@ function App(): React.JSX.Element {
             error: result.error
           };
         },
-
-        // Progress tracking
         updateProgress: (progress: any) => {
           setExperimentProgress(progress);
         },
-
-        // Cancellation check
         checkCancelled: () => experimentCancelled,
-
-        // Configuration helpers
         getCooldownTime: (contextConfig: any, modelName: string) => {
           return getCooldownTime(contextConfig, modelName);
         },
         getCollectionFrequency: (contextConfig: any, modelName: string) => {
           return getCollectionFrequency(contextConfig, modelName);
         },
-
-        // Model availability
         downloadedModels: downloadedModels
       };
 
-      // Create runner and delegate everything
       const runner = new PerformanceExperimentRunner(appContext);
       const result = await runner.runPerformanceExperiments();
 
-      // Show results
       if (result.success) {
         Alert.alert(
           '🎓 Performance Experiments Complete!',
@@ -857,29 +980,25 @@ function App(): React.JSX.Element {
       console.error('\n❌ Performance experiments failed:', error);
       Alert.alert(
         'Experiment Failed',
-        `Error: ${error instanceof Error ? error.message : String(error)}\n\n` +
-        `Check console for details.`,
+        `Error: ${error instanceof Error ? error.message : String(error)}\n\nCheck console for details.`,
         [{ text: 'OK' }]
       );
     } finally {
-      // Cleanup UI state
       setIsExperimentRunning(false);
       setExperimentProgress(null);
       deactivateKeepAwake();
     }
   };
 
-  // Cancel performance experiment
   const cancelPerformanceExperiment = () => {
     console.log('🛑 User cancelled performance experiment');
     setExperimentCancelled(true);
   };
 
-  // Quality Experiments - Output quality evaluation (NO hardware metrics)
+  // Quality experiments
   const startQualityExperiments = async () => {
     console.log('🔬 Starting Quality Evaluation Experiments');
 
-    // Validate not running other experiments
     if (isRunningQualityExperiments) {
       Alert.alert('Quality Experiments Running', 'Quality experiments already in progress');
       return;
@@ -890,87 +1009,49 @@ function App(): React.JSX.Element {
       return;
     }
 
-    const config = QUALITY_EXPERIMENT_CONFIG;
+    setIsRunningQualityExperiments(true);
 
-    // Calculate total experiments
-    const totalExperiments =
-      config.models.length *
-      config.quantizationLevels.length *
-      config.contextLengths.length *
-      config.evaluationQueries.length *
-      config.repetitionsPerConfig;
-
-    // Confirm with user
-    const summary = `Quality Experiments:
-• Models: ${config.models.length}
-• RAG Configs: ${config.contextLengths.length}
-• Queries: ${config.evaluationQueries.length}
-• Repetitions: ${config.repetitionsPerConfig}
-• Total: ${totalExperiments} experiments
-
-Estimated time: ~${Math.ceil(totalExperiments * 35 / 60)} minutes
-
-NO hardware metrics will be collected.
-Token limit: ${config.generationSettings.maxTokens} (full responses)`;
-
-    Alert.alert(
-      'Start Quality Experiments?',
-      summary,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Start',
-          onPress: async () => {
-            setIsRunningQualityExperiments(true);
-
-            try {
-              // Create app context object for runner
-              const appContext = {
-                loadModel: loadModel,
-                loadModelForExperiment: async (modelFile: string) => {
-                  const result = await loadModel(modelFile, true);
-                  return {
-                    success: result.success,
-                    context: result.context || context,
-                    modelFile
-                  };
-                }
-              };
-
-              // Create runner and execute
-              const runner = new QualityExperimentRunner(appContext);
-              const result = await runner.runQualityExperiments();
-
-              // Success
-              if (result.success) {
-                Alert.alert(
-                  'Quality Experiments Complete! ✅',
-                  `Collected ${result.responsesCollected} responses.\n\n` +
-                  `File exported to Documents folder:\n` +
-                  `${result.exportPath}\n\n` +
-                  `Next steps:\n` +
-                  `1. Transfer file to desktop\n` +
-                  `2. Run: python evaluate_financial_quality.py --input <file>`,
-                  [{ text: 'OK' }]
-                );
-              } else {
-                throw new Error(result.error || 'Unknown error');
-              }
-
-            } catch (error) {
-              console.error('❌ Quality experiments failed:', error);
-              Alert.alert(
-                'Quality Experiments Failed',
-                `Error: ${error instanceof Error ? error.message : String(error)}\n\nCheck console logs for details.`,
-                [{ text: 'OK' }]
-              );
-            } finally {
-              setIsRunningQualityExperiments(false);
-            }
-          }
+    try {
+      const appContext = {
+        loadModel: loadModel,
+        loadModelForExperiment: async (modelFile: string) => {
+          const result = await loadModel(modelFile, true);
+          return {
+            success: result.success,
+            context: result.context || context,
+            modelFile
+          };
         }
-      ]
-    );
+      };
+
+      const runner = new QualityExperimentRunner(appContext);
+      const result = await runner.runQualityExperiments();
+
+      if (result.success) {
+        Alert.alert(
+          'Quality Experiments Complete! ✅',
+          `Collected ${result.responsesCollected} responses.\n\n` +
+          `File exported to Documents folder:\n` +
+          `${result.exportPath}\n\n` +
+          `Next steps:\n` +
+          `1. Transfer file to desktop\n` +
+          `2. Run: python evaluate_financial_quality.py --input <file>`,
+          [{ text: 'OK' }]
+        );
+      } else {
+        throw new Error(result.error || 'Unknown error');
+      }
+
+    } catch (error) {
+      console.error('❌ Quality experiments failed:', error);
+      Alert.alert(
+        'Quality Experiments Failed',
+        `Error: ${error instanceof Error ? error.message : String(error)}\n\nCheck console logs for details.`,
+        [{ text: 'OK' }]
+      );
+    } finally {
+      setIsRunningQualityExperiments(false);
+    }
   };
 
   const toggleContext = (messageIndex: number) => {
@@ -995,24 +1076,25 @@ Token limit: ${config.generationSettings.maxTokens} (full responses)`;
       return;
     }
     if (!userInput.trim()) {
-      Alert.alert("Input Error", "Please enter a message.");
       return;
     }
 
     const newConversation: Message[] = [
       ...conversation,
-      { role: "user", content: userInput },
+      { role: "user", content: userInput, timestamp: Date.now() },
     ];
     setConversation(newConversation);
     setUserInput("");
     setIsLoading(true);
     setIsGenerating(true);
+    setGenerationPhase('rag'); // Start in RAG retrieval phase
     setAutoScrollEnabled(true);
+    shouldCancelGeneration.current = false; // Reset cancellation flag
+    setStopRequested(false); // Reset stop requested state
 
     try {
-      // Enhanced RAG retrieval
       let retrievedContext = "";
-      let retrievedDocs = [];
+      let retrievedDocs: any[] = [];
       let ragTiming = null;
 
       if (ragEnabled && RAGService.getStats().isInitialized) {
@@ -1048,21 +1130,35 @@ Token limit: ${config.generationSettings.maxTokens} (full responses)`;
         }
       }
 
+      // Check if generation was cancelled during RAG retrieval
+      console.log("🔍 Checking cancellation flag after RAG:", shouldCancelGeneration.current);
+      if (shouldCancelGeneration.current) {
+        console.log("🛑 Generation cancelled during RAG retrieval - not starting inference");
+        setIsLoading(false);
+        setIsGenerating(false);
+        setGenerationPhase(null);
+        setStopRequested(false);
+        return;
+      }
+
       const stopWords = [
-        "</s>", "<|end|>", "user:", "assistant:", "<|im_end|>", 
-        "<|eot_id|>", "<|end▁of▁sentence|>", "<|end_of_text|>", 
+        "</s>", "<|end|>", "user:", "assistant:", "<|im_end|>",
+        "<|eot_id|>", "<|end▁of▁sentence|>", "<|end_of_text|>",
         "<｜end▁of▁sentence｜>"
       ];
-      
+
       let chat = [...newConversation];
 
       if (retrievedContext && ragEnabled) {
         const enhancedSystemMessage = RAGUtils.createEnhancedSystemMessage(
-          conversation[0].content, 
+          conversation[0].content,
           retrievedContext
         );
         chat[0] = enhancedSystemMessage;
       }
+
+      // Switch to prefill phase now that RAG is complete
+      setGenerationPhase('prefill');
 
       setConversation((prev) => [
         ...prev,
@@ -1077,10 +1173,10 @@ Token limit: ${config.generationSettings.maxTokens} (full responses)`;
           queryTime: ragTiming?.queryTime,
           cacheHits: ragTiming?.cacheHits,
           totalChunks: ragTiming?.totalChunks,
+          // timestamp will be set when generation completes
         },
       ]);
 
-      // Inference with streaming
       let currentAssistantMessage = "";
       let currentThought = "";
       let inThinkBlock = false;
@@ -1105,6 +1201,31 @@ Token limit: ${config.generationSettings.maxTokens} (full responses)`;
         };
       }
 
+      // Throttle UI updates to prevent blocking the JS thread
+      let lastUIUpdate = 0;
+      const UI_UPDATE_INTERVAL = 50; // Update UI at most every 50ms
+      let pendingUIUpdate = false;
+
+      const flushUIUpdate = () => {
+        if (!pendingUIUpdate) return;
+        pendingUIUpdate = false;
+
+        const visibleContent = currentAssistantMessage
+          .replace(/<think>.*?<\/think>/g, "")
+          .trim();
+
+        setConversation((prev) => {
+          const lastIndex = prev.length - 1;
+          const updated = [...prev];
+          updated[lastIndex].content = visibleContent;
+          return updated;
+        });
+
+        if (autoScrollEnabled && scrollViewRef.current) {
+          scrollViewRef.current?.scrollToEnd({ animated: false });
+        }
+      };
+
       const result: CompletionResult = await context.completion(
         {
           messages: chat,
@@ -1115,9 +1236,9 @@ Token limit: ${config.generationSettings.maxTokens} (full responses)`;
           const token = data.token;
           tokenCount++;
 
-          // Track first token time for TTFT calculation
           if (firstTokenTime === null) {
             firstTokenTime = Date.now();
+            setGenerationPhase('decode'); // Switch to decode phase on first token
           }
 
           currentAssistantMessage += token;
@@ -1148,26 +1269,21 @@ Token limit: ${config.generationSettings.maxTokens} (full responses)`;
             currentThought += token;
           }
 
-          const visibleContent = currentAssistantMessage
-            .replace(/<think>.*?<\/think>/g, "")
-            .trim();
-
-          setConversation((prev) => {
-            const lastIndex = prev.length - 1;
-            const updated = [...prev];
-            updated[lastIndex].content = visibleContent;
-            return updated;
-          });
-
-          if (autoScrollEnabled && scrollViewRef.current) {
-            requestAnimationFrame(() => {
-              scrollViewRef.current?.scrollToEnd({ animated: false });
-            });
+          // Throttle UI updates - mark as pending and update at intervals
+          pendingUIUpdate = true;
+          const now = Date.now();
+          if (now - lastUIUpdate >= UI_UPDATE_INTERVAL) {
+            lastUIUpdate = now;
+            // Use setImmediate/setTimeout to yield to the event loop
+            // This allows touch events to be processed
+            setTimeout(flushUIUpdate, 0);
           }
         }
       );
 
-      // Calculate performance metrics
+      // Flush any remaining UI update after completion
+      flushUIUpdate();
+
       const totalTime = Date.now() - generationStartTime;
       const ttft = firstTokenTime ? (firstTokenTime - generationStartTime) / 1000 : 0;
       const actualTokensPerSecond = tokenCount > 0 ? tokenCount / (totalTime / 1000) : 0;
@@ -1178,14 +1294,13 @@ Token limit: ${config.generationSettings.maxTokens} (full responses)`;
         duration: timings.prompt_ms || 0,
         tokenCount: timings.prompt_n || 0,
       } : undefined;
-      
+
       const decodeMetrics = timings ? {
         tokensPerSecond: timings.predicted_per_second || 0,
         duration: timings.predicted_ms || 0,
         tokenCount: timings.predicted_n || 0,
       } : undefined;
 
-      // Log performance metrics
       console.log('🔍 Inference Performance:', {
         tokensPerSecond: actualTokensPerSecond,
         ttft: ttft,
@@ -1217,36 +1332,90 @@ Token limit: ${config.generationSettings.maxTokens} (full responses)`;
 
       setRagStats(RAGService.getStats());
 
+      // Set completion timestamp on the assistant message
+      setConversation((prev) => {
+        const lastIndex = prev.length - 1;
+        const updated = [...prev];
+        if (updated[lastIndex].role === "assistant") {
+          updated[lastIndex] = { ...updated[lastIndex], timestamp: Date.now() };
+        }
+        return updated;
+      });
+
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
       Alert.alert("Error During Inference", errorMessage);
     } finally {
       setIsLoading(false);
       setIsGenerating(false);
+      setGenerationPhase(null);
+      setStopRequested(false);
     }
   };
 
   const stopGeneration = async () => {
-    try {
-      await context.stopCompletion();
-      setIsGenerating(false);
-      setIsLoading(false);
+    // Set cancellation flag immediately - this will stop after RAG retrieval completes
+    shouldCancelGeneration.current = true;
+    const currentPhase = generationPhase;
+    console.log(`🛑 Stop requested during phase: ${currentPhase}, cancellation flag set to: ${shouldCancelGeneration.current}`);
 
-      setConversation((prev) => {
-        const lastMessage = prev[prev.length - 1];
-        if (lastMessage.role === "assistant") {
-          return [
-            ...prev.slice(0, -1),
-            {
-              ...lastMessage,
-              content: lastMessage.content + "\n\n*Generation stopped by user*",
-            },
-          ];
-        }
-        return prev;
-      });
+    // During RAG retrieval, we can't interrupt the query but we show feedback
+    // and the cancellation flag will prevent inference from starting
+    if (currentPhase === 'rag') {
+      console.log('⏳ Stop requested during RAG - will stop before inference starts');
+      setStopRequested(true); // Show visual feedback to user
+      // The cancellation check after RAG completes will handle cleanup
+      return;
+    }
+
+    // During prefill, the native code is in a blocking call and cannot be interrupted
+    // Show user feedback and the stop will take effect once decode begins
+    if (currentPhase === 'prefill') {
+      console.log('⏳ Stop requested during prefill - will stop when generation begins');
+      setStopRequested(true); // Show visual feedback to user
+      // Don't return - still call stopCompletion so it takes effect once decode starts
+    }
+
+    try {
+      if (context) {
+        console.log('🛑 Calling stopCompletion on context...');
+        await context.stopCompletion();
+      }
+
+      // Only update UI state immediately if not in prefill
+      // During prefill, let the completion callback handle cleanup
+      if (currentPhase !== 'prefill') {
+        setIsGenerating(false);
+        setIsLoading(false);
+        setGenerationPhase(null);
+        setStopRequested(false);
+
+        // Only modify conversation if there's an assistant message to update
+        setConversation((prev) => {
+          const lastMessage = prev[prev.length - 1];
+          if (lastMessage.role === "assistant") {
+            const stoppedSuffix = lastMessage.content.trim()
+              ? "\n\n*Generation stopped by user*"
+              : "*Generation stopped by user*";
+            return [
+              ...prev.slice(0, -1),
+              {
+                ...lastMessage,
+                content: lastMessage.content + stoppedSuffix,
+                timestamp: Date.now(),
+              },
+            ];
+          }
+          return prev;
+        });
+      }
     } catch (error) {
       console.error("Error stopping completion:", error);
+      // Still reset state even if stop failed
+      setIsGenerating(false);
+      setIsLoading(false);
+      setGenerationPhase(null);
+      setStopRequested(false);
     }
   };
 
@@ -1265,16 +1434,16 @@ Token limit: ${config.generationSettings.maxTokens} (full responses)`;
   const runDiagnostics = async () => {
     try {
       const diagnostics = await RAGService.runDiagnostics();
-      
+
       if (!diagnostics || !('tests' in diagnostics) || !diagnostics.tests) {
         throw new Error('Diagnostics failed to return test results');
       }
-      
-      const failedTests = Object.values(diagnostics.tests).filter(r => 
+
+      const failedTests = Object.values(diagnostics.tests).filter(r =>
         r === null || (typeof r === 'object' && !r)
       ).length;
       const totalTests = Object.keys(diagnostics.tests).length;
-      
+
       Alert.alert(
         "RAG Diagnostics",
         `${totalTests - failedTests}/${totalTests} tests passed\n\nCheck console for detailed results.`,
@@ -1326,147 +1495,173 @@ Token limit: ${config.generationSettings.maxTokens} (full responses)`;
     setRagStats(RAGService.getStats());
   };
 
+  // Loading state while checking onboarding
+  if (hasCompletedOnboarding === null) {
+    return (
+      <SafeAreaView style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color="#3B82F6" />
+      </SafeAreaView>
+    );
+  }
+
+  // Onboarding screen
+  if (!hasCompletedOnboarding) {
+    return (
+      <OnboardingScreen
+        onComplete={handleOnboardingComplete}
+        downloadedModels={downloadedModels}
+        isDownloading={isDownloading}
+        downloadProgress={progress}
+        downloadingModel={downloadingModel}
+        onCancelDownload={handleCancelDownload}
+        isDarkMode={isDarkMode}
+      />
+    );
+  }
+
+  // Main app
   return (
-    <SafeAreaView style={styles.container}>
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-      >
-        <ScrollView
-          style={styles.scrollView}
-          ref={scrollViewRef}
+    <SafeAreaView style={[styles.container, isDarkMode && styles.containerDark]}>
+      {/* Chat Screen */}
+      {currentScreen === 'chat' && (
+        <ChatScreen
+          context={context}
+          selectedGGUF={selectedGGUF}
+          isModelLoading={isModelLoading}
+          conversation={conversation}
+          userInput={userInput}
+          onUserInputChange={setUserInput}
+          onSendMessage={handleSendMessage}
+          isGenerating={isGenerating}
+          onStopGeneration={stopGeneration}
+          tokensPerSecond={tokensPerSecond}
+          generationPhase={generationPhase}
+          stopRequested={stopRequested}
+          ragEnabled={ragEnabled}
+          onOpenModelPicker={() => setShowModelPicker(true)}
+          onOpenKnowledgeBase={() => setShowKnowledgeBaseDrawer(true)}
+          onOpenSettings={() => setCurrentScreen('settings')}
+          onClearConversation={clearChat}
+          onToggleContext={toggleContext}
+          onToggleThought={toggleThought}
+          scrollViewRef={scrollViewRef}
           onScroll={handleScroll}
-          scrollEventThrottle={16}
-        >
-          <Text style={styles.title}>{`GoLLM: 🔪\nEverything on Edge`}</Text>
+          isDarkMode={isDarkMode}
+          showMetrics={researchModeEnabled}
+        />
+      )}
 
-          {/* Model Selection Page */}
-          {currentPage === "modelSelection" && !isDownloading && (
-            <ModelSelectionPage
-              selectedModelFormat={selectedModelFormat}
-              availableGGUFs={availableGGUFs}
-              downloadedModels={downloadedModels}
-              selectedGGUF={selectedGGUF}
-              isFetching={isFetching}
-              onFormatSelection={handleFormatSelection}
-              onGGUFSelection={handleGGUFSelection}
-              onLoadModel={handleLoadModel}
-              isExperimentRunning={isExperimentRunning || isRunningQualityExperiments}
-              experimentProgress={experimentProgress}
-              onStartAcademicExperiment={startPerformanceExperiments}
-              onCancelAcademicExperiment={cancelPerformanceExperiment}
-              onStartQualityExperiment={startQualityExperiments}
-              isRunningQualityExperiments={isRunningQualityExperiments}
-            />
-          )}
+      {/* Settings Screen */}
+      {currentScreen === 'settings' && (
+        <SettingsScreen
+          onClose={() => setCurrentScreen('chat')}
+          selectedModel={selectedGGUF}
+          onClearConversation={clearChat}
+          isDarkMode={isDarkMode}
+          onToggleDarkMode={handleToggleDarkMode}
+          retrievalAmount={retrievalAmount}
+          onRetrievalAmountChange={handleRetrievalAmountChange}
+          onManageDocuments={() => {
+            setCurrentScreen('chat');
+            setTimeout(() => setShowKnowledgeBaseDrawer(true), 100);
+          }}
+          documentCount={ragStats.userDocuments || 0}
+          researchModeEnabled={researchModeEnabled}
+          onToggleResearchMode={handleToggleResearchMode}
+          isExperimentRunning={isExperimentRunning || isRunningQualityExperiments}
+          experimentProgress={experimentProgress}
+          onStartPerformanceExperiment={startPerformanceExperiments}
+          onCancelExperiment={cancelPerformanceExperiment}
+          onStartQualityExperiment={startQualityExperiments}
+          isRunningQualityExperiments={isRunningQualityExperiments}
+          ragStats={ragStats}
+          onRunDiagnostics={runDiagnostics}
+          onClearCaches={clearCaches}
+          customDocCount={customDocCount}
+          onDocCountChange={handleDocCountChange}
+          onTestTerm={testTerm}
+        />
+      )}
 
-          {/* Conversation Page */}
-          {currentPage === "conversation" && !isDownloading && (
-            <ConversationPage
-              selectedGGUF={selectedGGUF}
-              ragEnabled={ragEnabled}
-              onToggleRAG={toggleRAG}
-              ragStats={ragStats}
-              customDocCount={customDocCount}
-              conversation={conversation}
-              tokensPerSecond={tokensPerSecond}
-              onToggleContext={toggleContext}
-              onToggleThought={toggleThought}
-              userBubbleStyle={styles.userBubble}
-              llamaBubbleStyle={styles.llamaBubble}
-              onRunDiagnostics={runDiagnostics}
-              onClearCaches={clearCaches}
-              onDocCountChange={handleDocCountChange}
-              onTestTerm={testTerm}
-              showDocumentManager={showDocumentManager}
-              setShowDocumentManager={setShowDocumentManager}
-              onDocumentAdded={handleDocumentAdded}
-            />
-          )}
+      {/* Overlay Components */}
+      <ModelPicker
+        visible={showModelPicker}
+        onClose={() => setShowModelPicker(false)}
+        selectedModel={selectedGGUF}
+        selectedQuality={selectedQuality}
+        downloadedModels={downloadedModels}
+        onModelSelect={handleModelSelect}
+        onDeleteModel={handleDeleteModel}
+        isDownloading={isDownloading}
+        downloadProgress={progress}
+        currentlyDownloadingModel={downloadingModel}
+        isModelLoading={isModelLoading}
+        currentlyLoadingModel={loadingModelName}
+        onCancelDownload={handleCancelDownload}
+        isDarkMode={isDarkMode}
+      />
 
-          {/* Download Progress */}
-          {isDownloading && (
-            <View style={styles.card}>
-              <Text style={styles.subtitle}>Downloading: {selectedGGUF}</Text>
-              <ProgressBar progress={progress} />
-            </View>
-          )}
+      <KnowledgeBaseDrawer
+        visible={showKnowledgeBaseDrawer}
+        onClose={() => setShowKnowledgeBaseDrawer(false)}
+        ragEnabled={ragEnabled}
+        onToggleRAG={toggleRAG}
+        documents={getUserDocuments()}
+        onDocumentAdded={handleDocumentAdded}
+        onRemoveDocument={handleDocumentRemove}
+        baseDocumentCount={ragStats.originalDocuments || 0}
+        isDarkMode={isDarkMode}
+      />
 
-          {/* RAG Loading */}
-          {isLoadingRAG && (
-            <View style={styles.ragLoadingCard}>
-              <Text style={styles.subtitle}>Initializing RAG system...</Text>
-              <ActivityIndicator size="large" color="#2563EB" />
-            </View>
-          )}
+      <ModelSwitchModal
+        visible={showModelSwitchModal}
+        onClose={() => {
+          setShowModelSwitchModal(false);
+          setPendingModelSwitch(null);
+        }}
+        newModelName={pendingModelSwitch?.model || ''}
+        hasExistingConversation={conversation.length > 1}
+        contextWarning={getContextWarning(pendingModelSwitch?.model)}
+        onKeepConversation={() => {
+          if (pendingModelSwitch) {
+            executeModelSwitch(pendingModelSwitch.model, pendingModelSwitch.quality, true);
+          }
+        }}
+        onStartFresh={() => {
+          if (pendingModelSwitch) {
+            executeModelSwitch(pendingModelSwitch.model, pendingModelSwitch.quality, false);
+          }
+        }}
+        isDarkMode={isDarkMode}
+      />
 
-          {isInitializingBaseline && (
-            <View style={styles.ragLoadingCard}>
-              <Text style={styles.subtitle}>Establishing DVFS-based CPU baselines...</Text>
-              <Text style={styles.caption}>Preparing advanced frequency monitoring for academic research accuracy</Text>
-              <ActivityIndicator size="large" color="#16A34A" />
-            </View>
-          )}
-        </ScrollView>
 
-        {/* Bottom Input Area */}
-        <View style={styles.bottomContainer}>
-          {currentPage === "conversation" && (
-            <>
-              <View style={styles.inputContainer}>
-                <View style={styles.inputRow}>
-                  <TextInput
-                    style={styles.input}
-                    placeholder="Type your message..."
-                    placeholderTextColor="#94A3B8"
-                    value={userInput}
-                    onChangeText={setUserInput}
-                    multiline
-                  />
-                  {isGenerating ? (
-                    <TouchableOpacity
-                      style={styles.stopButton}
-                      onPress={stopGeneration}
-                    >
-                      <Text style={styles.buttonText}>□ Stop</Text>
-                    </TouchableOpacity>
-                  ) : (
-                    <TouchableOpacity
-                      style={styles.sendButton}
-                      onPress={handleSendMessage}
-                      disabled={isLoading}
-                    >
-                      <Text style={styles.buttonText}>
-                        {isLoading ? "Sending..." : "Send"}
-                      </Text>
-                    </TouchableOpacity>
-                  )}
-                </View>
-              </View>
-              <View style={styles.inputContainer}>
-                <View style={styles.inputRow}>
-                  <TouchableOpacity
-                   style={styles.backButton}
-                   onPress={handleBackToModelSelection}
-                  >
-                   <Text style={styles.backButtonText}>
-                    ← Back to Model Selection
-                   </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                   style={styles.clearChatButton}
-                   onPress={clearChat}
-                  >
-                   <Icon name="trash-o" size={20} color="#FFFFFF" />
-                   <Text style={styles.clearChatButtonText}>Chat</Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            </>
-          )}
-
+      {/* Loading overlays */}
+      {isLoadingRAG && (
+        <View style={styles.loadingOverlay}>
+          <View style={[styles.loadingCard, isDarkMode && styles.loadingCardDark]}>
+            <ActivityIndicator size="large" color="#3B82F6" />
+            <Text style={[styles.loadingText, isDarkMode && styles.loadingTextDark]}>Initializing Knowledge Base...</Text>
+          </View>
         </View>
-      </KeyboardAvoidingView>
+      )}
+
+      {isInitializingBaseline && (
+        <View style={styles.loadingOverlay}>
+          <View style={[styles.loadingCard, isDarkMode && styles.loadingCardDark]}>
+            <ActivityIndicator size="large" color="#10B981" />
+            <Text style={[styles.loadingText, isDarkMode && styles.loadingTextDark]}>Establishing CPU baselines...</Text>
+            <Text style={[styles.loadingSubtext, isDarkMode && styles.loadingSubtextDark]}>Preparing for research accuracy</Text>
+          </View>
+        </View>
+      )}
+
+      {/* Model loading overlay with branded animation */}
+      <LoadingOverlay
+        visible={isModelLoading}
+        message="Loading model..."
+        isDarkMode={isDarkMode}
+      />
     </SafeAreaView>
   );
 }
@@ -1476,159 +1671,58 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#FFFFFF",
   },
-  scrollView: {
-    paddingBottom: 20,
+  containerDark: {
+    backgroundColor: "#0F172A",
   },
-  title: {
-    fontSize: 32,
-    fontWeight: "700",
-    color: "#1E293B",
-    marginVertical: 24,
-    textAlign: "center",
-  },
-  card: {
+  loadingContainer: {
+    flex: 1,
     backgroundColor: "#FFFFFF",
-    borderRadius: 16,
-    padding: 24,
-    margin: 16,
-    shadowColor: "#475569",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  subtitle: {
-    fontSize: 18,
-    fontWeight: "600",
-    color: "#334155",
-    marginBottom: 16,
+  loadingOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  loadingCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 32,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
+    elevation: 8,
+    maxWidth: 280,
+  },
+  loadingText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#1E293B',
     marginTop: 16,
+    textAlign: 'center',
   },
-  caption: {
-    fontSize: 14,
-    color: "#64748B",
-    marginBottom: 12,
-    textAlign: "center",
+  loadingSubtext: {
+    fontSize: 13,
+    color: '#64748B',
+    marginTop: 4,
+    textAlign: 'center',
   },
-  userBubble: {
-    alignSelf: "flex-end",
-    backgroundColor: "#3B82F6",
+  loadingCardDark: {
+    backgroundColor: '#1E293B',
   },
-  llamaBubble: {
-    alignSelf: "flex-start",
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
+  loadingTextDark: {
+    color: '#F1F5F9',
   },
-  bottomContainer: {
-    backgroundColor: "#FFFFFF",
-    borderTopWidth: 1,
-    borderTopColor: "#E2E8F0",
-    paddingBottom: Platform.OS === "ios" ? 20 : 10,
-  },
-  inputContainer: {
-    padding: 16,
-    backgroundColor: "#FFFFFF",
-  },
-  inputRow: {
-    flexDirection: "row",
-    gap: 12,
-  },
-  input: {
-    flex: 1,
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    borderRadius: 12,
-    padding: 16,
-    fontSize: 16,
-    color: "#334155",
-    minHeight: 50,
-    maxHeight: 120,
-  },
-  sendButton: {
-    backgroundColor: "#3B82F6",
-    paddingVertical: 14,
-    paddingHorizontal: 24,
-    borderRadius: 12,
-    shadowColor: "#3B82F6",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 3,
-    elevation: 2,
-    alignSelf: "stretch",
-    justifyContent: "center",
-  },
-  stopButton: {
-    backgroundColor: "#FF3B30",
-    paddingVertical: 14,
-    paddingHorizontal: 24,
-    borderRadius: 12,
-    alignSelf: "stretch",
-    justifyContent: "center",
-  },
-  buttonText: {
-    color: "#FFFFFF",
-    fontSize: 16,
-    fontWeight: "600",
-    textAlign: "center",
-  },
-  backButton: {
-    backgroundColor: "#3B82F6",
-    flex: 1,
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    borderRadius: 12,
-    alignItems: "center",
-  },
-  backButtonText: {
-    color: "#FFFFFF",
-    fontSize: 16,
-    fontWeight: "600",
-  },
-  monitorButton: {
-    backgroundColor: '#10B981',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
-    justifyContent: "center",
-    alignSelf: "stretch",
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 4,
-  },
-  monitorButtonText: {
-    color: '#FFFFFF',
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  clearChatButton: {
-    backgroundColor: '#EF4444',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
-    justifyContent: "center",
-    alignSelf: "stretch",
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 4,
-  },
-  clearChatButtonText: {
-    color: '#FFFFFF',
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  ragLoadingCard: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 16,
-    padding: 24,
-    margin: 16,
-    shadowColor: "#475569",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-    alignItems: "center",
+  loadingSubtextDark: {
+    color: '#94A3B8',
   },
 });
 
