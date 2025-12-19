@@ -82,16 +82,31 @@ GoLLM/
 ├── App.tsx                              # Main application, experiment orchestration
 │
 ├── src/
-│   ├── components/                      # React Native UI
-│   │   ├── ConversationPage.tsx        # Chat interface
+│   ├── api/
+│   │   └── model.ts                    # Model API interfaces
+│   │
+│   ├── components/                      # React Native UI components
+│   │   ├── ConversationPage.tsx        # Chat interface with message list
+│   │   ├── KnowledgeBaseDrawer.tsx     # RAG document management drawer
+│   │   ├── LoadingOverlay.tsx          # Full-screen loading indicator
+│   │   ├── ModelPicker.tsx             # Model selection bottom sheet
 │   │   ├── ModelSelectionPage.tsx      # Model picker & experiment launcher
+│   │   ├── ModelSwitchModal.tsx        # Model switching confirmation modal
+│   │   ├── ProgressBar.tsx             # Download/loading progress indicator
+│   │   ├── QualitySlider.tsx           # Model quality selector (speed vs quality)
 │   │   └── RAGComponents.js            # RAG debug panel
+│   │
+│   ├── screens/                         # Top-level screen components
+│   │   ├── ChatScreen.tsx              # Main chat screen with navigation
+│   │   ├── OnboardingScreen.tsx        # First-time user onboarding
+│   │   └── SettingsScreen.tsx          # App settings screen
 │   │
 │   ├── services/                        # Event-driven business logic
 │   │   ├── EventBus.js                 # Central event coordination
 │   │   ├── PerformanceExperimentRunner.js   # System-level experiment runner
 │   │   ├── QualityExperimentRunner.js  # Quality experiment runner
 │   │   ├── PerfettoLLMTracer.js        # Performance tracing
+│   │   ├── PerfettoNativeInterface.js  # Native Perfetto bridge
 │   │   ├── SystemMetricsCollector.js   # Hardware metrics sampling
 │   │   ├── CPUBaselineManager.js       # Idle baseline establishment
 │   │   └── RAGService.js               # RAG pipeline coordination
@@ -101,10 +116,19 @@ GoLLM/
 │   │   ├── QualityExperimentConfig.js      # Quality experiment settings
 │   │   └── ModelConfig.js                  # Model metadata & HuggingFace mappings
 │   │
+│   ├── types/
+│   │   └── events.js                   # EventBus event type definitions
+│   │
 │   └── utils/                           # Helper functions
 │       ├── RAGUtils.js                 # Document ranking, formatting
 │       ├── DocumentProcessor.js        # Text chunking
-│       └── BundledTokenizer.js         # BERT tokenizer
+│       ├── BundledTokenizer.js         # BERT tokenizer (bundled fallback)
+│       ├── LocalTokenizer.js           # Local tokenizer implementation
+│       ├── ExportPathManager.js        # Experiment data export paths
+│       ├── ExperimentSchemaFormatter.js # Experiment JSON formatting
+│       ├── Haptics.ts                  # Haptic feedback utilities
+│       ├── Theme.ts                    # App theming (light/dark mode)
+│       └── QualityMapping.ts           # Quality level mappings
 │
 ├── experiment_data/                     # Raw experimental datasets
 │   ├── performance/                    # Performance datasets
@@ -200,12 +224,24 @@ cd GoLLM
 # Install JavaScript dependencies
 npm install
 
-# Install CocoaPods itself
-cd ios && bundle install && cd ..
-
 # iOS: Install CocoaPods dependencies
-cd ios && bundle exec pod install && cd ..
+cd ios && pod install && cd ..
 ```
+>[!NOTE]
+>After initial installation, if major changes are made to code may need to run the following...
+>```bash
+># Remove old build
+>rm -rf ios/build
+>
+># Re-install CocoaPods dependencies
+>cd ios && pod install && cd ..
+>```
+
+>[!TIP]
+>**Android:** If code changes aren't taking effect in the app, clean the Gradle build cache:
+>```bash
+>cd android && ./gradlew clean && cd ..
+>```
 
 ### Running the App
 
