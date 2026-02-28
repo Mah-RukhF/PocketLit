@@ -1,55 +1,54 @@
 // src/config/ModelConfig.js
 
 // Model context window configurations
+// Note: RAG retrieval is now token-based (see QualityMapping.ts RETRIEVAL_TO_TOKENS)
 export const MODEL_CONFIGS = {
+  "LFM2.5-1.2B-Instruct": {
+    contextWindow: 32768,
+    description: "Liquid AI hybrid model, on-device optimized"
+  },
+  "LFM2-700M": {
+    contextWindow: 32768,
+    description: "Liquid AI 700M, edge-optimized"
+  },
   "Llama-3.2-1B-Instruct": {
     contextWindow: 128000,
-    ragChunks: 8,
     description: "Large context, excellent for RAG"
   },
   "DeepSeek-R1-Distill-Qwen-1.5B": {
     contextWindow: 131072,
-    ragChunks: 8,
     description: "Large context, reasoning focused"
   },
-  "Qwen2-0.5B-Instruct": {
+  "Qwen2.5-0.5B-Instruct": {
     contextWindow: 32768,
-    ragChunks: 8,
     description: "Large context, efficient"
   },
   "Qwen3-0.6B": {
     contextWindow: 32768,
-    ragChunks: 8,
     description: "Medium context, compact"
   },
   "SmolLM2-1.7B-Instruct": {
     contextWindow: 8192,
-    ragChunks: 6,
     description: "Small context, fast inference"
   },
   "Phi-2": {
     contextWindow: 2048,
-    ragChunks: 3,
     description: "Very small context, basic RAG"
   },
   "Phi-3.5-mini-instruct": {
     contextWindow: 131072,
-    ragChunks: 8,
     description: "Large context, balanced performance"
   },
   "Phi-4-mini-instruct": {
     contextWindow: 131072,
-    ragChunks: 8,
     description: "Large context, latest model"
   },
   "Gemma-3n-E2B-it": {
     contextWindow: 32768,
-    ragChunks: 7,
     description: "Efficient small model"
   },
   "Gemma-3-270m-it": {
     contextWindow: 32768,
-    ragChunks: 7,
     description: "Ultra-compact model"
   },
 };
@@ -66,9 +65,9 @@ export const HF_TO_GGUF = {
     repo: "medmekk/DeepSeek-R1-Distill-Qwen-1.5B.GGUF",
     filenamePattern: "DeepSeek-R1-Distill-Qwen-1.5B-{Q}.gguf"
   },
-  "Qwen2-0.5B-Instruct": {
-    repo: "Qwen/Qwen2-0.5B-Instruct-GGUF",
-    filenamePattern: "qwen2-0_5b-instruct-{q}.gguf"  // lowercase quantization
+  "Qwen2.5-0.5B-Instruct": {
+    repo: "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+    filenamePattern: "qwen2.5-0.5b-instruct-{q}.gguf"  // lowercase quantization
   },
   "Qwen3-0.6B": {
     repo: "unsloth/Qwen3-0.6B-GGUF",
@@ -98,18 +97,36 @@ export const HF_TO_GGUF = {
     repo: "unsloth/gemma-3-270m-it-GGUF",
     filenamePattern: "gemma-3-270m-it-{Q}.gguf"
   },
+  "LFM2.5-1.2B-Instruct": {
+    repo: "LiquidAI/LFM2.5-1.2B-Instruct-GGUF",
+    filenamePattern: "LFM2.5-1.2B-Instruct-{Q}.gguf"
+  },
+  "LFM2-700M": {
+    repo: "LiquidAI/LFM2-700M-GGUF",
+    filenamePattern: "LFM2-700M-{Q}.gguf"
+  },
 };
 
 // Model formats for selection
 // Labels must match keys in MODEL_CONFIGS and HF_TO_GGUF
 export const MODEL_FORMATS = [
   {
+    label: "LFM2.5-1.2B-Instruct",
+    recommended: true,
+    description: "Liquid AI 1.2B hybrid"
+  },
+  {
+    label: "LFM2-700M",
+    recommended: false,
+    description: "Liquid AI 700M edge"
+  },
+  {
     label: "Llama-3.2-1B-Instruct",
     recommended: true,
     description: "Best overall balance"
   },
   {
-    label: "Qwen2-0.5B-Instruct",
+    label: "Qwen2.5-0.5B-Instruct",
     recommended: false,
     description: "Fast and efficient"
   },
@@ -177,41 +194,12 @@ export const getModelDownloadInfo = (modelBaseName, quantization) => {
   return { downloadUrl, localFilename, remoteFilename };
 };
 
-// Function to get optimal chunk count for current model
-export const getOptimalChunkCount = (modelName) => {
-  if (!modelName) return 5; // Default fallback
-  
-  // Extract base model name from GGUF filename
-  const baseModelName = Object.keys(MODEL_CONFIGS).find(name => 
-    modelName.includes(name.split('-')[0]) || 
-    modelName.toLowerCase().includes(name.toLowerCase().split('-')[0])
-  );
-  
-  if (baseModelName) {
-    return MODEL_CONFIGS[baseModelName].ragChunks;
-  }
-  
-  // Fallback based on filename patterns
-  if (modelName.toLowerCase().includes('phi-4')) return 20;
-  if (modelName.toLowerCase().includes('phi-3')) return 15;
-  if (modelName.toLowerCase().includes('llama')) return 15;
-  if (modelName.toLowerCase().includes('qwen3')) return 8;
-  if (modelName.toLowerCase().includes('qwen')) return 10;
-  if (modelName.toLowerCase().includes('smol')) return 6;
-  if (modelName.toLowerCase().includes('phi-2')) return 3;
-  if (modelName.toLowerCase().includes('gemma-3n')) return 8;
-  if (modelName.toLowerCase().includes('gemma-3-270m')) return 6;
-  if (modelName.toLowerCase().includes('gemma')) return 6;
-
-  return 5; // Safe default
-};
-
 // Get model info by name
 export const getModelInfo = (modelName) => {
-  const baseModelName = Object.keys(MODEL_CONFIGS).find(name => 
+  const baseModelName = Object.keys(MODEL_CONFIGS).find(name =>
     modelName?.includes(name.split('-')[0])
   );
-  
+
   if (baseModelName) {
     return {
       ...MODEL_CONFIGS[baseModelName],
@@ -219,37 +207,35 @@ export const getModelInfo = (modelName) => {
       ggufRepo: HF_TO_GGUF[baseModelName]
     };
   }
-  
+
   return {
     contextWindow: 8192,
-    ragChunks: 5,
     description: "Unknown model",
     name: modelName || "Unknown",
     ggufRepo: null
   };
 };
 
-// Validate model compatibility
-export const validateModelForRAG = (modelName, documentCount = 0) => {
+// Validate model compatibility for RAG
+// Now uses token budget directly instead of chunk count
+export const validateModelForRAG = (modelName, ragTokenBudget = 700) => {
   const modelInfo = getModelInfo(modelName);
-  const tokensPerDoc = 250; // Approximate tokens per 1000-char chunk
-  const ragTokens = modelInfo.ragChunks * tokensPerDoc;
   const systemTokens = 100;
   const userTokens = 50;
   const responseTokens = 500;
   const historyTokens = 200;
-  
-  const totalUsed = ragTokens + systemTokens + userTokens + responseTokens + historyTokens;
+
+  const totalUsed = ragTokenBudget + systemTokens + userTokens + responseTokens + historyTokens;
   const available = modelInfo.contextWindow;
   const utilization = (totalUsed / available) * 100;
-  
+
   return {
     compatible: utilization < 90,
     utilization: Math.round(utilization),
-    ragTokens,
+    ragTokens: ragTokenBudget,
     availableTokens: available - totalUsed,
-    recommendation: utilization > 90 ? 
-      `Reduce RAG chunks to ${Math.floor(modelInfo.ragChunks * 0.7)}` : 
+    recommendation: utilization > 90 ?
+      'Reduce RAG retrieval level' :
       'Optimal configuration'
   };
 };
@@ -259,7 +245,6 @@ export default {
   HF_TO_GGUF,
   MODEL_FORMATS,
   getModelDownloadInfo,
-  getOptimalChunkCount,
   getModelInfo,
   validateModelForRAG
 };

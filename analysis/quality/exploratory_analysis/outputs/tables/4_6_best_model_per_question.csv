@@ -1,0 +1,13 @@
+Question_ID,Category,Best_Model,Best_RAG,Best_Score
+L2-01,baseline,Liquid,Light,3.866666666666667
+L2-02,baseline,Liquid,Medium,4.0
+L3-01,application,Gemma,Heavy,3.8666666666666667
+L3-03,application,Liquid,None,3.8666666666666667
+L3-04,application,Gemma,Medium,3.533333333333333
+L4-01,analysis,Gemma,Heavy,3.9333333333333336
+L4-04,analysis,Liquid,Heavy,4.3999999999999995
+L4-06,analysis,Gemma,Light,4.066666666666666
+L5-01,complex,Gemma,Medium,4.2
+CALC-01,calculation,Qwen,None,5.0
+CALC-03,calculation,Liquid,None,4.333333333333333
+SCEN-01,scenario,Liquid,None,4.266666666666667

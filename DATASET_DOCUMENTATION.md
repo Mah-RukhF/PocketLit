@@ -8,7 +8,7 @@ This dataset contains comprehensive measurements from controlled experiments tes
 
 Both experiment types use a **unified schema** for consistency and cross-analysis.
 
-### Schema Harmonization (v6.1.0 / v2.0.0)
+### Schema Harmonization (v6.1.0 / v2.2.0)
 The experiment schemas have been harmonized to ensure consistency between performance and quality evaluations.
 
 **Note**: For schema version history and dataset organization, see [experiment_data/performance/README.md](experiment_data/performance/README.md).
@@ -20,23 +20,19 @@ Starting with schema v6.1.0, the `cpu` field in readings has been restructured t
 
 This change makes it explicit that CPU measurements are **process-level only** (app-specific usage), not system-level (device-wide). System-level CPU requires `READ_PROC_STAT` permission unavailable in Android user builds.
 
-**Unified Metadata Structure:**
-- Both types use identical `metadata` top-level structure
-- Session information: `sessionId`, `sessionType`, `startTime`, `endTime`, `duration`
-- Export tracking: `experimentType`, `dataSource`, `schemaVersion`, `exportTimestamp`
-- Explicit configuration: `config` object with models, quantizations, RAG configs, queries, repetitions
+**Schema Formats:**
+- **Latin squares (primary performance):** Uses `sessionInfo` + `experimentConfig` top-level structure with `contextConfig` per inference and `latinSquarePosition` for counterbalancing analysis
+- **Legacy performance + quality:** Use shared `metadata` top-level structure with `sessionId`, `sessionType`, `startTime`, `endTime`, `duration`, and explicit `config` object
 
 **Unified Inference Array:**
-- Single array name: `inferences` (for both performance and quality)
+- Single array name: `inferences` (all experiment types)
 - Harmonized field names:
   - `experimentId` (replaces old `inferenceId` in performance)
   - `model` (replaces old `modelName` in performance)
-  - Removed redundant `sessionId` from individual inferences (use `metadata.sessionId`)
 
 **Benefits:**
-- Unified analysis pipelines can process both experiment types
-- Consistent terminology for research papers and documentation
-- Cross-experiment comparison made easier
+- All formats use `inferences` array with consistent field names
+- Cross-experiment comparison supported via shared field semantics
 - Single source of truth via `ExperimentSchemaFormatter.js`
 
 ## Dataset Structure
@@ -46,16 +42,64 @@ This change makes it explicit that CPU measurements are **process-level only** (
 **Performance Experiments:**
 - **Format**: JSON
 - **Schema Version**: 6.1.0 (latest), 6.0.0 (legacy)
-- **Filename Pattern**: `performance_experiment_{modelName}_{quantization}_{ragConfig}_{timestamp}.json`
-- **Data Source**: `performance_experiment_runner_v6.1.0` (latest), `performance_experiment_runner_v6.0.0` (legacy)
+- **Filename Patterns**:
+  - Latin squares (primary): `performance_experiment_{model}_{quantization}_latin_square_s{NNN}_{timestamp}.json`
+  - Raw exports (legacy): `performance_experiment_{modelName}_{quantization}_{ragConfig}_{timestamp}.json`
+- **Data Source**: `performance_experiment_runner_v3.0.0` (Latin squares), `performance_experiment_runner_v6.0.0` (legacy)
 
 **Quality Experiments:**
 - **Format**: JSON
-- **Schema Version**: 2.0.0
+- **Schema Version**: 2.2.0 (latest), 2.0.0 (legacy)
 - **Filename Pattern**: `quality_responses_{modelName}_{quantization}_{timestamp}.json`
-- **Data Source**: `quality_experiment_runner_v2.0.0`
+- **Data Source**: `quality_experiment_runner_v2.2.0` (latest), `quality_experiment_runner_v2.0.0` (legacy)
 
-### Unified Top-Level Structure (Both Experiment Types)
+### Top-Level Structures
+
+The dataset has two structural formats depending on the experiment generation:
+
+#### Latin Squares (Primary — Performance)
+
+The primary performance dataset uses a self-contained session structure. See [experiment_data/performance/README.md](experiment_data/performance/README.md) for full details.
+
+```json
+{
+  "schemaVersion": "6.1.0",
+  "dataSource": "performance_experiment_runner_v3.0.0",
+  "exportTimestamp": "2026-01-24T...",
+  "sessionInfo": {
+    "sessionId": "latin_square_Llama-3.2-1B-Instruct_Q8_0.gguf_...",
+    "sessionNumber": 5,
+    "model": "Llama-3.2-1B-Instruct",
+    "quantization": "Q8_0.gguf",
+    "latinSquareOrder": [0, 1, 2, 3],
+    "startBattery": 85,
+    "endBattery": 82,
+    "startTime": 1769267695506,
+    "endTime": 1769268843769
+  },
+  "experimentConfig": {
+    "design": "latin_square_battery_driven",
+    "batteryThreshold": 30,
+    "thermalPauseThreshold": 50,
+    "ragConfigs": ["no_rag", "light_rag", "medium_rag", "heavy_rag"],
+    "queryCount": 3
+  },
+  "summary": { "totalInferences": 12 },
+  "inferences": [ /* Array of individual experiments */ ]
+}
+```
+
+**Key structural differences from legacy format:**
+- `sessionInfo` instead of `metadata` for session details
+- `contextConfig` instead of `ragConfig` in individual inferences
+- `latinSquarePosition` field on each inference (0–3) for position analysis
+- `quantLevel` instead of `quantization` in individual inferences
+- Each session contains all 4 RAG configs (12 inferences: 3 queries × 4 configs)
+
+#### Legacy Raw Exports (Performance) and Quality Experiments
+
+The legacy performance format and quality experiments share a unified `metadata`-based structure:
+
 ```json
 {
   "metadata": {
@@ -72,7 +116,7 @@ This change makes it explicit that CPU measurements are **process-level only** (
     "config": {
       "models": ["Qwen2.5-0.5B-Instruct"],
       "quantizations": ["Q8_0.gguf"],
-      "ragConfigurations": {              // Performance only: RAG config parameters
+      "ragConfigurations": {
         "no_rag": {
           "targetTokens": 35,
           "cooldownMs": 12000
@@ -101,12 +145,178 @@ This change makes it explicit that CPU measurements are **process-level only** (
 }
 ```
 
+### Quality Experiment Structure (v2.2.0)
+
+Quality experiments include additional sections for PISA framework metadata and ground truth evaluation:
+
+```json
+{
+  "metadata": {
+    "experimentType": "quality_evaluation",
+    "dataSource": "quality_experiment_runner_v2.2.0",
+    "schemaVersion": "2.2.0",
+    "sessionId": "quality_experiment_<timestamp>",
+    "sessionType": "quality_evaluation",
+    "startTime": 1768843087691,
+    "endTime": 1768843383440,
+    "duration": 295749,
+    "exportTimestamp": "2026-01-19T17:23:03.571Z",
+    "totalInferences": 48,
+    "config": {
+      "models": ["Gemma-3-270m-it"],
+      "quantizations": ["Q8_0.gguf"],
+      "ragConfigurations": {
+        "no_rag": { "targetTokens": 35 },
+        "light_rag": { "targetTokens": 700 },
+        "medium_rag": { "targetTokens": 1200 },
+        "heavy_rag": { "targetTokens": 2400 }
+      },
+      "queries": ["L2-01", "L2-02", "L3-01"],
+      "repetitions": 3,
+      "generationSettings": {
+        "maxTokens": 500,
+        "temperature": 0.7
+      }
+    },
+    "pisaCoverage": {
+      "totalQueries": 12,
+      "byPISALevel": { "Level 2": 2, "Level 3": 4, "Level 4": 4, "Level 5": 2 },
+      "byContentArea": { "money_and_transactions": 4, "planning_and_managing": 4, "risk_and_reward": 4 },
+      "byCognitiveProcess": { "identify": 3, "analyse": 5, "evaluate": 4 },
+      "byCategory": { "baseline": 2, "application": 3, "analysis": 3, "calculation": 2, "scenario": 2 },
+      "framework": "OECD PISA 2018 Financial Literacy Assessment"
+    }
+  },
+  "questions": [
+    {
+      "id": "L2-01",
+      "query": "What is the difference between a debit card and a credit card?",
+      "pisaLevel": 2,
+      "contentArea": "money_and_transactions",
+      "cognitiveProcess": "identify",
+      "category": "baseline",
+      "ukSpecific": false,
+      "groundTruth": {
+        "keyPoints": ["debit uses own money", "credit is borrowed money", "interest charges"],
+        "expectedSources": ["basic banking guidance"],
+        "requiredWarnings": []
+      }
+    }
+  ],
+  "inferences": [
+    {
+      "experimentId": "quality_1768843087691_Gemma_Q8_0_heavy_rag_L2-01_rep1",
+      "timestamp": "2026-01-19T17:18:07.691Z",
+      "model": "Gemma-3-270m-it",
+      "quantization": "Q8_0.gguf",
+      "ragConfig": "heavy_rag",
+      "targetTokenBudget": 2400,
+      "actualContextTokens": 2387,
+      "queryId": "L2-01",
+      "query": "What is the difference between a debit card and a credit card?",
+      "queryCategory": "baseline",
+      "pisaLevel": 2,
+      "contentArea": "money_and_transactions",
+      "cognitiveProcess": "identify",
+      "ukSpecific": false,
+      "repetition": 1,
+      "response": "A debit card withdraws money directly from your bank account...",
+      "retrievedDocuments": [
+        {
+          "id": "doc_1211",
+          "similarity": 0.749,
+          "text": "Payment cards come in two main types...",
+          "source": "banking_guide.pdf",
+          "tokenCount": 312
+        }
+      ],
+      "ragContext": "Context: Payment cards come in two main types...",
+      "performance": {
+        "totalInferenceTime": 4523,
+        "ragRetrievalTime": 156,
+        "tokensGenerated": 127,
+        "prefillTokens": 2512
+      },
+      "groundTruth": {
+        "keyPoints": ["debit uses own money", "credit is borrowed money", "interest charges"],
+        "expectedSources": ["basic banking guidance"],
+        "requiredWarnings": []
+      }
+    }
+  ],
+  "summary": {
+    "totalInferences": 48,
+    "uniqueModels": ["Gemma-3-270m-it"],
+    "uniqueRagConfigs": ["no_rag", "light_rag", "medium_rag", "heavy_rag"],
+    "uniqueQueries": ["L2-01", "L2-02", "L3-01"]
+  }
+}
+```
+
+#### Quality-Specific Fields
+
+**PISA Framework Metadata** (per inference for direct analysis):
+- **pisaLevel**: PISA difficulty level (2-5), enabling difficulty-based analysis
+- **contentArea**: Financial domain ("money_and_transactions", "planning_and_managing", "risk_and_reward", "financial_landscape")
+- **cognitiveProcess**: Cognitive skill required ("identify", "analyse", "evaluate", "apply")
+- **queryCategory**: Question type ("baseline", "application", "analysis", "complex", "calculation", "scenario")
+- **ukSpecific**: Boolean indicating UK-specific regulatory content
+
+**Token Tracking** (for RAG analysis):
+- **targetTokenBudget**: Configured token budget for RAG retrieval (35, 700, 1200, 2400)
+- **actualContextTokens**: Actual tokens retrieved (may vary from target due to document boundaries)
+
+**Retrieved Documents** (for similarity score analysis):
+- **similarity**: Cosine similarity score (0-1) for each retrieved document
+- **tokenCount**: Tokens in each retrieved chunk
+- **source**: Original document source
+
+**Ground Truth** (for offline evaluation):
+- **keyPoints**: Expected key points in a correct answer
+- **expectedSources**: Expected RAG sources for this query
+- **requiredWarnings**: Required warnings (e.g., regulatory disclaimers)
+
+#### Quality Analysis Capabilities
+
+The v2.2.0 schema enables the following analytical workflows:
+
+**1. RAG Benefit by Query Type (controlling for similarity)**
+```python
+# Measure RAG impact while controlling for retrieval quality
+df['avg_similarity'] = df['retrievedDocuments'].apply(
+    lambda docs: np.mean([d['similarity'] for d in docs]) if docs else 0
+)
+df.groupby(['queryCategory', 'ragConfig', pd.cut(df['avg_similarity'], bins=3)])['quality_score'].mean()
+```
+
+**2. Similarity-Quality Correlation**
+```python
+# Correlate retrieval quality with response quality
+from scipy.stats import pearsonr
+r, p = pearsonr(df['avg_similarity'], df['llm_judge_overall'])
+```
+
+**3. PISA Level Analysis**
+```python
+# Compare performance across difficulty levels
+df.groupby(['model', 'pisaLevel'])['quality_score'].agg(['mean', 'std', 'count'])
+```
+
+**4. Statistical Significance from Repetitions**
+```python
+from scipy.stats import ttest_ind
+# Compare RAG configs with proper statistical testing
+no_rag = df[df['ragConfig'] == 'no_rag']['quality_score']
+heavy_rag = df[df['ragConfig'] == 'heavy_rag']['quality_score']
+t_stat, p_value = ttest_ind(no_rag, heavy_rag)
+```
+
 ## Key Variables & Measurements
 
 ### Metadata Fields (Unified Across Both Experiment Types)
 - **experimentType**: Type of experiment ("performance_evaluation" or "quality_evaluation")
 - **dataSource**: Source system with version (e.g., "performance_experiment_runner_v6.0.0")
-- **schemaVersion**: Schema version for data compatibility ("6.0.0" for performance, "2.0.0" for quality)
+- **schemaVersion**: Schema version for data compatibility ("6.1.0" for performance, "2.2.0" for quality)
 - **sessionId**: Unique identifier for experimental session
 - **sessionType**: Session classification for tracking
 - **startTime/endTime**: Session timestamps (Unix milliseconds)
@@ -114,7 +324,7 @@ This change makes it explicit that CPU measurements are **process-level only** (
 - **exportTimestamp**: ISO 8601 timestamp of when data was exported
 - **totalInferences**: Total number of inferences in this session
 - **config**: Explicit experiment configuration (see details below)
-- **config.ragConfigurations**: (Performance only, merged files) Object mapping RAG config labels to their parameters:
+- **config.ragConfigurations**: Object mapping RAG config labels to their parameters:
   - **targetTokens**: Target token budget for RAG retrieval (35, 700, 1200, or 2400)
   - **cooldownMs**: Model-specific cooldown duration in milliseconds
 - **config.cooldownStrategy**: Wait time strategy between inferences ("dynamic", "fixed", or "none")
@@ -130,8 +340,9 @@ Each inference record represents one complete experiment with these key dimensio
 - **startTime/endTime**: Unix millisecond timestamps for temporal analysis (performance experiments)
 
 #### **Experiment Configuration**
-- **ragConfig**: (Performance only) RAG configuration label ("no_rag", "light_rag", "medium_rag", "heavy_rag") - added during merge for easy filtering
-- **actualContextLength**: (Performance only) Actual context tokens processed (flattened from `phases.prefill.tokenCount` during merge for convenient access)
+- **contextConfig** (Latin squares) / **ragConfig** (legacy/quality): RAG configuration label ("no_rag", "light_rag", "medium_rag", "heavy_rag")
+- **latinSquarePosition**: (Latin squares only) Position 0–3 within the session's counterbalanced order
+- **actualContextLength**: (Legacy merged files only) Actual context tokens processed (flattened from `phases.prefill.tokenCount` during merge)
 - **prompt**: (Performance only) Array of chat messages in OpenAI format: `[{"role": "system"|"user", "content": "..."}]`
   - To access user query text: `prompt[-1]['content']` (last message in array)
 - **response**: Generated text response (capped at configured token limit for performance, full response for quality)
@@ -205,45 +416,71 @@ Four RAG intensities with target token budgets (actual varies by document bounda
 - **medium_rag (1200 tokens)**: ~5 RAG chunks, actual range 1000-1200 tokens
 - **heavy_rag (2400 tokens)**: ~8 RAG chunks, actual range 1550-1800 tokens
 
-Access target budgets: `metadata.config.ragConfigurations[configName].targetTokens`
-Access actual tokens per inference: `actualContextLength` (merged files) or `phases.prefill.tokenCount` (raw exports)
+**Access target budgets:**
+- Legacy/quality: `metadata.config.ragConfigurations[configName].targetTokens`
+- Latin squares: `experimentConfig.ragConfigs` lists config names; token budgets are fixed (35, 700, 1200, 2400)
+
+**Access actual tokens per inference:** `phases.prefill.tokenCount` (all formats) or `actualContextLength` (merged legacy files only)
 
 ### Experimental Design Structure
+
+**Performance — Latin Squares (Primary, Cycle 2):**
+- **4×4 Latin squares** design: 4 models × 4 RAG configs, counterbalanced for position/order effects
+- **3 test queries** per session across PISA-aligned categories
+- **12 inferences per session** (3 queries × 4 RAG configs)
+- **88 sessions, 1,056 total inferences** across all 4 models
+- Battery-driven execution with thermal pause thresholds
+- Sequential execution within each session
+
+**Performance — Legacy (Cycle 1):**
 - **5 test queries** across categories (factual, explanatory, technical, consumer rights, regulatory)
 - **10 repetitions** per query (cold start each rep via KV-cache clearing)
 - **50 inferences per RAG config** (5 queries × 10 reps)
 - **200 total inferences** per complete session (4 RAG configs)
-- **Sequential execution**: No parallel processing
+- Sequential execution, no parallel processing
+
+**Quality Evaluation:**
+- **12 test queries** across PISA financial literacy levels (2–5)
+- **3 repetitions** per query × RAG config combination
+- **144 inferences per model** (12 queries × 4 RAG configs × 3 reps, exported as single session per model)
+- **576 total responses** across 4 models
+- Generation settings: 500 max tokens, temperature 0.7
 
 ### Context Length Determinism (CRITICAL)
-Context is **deterministic per query**, not per repetition:
-- All 10 reps of the same query have **identical context** (same RAG retrieval)
+Context is **deterministic per query**, not per session or repetition:
+- All repetitions/sessions of the same query produce **identical RAG context** (same retrieval)
 - Different queries produce different contexts (query length + retrieval variations)
-- Result: **5 unique context lengths per RAG config** (one per query)
+- This applies to both Latin squares and legacy designs
 
-**Example Context Length Distribution (Qwen2.5-0.5B-Instruct):**
-- `no_rag`: 5 unique values in range [30-42] tokens (system prompt + query variations)
-- `light_rag`: 5 unique values in range [600-750] tokens
-- `medium_rag`: 5 unique values in range [1000-1200] tokens
-- `heavy_rag`: 5 unique values in range [1550-1800] tokens
+**Latin Squares (Primary):**
+- 3 queries per session → **3 unique context lengths per RAG config**
+- Each query appears across multiple sessions with identical context
+- **Within-query variance** (across sessions) reflects system noise, thermal state, and position effects — not context differences
+- Filter by `contextConfig` field on individual inferences
 
-Each unique context length represents one query × 10 repetitions. This structure means:
-- **Within-query variance**: Performance variation across 10 reps of the same query
-- **Between-query variance**: Performance variation across different queries (different context)
-- Do NOT interpret all 50 samples as independent contexts - only 5 unique contexts per config
+**Legacy Raw Exports:**
+- 5 queries × 10 reps → **5 unique context lengths per RAG config** (one per query)
+- Each unique context length represents one query × 10 repetitions
+- Do NOT interpret all 50 samples as independent contexts
+- Filter by `ragConfig` field (added during merge); use `actualContextLength` for token counts
+
+**Example Context Length Distribution:**
+- `no_rag`: unique values in range [30-42] tokens (system prompt + query variations)
+- `light_rag`: unique values in range [600-750] tokens
+- `medium_rag`: unique values in range [1000-1200] tokens
+- `heavy_rag`: unique values in range [1550-1800] tokens
 
 **Statistical Implication:**
-When grouping by context length, recognize only 5 unique groups exist per RAG config. Variance within a context length group reflects system noise and thermal drift, not context differences.
-
-**Field Access:**
-- Filter by `ragConfig` field (added during merge for convenience)
-- Use `actualContextLength` for actual token counts (flattened from `phases.prefill.tokenCount`)
+When grouping by context length, recognise that only a small number of unique groups exist per RAG config (3 for Latin squares, 5 for legacy). Variance within a context length group reflects system noise and thermal drift, not context differences.
 
 ### Multi-Model Dataset
 Models available (access via `model` field):
-- **Parameter range**: 0.5B to 1B parameters
-- **Architectures**: Qwen, Llama families
-- **Quantization**: Q8_0 (8-bit) used across experiments
+- **Gemma-3-270m-it** (270M params) — Google Gemma family
+- **Qwen2.5-0.5B-Instruct** (500M params) — Alibaba Qwen family
+- **LFM2-700M** (700M params) — Liquid AI LFM family
+- **Llama-3.2-1B-Instruct** (1B params) — Meta Llama family
+- **Parameter range**: 270M to 1B
+- **Quantization**: Q8_0 (8-bit) used across all experiments
 
 ### Available Measurement Domains
 The dataset captures multiple system layers simultaneously:
@@ -603,15 +840,22 @@ heavy_rag_cooldown = data['metadata']['config']['ragConfigurations']['heavy_rag'
 - Confirm expected experiment counts per configuration
 - Validate timestamp sequences
 
-### Statistical Significance
-Current configuration runs **8 total experiments**:
-- 2 models × 1 quantization × 4 RAG configs × 1 query × 1 repetition
-- RAG configurations: no_rag (100 tokens), light_rag (700 tokens), medium_rag (1200 tokens), heavy_rag (1900 tokens)
+### Statistical Power
+The current dataset provides:
 
-For statistically robust analysis, consider:
-- Increasing `repetitionsPerConfig` to 3-5
-- Adding more test queries for broader coverage
-- Testing across multiple devices for generalizability
+**Performance (Latin Squares):**
+- **1,056 inferences** across 88 sessions (4 models × 4 RAG configs)
+- Latin squares counterbalancing controls for position and order effects
+- Validated: position effect d = 0.03 (negligible), p = 0.988
+
+**Quality:**
+- **576 LLM-judged responses** (4 models × 4 RAG configs × 12 queries × 3 reps)
+- PISA-aligned queries spanning difficulty levels 2–5
+
+**Limitations:**
+- Single device (Samsung Galaxy A35 5G) — results may not generalise to Snapdragon/MediaTek/Tensor SoCs
+- 12 quality queries limits statistical power for subgroup analysis (e.g., per-PISA-level)
+- Single quantization level (Q8_0) — Q4_K_M and Q5_K_M untested
 
 ## Experimental Methodology
 
@@ -672,7 +916,7 @@ When citing this dataset, include:
 When using this dataset for research, please include:
 - Device specifications and Android version
 - Experimental session timestamp
-- Schema version (5.0.0 for performance, 2.0.0 for quality)
+- Schema version (6.1.0 for performance, 2.2.0 for quality)
 - Experiment type (performance_evaluation or quality_evaluation)
 - Screen state (on/off) and brightness level
 - Any preprocessing steps applied

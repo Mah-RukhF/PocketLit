@@ -28,7 +28,6 @@ interface ConversationPageProps {
   ragEnabled: boolean;
   onToggleRAG: () => void;
   ragStats: any;
-  customDocCount: number | null;
   conversation: any[];
   tokensPerSecond: any[];
   onToggleContext: (index: number) => void;
@@ -37,7 +36,6 @@ interface ConversationPageProps {
   llamaBubbleStyle: any;
   onRunDiagnostics: () => void;
   onClearCaches: () => void;
-  onDocCountChange: (count: number | null) => void;
   onTestTerm: (term: string) => void;
   showDocumentManager: boolean;
   setShowDocumentManager: (show: boolean) => void;
@@ -49,7 +47,6 @@ const ConversationPage: React.FC<ConversationPageProps> = ({
   ragEnabled,
   onToggleRAG,
   ragStats,
-  customDocCount,
   conversation,
   tokensPerSecond,
   onToggleContext,

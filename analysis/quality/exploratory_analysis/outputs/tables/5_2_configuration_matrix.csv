@@ -1,0 +1,7 @@
+Question_Type,Recommended_Model,RAG_Config,Expected_Score
+Calculations,Liquid,None,4.6
+UK Regulatory,Gemma,Light,3.6
+Safety/Scam,Liquid,Medium,3.9
+Complex Analysis,Gemma,Heavy,3.6
+General Baseline,Gemma,Heavy,3.4
+DEFAULT,Liquid,None,3.5

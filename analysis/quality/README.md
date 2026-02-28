@@ -4,29 +4,29 @@ This directory contains the quality evaluation pipeline for GoLLM financial lite
 
 ## Overview
 
-The quality evaluation system assesses LLM response quality across RAG configurations using:
+The quality evaluation system assesses LLM response quality across RAG configurations using the OECD PISA 2018 Financial Literacy Assessment Framework:
 - **RAGAS metrics**: Faithfulness, Answer Relevancy, Context Precision, Context Recall
-- **LLM-as-judge**: Expert assessment (factual accuracy, completeness, citation quality, consumer clarity, hallucination check)
-- **NLP baselines**: ROUGE-L, BERTScore
+- **LLM-as-judge**: Expert assessment (factual accuracy, completeness, consumer clarity, consumer safety, hallucination check)
+- **PISA-specific metrics**: Numerical reliability for calculation queries, consumer safety for scenario queries
 
-### Hierarchical Backend Selection
+### OpenAI Backend
 
-The evaluation script automatically selects the best available backend:
+Both evaluation scripts require an OpenAI API key:
 
-**With OpenAI API Key** (Highest Quality):
-- LLM-as-judge: GPT-4 (0.679 correlation with humans)
-- RAGAS backend: GPT-4 (validated, academic standard)
-- Cost: ~$1.50-3.00 per 60 responses
+- **LLM-as-judge** (default: `gpt-5-nano`): Reasoning models work well for structured evaluation
+- **RAGAS backend** (default: `gpt-4o-mini`): Must be a standard model, not reasoning
+- **Cost**: ~$1.50-3.00 per full evaluation run
 
-**Without API Key** (Free & Reproducible):
-- LLM-as-judge: Prometheus-2-7B (0.444 correlation, ~65% of GPT-4)
-- RAGAS backend: Qwen2.5-7B-Instruct
-- Cost: $0 (local inference on Apple Silicon GPU or CPU)
-- Time: ~2-3 hours for 60 responses
+Set up your key by copying the example file:
+
+```bash
+cp env.example .env
+# Edit .env and add your real key
+```
 
 ## Workflow
 
-### 1. Run Evaluation Script
+### 1. Run Evaluation
 
 **Batch Mode (Recommended)** - Process all models at once:
 
@@ -35,97 +35,119 @@ The evaluation script automatically selects the best available backend:
 source /opt/miniconda3/etc/profile.d/conda.sh
 conda activate gollm
 
-# Option 1: Local models (free, reproducible) - NO API KEY NEEDED
+# Run with defaults (gpt-5-nano judge, gpt-4o-mini RAGAS)
 python evaluate_financial_quality.py \
   --input ../../experiment_data/quality \
   --output results
 
-# Option 2: OpenAI models (highest quality)
-export OPENAI_API_KEY="sk-your-key-here"
+# Or specify custom models
 python evaluate_financial_quality.py \
   --input ../../experiment_data/quality \
-  --output results
+  --output results \
+  --judge-model gpt-4o --ragas-model gpt-4o-mini
 ```
 
 **Single File Mode** - Process one model:
 
 ```bash
-# Local models (default)
 python evaluate_financial_quality.py \
-  --input ../../experiment_data/quality/quality_responses_gemma-3-270m-it_1761909269551.json \
-  --output results
-
-# OpenAI models (provide API key)
-export OPENAI_API_KEY="sk-your-key-here"
-python evaluate_financial_quality.py \
-  --input ../../experiment_data/quality/quality_responses_gemma-3-270m-it_1761909269551.json \
+  --input ../../experiment_data/quality/quality_responses_Gemma-3-270m-it_Q8_0_1769189858894.json \
   --output results
 ```
 
-**Outputs**:
-- `results/quality_evaluation_results.csv` - Per-response metrics
-- `results/rag_config_summary.csv` - Aggregated by RAG config
-- `results/model_summary.csv` - Aggregated by model
-- `results/figures/*.png` - Visualizations (500 DPI)
-
-### 2. Generate Comprehensive Report
+**Re-evaluate numerical extraction only** (no API calls):
 
 ```bash
-# From repository root, run slash command (processes all models in batch)
-/quality-report
-
-# Or specify custom directory
-/quality-report experiment_data/quality
+python evaluate_financial_quality.py \
+  --input results/quality_evaluation_results.csv \
+  --reeval-numerical
 ```
 
-**Output**: `analysis/quality/results/QUALITY_REPORT.md` - Comprehensive markdown report with:
-- Executive summary with key findings across all models
-- **Model comparison and ranking**
-- RAG effectiveness analysis per model
-- Query-specific performance patterns
-- Optimal model × RAG configuration recommendation
-- Quality-cost tradeoff analysis
-- Deployment recommendations
+### 2. Generate Report and Visualizations
+
+```bash
+# Generate all summaries, figures, and statistical analysis from CSV results
+python generate_quality_report.py \
+  --input results/quality_evaluation_results.csv \
+  --output results
+```
+
+Or use the slash command from the repository root:
+
+```bash
+/quality-report
+```
+
+**Output**: `results/QUALITY_REPORT.md` plus 30 publication-quality figures.
+
+### 3. Exploratory Analysis
+
+For granular tables and additional visualizations beyond the main report:
+
+```bash
+cd exploratory_analysis
+python run_all.py
+```
+
+See [`exploratory_analysis/README.md`](exploratory_analysis/README.md) for details.
 
 ## Configuration
 
 All evaluation settings centralized in **`quality_config.py`**:
-- GPT-4 evaluation prompts
+- LLM-as-judge evaluation prompts and criteria
 - RAGAS metric definitions
 - Quality interpretation thresholds
 - Visualization colors and styles (extends `visualization_config.py`)
-- LaTeX table templates
 
 ## Generated Visualizations
 
-**Single-Model Mode**:
-- `rag_comparison_gpt4.png` - GPT-4 scores by RAG config
-- `rag_comparison_ragas.png` - RAGAS metrics by RAG config (grouped bars)
-- `hallucination_rates.png` - Hallucination detection by RAG config
-- `query_category_performance.png` - Performance by query category × RAG config
+The `generate_quality_report.py` script produces 30 publication-ready figures (500 DPI PNG + EPS):
 
-**Multi-Model Mode** (batch processing):
-- `model_ranking.png` - Overall quality ranking across models
-- `rag_comparison_gpt4_multimodel.png` - GPT-4 scores by model and RAG config
-- `rag_comparison_ragas_multimodel.png` - RAGAS metrics comparison (4-panel)
-- `hallucination_rates_multimodel.png` - Hallucination rates by model and RAG config
+**Model Comparison**:
+- `model_ranking_llm_judge.png` / `model_ranking_ragas.png` - Overall quality rankings
+- `llm_judge_radar_multimodel.png` / `ragas_radar_multimodel.png` - Spider chart metric comparison
+- `model_size_vs_rag.png` - Model size vs optimal RAG context
 
-All figures publication-ready (500 DPI PNG + EPS vector format).
+**RAG Analysis**:
+- `rag_comparison_llm_judge_multimodel.png` - LLM judge scores by model and RAG config
+- `rag_comparison_ragas_multimodel.png` / `rag_comparison_ragas_overall_multimodel.png` - RAGAS by RAG config
+- `rag_comparison_llm_judge_metrics_multimodel.png` - Per-metric LLM judge breakdown
+- `rag_benefit_analysis.png` - RAG benefit quantification
+- `question_rag_heatmap.png` - RAG effect by question x model
+- `uk_vs_general_rag_effect.png` - UK-specific vs general question RAG effects
+
+**PISA-Aligned**:
+- `pisa_level_heatmap.png` / `pisa_difficulty_rag_scaling.png` - Performance by difficulty level
+- `category_performance.png` / `content_area_performance.png` - By question category and content area
+- `numerical_reliability.png` - Calculation query accuracy
+
+**Safety & Reliability**:
+- `consumer_safety.png` / `safety_failure_concentration.png` - Safety analysis
+- `faithfulness_safety_paradox.png` / `conditional_faithfulness.png` - Faithfulness-safety correlation
+
+**Distributions & Statistics**:
+- `score_distributions_llm_judge.png` / `score_distributions_ragas.png` - Score distributions
+- `variance_comparison.png` / `consistency_analysis.png` / `quality_consistency_tradeoff.png` - Consistency
+- `metric_correlation.png` - Metric correlation matrix
+- `statistical_significance_matrix.png` / `significance_by_rag.png` - Statistical tests
+
+**Summary**:
+- `executive_dashboard.png` - Comprehensive dashboard with all key findings
 
 ## Dataset Schema
 
-Expects unified schema v2.0.0 (same as performance experiments):
+Expects quality experiment schema v2.2.0:
 ```json
 {
   "metadata": {
     "experimentType": "quality_evaluation",
-    "schemaVersion": "2.0.0",
+    "schemaVersion": "2.2.0",
     ...
   },
   "inferences": [
     {
       "experimentId": "...",
-      "model": "gemma-3-270m-it",
+      "model": "Gemma-3-270m-it",
       "ragConfig": "medium_rag",
       "query": "What is a cryptoasset?",
       "response": "...",
@@ -137,173 +159,105 @@ Expects unified schema v2.0.0 (same as performance experiments):
 }
 ```
 
+Current dataset: 576 responses (4 models x 4 RAG configs x 36 questions).
+
 ## Dependencies
 
-**Required** (always needed):
+All dependencies are specified in `requirements.txt` and should be installed in the `gollm` conda environment:
+
 ```bash
-pip install ragas rouge-score bert-score pandas numpy matplotlib seaborn datasets
+pip install -r requirements.txt
 ```
 
-**For local models** (recommended, free):
-```bash
-pip install transformers torch langchain-community
-```
-
-**For OpenAI** (optional, highest quality):
-```bash
-pip install openai
-export OPENAI_API_KEY="sk-your-key-here"
-```
-
-All dependencies should be installed in the `gollm` conda environment.
+Key packages: `ragas`, `openai`, `pydantic`, `langchain`, `datasets`, `pandas`, `numpy`, `matplotlib`, `seaborn`, `python-dotenv`.
 
 ## Evaluation Methods
 
-### RAGAS (Hierarchical Backend)
-Evaluates RAG-specific quality metrics:
+### RAGAS
+Evaluates RAG-specific quality metrics via OpenAI (default: `gpt-4o-mini`):
 - Faithfulness: Response alignment with retrieved documents
 - Answer Relevancy: Response relevance to query
 - Context Precision: Retrieved documents relevance
 - Context Recall: Coverage of necessary information
 
-**Backend**:
-- **OpenAI**: GPT-4 (validated, academic standard)
-- **Local**: Qwen2.5-7B-Instruct (free, reproducible)
-
-### LLM-as-Judge (Hierarchical Backend)
-Expert assessment on 1-5 scale:
+### LLM-as-Judge
+Expert assessment on 1-5 scale via OpenAI (default: `gpt-5-nano`):
 - Factual Accuracy (UK financial regulations)
 - Completeness
-- Citation Quality
 - Consumer Clarity
+- Consumer Safety
 - Hallucination Check
 
-**Backend**:
-- **OpenAI**: GPT-4 (0.679 correlation with humans)
-- **Local**: Prometheus-2-7B (0.444 correlation, peer-reviewed)
-
-### NLP Baselines (Always Available)
-- ROUGE-L: Lexical overlap with ground truth
-- BERTScore: Semantic similarity
+### PISA-Specific Metrics
+- Numerical Reliability: Extraction and comparison against expected calculation answers
+- Consumer Safety: Appropriate warnings for scam/risk scenarios
 
 ## Comparison with Performance Evaluation
 
 | Aspect | Performance | Quality |
 |--------|------------|---------|
 | **Focus** | Hardware metrics (CPU, power, thermal) | Response quality (faithfulness, hallucination) |
-| **Evaluation** | Statistical modeling (mixed-effects) | Interpretive assessment (GPT-4, RAGAS) |
-| **Sample size** | 200-500 experiments | 60-120 responses |
-| **Workflow** | Multi-tier (explore → analyze → report) | Single-shot (evaluate → report) |
+| **Evaluation** | Statistical modeling (mixed-effects) | Interpretive assessment (LLM judge, RAGAS) |
+| **Sample size** | 200-500 experiments | 576 responses (4 models x 4 RAG x 36 questions) |
+| **Workflow** | Multi-tier (explore -> analyze -> report) | Evaluate -> report -> exploratory analysis |
 | **Metrics** | Continuous (latency, throughput, watts) | Ordinal/binary (scores, hallucination flags) |
-| **Cost** | Computational (device time) | API costs ($1-3 per eval) |
+| **Cost** | Computational (device time) | API costs (~$1.50-3.00 per eval) |
 
 ## File Structure
 
 ```
 analysis/quality/
 ├── README.md                          # This file
+├── Quality_Experiments_Report.md      # Publication-ready summary report
 ├── quality_config.py                  # Centralized configuration
-├── evaluate_financial_quality.py     # Evaluation script
+├── evaluate_financial_quality.py      # Evaluation script (requires OpenAI API)
+├── run_openai_evaluation.py           # Standalone OpenAI evaluation runner
+├── generate_quality_report.py         # Report + visualization generator (no API calls)
+├── report_modules/                    # Modular report generation components
+│   ├── data_loader.py
+│   ├── aggregations.py
+│   ├── statistical_analysis.py
+│   ├── helpers.py
+│   └── visualizations/               # Visualization modules
+├── requirements.txt                   # Python dependencies
+├── env.example                        # Copy to .env and add your OpenAI API key
+├── PROPOSED_CONTEXT_ABLATION_EXPERIMENT.md  # Future experiment proposal (see below)
+├── exploratory_analysis/              # Granular data science analysis
+│   ├── run_all.py                     # Generates all tables + visualizations
+│   ├── MASTER_FINDINGS.md             # Detailed findings narrative
+│   ├── scripts/                       # Analysis scripts (config, tables, viz)
+│   └── outputs/                       # Generated tables/ and visualizations/
 └── results/                           # Output directory
-    ├── quality_evaluation_results.csv
-    ├── rag_config_summary.csv
-    ├── model_summary.csv
-    ├── figures/
-    │   ├── rag_comparison_gpt4.png
-    │   ├── rag_comparison_ragas.png
-    │   ├── hallucination_rates.png
-    │   └── query_category_performance.png
+    ├── quality_evaluation_results.csv # Per-response metrics (576 rows)
+    ├── rag_config_summary.csv         # Aggregated by RAG config
+    ├── model_summary.csv             # Aggregated by model
+    ├── category_summary.csv           # Aggregated by question category
+    ├── content_area_summary.csv       # Aggregated by PISA content area
+    ├── pisa_level_summary.csv         # Aggregated by PISA level
+    ├── figures/                       # 30 publication-ready visualizations (PNG + EPS)
+    ├── statistics/                    # Statistical analysis outputs
     └── QUALITY_REPORT.md              # Generated by /quality-report command
 ```
 
+## Proposed Future Experiment
+
+[`PROPOSED_CONTEXT_ABLATION_EXPERIMENT.md`](PROPOSED_CONTEXT_ABLATION_EXPERIMENT.md) describes a context quality ablation study that would test whether sub-1B models actually use retrieval signal from RAG or simply benefit from having more tokens in the prompt. The experiment adds a **random context** condition (same token budget, randomly sampled corpus chunks) alongside RAG and no-context baselines. This addresses an ambiguity that cannot be resolved with the current dataset. 336 inferences, ~3.5 hours on device.
+
 ## Related Documentation
 
-- **Workflow**: `/QUALITY_EVALUATION_WORKFLOW.md` (repository root)
 - **Slash command**: `/.claude/commands/quality-report.md`
 - **Report skill**: `/.claude/skills/quality-report-skill.md`
 - **Dataset schema**: `/DATASET_DOCUMENTATION.md`
 - **Visualization standards**: `/analysis/visualization_config.py`
 
-## Cost Estimates
-
-### OpenAI Backend (Highest Quality)
-- RAGAS (GPT-4): ~$0.50-1.00 per 60 responses
-- LLM-as-judge (GPT-4): ~$1.00-2.00 per 60 responses
-- **Total**: ~$1.50-3.00 per quality experiment session
-- **Time**: ~10-15 minutes (API latency)
-
-### Local Models Backend (Free & Reproducible)
-- Prometheus-2-7B (LLM-as-judge): ~45-90 minutes (M4 GPU)
-- Qwen2.5-7B-Instruct (RAGAS): ~45-90 minutes (M4 GPU)
-- BERTScore: ~2-3 minutes
-- **Total**: $0, ~2-3 hours total time
-- **Note**: First run downloads models (~28 GB total)
-
-## Quick Start Example
-
-### Local Models (Free, No API Key Needed)
-
-```bash
-# 1. Activate environment
-source /opt/miniconda3/etc/profile.d/conda.sh
-conda activate gollm
-
-# 2. Run evaluation with local models (batch mode)
-cd analysis/quality
-python evaluate_financial_quality.py \
-  --input ../../experiment_data/quality \
-  --output results
-
-# Note: First run downloads Prometheus-2-7B + Qwen2.5-7B (~28 GB)
-# Takes ~2-3 hours for 60 responses on M4 MacBook Air
-
-# 3. Generate report (from repo root)
-cd ../..
-/quality-report
-
-# 4. Review markdown report
-open analysis/quality/results/QUALITY_REPORT.md
-```
-
-### OpenAI Models (Highest Quality, ~$3 per session)
-
-```bash
-# 1. Activate environment and set API key
-source /opt/miniconda3/etc/profile.d/conda.sh
-conda activate gollm
-export OPENAI_API_KEY="sk-..."
-
-# 2. Run evaluation with GPT-4 (batch mode)
-cd analysis/quality
-python evaluate_financial_quality.py \
-  --input ../../experiment_data/quality \
-  --output results
-
-# Takes ~10-15 minutes for 60 responses
-
-# 3. Generate report and review
-cd ../..
-/quality-report
-open analysis/quality/results/QUALITY_REPORT.md
-```
-
 ## Troubleshooting
 
-**Models not downloading**: Check internet connection. Models download from HuggingFace (~28 GB total for local backend).
+**OpenAI API key not set**: Set `OPENAI_API_KEY` in your environment or in a `.env` file. Both evaluation scripts require it.
 
-**Out of memory (OOM)**: Local models require ~14-16 GB RAM. Close other applications or use OpenAI backend instead.
+**OpenAI API rate limits**: Add delays between requests or reduce batch size. The default `gpt-5-nano` and `gpt-4o-mini` models have generous rate limits.
 
-**Slow local inference**: Normal on CPU (~3-4 hours). Use MPS (Apple Silicon) or CUDA (NVIDIA) for 50-70% speedup.
+**Missing visualizations**: Ensure `matplotlib` and `seaborn` are installed. Check console output for specific errors.
 
-**OpenAI API rate limits**: Add delays between requests or reduce batch size. Consider local models for unlimited throughput.
+**Numerical re-evaluation**: Use `--reeval-numerical` flag to re-run numerical extraction without API calls on an existing CSV.
 
-**RAGAS/Prometheus JSON parsing errors**: Retry the evaluation. Local models occasionally produce malformed JSON (~1-2% failure rate).
-
-**Missing visualizations**: Check console output for errors. Requires matplotlib, seaborn.
-
-## Support
-
-For issues or questions:
-1. Check `QUALITY_EVALUATION_WORKFLOW.md` for common issues
-2. Review console output for specific errors
-3. Verify dependencies: `pip list | grep -E "ragas|openai|rouge|bert"`
+**Dependency issues**: Run `pip install -r requirements.txt` in the `gollm` conda environment. Verify with `pip list | grep -E "ragas|openai|pydantic|langchain"`.

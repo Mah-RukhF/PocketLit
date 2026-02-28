@@ -17,20 +17,12 @@ export const QUALITY_TO_QUANTIZATION: Record<QualityLevel, string> = {
 
 /**
  * Maps retrieval amount to target token budgets for RAG
+ * These are fixed budgets optimized for mobile prefill performance
  */
 export const RETRIEVAL_TO_TOKENS: Record<RetrievalAmount, number> = {
   light: 700,
   medium: 1200,
   heavy: 2400,
-};
-
-/**
- * Maps retrieval amount to recommended document counts
- */
-export const RETRIEVAL_TO_DOC_COUNT: Record<RetrievalAmount, number> = {
-  light: 3,
-  medium: 5,
-  heavy: 8,
 };
 
 /**
@@ -76,13 +68,6 @@ export function getQualityFromQuantization(quantization: string): QualityLevel {
   if (normalized.includes('Q5_K_M')) return 'balanced';
   if (normalized.includes('Q8_0')) return 'quality';
   return 'quality'; // Default to quality
-}
-
-/**
- * Get document count from retrieval amount
- */
-export function getDocCountFromRetrieval(amount: RetrievalAmount): number {
-  return RETRIEVAL_TO_DOC_COUNT[amount];
 }
 
 /**

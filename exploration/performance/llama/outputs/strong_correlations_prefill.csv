@@ -1,5 +1,0 @@
-metric1,metric2,correlation,abs_correlation
-battery_power,dvfs_freq_variance,0.6056504789232254,0.6056504789232254
-memory_system,memory_process,0.5595793617911536,0.5595793617911536
-battery_temperature,memory_process,0.5234780776255217,0.5234780776255217
-battery_power,dvfs_freq_mean,0.5094392152038576,0.5094392152038576

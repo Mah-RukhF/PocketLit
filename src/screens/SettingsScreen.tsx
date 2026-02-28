@@ -20,7 +20,6 @@ import {
 import Icon from 'react-native-vector-icons/Feather';
 
 const AppLogo = require('../assets/logo.png');
-import { DebugPanel } from '../components/RAGComponents';
 import {
   RetrievalAmount,
   RETRIEVAL_LABELS,
@@ -52,25 +51,20 @@ interface SettingsScreenProps {
   isExperimentRunning: boolean;
   experimentProgress: {
     current: number;
-    total: number;
-    percentage: number;
+    total: number | null;
+    percentage: number | null;
     currentModel?: string;
     currentConfig?: string;
     currentQuery?: string;
     estimatedTimeRemaining?: string;
+    currentSession?: number;
+    battery?: number;
+    temperature?: number;
   } | null;
   onStartPerformanceExperiment: () => void;
   onCancelExperiment: () => void;
   onStartQualityExperiment: () => void;
   isRunningQualityExperiments: boolean;
-
-  // Debug
-  ragStats: any;
-  onRunDiagnostics: () => void;
-  onClearCaches: () => void;
-  customDocCount: number | null;
-  onDocCountChange: (count: number | null) => void;
-  onTestTerm: (term: string) => void;
 }
 
 const RETRIEVAL_OPTIONS: RetrievalAmount[] = ['light', 'medium', 'heavy'];
@@ -93,12 +87,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   onCancelExperiment,
   onStartQualityExperiment,
   isRunningQualityExperiments,
-  ragStats,
-  onRunDiagnostics,
-  onClearCaches,
-  customDocCount,
-  onDocCountChange,
-  onTestTerm,
 }) => {
   const [versionTapCount, setVersionTapCount] = useState(0);
 
@@ -138,25 +126,13 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   };
 
   const handleStartPerformance = () => {
-    Alert.alert(
-      'Start Performance Experiment',
-      'This will run a comprehensive performance test across multiple models and configurations. This may take 30-60 minutes.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Start', onPress: onStartPerformanceExperiment },
-      ]
-    );
+    // Open experiment config screen
+    onStartPerformanceExperiment();
   };
 
   const handleStartQuality = () => {
-    Alert.alert(
-      'Start Quality Experiment',
-      'This will run quality evaluation tests. This may take 15-30 minutes.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Start', onPress: onStartQualityExperiment },
-      ]
-    );
+    // Open experiment config screen
+    onStartQualityExperiment();
   };
 
   return (
@@ -297,13 +273,20 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                       <ActivityIndicator size="small" color={theme.primary} />
                       <Text style={themedStyles.experimentProgressText}>
                         {experimentProgress
-                          ? `${experimentProgress.current}/${experimentProgress.total} (${Math.round(experimentProgress.percentage)}%)`
+                          ? experimentProgress.total != null && experimentProgress.percentage != null
+                            ? `${experimentProgress.current}/${experimentProgress.total} (${Math.round(experimentProgress.percentage)}%)`
+                            : `Inference ${experimentProgress.current}${experimentProgress.currentSession ? ` | Session ${experimentProgress.currentSession}` : ''}${experimentProgress.battery != null ? ` | 🔋${experimentProgress.battery}%` : ''}${experimentProgress.temperature != null ? ` | 🌡️${experimentProgress.temperature}°C` : ''}`
                           : 'Running...'}
                       </Text>
                     </View>
                     {experimentProgress?.currentModel && (
                       <Text style={themedStyles.experimentDetail}>
                         Model: {experimentProgress.currentModel}
+                      </Text>
+                    )}
+                    {experimentProgress?.currentConfig && (
+                      <Text style={themedStyles.experimentDetail}>
+                        Config: {experimentProgress.currentConfig}
                       </Text>
                     )}
                     {experimentProgress?.estimatedTimeRemaining && (
@@ -378,23 +361,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           </View>
         </View>
 
-        {/* Debug Panel - visible when research mode enabled */}
-        {researchModeEnabled && (
-          <View style={styles.section}>
-            <Text style={themedStyles.sectionTitle}>DEBUG</Text>
-            <View style={themedStyles.debugPanelContainer}>
-              <DebugPanel
-                ragStats={ragStats}
-                onRunDiagnostics={onRunDiagnostics}
-                onClearCaches={onClearCaches}
-                docCount={customDocCount || 5}
-                onDocCountChange={onDocCountChange}
-                selectedModel={selectedModel}
-                onTestTerm={onTestTerm}
-              />
-            </View>
-          </View>
-        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -647,13 +613,6 @@ const createThemedStyles = (theme: ThemeColors) =>
       paddingHorizontal: 24,
       backgroundColor: theme.errorLight,
       borderRadius: 10,
-    },
-    debugPanelContainer: {
-      backgroundColor: theme.surface,
-      borderRadius: 14,
-      overflow: 'hidden',
-      borderWidth: 1,
-      borderColor: theme.border,
     },
   });
 

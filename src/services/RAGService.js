@@ -25,6 +25,9 @@ class RAGService {
     this.userDocuments = new Map();
     this.nextDocumentId = 0;
     this.hasUserDocuments = false;
+
+    // Pre-computed embeddings for similarity calculation
+    this.documentEmbeddings = null; // Map<docIndex, Float32Array>
   }
 
   // Initialize the RAG system
@@ -41,6 +44,7 @@ class RAGService {
       await this._initializeEmbeddingModel();
       await this._initializeTokenizer();
       await this._loadMetadataIndex();
+      await this._loadEmbeddings();
 
       // Load existing user documents if any
       await this.loadUserDocuments();
@@ -467,6 +471,11 @@ class RAGService {
     await copyAssetIfNeeded(indexAssetPathGraph, originalIndexPathGraph);
     await copyAssetIfNeeded(metadataAssetPath, metadataPath);
 
+    // Copy embeddings file for similarity calculation
+    const embeddingsAssetPath = "embeddings.json";
+    const embeddingsPath = `${RNFS.DocumentDirectoryPath}/${embeddingsAssetPath}`;
+    await copyAssetIfNeeded(embeddingsAssetPath, embeddingsPath);
+
     // Copy all metadata chunk files
     await this._copyMetadataChunks();
   }
@@ -565,18 +574,35 @@ class RAGService {
   async _initializeEmbeddingModel() {
     try {
       console.log('🧠 Initializing embedding model...');
-      
+
       const modelPath = `${RNFS.DocumentDirectoryPath}/all-MiniLM-L6-v2.quant.onnx`;
       const modelExists = await RNFS.exists(modelPath);
-      
+
       if (!modelExists) {
         throw new Error('Embedding model not found. Please run asset copying first.');
       }
-      
+
+      const loadStart = Date.now();
+
       // Initialize ONNX Runtime session
       this.embeddingSession = await ort.InferenceSession.create(modelPath);
-      
-      console.log('✅ Embedding model initialized successfully');
+
+      const loadTime = Date.now() - loadStart;
+      console.log(`📦 Embedding model loaded (${loadTime}ms), running warmup...`);
+
+      // ONNX Runtime performs JIT compilation on first inference
+      // Run a warmup inference now so subsequent queries have accurate timing
+      const warmupStart = Date.now();
+      const dummyInputIds = new BigInt64Array([101n, 7953n, 2039n, 23032n, 102n]);
+      const dummyAttentionMask = new BigInt64Array([1n, 1n, 1n, 1n, 1n]);
+
+      await this.embeddingSession.run({
+        'input_ids': new ort.Tensor('int64', dummyInputIds, [1, 5]),
+        'attention_mask': new ort.Tensor('int64', dummyAttentionMask, [1, 5])
+      });
+
+      const warmupTime = Date.now() - warmupStart;
+      console.log(`✅ Embedding model ready (load: ${loadTime}ms, warmup: ${warmupTime}ms)`);
     } catch (error) {
       console.error('❌ Failed to initialize embedding model:', error);
       throw error;
@@ -623,6 +649,69 @@ class RAGService {
       console.error('❌ Failed to load metadata index:', error);
       throw error;
     }
+  }
+
+  async _loadEmbeddings() {
+    try {
+      console.log('📊 Loading pre-computed embeddings...');
+
+      const embeddingsPath = `${RNFS.DocumentDirectoryPath}/embeddings.json`;
+      const exists = await RNFS.exists(embeddingsPath);
+
+      if (!exists) {
+        console.warn('⚠️ Embeddings file not found - similarity scores will be estimated');
+        return;
+      }
+
+      const content = await RNFS.readFile(embeddingsPath, 'utf8');
+      const data = JSON.parse(content);
+
+      // Build map from document index to embedding
+      // The ids array contains "doc_0", "doc_1", etc. - extract the numeric index
+      this.documentEmbeddings = new Map();
+
+      for (let i = 0; i < data.ids.length; i++) {
+        const docId = data.ids[i];
+        const embedding = data.embeddings[i];
+
+        // Extract numeric index from "doc_X" format
+        const indexMatch = docId.match(/doc_(\d+)/);
+        if (indexMatch) {
+          const docIndex = parseInt(indexMatch[1], 10);
+          this.documentEmbeddings.set(docIndex, new Float32Array(embedding));
+        }
+      }
+
+      console.log(`✅ Loaded ${this.documentEmbeddings.size} document embeddings (dim=${data.embedding_dim})`);
+    } catch (error) {
+      console.error('❌ Failed to load embeddings:', error);
+      // Non-fatal - similarity will fall back to estimated values
+      this.documentEmbeddings = null;
+    }
+  }
+
+  /**
+   * Compute cosine similarity between two embedding vectors.
+   */
+  _cosineSimilarity(embeddingA, embeddingB) {
+    if (!embeddingA || !embeddingB || embeddingA.length !== embeddingB.length) {
+      return 0;
+    }
+
+    let dotProduct = 0;
+    let normA = 0;
+    let normB = 0;
+
+    for (let i = 0; i < embeddingA.length; i++) {
+      dotProduct += embeddingA[i] * embeddingB[i];
+      normA += embeddingA[i] * embeddingA[i];
+      normB += embeddingB[i] * embeddingB[i];
+    }
+
+    const magnitude = Math.sqrt(normA) * Math.sqrt(normB);
+    if (magnitude === 0) return 0;
+
+    return dotProduct / magnitude;
   }
 
   async _preloadPopularChunks() {
@@ -894,7 +983,21 @@ class RAGService {
       const retrievedDocs = [];
       for (let i = 0; i < results.neighbors.length; i++) {
         const idx = results.neighbors[i];
-        const distance = results.distances ? results.distances[i] : 'unknown';
+
+        // Compute actual cosine similarity using pre-computed embeddings
+        let similarity = 0;
+        let distance = 1;
+
+        if (this.documentEmbeddings && this.documentEmbeddings.has(idx)) {
+          const docEmbedding = this.documentEmbeddings.get(idx);
+          similarity = this._cosineSimilarity(queryEmbedding, docEmbedding);
+          distance = 1 - similarity;
+        } else {
+          // Fallback: use HNSW distance if available, otherwise estimate
+          const hnswDistance = results.distances ? results.distances[i] : 0;
+          similarity = 1 / (1 + parseFloat(hnswDistance || 0));
+          distance = hnswDistance || 0;
+        }
 
         try {
           // Check if this is a user document first
@@ -904,7 +1007,7 @@ class RAGService {
               ...userDoc,
               distance,
               retrievalIndex: i,
-              relevanceScore: 1 / (1 + parseFloat(distance))
+              relevanceScore: similarity
             });
           } else {
             // Load from original documents using the loadDocument method
@@ -914,7 +1017,7 @@ class RAGService {
                 ...doc,
                 distance,
                 retrievalIndex: i,
-                relevanceScore: 1 / (1 + parseFloat(distance))
+                relevanceScore: similarity
               });
             }
           }

@@ -170,18 +170,8 @@ GoLLM/
 │   ├── PHASE2_IMPLEMENTATION_PLAN.md   # Future enhancements
 │   └── requirements.txt                # Python dependencies
 │
-├── rag_builder/                         # Offline RAG data pipeline (Python)
-│   ├── embed_docs.py                   # Character-based chunking (legacy)
-│   ├── embed_docs_token_based.py       # Token-based chunking (experiments)
-│   ├── docs/                           # Source documents (PDFs, Excel, text)
-│   └── hnsw_rag/                       # Generated index & metadata
-│       ├── documents_hnsw_rs.hnsw.*    # HNSW vector index
-│       ├── metadata_index.json         # Document metadata index
-│       └── metadata_chunks/            # Chunked metadata (1000 docs/file)
-│
 ├── rust/                                # Native Rust libraries
-│   ├── hnsw_lib/                       # HNSW search (mobile bindings)
-│   └── hnsw_builder/                   # HNSW index builder (offline)
+│   └── hnsw_lib/                       # HNSW search (mobile runtime bindings)
 │
 ├── android/                             # Android native code
 │   └── app/src/main/
@@ -197,6 +187,9 @@ GoLLM/
 │
 ├── diagrams/                            # Architecture diagrams
 ├── scripts/                             # Utility scripts
+│   ├── download_corpus.py              # Download & deploy RAG assets from corpus server
+│   └── local_rag/                      # Local RAG experiment tools (dev only)
+│       └── rag_corpus/                 # Downloaded RAG assets (gitignored)
 │
 └── Documentation:
     ├── CLAUDE.md                        # AI assistant guidance (THIS FILE)
@@ -338,8 +331,8 @@ python tier2_analysis.py
 - **Quality**: Edit `src/config/QualityExperimentConfig.js`
 
 ### RAG Knowledge Base
-1. Add documents to `rag_builder/docs/`
-2. Run embeddings: `cd rag_builder && python embed_docs_token_based.py`
+1. Update sources and redeploy the corpus-sync-server (Modal cloud)
+2. Run `python scripts/download_corpus.py <BASE_URL>` (downloads and deploys to android/ios/local_rag)
 3. Rebuild app to bundle new assets
 
 ### Models
