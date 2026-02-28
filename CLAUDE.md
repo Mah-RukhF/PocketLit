@@ -4,7 +4,7 @@ This file provides **technical implementation guidance** for Claude Code (claude
 
 > **For project overview and getting started**: See [README.md](README.md)
 > **For dataset schema**: See [DATASET_DOCUMENTATION.md](DATASET_DOCUMENTATION.md)
-> **For quality evaluation**: See [quality_evaluation/README.md](quality_evaluation/README.md)
+> **For quality evaluation**: See [analysis/quality/README.md](analysis/quality/README.md)
 
 ---
 
@@ -174,7 +174,7 @@ The RAG system uses a **hybrid JavaScript/Native architecture**:
 - Android: Java → JNI → Native lib (.so) → Static Rust core
 - Unified interface via React Native TurboModules
 
-See [system_architecture.md](system_architecture.md) for detailed diagrams.
+See `diagrams/` directory for architecture diagrams.
 
 ### Performance Experiment System
 
@@ -320,7 +320,7 @@ GoLLM/
 ├── ios/                              # iOS native code
 │   └── GoLLM/
 │       └── AppDelegate.swift        # iOS app initialization
-└── system_architecture.md            # Detailed architecture docs
+└── diagrams/                         # Architecture diagrams (SVG/EPS)
 ```
 
 ## Working with Performance Experiments
