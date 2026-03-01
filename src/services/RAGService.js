@@ -394,7 +394,7 @@ class RAGService {
       isInitialized: this.isInitialized,
       totalDocuments: originalDocCount + userDocsCount, // Unified count
       originalDocuments: originalDocCount,
-      totalChunks: this.metadataIndex?.total_files || 0,
+      totalChunks: this.metadataIndex?.chunk_files?.length || 0,
       cachedChunks: this.metadataCache.size,
       cacheHitRate: this.cacheStats.hits + this.cacheStats.misses > 0
         ? Math.round(this.cacheStats.hits / (this.cacheStats.hits + this.cacheStats.misses) * 100)
@@ -515,7 +515,8 @@ class RAGService {
       }
 
       const metadataIndex = JSON.parse(indexContent);
-      const totalFiles = metadataIndex.total_files;
+      const chunkFiles = metadataIndex.chunk_files || [];
+      const totalFiles = chunkFiles.length;
 
       console.log(`📦 Found ${totalFiles} metadata chunk files to copy`);
 
@@ -525,7 +526,7 @@ class RAGService {
       let skippedCount = 0;
 
       for (let i = 0; i < totalFiles; i++) {
-        const chunkInfo = metadataIndex.files[i];
+        const chunkInfo = chunkFiles[i];
         const filename = chunkInfo.filename;
         const destPath = `${metadataChunksDir}/${filename}`;
 
@@ -534,17 +535,22 @@ class RAGService {
         if (!exists) {
           try {
             if (Platform.OS === 'ios') {
-              const assetPath = `${RNFS.MainBundlePath}/${filename}`;
-              const assetExists = await RNFS.exists(assetPath);
-              const listedBundle = await RNFS.readDir(RNFS.MainBundlePath);
-              const listedDocuments = await RNFS.readDir(RNFS.DocumentDirectoryPath);
-              console.log("Bundle files:", listedBundle.map(f => f.name));
-              console.log("Document files:", listedDocuments.map(f => f.name));
-              if (assetExists) {
-                await RNFS.copyFile(assetPath, destPath);
+              // Try nested path first (folder reference), then flat path (synchronized group)
+              const nestedPath = `${RNFS.MainBundlePath}/metadata_chunks/${filename}`;
+              const flatPath = `${RNFS.MainBundlePath}/${filename}`;
+              let sourcePath = null;
+
+              if (await RNFS.exists(nestedPath)) {
+                sourcePath = nestedPath;
+              } else if (await RNFS.exists(flatPath)) {
+                sourcePath = flatPath;
+              }
+
+              if (sourcePath) {
+                await RNFS.copyFile(sourcePath, destPath);
                 copiedCount++;
               } else {
-                console.warn(`⚠️ iOS asset not found: metadata_chunks/${filename}`);
+                console.warn(`⚠️ iOS asset not found: ${filename} (tried metadata_chunks/ and bundle root)`);
               }
             } else {
               await RNFS.copyFileAssets(`metadata_chunks/${filename}`, destPath);
@@ -644,7 +650,7 @@ class RAGService {
       const metadataContent = await RNFS.readFile(metadataPath, 'utf8');
       this.metadataIndex = JSON.parse(metadataContent);
       
-      console.log(`✅ Metadata index loaded: ${this.metadataIndex.total_documents} documents, ${this.metadataIndex.total_files} files`);
+      console.log(`✅ Metadata index loaded: ${this.metadataIndex.total_documents} documents, ${(this.metadataIndex.chunk_files || []).length} chunk files`);
     } catch (error) {
       console.error('❌ Failed to load metadata index:', error);
       throw error;
@@ -724,10 +730,11 @@ class RAGService {
       }
       
       // Load the first few metadata files for popular chunks
-      const preloadCount = Math.min(3, this.metadataIndex.files.length);
-      
+      const chunkFiles = this.metadataIndex.chunk_files || [];
+      const preloadCount = Math.min(3, chunkFiles.length);
+
       for (let i = 0; i < preloadCount; i++) {
-        const file = this.metadataIndex.files[i];
+        const file = chunkFiles[i];
         const metadataPath = `${RNFS.DocumentDirectoryPath}/metadata_chunks/${file.filename}`;
         
         try {
@@ -779,11 +786,12 @@ class RAGService {
 
     this.cacheStats.misses++;
 
-    if (!this.metadataIndex || chunkIndex >= this.metadataIndex.total_files) {
+    const chunkFiles = this.metadataIndex?.chunk_files || [];
+    if (!this.metadataIndex || chunkIndex >= chunkFiles.length) {
       throw new Error(`Invalid chunk index ${chunkIndex}`);
     }
 
-    const chunkInfo = this.metadataIndex.files[chunkIndex];
+    const chunkInfo = chunkFiles[chunkIndex];
     const filename = chunkInfo.filename;
     const chunkPath = `${RNFS.DocumentDirectoryPath}/metadata_chunks/${filename}`;
 
@@ -816,8 +824,8 @@ class RAGService {
       throw new Error(`Document index ${docIndex} out of range`);
     }
 
-    const chunkIndex = Math.floor(docIndex / this.metadataIndex.docs_per_file);
-    const positionInChunk = docIndex % this.metadataIndex.docs_per_file;
+    const chunkIndex = Math.floor(docIndex / this.metadataIndex.docs_per_chunk);
+    const positionInChunk = docIndex % this.metadataIndex.docs_per_chunk;
 
     const chunkData = await this._loadMetadataChunk(chunkIndex);
 
@@ -1183,7 +1191,7 @@ class RAGService {
         index: {
           unifiedIndexPath: this.unifiedIndexPath,
           totalDocuments: this.metadataIndex?.total_documents || 0,
-          totalFiles: this.metadataIndex?.total_files || 0
+          totalFiles: this.metadataIndex?.chunk_files?.length || 0
         }
       };
       
