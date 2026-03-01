@@ -2,41 +2,37 @@
 
 A React Native mobile application for on-device Large Language Model (LLM) inference with integrated Retrieval-Augmented Generation (RAG). Built for academic research on mobile AI performance, energy efficiency, and output quality.
 
-## 📚 Quick Navigation
+## Quick Navigation
 
-### 🔬 Experiment Design & Methodology
-- **[Proposed Experiment Specification](PROPOSED_EXPERIMENT_SPEC.md)** - Next-generation experiment design with enhanced controls and measurements
-- **[Research Workflow](RESEARCH_WORKFLOW.md)** - 2-phase, 2-cycle methodology (exploration → analysis)
+### Experiment Reports
+- **[Combined Deployment Recommendations](analysis/Combined_Recommendations.md)** - Unified guidance synthesising performance and quality findings
+- **[Performance Experiments Report](analysis/performance/Performance_Experiments_Report.md)** - Mixed-effects analysis of throughput, energy, prefill scaling, and session consistency (1,056 inferences)
+- **[Quality Experiments Report](analysis/quality/Quality_Experiments_Report.md)** - LLM-judge evaluation of response quality, safety, faithfulness, and calculation accuracy (576 responses)
+
+### Reference Documentation
 - **[Dataset Documentation](DATASET_DOCUMENTATION.md)** - Complete schema reference for all experiment outputs
+- **[Performance Dataset README](experiment_data/performance/README.md)** - Dataset organisation, file formats, and transfer commands
+- **[CLAUDE.md](CLAUDE.md)** - Technical implementation guide for AI assistants
 
-### 📊 Analysis Reports
-
-#### Single-Model Performance Analysis (Cycle 1)
-Statistical analysis of system-level performance metrics per model:
-- **[Gemma-3-270m Analysis](analysis/performance/gemma3_270m/outputs/ANALYSIS_REPORT.md)**
-- **[Qwen2.5-0.5B Analysis](analysis/performance/qwen/outputs/ANALYSIS_REPORT.md)**
-- **[Llama-3.2-1B Analysis](analysis/performance/llama/outputs/ANALYSIS_REPORT.md)**
-
-#### Comparative Performance Exploration
-- **[Multi-Model Exploratory Findings](exploration/performance/comparative/outputs/COMPARATIVE_EXPLORATION_FINDINGS.md)** - Cross-model patterns, hypothesis generation for Cycle 2
-
-## 🎯 Project Purpose
+## Project Purpose
 
 **Academic Research**: Investigating the performance-quality tradeoffs of on-device LLM inference with RAG on resource-constrained mobile devices.
 
-**Experimental Hardware (Cycle 1)**:
+**Experimental Hardware**:
 - **Test Device:** Samsung Galaxy A35 5G (Exynos 1380, 8GB RAM, Android 15)
-- **Note:** All Cycle 1 experiments conducted on this single device. Results may be device-specific and may not generalize to other SoCs (Snapdragon, MediaTek, Google Tensor) or thermal designs.
+- **Note:** All experiments (Cycle 1 pilot + Cycle 2 Latin squares) conducted on this single device. Results may be device-specific and may not generalise to other SoCs (Snapdragon, MediaTek, Google Tensor) or thermal designs.
 
-**Research Methodology**: This project follows a rigorous **2-phase, 2-cycle approach** for reproducible research:
-1. **Exploration** (Tier 1): Discover unexpected patterns, generate hypotheses
-2. **Analysis** (Tier 2): Test hypotheses with statistical rigor
-3. **Single-Model** first, then **Multi-Model** comparison
+**Experimental Design**: Performance experiments use a **4x4 Latin squares** design (4 models x 4 RAG configs) counterbalanced for position and order effects. Quality experiments use a fully-crossed design (4 models x 4 RAG configs x 12 PISA-aligned queries x 3 repetitions).
 
-See [RESEARCH_WORKFLOW.md](RESEARCH_WORKFLOW.md) for methodology details.
+**Supported Models**:
+- Gemma-3-270m-it (270M params)
+- Qwen2.5-0.5B-Instruct (500M params)
+- LFM2-700M (700M params)
+- Llama-3.2-1B-Instruct (1B params)
 
+All experiments use Q8_0 quantization.
 
-## 🏗️ Architecture Overview
+## Architecture Overview
 
 ### Core Technologies
 - **LLM Inference**: llama.rn (llama.cpp bindings for React Native)
@@ -47,44 +43,28 @@ See [RESEARCH_WORKFLOW.md](RESEARCH_WORKFLOW.md) for methodology details.
 - **Performance Monitoring**: Perfetto native tracing + EventBus coordination
 - **Metrics Collection**: Battery, thermal, CPU frequency (DVFS), memory
 
-### Recent Performance Optimizations
-
-The metrics collection pipeline has been heavily optimized for minimal overhead:
-- **C++ hot path**: Cached values, removed validation/logging (~75% faster, ~1.5s/experiment saved)
-- **JSI for battery/thermal**: Direct native calls instead of React Native bridge (~20x faster)
-- **Flattened EventBus data**: Reduced object allocation overhead (~30-40% improvement)
-- **Removed dead code**: ~278 lines of unused validation removed
-
-**Result**: ~2-5 seconds saved per experiment with significantly reduced "slow collection" warnings.
-
 ### Dual Experiment Systems
 
 **1. Performance Experiments** (src/services/PerformanceExperimentRunner.js)
-- **Goal**: Measure hardware metrics (power, thermal, latency)
+- **Design**: 4x4 Latin squares with battery-driven session management
 - **Token limit**: 50 tokens (consistent measurement)
-- **Repetitions**: 10 per configuration
-- **Cooldowns**: Dynamic (10-60s based on thermal state)
-- **Metrics**: Battery drain, CPU/GPU frequency, temperature, memory, per-token latency
-- **Export**: `performance_experiment_*.json` (see [experiment_data/performance/README.md](experiment_data/performance/README.md) for schema details)
+- **Sessions**: 88 total (12 inferences each: 3 queries x 4 RAG configs)
+- **Metrics**: Battery drain, CPU frequency, temperature, memory, per-token latency
+- **Export**: `performance_experiment_*_latin_square_*.json` (see [experiment_data/performance/README.md](experiment_data/performance/README.md))
 
 **2. Quality Evaluation Experiments** (src/services/QualityExperimentRunner.js)
-- **Goal**: Measure output quality (factual accuracy, hallucination)
+- **Design**: Fully-crossed (4 models x 4 RAG configs x 12 queries x 3 reps)
 - **Token limit**: 500 tokens (full natural responses)
-- **Repetitions**: 2-3 per configuration
-- **Cooldowns**: Moderate (15s for thermal stability)
-- **Metrics**: TTFT, TPS, retrieval time (for UX analysis)
-- **Export**: `quality_responses_*.json` (evaluated offline with RAGAS, GPT-4-as-judge)
+- **Queries**: 12 PISA-aligned financial literacy questions (levels 2-5)
+- **Export**: `quality_responses_{model}_{quantization}_{timestamp}.json` (evaluated offline with LLM-judge)
 
-## 📁 Repository Structure
+## Repository Structure
 
 ```
 GoLLM/
 ├── App.tsx                              # Main application, experiment orchestration
 │
 ├── src/
-│   ├── api/
-│   │   └── model.ts                    # Model API interfaces
-│   │
 │   ├── components/                      # React Native UI components
 │   │   ├── ConversationPage.tsx        # Chat interface with message list
 │   │   ├── KnowledgeBaseDrawer.tsx     # RAG document management drawer
@@ -103,7 +83,7 @@ GoLLM/
 │   │
 │   ├── services/                        # Event-driven business logic
 │   │   ├── EventBus.js                 # Central event coordination
-│   │   ├── PerformanceExperimentRunner.js   # System-level experiment runner
+│   │   ├── PerformanceExperimentRunner.js   # Performance experiment runner
 │   │   ├── QualityExperimentRunner.js  # Quality experiment runner
 │   │   ├── PerfettoLLMTracer.js        # Performance tracing
 │   │   ├── PerfettoNativeInterface.js  # Native Perfetto bridge
@@ -131,57 +111,45 @@ GoLLM/
 │       └── QualityMapping.ts           # Quality level mappings
 │
 ├── experiment_data/                     # Raw experimental datasets
-│   ├── performance/                    # Performance datasets
+│   ├── performance/
 │   │   ├── README.md                   # Dataset documentation
-│   │   ├── raw_exports/                # Phone exports (by model)
-│   │   └── merged/                     # Merged datasets (all RAG configs)
-│   └── quality/                        # Quality datasets
+│   │   ├── latin_squares/              # Primary dataset (Cycle 2, schema v6.1.0)
+│   │   │   ├── gemma/                  #   41 sessions — Gemma-3-270m-it
+│   │   │   ├── qwen/                   #   16 sessions — Qwen2.5-0.5B-Instruct
+│   │   │   ├── liquid/                 #   19 sessions — LFM2-700M
+│   │   │   └── llama/                  #   12 sessions — Llama-3.2-1B-Instruct
+│   │   └── raw_exports/                # Legacy dataset (Cycle 1)
+│   └── quality/                        # Quality datasets (one file per model)
 │
-├── exploration/                         # Phase 1: Hypothesis Generation
+├── analysis/                            # Analysis scripts and reports
+│   ├── Combined_Recommendations.md     # Unified deployment recommendations
+│   ├── visualization_config.py         # Shared plot styling
 │   ├── performance/
-│   │   ├── llama/                      # Single-model exploration
-│   │   │   ├── tier1_exploration.py
-│   │   │   └── outputs/
-│   │   └── comparative/                # Multi-model exploration
+│   │   ├── Performance_Experiments_Report.md  # Full performance report
+│   │   ├── latin_squares_analysis.py          # Main analysis pipeline
+│   │   ├── latin_squares_visualizations.py    # Figure generation
+│   │   ├── time_series_analysis.py            # Per-token time-series
+│   │   ├── metrics_utils.py                   # Shared research utilities
+│   │   └── results/                           # Output CSVs and figures
 │   └── quality/
-│       ├── llama/
-│       └── comparative/
+│       ├── Quality_Experiments_Report.md       # Full quality report
+│       ├── generate_quality_report.py          # Report generation pipeline
+│       ├── evaluate_financial_quality.py       # Financial quality scoring
+│       ├── run_openai_evaluation.py            # LLM-judge evaluation
+│       └── results/                            # Output CSVs and figures
 │
-├── analysis/                            # Phase 2: Hypothesis Testing
-│   ├── performance/
-│   │   ├── metrics_utils.py            # Shared research utilities
-│   │   ├── llama/                      # Single-model analysis
-│   │   │   ├── tier2_analysis.py
-│   │   │   └── outputs/
-│   │   └── comparative/                # Multi-model analysis
-│   └── quality/
-│       ├── llama/
-│       └── comparative/
-│
-├── research_paper/                      # LaTeX paper drafts
+├── research_paper/                      # LaTeX paper source
+│   ├── MainPage.tex                    # Main document
 │   ├── 2_Introduction.tex
+│   ├── 3_RelatedWork.tex
 │   ├── 4_GoLLM_Architecture.tex
 │   ├── 5_Evaluation.tex
+│   ├── 6_Discussion.tex
+│   ├── 7_Conclusion.tex
 │   └── figs/                           # Paper figures
 │
-├── quality_evaluation/                  # Quality experiment documentation
-│   ├── README.md                       # Quality evaluation guide
-│   ├── QUICKSTART.md                   # Quick start for running experiments
-│   ├── PHASE2_IMPLEMENTATION_PLAN.md   # Future enhancements
-│   └── requirements.txt                # Python dependencies
-│
-├── rag_builder/                         # Offline RAG data pipeline (Python)
-│   ├── embed_docs.py                   # Character-based chunking (legacy)
-│   ├── embed_docs_token_based.py       # Token-based chunking (experiments)
-│   ├── docs/                           # Source documents (PDFs, Excel, text)
-│   └── hnsw_rag/                       # Generated index & metadata
-│       ├── documents_hnsw_rs.hnsw.*    # HNSW vector index
-│       ├── metadata_index.json         # Document metadata index
-│       └── metadata_chunks/            # Chunked metadata (1000 docs/file)
-│
 ├── rust/                                # Native Rust libraries
-│   ├── hnsw_lib/                       # HNSW search (mobile bindings)
-│   └── hnsw_builder/                   # HNSW index builder (offline)
+│   └── hnsw_lib/                       # HNSW search (mobile runtime bindings)
 │
 ├── android/                             # Android native code
 │   └── app/src/main/
@@ -195,18 +163,17 @@ GoLLM/
 │   │   └── AppDelegate.swift           # iOS initialization
 │   └── lib/                            # Rust static library (.a)
 │
-├── diagrams/                            # Architecture diagrams
+├── diagrams/                            # Architecture diagrams (SVG/EPS)
 ├── scripts/                             # Utility scripts
+│   ├── download_corpus.py              # Download & deploy RAG assets from corpus server
+│   └── local_rag/                      # Local RAG experiment tools (dev only)
 │
 └── Documentation:
-    ├── CLAUDE.md                        # AI assistant guidance (THIS FILE)
-    ├── DATASET_DOCUMENTATION.md         # Export schema documentation
-    ├── EXPERIMENT_METHODOLOGY.md        # KeepAwake justification
-    ├── COOLDOWN_IMPLEMENTATION.md       # Thermal management rationale
-    └── system_architecture.md           # Detailed architecture docs
+    ├── CLAUDE.md                        # AI assistant guidance
+    └── DATASET_DOCUMENTATION.md         # Export schema documentation
 ```
 
-## 🚀 Quick Start
+## Quick Start
 
 ### Prerequisites
 - Node.js 18+
@@ -277,37 +244,23 @@ sudo open ios/GoLLM.xcworkspace
 - Android: See [experiment_data/performance/README.md](experiment_data/performance/README.md) for transfer commands
 - iOS: iTunes File Sharing or Xcode Devices
 
-### Research Analysis
+### Running Analysis
 
-Follow the **2-phase research workflow**:
-
-**Phase 1: Exploration (Hypothesis Generation)**
 ```bash
-# Performance exploration
-cd exploration/performance/llama/
-python tier1_exploration.py
-# → Generates outputs/EXPLORATION_FINDINGS.md with research questions
+# IMPORTANT: All Python analysis scripts use the 'gollm' conda environment
+source /opt/miniconda3/etc/profile.d/conda.sh
+conda activate gollm
 
-# Quality exploration
-cd exploration/quality/llama/
-python tier1_exploration.py
-```
-
-**Phase 2: Analysis (Hypothesis Testing)**
-```bash
-# Performance analysis
-cd analysis/performance/llama/
-python tier2_analysis.py
-# → Generates outputs/ANALYSIS_REPORT.md with validated findings
+# Performance analysis (Latin squares data)
+python analysis/performance/latin_squares_analysis.py
+python analysis/performance/latin_squares_visualizations.py
+python analysis/performance/time_series_analysis.py
 
 # Quality analysis
-cd analysis/quality/llama/
-python tier2_analysis.py
+python analysis/quality/generate_quality_report.py
 ```
 
-**See [RESEARCH_WORKFLOW.md](RESEARCH_WORKFLOW.md) for complete methodology.**
-
-## 📊 Key Features
+## Key Features
 
 ### Token-Based RAG Control
 - Precise context length control (35, 700, 1200, 2400 tokens)
@@ -320,10 +273,10 @@ python tier2_analysis.py
 - Coordinated multi-service experiments
 
 ### Academic Rigor
-- Cold-start measurements (model reload between reps)
-- RAG cache clearing (fresh retrieval each time)
+- Latin squares counterbalancing (position effect d = 0.03, p = 0.988)
+- Cold-start measurements (model reload between inferences)
 - CPU baseline establishment (detect unstable state)
-- Dynamic thermal management (prevent throttling artifacts)
+- Battery-driven session management with thermal pause thresholds
 - KeepAwake enforcement (consistent screen-on state)
 
 ### Native Performance
@@ -331,15 +284,15 @@ python tier2_analysis.py
 - ONNX quantized embeddings (~300ms per query)
 - Cross-platform native bindings (iOS/Android)
 
-## 🔧 Configuration
+## Configuration
 
 ### Experiment Parameters
 - **Performance**: Edit `src/config/PerformanceExperimentConfig.js`
 - **Quality**: Edit `src/config/QualityExperimentConfig.js`
 
 ### RAG Knowledge Base
-1. Add documents to `rag_builder/docs/`
-2. Run embeddings: `cd rag_builder && python embed_docs_token_based.py`
+1. Update sources and redeploy the corpus-sync-server (Modal cloud)
+2. Run `python scripts/download_corpus.py <BASE_URL>` (downloads and deploys to android/ios)
 3. Rebuild app to bundle new assets
 
 ### Models
@@ -347,29 +300,25 @@ python tier2_analysis.py
 - Download GGUF models from HuggingFace
 - Place in device storage: `/sdcard/models/` (Android) or Files app (iOS)
 
-## 📖 Documentation
+## Documentation
 
-**Core Documentation** (lean approach):
-- **[RESEARCH_WORKFLOW.md](RESEARCH_WORKFLOW.md)**: Research methodology (2-phase, 2-cycle)
+- **[Combined Recommendations](analysis/Combined_Recommendations.md)**: Deployment guidance from both reports
+- **[Performance Report](analysis/performance/Performance_Experiments_Report.md)**: Full performance analysis
+- **[Quality Report](analysis/quality/Quality_Experiments_Report.md)**: Full quality analysis
 - **[DATASET_DOCUMENTATION.md](DATASET_DOCUMENTATION.md)**: Dataset schema reference
 - **[CLAUDE.md](CLAUDE.md)**: Technical implementation guide for AI assistants
-- **Script docstrings**: Usage details in `tier1_exploration.py` and `tier2_analysis.py`
+- **[experiment_data/performance/README.md](experiment_data/performance/README.md)**: Dataset structure and transfer
 
-**Additional References**:
-- **[experiment_data/performance/README.md](experiment_data/performance/README.md)**: Dataset structure
-- **[system_architecture.md](system_architecture.md)**: Technical architecture
-- **[quality_evaluation/README.md](quality_evaluation/README.md)**: Quality evaluation pipeline
-
-## 🧪 Research Output
+## Research Output
 
 This repository supports academic research on mobile LLM inference. Key outputs:
 
-1. **Performance datasets**: Power, thermal, latency metrics across RAG intensities
-2. **Quality datasets**: Factual accuracy, hallucination rates, RAG effectiveness
-3. **Analysis scripts**: Statistical analysis, visualization, LaTeX table generation
+1. **Performance datasets**: 1,056 inferences with power, thermal, latency, and DVFS metrics across 4 models and 4 RAG intensities ([experiment_data/performance/](experiment_data/performance/))
+2. **Quality datasets**: 576 LLM-judged responses evaluated for quality, safety, faithfulness, and calculation accuracy ([experiment_data/quality/](experiment_data/quality/))
+3. **Analysis reports**: Statistical analysis with mixed-effects modelling, effect sizes, and deployment recommendations ([analysis/](analysis/))
 4. **Research paper**: LaTeX source in `research_paper/`
 
-## 📝 Citation
+## Citation
 
 If you use this codebase in your research, please cite:
 
@@ -377,15 +326,15 @@ If you use this codebase in your research, please cite:
 [Paper citation to be added upon publication]
 ```
 
-## 🤝 Contributing
+## Contributing
 
 This is an academic research project. For inquiries, please contact the repository owner.
 
-## 📄 License
+## License
 
 [License to be determined]
 
-## 🙏 Acknowledgments
+## Acknowledgments
 
 - llama.cpp team for mobile LLM inference
 - ONNX Runtime team for efficient embeddings

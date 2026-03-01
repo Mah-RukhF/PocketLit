@@ -1,0 +1,8 @@
+comparison,cohens_d,magnitude
+no_rag_vs_light_rag,0.13357162362554217,small
+no_rag_vs_medium_rag,0.25017939437179076,small
+no_rag_vs_heavy_rag,0.6154200209838978,medium
+Gemma_vs_Qwen-0.5B,3.9656076233419686,large
+Gemma_vs_LFM2-700M,5.310686364401476,large
+Gemma_vs_Llama-1B,7.168707942495782,large
+position_0_vs_3,0.02881657468338059,negligible

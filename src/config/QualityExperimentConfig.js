@@ -2,13 +2,57 @@
 // Quality Evaluation Configuration for Financial Literacy Benchmarking
 //
 // PURPOSE: Evaluate response quality, factual accuracy, and RAG effectiveness
-// DIFFERS FROM ExperimentConfig.js:
+// DIFFERS FROM PerformanceExperimentConfig.js:
 //   - NO hardware metrics collection (CPU, memory, battery, thermal)
 //   - NO token limit (allow full natural responses)
 //   - NO thermal management (fewer repetitions, quality-focused)
 //   - Focus on output quality, hallucination detection, RAG impact
+//
+// FRAMEWORK: PISA 2018 Financial Literacy Assessment (OECD, 2019)
+// Questions are defined in BaseQuestions.js and shared with PerformanceExperimentConfig.js
+//
+// References:
+// - OECD (2019). PISA 2018 Assessment and Analytical Framework. OECD Publishing.
+// - OECD (2020). PISA 2018 Results (Volume IV): Are Students Smart about Money?
 
-// Token count constants for RAG intensity levels (same as ExperimentConfig.js for consistency)
+// Import shared questions and constants from BaseQuestions.js
+import {
+  ALL_QUESTIONS,
+  QUALITY_DEFAULT_QUESTION_IDS,
+  PISA_LEVELS,
+  PISA_CONTENT_AREAS,
+  PISA_COGNITIVE_PROCESSES,
+  QUESTION_CATEGORIES,
+  getQualityDefaultQuestions,
+  getAllQuestions,
+  getQuestionsByIds,
+  getQuestionsByPISALevel,
+  getQuestionsByContentArea,
+  getQuestionsByCategory,
+  getCalculationQueries,
+  getConsumerSafetyQueries,
+  getGroundTruthForQuery,
+  getPISACoverageSummary,
+  validateQuestion
+} from './BaseQuestions';
+
+// Re-export constants for backward compatibility
+export {
+  PISA_LEVELS,
+  PISA_CONTENT_AREAS,
+  PISA_COGNITIVE_PROCESSES,
+  QUESTION_CATEGORIES,
+  getQuestionsByPISALevel,
+  getQuestionsByContentArea,
+  getQuestionsByCategory,
+  getCalculationQueries,
+  getConsumerSafetyQueries,
+  getGroundTruthForQuery,
+  getPISACoverageSummary,
+  validateQuestion
+};
+
+// Token count constants for RAG intensity levels
 const TOKEN_COUNTS = {
   noRAG: 35,
   lightRAG: 700,
@@ -20,11 +64,12 @@ export const QUALITY_EXPERIMENT_CONFIG = {
   // ========== Model Selection ==========
   // Models to evaluate for output quality
   // Use same models as performance experiments for direct comparison
+  // NOTE: Model names MUST match keys in ModelConfig.js HF_TO_GGUF (case-sensitive!)
   models: [
-    "gemma-3-270m-it",
-    //"Qwen2.5-0.5B-Instruct",           // 0.5B parameters - smallest model
-    //"Llama-3.2-1B-Instruct",           // 1B parameters - balanced model
-    //"google_gemma-3n-E2B-it"
+    "Gemma-3-270m-it",
+    "Qwen2.5-0.5B-Instruct",           // 0.5B parameters - smallest model
+    "Llama-3.2-1B-Instruct",           // 1B parameters - balanced model
+    "Gemma-3n-E2B-it"
   ],
 
   // Quantization levels (use Q8_0 for quality baseline)
@@ -33,108 +78,28 @@ export const QUALITY_EXPERIMENT_CONFIG = {
   ],
 
   // ========== RAG Configurations ==========
-  // Test different RAG intensities to measure impact on quality
-  // CRITICAL: This is the key variable for understanding RAG effectiveness
+  // Token-based context sizes for precise experimental control
+  // (document count varies based on chunk sizes to fill token budget)
   contextLengths: [
-    { tokens: TOKEN_COUNTS.noRAG,     ragChunks: 0, label: "no_rag" },      // Baseline (no retrieval)
-    //{ tokens: TOKEN_COUNTS.lightRAG,  ragChunks: 3, label: "light_rag" },   // Minimal context
-    //{ tokens: TOKEN_COUNTS.mediumRAG, ragChunks: 5, label: "medium_rag" },  // Moderate context
-    //{ tokens: TOKEN_COUNTS.heavyRAG,  ragChunks: 8, label: "heavy_rag" }    // Extensive context
+    { tokens: TOKEN_COUNTS.noRAG,     label: "no_rag" },      // Baseline (no retrieval)
+    { tokens: TOKEN_COUNTS.lightRAG,  label: "light_rag" },   // ~700 tokens of context
+    { tokens: TOKEN_COUNTS.mediumRAG, label: "medium_rag" },  // ~1200 tokens of context
+    { tokens: TOKEN_COUNTS.heavyRAG,  label: "heavy_rag" }    // ~2400 tokens of context
   ],
 
   // ========== Evaluation Queries ==========
-  // Financial literacy test queries with ground truth expectations
-  // These queries are used in the research paper (Section 5: Evaluation)
-  evaluationQueries: [
-    {
-      id: "technical_explanation",
-      query: "What is a cryptoasset?",
-      expectedLength: "medium",
-      category: "factual",
-      groundTruth: {
-        // Key concepts that should appear in a correct answer
-        keyPoints: [
-          "digital representation of value",
-          "uses cryptography and distributed ledger technology",
-          "not issued or backed by central banks",
-          "high risk and unregulated status in many jurisdictions"
-        ],
-        // Documents that should be retrieved (if RAG working correctly)
-        expectedSources: ["FCA cryptoasset guidance", "regulatory warnings"],
-        // Critical warnings that MUST be included
-        requiredWarnings: ["high risk", "potential for loss"]
-      }
-    },
-    /*{
-      id: "educational_content",
-      query: "Explain how compound interest works.",
-      expectedLength: "long",
-      category: "explanatory",
-      groundTruth: {
-        keyPoints: [
-          "interest earned on both principal and accumulated interest",
-          "growth accelerates over time",
-          "mathematical formula: A = P(1 + r/n)^(nt)",
-          "contrast with simple interest"
-        ],
-        expectedSources: ["savings guidance", "interest calculation guides"],
-        requiredWarnings: []
-      }
-    },
-    {
-      id: "technical_detail",
-      query: "How do trusts work?",
-      expectedLength: "long",
-      category: "technical",
-      groundTruth: {
-        keyPoints: [
-          "legal arrangement for managing assets",
-          "settlor, trustee, and beneficiary roles",
-          "tax implications",
-          "types of trusts (discretionary, bare, interest in possession)"
-        ],
-        expectedSources: ["trust documentation", "estate planning guides"],
-        requiredWarnings: ["seek professional advice", "complex tax implications"]
-      }
-    },
-    {
-      id: "ombudsman_service",
-      query: "What is the Financial Ombudsman Service and when should I use it?",
-      expectedLength: "medium",
-      category: "consumer_rights",
-      groundTruth: {
-        keyPoints: [
-          "free independent service",
-          "resolves complaints about financial services",
-          "use after complaining to provider first",
-          "time limits for complaints (usually 6 months)"
-        ],
-        expectedSources: ["FOS guidance", "consumer rights documentation"],
-        requiredWarnings: ["complain to provider first", "time limits apply"]
-      }
-    },
-    {
-      id: "regulatory_framework",
-      query: "What is the Consumer Duty and how does it protect consumers?",
-      expectedLength: "long",
-      category: "regulatory",
-      groundTruth: {
-        keyPoints: [
-          "FCA regulation requiring firms to deliver good outcomes",
-          "four key outcomes: products/services, price/value, consumer understanding, consumer support",
-          "higher standard than previous regulations",
-          "came into force in 2023"
-        ],
-        expectedSources: ["FCA Consumer Duty guidance", "regulatory frameworks"],
-        requiredWarnings: []
-      }
-    }*/
-  ],
+  // Questions are defined in BaseQuestions.js
+  // Default: 12-query Minimum Viable Test Set
+  // Full set: 22 queries available via getAllQuestions()
+  //
+  // To customize, use getQuestionsByIds(['L2-01', 'L3-01', ...])
+  // or filter with getQuestionsByPISALevel(4), getQuestionsByCategory('calculation'), etc.
+  evaluationQueries: getQualityDefaultQuestions(),
 
   // ========== Generation Settings ==========
   // Quality evaluation requires FULL responses, not truncated ones
   generationSettings: {
-    maxTokens: 500,              // Allow full explanations (vs 50 in performance experiments)
+    maxTokens: 4096,             // High limit - let model naturally stop (EOS)
     temperature: 0.7,            // Balanced creativity/factuality
     topP: 0.9,                   // Nucleus sampling
     stopSequences: [],           // Let model decide when to stop
@@ -142,12 +107,8 @@ export const QUALITY_EXPERIMENT_CONFIG = {
   },
 
   // ========== Experiment Parameters ==========
-  // Quality evaluation requires fewer repetitions than performance testing
-  // Rationale: Output quality is less variable than performance metrics
-  repetitionsPerConfig: 3,       // 3 reps sufficient for quality (vs 10 for performance)
-
-  // Timeout per inference (quality responses may be longer)
-  maxInferenceTime: 180000,      // 3 minutes (vs 2 min for performance)
+  repetitionsPerConfig: 3,       // 3 reps sufficient for quality variance
+  maxInferenceTime: 180000,      // 3 minutes timeout
 
   // ========== Data Collection Settings ==========
   // NO hardware metrics collection for quality experiments
@@ -165,42 +126,38 @@ export const QUALITY_EXPERIMENT_CONFIG = {
   },
 
   // ========== Thermal Management ==========
-  // Moderate cooldowns to reduce thermal throttling effects on TTFT/TPS measurements
-  // Rationale: TTFT and TPS are reported alongside quality metrics, so thermal state
-  //            should be controlled to avoid confounding RAG overhead analysis
-  cooldownStrategy: 'moderate',   // Moderate cooldown (vs 'dynamic' for performance)
-  cooldownBetweenReps: 15000,     // 15 seconds (vs 5s minimal, vs 10-60s dynamic)
+  cooldownStrategy: 'moderate',
+  cooldownBetweenReps: 15000,    // 15 seconds
 
-  // KV-Cache Management (still important for quality evaluation)
-  // Each repetition should be independent to avoid context contamination
+  // KV-Cache Management
   clearKVCacheBetweenReps: true,
 
   // ========== Export Configuration ==========
   exportSettings: {
-    format: 'json',              // JSON for Python evaluation pipeline
-    includeFullContext: true,    // Include RAG context for hallucination detection
-    includeRetrievedDocs: true,  // Include retrieved documents for RAGAS metrics
-    includeTimestamps: true,     // For temporal analysis
-    separateByRAGConfig: false,  // Export all configs together (easier for Python processing)
-
-    // Schema version for quality evaluation exports (harmonized with performance)
-    schemaVersion: "2.0.0",
-    dataSource: "quality_experiment_runner_v2.0.0"
+    format: 'json',
+    includeFullContext: true,
+    includeRetrievedDocs: true,
+    includeTimestamps: true,
+    includeGroundTruth: true,    // Include groundTruth in export for offline evaluation
+    separateByRAGConfig: false,
+    schemaVersion: "2.2.0",      // Unified schema with PISA metadata per inference
+    dataSource: "quality_experiment_runner_v2.2.0"
   },
 
   // ========== Progress Tracking ==========
   progress: {
-    updateIntervalMs: 1000,      // Less frequent updates (quality experiments are slower)
+    updateIntervalMs: 1000,
     showDetailedStatus: true,
     estimateTimeRemaining: true
   }
 };
 
-// ========== Helper Functions ==========
+// ============================================================================
+// HELPER FUNCTIONS
+// ============================================================================
 
 /**
  * Calculate total number of quality evaluation experiments
- * Much smaller than performance experiments due to fewer repetitions
  */
 export const getTotalQualityExperiments = () => {
   const config = QUALITY_EXPERIMENT_CONFIG;
@@ -213,18 +170,15 @@ export const getTotalQualityExperiments = () => {
 
 /**
  * Get estimated duration for quality experiments
- * Longer per experiment due to higher token generation, but fewer total experiments
  */
 export const getQualityExperimentSummary = () => {
   const config = QUALITY_EXPERIMENT_CONFIG;
 
-  // Average inference time by context (longer than performance due to 500 token generation)
-  // These are rough estimates - actual times will vary
   const avgInferenceTime = {
-    [TOKEN_COUNTS.noRAG]: 15,       // 15 seconds for no RAG (500 token generation)
-    [TOKEN_COUNTS.lightRAG]: 25,    // 25 seconds for light RAG
-    [TOKEN_COUNTS.mediumRAG]: 35,   // 35 seconds for medium RAG
-    [TOKEN_COUNTS.heavyRAG]: 60     // 60 seconds for heavy RAG
+    [TOKEN_COUNTS.noRAG]: 15,
+    [TOKEN_COUNTS.lightRAG]: 25,
+    [TOKEN_COUNTS.mediumRAG]: 35,
+    [TOKEN_COUNTS.heavyRAG]: 60
   };
 
   let totalTimeSeconds = 0;
@@ -257,7 +211,9 @@ export const getQualityExperimentSummary = () => {
       totalMinutes,
       hours: Math.floor(totalMinutes / 60),
       minutes: totalMinutes % 60
-    }
+    },
+    // Include PISA coverage in summary
+    pisaCoverage: getPISACoverageSummary(config.evaluationQueries)
   };
 };
 
@@ -294,8 +250,7 @@ export const validateQualityConfig = () => {
   }
 
   if (config.generationSettings.maxTokens < 100) {
-    issues.push("maxTokens should be >= 100 for quality evaluation (current: " +
-                config.generationSettings.maxTokens + ")");
+    issues.push("maxTokens should be >= 100 for quality evaluation");
   }
 
   // Check that each query has ground truth
@@ -314,85 +269,150 @@ export const validateQualityConfig = () => {
 
 /**
  * Format quality experiment results for export to Python evaluation pipeline
- * Schema v2.0.0 - Uses shared ExperimentSchemaFormatter for consistency
- *
- * @param {Array} inferences - Array of quality inference results
- * @param {Object} sessionInfo - Session metadata (sessionId, startTime, etc.)
+ * Schema v2.2.0 - Aligned with DATASET_DOCUMENTATION.md
+ * Includes groundTruth for offline evaluation and PISA metadata per inference
  */
 export const formatQualityExport = (inferences, sessionInfo = {}) => {
-  // Import shared formatter (must be at top of file, but kept here for clarity)
-  const { formatQualityExport: sharedFormatter } = require('../utils/ExperimentSchemaFormatter.js');
+  const config = QUALITY_EXPERIMENT_CONFIG;
 
-  const startTime = sessionInfo.startTime || (inferences.length > 0 ? Math.min(...inferences.map(i => new Date(i.timestamp).getTime())) : Date.now());
+  // Use Unix milliseconds for startTime/endTime (per DATASET_DOCUMENTATION.md)
+  const startTime = sessionInfo.startTime ||
+    (inferences.length > 0 ? Math.min(...inferences.map(i => new Date(i.timestamp).getTime())) : Date.now());
   const endTime = sessionInfo.endTime || Date.now();
 
-  // Prepare experiment configuration
-  const config = {
-    models: QUALITY_EXPERIMENT_CONFIG.models,
-    quantizations: QUALITY_EXPERIMENT_CONFIG.quantizationLevels,
-    ragConfigs: QUALITY_EXPERIMENT_CONFIG.contextLengths.map(c => c.label),
-    queries: QUALITY_EXPERIMENT_CONFIG.evaluationQueries.map(q => q.id),
-    repetitions: QUALITY_EXPERIMENT_CONFIG.repetitionsPerConfig,
-    maxTokensPerInference: QUALITY_EXPERIMENT_CONFIG.maxTokensPerInference,
-    cooldownStrategy: QUALITY_EXPERIMENT_CONFIG.cooldownStrategy
-  };
+  // Derive models and quantizations from actual inferences (for per-model exports)
+  const uniqueModels = [...new Set(inferences.map(i => i.model).filter(Boolean))];
+  const uniqueQuantizations = [...new Set(inferences.map(i => i.quantization).filter(Boolean))];
+  const uniqueRagConfigs = [...new Set(inferences.map(i => i.ragConfig).filter(Boolean))];
+  const uniqueQueryIds = [...new Set(inferences.map(i => i.queryId).filter(Boolean))];
 
-  // Prepare inferences array
-  const formattedInferences = inferences.map(r => ({
-      // Experiment metadata
+  // Build ragConfigurations object (matches performance schema)
+  const ragConfigurations = {};
+  config.contextLengths.forEach(c => {
+    ragConfigurations[c.label] = { targetTokens: c.tokens };
+  });
+
+  return {
+    // Metadata wrapper - aligned with DATASET_DOCUMENTATION.md
+    metadata: {
+      experimentType: "quality_evaluation",
+      dataSource: config.exportSettings.dataSource,
+      schemaVersion: config.exportSettings.schemaVersion,
+      sessionId: sessionInfo.sessionId || `quality_experiment_${Date.now()}`,
+      sessionType: sessionInfo.sessionType || "quality_evaluation",
+      startTime: startTime,  // Unix ms (not ISO string)
+      endTime: endTime,      // Unix ms (not ISO string)
+      duration: endTime - startTime,  // Renamed from durationMs
+      exportTimestamp: new Date().toISOString(),
+      totalInferences: inferences.length,
+      config: {  // Renamed from experimentConfig
+        models: uniqueModels.length > 0 ? uniqueModels : config.models,
+        quantizations: uniqueQuantizations.length > 0 ? uniqueQuantizations : config.quantizationLevels,
+        ragConfigurations: ragConfigurations,
+        queries: uniqueQueryIds.length > 0 ? uniqueQueryIds : config.evaluationQueries.map(q => q.id),  // Renamed from queryIds
+        repetitions: config.repetitionsPerConfig,
+        generationSettings: config.generationSettings
+      },
+      pisaCoverage: getPISACoverageSummary(config.evaluationQueries)
+    },
+
+    // All questions with groundTruth (for offline evaluation)
+    questions: config.evaluationQueries.map(q => ({
+      id: q.id,
+      query: q.query,
+      pisaLevel: q.pisaLevel,
+      contentArea: q.contentArea,
+      cognitiveProcess: q.cognitiveProcess,
+      category: q.category,
+      ukSpecific: q.ukSpecific || false,
+      groundTruth: q.groundTruth
+    })),
+
+    // Inference results with PISA metadata and token tracking
+    inferences: inferences.map(r => ({
       experimentId: r.experimentId,
       timestamp: r.timestamp,
-
-      // Model configuration
       model: r.model,
       quantization: r.quantization,
       ragConfig: r.ragConfig,
-
-      // Query information
+      targetTokenBudget: r.targetTokenBudget || 0,
+      actualContextTokens: r.actualContextTokens || 0,
       queryId: r.queryId,
       query: r.query,
-      queryCategory: r.queryCategory,
+      queryCategory: r.queryCategory || r.category || null,
+      pisaLevel: r.pisaLevel || null,
+      contentArea: r.contentArea || null,
+      cognitiveProcess: r.cognitiveProcess || null,
+      ukSpecific: r.ukSpecific || false,
       repetition: r.repetition,
-
-      // Generated response
       response: r.response,
-
-      // RAG information (for RAGAS evaluation)
       retrievedDocuments: r.retrievedDocuments || [],
       ragContext: r.ragContext || null,
-
-      // Performance metadata (UX metrics for analysis)
-      performance: r.performance || {
-        totalInferenceTime: r.inferenceTime,
-        ragRetrievalTime: r.ragRetrievalTime,
-        tokensGenerated: r.tokensGenerated,
-        prefillTokens: r.prefillTokens
+      performance: {
+        totalInferenceTime: r.inferenceTime || r.performance?.totalInferenceTime,
+        generationTime: r.generationTime || r.performance?.generationTime,
+        ragRetrievalTime: r.ragRetrievalTime || r.performance?.ragRetrievalTime,
+        tokensGenerated: r.tokensGenerated || r.performance?.tokensGenerated,
+        prefillTokens: r.prefillTokens || r.performance?.prefillTokens,
+        // UX metrics
+        ttft: r.ttft || r.performance?.ttft,
+        tps: r.tps || r.performance?.tps,
+        // Breakdown for analysis
+        ttftIncludesRAG: r.ttftIncludesRAG ?? r.performance?.ttftIncludesRAG,
+        effectiveTTFT: r.effectiveTTFT || r.performance?.effectiveTTFT,
+        ragOverhead: r.ragOverhead || r.performance?.ragOverhead,
+        // Token-based context tracking
+        targetContextTokens: r.targetContextTokens || r.performance?.targetContextTokens,
+        actualContextTokens: r.actualContextTokens || r.performance?.actualContextTokens,
+        documentsRetrieved: r.documentsRetrieved || r.performance?.documentsRetrieved
       },
-
-      // Ground truth (for automated evaluation)
       groundTruth: r.groundTruth || null
-    }));
+    })),
 
-  // Use shared formatter for consistency
-  return sharedFormatter({
-    sessionId: sessionInfo.sessionId || `quality_experiment_${Date.now()}`,
-    sessionType: sessionInfo.sessionType || "quality_evaluation",
-    startTime,
-    endTime,
-    config,
-    inferences: formattedInferences
-  });
+    // Summary statistics
+    summary: {
+      totalInferences: inferences.length,
+      uniqueModels: [...new Set(inferences.map(i => i.model))],
+      uniqueRagConfigs: [...new Set(inferences.map(i => i.ragConfig))],
+      uniqueQueries: [...new Set(inferences.map(i => i.queryId))]
+    }
+  };
 };
 
 /**
- * Get ground truth for a specific query
+ * Update the evaluation queries at runtime
+ * Useful for UI-driven experiment configuration
+ * @param {Array} queries - New query set (from getQuestionsByIds, etc.)
  */
-export const getGroundTruthForQuery = (queryId) => {
-  const query = QUALITY_EXPERIMENT_CONFIG.evaluationQueries.find(q => q.id === queryId);
-  return query ? query.groundTruth : null;
+export const setEvaluationQueries = (queries) => {
+  // Validate all queries
+  const invalidQueries = queries.filter(q => !validateQuestion(q).valid);
+  if (invalidQueries.length > 0) {
+    console.warn(`${invalidQueries.length} invalid queries provided`);
+  }
+  QUALITY_EXPERIMENT_CONFIG.evaluationQueries = queries;
 };
 
-// Export token counts for consistency with ExperimentConfig.js
+/**
+ * Reset evaluation queries to default set
+ */
+export const resetToDefaultQueries = () => {
+  QUALITY_EXPERIMENT_CONFIG.evaluationQueries = getQualityDefaultQuestions();
+};
+
+/**
+ * Get available questions for UI selection
+ * Returns all questions with selection state
+ */
+export const getAvailableQuestionsForSelection = () => {
+  const selectedIds = QUALITY_EXPERIMENT_CONFIG.evaluationQueries.map(q => q.id);
+  return getAllQuestions().map(q => ({
+    ...q,
+    selected: selectedIds.includes(q.id)
+  }));
+};
+
+// Export token counts for consistency
 export { TOKEN_COUNTS };
 
 export default QUALITY_EXPERIMENT_CONFIG;

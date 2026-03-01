@@ -1,389 +1,537 @@
 // src/config/PerformanceExperimentConfig.js
 // Performance Experiment Configuration for System-Level Metrics Testing
-// Measures: CPU/GPU frequency, battery consumption, thermal behavior, latency
+//
+// DESIGN: Latin Square Randomization with Battery-Driven Stopping
+// This design addresses confounding issues in sequential RAG testing by:
+// 1. Randomizing RAG order within each session (Latin Square pattern)
+// 2. Allowing continuous thermal buildup (no cooldowns between sessions)
+// 3. Running until battery depletes to 30% (common range across all models)
+// 4. Pre-computing all RAG contexts before measurement phase
+//
+// MEASURES: CPU/GPU frequency, battery consumption, thermal behavior, latency,
+//           throughput, memory usage, DVFS response, thermal throttling
+//
+// FRAMEWORK: PISA 2018 Financial Literacy Assessment (shared with QualityExperimentConfig)
+// Questions are defined in BaseQuestions.js
+//
+// See PROPOSED_EXPERIMENT_SPEC.md for full design rationale
 
-// Token count constants - single source of truth for experiment token targets
-// Change these values to adjust token budgets across all experiments
+// Import shared questions and constants from BaseQuestions.js
+import {
+  ALL_QUESTIONS,
+  PERFORMANCE_DEFAULT_QUESTION_IDS,
+  PISA_LEVELS,
+  PISA_CONTENT_AREAS,
+  PISA_COGNITIVE_PROCESSES,
+  QUESTION_CATEGORIES,
+  getPerformanceDefaultQuestions,
+  getAllQuestions,
+  getQuestionsByIds,
+  getQuestionsByCategory,
+  getPISACoverageSummary,
+  validateQuestion
+} from './BaseQuestions';
+
+// Re-export for convenience
+export {
+  PISA_LEVELS,
+  PISA_CONTENT_AREAS,
+  PISA_COGNITIVE_PROCESSES,
+  QUESTION_CATEGORIES,
+  getPISACoverageSummary,
+  validateQuestion
+};
+
+// Token count constants - single source of truth for RAG token targets
 const TOKEN_COUNTS = {
-  noRAG: 35,        // Approximate baseline (actual: 31-42 depending on query length)
-  lightRAG: 700,    // Maximum RAG context budget
-  mediumRAG: 1200,  // Maximum RAG context budget
-  heavyRAG: 2400    // Maximum RAG context budget (reduced from 3000 to prevent OOM)
+  noRAG: 35,        // Baseline (actual: 31-42 depending on query length)
+  lightRAG: 700,    // Light RAG context
+  mediumRAG: 1200,  // Medium RAG context
+  heavyRAG: 2400    // Heavy RAG context
 };
 
 export const PERFORMANCE_EXPERIMENT_CONFIG = {
-  // Models to test across different parameter sizes (0.5B to 3.8B)
-  // Only include models that are actually downloaded
+  // ============================================================================
+  // MODEL CONFIGURATION
+  // ============================================================================
+
+  // Models to test (only include models that are downloaded)
   models: [
-    //"Gemma-3-270m-it",
-    //"Qwen2.5-0.5B-Instruct",           // 0.5B parameters - smallest model (user has this)
-    //"Llama-3.2-1B-Instruct",           // 1B parameters - balanced performance (user has this)
-    "Gemma-3n-E2B-it"
+    "Gemma-3-270m-it",
+    "Qwen2.5-0.5B-Instruct",
+    "Llama-3.2-1B-Instruct",
   ],
 
-  // Quantization levels to test performance vs quality trade-offs
+  // Quantization levels (Q8_0 for highest quality baseline)
   quantizationLevels: [
-    // "Q4_K_M.gguf",  // 4-bit quantization (fastest inference, lowest memory)
-    // "Q5_K_M.gguf",  // 5-bit quantization (balanced speed/quality)
-    "Q8_0.gguf"     // 8-bit quantization (highest quality, slower inference)
+    "Q8_0.gguf"
   ],
 
-  // Context lengths for prefill vs decode phase analysis
-  // freqCollection: Metrics collection frequency (ms) tuned per context to avoid overlap warnings
-  // NOTE: These are BASE frequencies for 270M model - larger models use modelSpecificFrequencies below
+  // ============================================================================
+  // RAG CONFIGURATION
+  // ============================================================================
+
+  // RAG context configurations for Latin Square randomization
+  // Each session tests all 4 configs in randomized order
   contextLengths: [
-    { tokens: TOKEN_COUNTS.noRAG,     ragChunks: 0, freqCollection: 30, label: "no_rag" },      // Fast sampling for short prefill
-    { tokens: TOKEN_COUNTS.lightRAG,  ragChunks: 3, freqCollection: 60, label: "light_rag" },   // Fast sampling
-    { tokens: TOKEN_COUNTS.mediumRAG, ragChunks: 5, freqCollection: 60, label: "medium_rag" },  // Moderate sampling
-    { tokens: TOKEN_COUNTS.heavyRAG,  ragChunks: 8, freqCollection: 80, label: "heavy_rag" }    // Slower sampling to avoid overlap
+    { tokens: TOKEN_COUNTS.noRAG,     label: "no_rag" },
+    { tokens: TOKEN_COUNTS.lightRAG,  label: "light_rag" },
+    { tokens: TOKEN_COUNTS.mediumRAG, label: "medium_rag" },
+    { tokens: TOKEN_COUNTS.heavyRAG,  label: "heavy_rag" }
   ],
 
-  // Model-specific collection frequency overrides
-  // Larger models have longer inference times → need slower collection to avoid overlap warnings
-  // Structure: { "model-name": { no_rag: ms, light_rag: ms, medium_rag: ms, heavy_rag: ms } }
+  // ============================================================================
+  // TEST QUERIES
+  // ============================================================================
+
+  // Questions from BaseQuestions.js - default is 3 questions optimized for performance analysis
+  // (varying output lengths across PISA levels 2, 3, 4)
+  // Can be customized via setTestQueries() for UI-driven configuration
+  testQueries: getPerformanceDefaultQuestions(),
+
+  // ============================================================================
+  // LATIN SQUARE DESIGN
+  // ============================================================================
+
+  /**
+   * Latin Square randomization breaks confounding between RAG config and sequence position.
+   * Each session rotates RAG order:
+   *   Session 1: [no_rag, light_rag, medium_rag, heavy_rag]
+   *   Session 2: [light_rag, medium_rag, heavy_rag, no_rag]
+   *   Session 3: [medium_rag, heavy_rag, no_rag, light_rag]
+   *   Session 4: [heavy_rag, no_rag, light_rag, medium_rag]
+   *   Pattern repeats for sessions 5+
+   */
+  latinSquare: {
+    enabled: true,
+    // Base order - rotated by (sessionNumber - 1) % 4 positions
+    baseOrder: [0, 1, 2, 3]  // Indices into contextLengths array
+  },
+
+  // ============================================================================
+  // STOPPING CRITERIA
+  // ============================================================================
+
+  /**
+   * Battery-driven stopping replaces fixed repetitions.
+   * Provides common battery range (100% → 30%) across all models for valid comparison.
+   */
+  batteryStopThreshold: 30,  // Stop when battery < 30%
+
+  /**
+   * Thermal pause threshold for safety.
+   * If temperature exceeds this, pause experiment and wait for cooldown.
+   */
+  thermalPauseThreshold: 50,     // Pause if > 50°C
+  thermalPauseDuration: 180000,  // 3 minutes pause
+
+  /**
+   * Maximum inference timeout (safety net for hung inferences)
+   */
+  maxInferenceTime: 120000,  // 2 minutes
+
+  // ============================================================================
+  // EXPORT CONFIGURATION
+  // ============================================================================
+
+  /**
+   * Batch export to prevent OOM errors and data loss.
+   * Data exported every N inferences with immediate validation.
+   */
+  batchExportSize: 20,  // Export every 20 inferences
+
+  /**
+   * Export directory structure:
+   * experiment_data/performance/v2/{model}_{quant}/
+   *   session_{N}_inferences_{start}-{end}.json
+   */
+  exportSettings: {
+    format: 'json',
+    schemaVersion: '6.1.0',  // Bumped for Latin Square design
+    dataSource: 'performance_experiment_runner_v3.0.0',
+    includeRagContext: true,
+    includeGroundTruth: true,  // Include for quality-performance correlation
+    validateOnExport: true     // Fail-fast if export fails
+  },
+
+  // ============================================================================
+  // SESSION CONFIGURATION
+  // ============================================================================
+
+  /**
+   * Session structure:
+   * 1. Battery check (stop if < threshold)
+   * 2. Determine RAG order (Latin Square rotation)
+   * 3. For each query:
+   *    - For each RAG config (in randomized order):
+   *      - Load pre-computed context
+   *      - Run inference
+   *      - Collect metrics
+   *    - Reload model (clear KV cache)
+   * 4. Export batch if threshold reached
+   * 5. Continue to next session (no cooldown)
+   */
+  session: {
+    trackEveryToken: true,           // Detailed token-level tracing
+    includeSystemCorrelation: true,  // CPU/memory correlation
+    bufferSizeMB: 100,               // Perfetto trace buffer
+    experimentMode: true,
+
+    // Inter-inference delay (metric collection only, not thermal recovery)
+    interInferenceDelay: 5000,  // 5 seconds between inferences
+
+    // Model reload between queries to clear KV cache
+    reloadBetweenQueries: true,
+
+    // NO cooldown between sessions (continuous thermal buildup)
+    cooldownBetweenSessions: false
+  },
+
+  // ============================================================================
+  // PRE-COMPUTATION CONFIGURATION
+  // ============================================================================
+
+  /**
+   * Pre-compute all RAG contexts before measurement phase.
+   * Eliminates retrieval overhead from inference metrics.
+   * Total contexts = queries × RAG configs = 12 × 4 = 48
+   */
+  preComputation: {
+    enabled: true,
+    validateContexts: true,       // Verify all contexts exist before starting
+    tokenTolerance: 0.10,         // Accept ±10% of target token count
+    cacheInMemory: true           // Keep contexts in memory during experiment
+  },
+
+  // ============================================================================
+  // METRICS COLLECTION
+  // ============================================================================
+
+  /**
+   * Model-specific collection frequencies.
+   * Larger models need slower sampling to avoid overlap warnings.
+   */
   modelSpecificFrequencies: {
     "Gemma-3-270m-it": {
-      no_rag: 30,      // 270M: Very fast, can sample every 30ms
+      no_rag: 30,
       light_rag: 60,
       medium_rag: 60,
       heavy_rag: 80
     },
     "Qwen2.5-0.5B-Instruct": {
-      no_rag: 70,      // 500M: Moderate speed
+      no_rag: 70,
       light_rag: 90,
       medium_rag: 90,
       heavy_rag: 110
     },
     "Llama-3.2-1B-Instruct": {
-      no_rag: 100,      // 1B: Slower, need more time per collection
+      no_rag: 100,
       light_rag: 120,
       medium_rag: 120,
       heavy_rag: 140
     },
     "Gemma-3n-E2B-it": {
-      no_rag: 100,      // 2B effective: Much slower inference
+      no_rag: 100,
       light_rag: 150,
       medium_rag: 150,
       heavy_rag: 180
     }
   },
-  
-  // Standardized test queries for consistent academic comparison
-  testQueries: [
-    {
-      id: "technical_explanation",
-      query: "What is a cryptoasset?",
-      expectedLength: "medium", // Expected response length for analysis
-      category: "factual"
-    },
-    // /*
-    {
-      id: "educational_content", 
-      query: "Explain how compound interest works.",
-      expectedLength: "long",
-      category: "explanatory"
-    },
-    {
-      id: "technical_detail",
-      query: "How do trusts work?",
-      expectedLength: "long", 
-      category: "technical"
-    },
-    //New questions
-    {
-      id: 'ombudsman_service',
-      query: 'What is the Financial Ombudsman Service and when should I use it?',
-      expectedLength: "medium",
-      category: "consumer_rights"
-    },
-    {
-      id: "regulatory_framework",
-      query: "What is the Consumer Duty and how does it protect consumers?",
-      expectedLength: "long",
-      category: "regulatory"
-    }
-    // */
-  ],
-  
-  // Statistical parameters for academic rigor
-  //Made it 10 reps
-  repetitionsPerConfig: 10,     // Number of repetitions for statistical significance
-  // Made this 2mins instead of 1min
-  maxInferenceTime: 120000,     // 120 seconds timeout per inference
-  maxTokensPerInference: 50,   // Limit tokens for consistent comparison
 
-  // KV-Cache Management (CRITICAL for measurement validity)
-  // The experiment runner clears KV-cache between repetitions to force cold starts.
-  // Without this, the first run processes full RAG context (10-30s prefill) while
-  // subsequent runs reuse cached attention states (90ms prefill), creating invalid
-  // measurements where 9/10 samples measure cache hits instead of real inference.
-  clearKVCacheBetweenReps: true,  // Force cold start for each repetition
-  
-  // Performance session configuration
-  session: {
-    trackEveryToken: true,           // Detailed token-level tracing
-    includeSystemCorrelation: true, // CPU/memory correlation analysis
-    bufferSizeMB: 100,              // Perfetto trace buffer size
-    experimentMode: true,           // Enable experiment-specific tracking
-    exportFormats: ['json', 'csv'] // Data export formats for analysis
-  },
-  
-  // Progress tracking configuration
+  // Default frequency if model not in list
+  defaultCollectionFrequency: 100,
+
+  // ============================================================================
+  // PROGRESS TRACKING
+  // ============================================================================
+
   progress: {
-    updateIntervalMs: 500,      // Progress update frequency
-    showDetailedStatus: true,   // Show current model/config in progress
-    estimateTimeRemaining: true // Calculate estimated completion time
-  },
-
-  // ========== Thermal Management & Cooldown Configuration ==========
-
-  /**
-   * Cooldown strategy between experiments for thermal stability
-   * 'dynamic': Adjusts based on RAG intensity (recommended for academic experiments)
-   * 'fixed': Uses single cooldown time for all experiments
-   * 'none': No cooldown (NOT recommended - causes thermal drift)
-   */
-  cooldownStrategy: 'dynamic',
-
-  /**
-   * Dynamic cooldown times by context length (in milliseconds)
-   * Based on thermal analysis: Heavy RAG raises temp by 3.6°C (29.4→33.0°C)
-   * Natural cooling takes ~27s to baseline, rounded to safe margins
-   *
-   * Rationale (for 270M baseline model):
-   * - No RAG (35 tok): ~0.1s inference, minimal heat → 10s cooldown
-   * - Light RAG (700 tok): ~3.5s inference, moderate heat → 20s cooldown
-   * - Medium RAG (1200 tok): ~6s inference, significant heat → 30s cooldown
-   * - Heavy RAG (3000 tok): ~17s inference, 3.6°C temp rise → 35s cooldown
-   *
-   * NOTE: These are BASE cooldowns for 270M model - larger models use modelSpecificCooldowns below
-   */
-  cooldownByContext: {
-    [TOKEN_COUNTS.noRAG]: 10000,     // 10 seconds - CPU freq recovery only
-    [TOKEN_COUNTS.lightRAG]: 20000,   // 20 seconds - moderate thermal recovery
-    [TOKEN_COUNTS.mediumRAG]: 30000,  // 30 seconds - significant thermal recovery
-    [TOKEN_COUNTS.heavyRAG]: 35000    // 35 seconds - full thermal recovery to baseline
-  },
-
-  /**
-   * Model-specific cooldown overrides
-   * Larger models generate more heat and need longer recovery times
-   * Structure: { "model-name": { no_rag: ms, light_rag: ms, medium_rag: ms, heavy_rag: ms } }
-   */
-  modelSpecificCooldowns: {
-    "Gemma-3-270m-it": {
-      [TOKEN_COUNTS.noRAG]: 10000,
-      [TOKEN_COUNTS.lightRAG]: 20000,
-      [TOKEN_COUNTS.mediumRAG]: 30000,
-      [TOKEN_COUNTS.heavyRAG]: 35000
-    },
-    "Qwen2.5-0.5B-Instruct": {
-      [TOKEN_COUNTS.noRAG]: 12000,     // 500M generates ~1.5x heat
-      [TOKEN_COUNTS.lightRAG]: 25000,
-      [TOKEN_COUNTS.mediumRAG]: 35000,
-      [TOKEN_COUNTS.heavyRAG]: 40000
-    },
-    "Llama-3.2-1B-Instruct": {
-      [TOKEN_COUNTS.noRAG]: 15000,     // 1B generates ~2x heat
-      [TOKEN_COUNTS.lightRAG]: 30000,
-      [TOKEN_COUNTS.mediumRAG]: 40000,
-      [TOKEN_COUNTS.heavyRAG]: 50000
-    },
-    "Gemma-3n-E2B-it": {
-      [TOKEN_COUNTS.noRAG]: 20000,     // 2B generates ~3x heat
-      [TOKEN_COUNTS.lightRAG]: 40000,
-      [TOKEN_COUNTS.mediumRAG]: 50000,
-      [TOKEN_COUNTS.heavyRAG]: 60000
-    }
-  },
-
-  /**
-   * Fixed cooldown time (used when cooldownStrategy = 'fixed')
-   * Conservative 30s provides baseline recovery for most experiments
-   */
-  fixedCooldown: 30000,  // 30 seconds
-
-  /**
-   * Thermal safety thresholds (optional - requires battery temp monitoring)
-   * If device exceeds these temps, experiments may skip or extend cooldown
-   */
-  thermalSafety: {
-    enabled: false,  // Set to true to enable temp-based cooldown extension
-    normalTemp: 30,  // <30°C: Normal cooldown
-    warmTemp: 32,    // 30-32°C: Add 10s extra cooldown
-    hotTemp: 34,     // >34°C: Add 30s extra or skip experiment
-    extendedCooldown: 60000  // 60 seconds if device is hot
+    updateIntervalMs: 500,
+    showDetailedStatus: true,
+    estimateTimeRemaining: true,
+    showBatteryStatus: true,
+    showThermalStatus: true,
+    showSessionProgress: true
   }
 };
 
+// ============================================================================
+// HELPER FUNCTIONS
+// ============================================================================
+
 /**
- * Calculate cooldown time for a given context configuration and model
- * @param {Object} contextConfig - Context configuration object with tokens field
- * @param {string} modelName - Model name (e.g., "Llama-3.2-1B-Instruct")
- * @param {number} currentTemp - Optional current battery temperature for thermal safety
- * @returns {number} Cooldown time in milliseconds
+ * Get the Latin Square RAG order for a given session number
+ * @param {number} sessionNumber - 1-indexed session number
+ * @returns {Array<number>} Indices into contextLengths array
  */
-export const getCooldownTime = (contextConfig, modelName = null, currentTemp = null) => {
+export const getLatinSquareOrder = (sessionNumber) => {
   const config = PERFORMANCE_EXPERIMENT_CONFIG;
-
-  // If cooldown is disabled, return 0
-  if (config.cooldownStrategy === 'none') {
-    return 0;
+  if (!config.latinSquare.enabled) {
+    return config.latinSquare.baseOrder;
   }
 
-  // If using fixed strategy, return fixed cooldown
-  if (config.cooldownStrategy === 'fixed') {
-    return config.fixedCooldown;
+  const rotation = (sessionNumber - 1) % config.contextLengths.length;
+  const order = [...config.latinSquare.baseOrder];
+
+  // Rotate array by 'rotation' positions
+  for (let i = 0; i < rotation; i++) {
+    order.push(order.shift());
   }
 
-  // Dynamic strategy: Use model-specific cooldown if available, otherwise use base cooldown
-  const contextTokens = contextConfig.tokens || contextConfig;
-  let cooldownTime;
-
-  if (modelName && config.modelSpecificCooldowns && config.modelSpecificCooldowns[modelName]) {
-    // Use model-specific cooldown
-    cooldownTime = config.modelSpecificCooldowns[modelName][contextTokens] || config.fixedCooldown;
-    console.log(`⏱️ Using model-specific cooldown for ${modelName}: ${cooldownTime}ms`);
-  } else {
-    // Fall back to base context-specific cooldown
-    cooldownTime = config.cooldownByContext[contextTokens] || config.fixedCooldown;
-  }
-
-  // Apply thermal safety if enabled and temp is provided
-  if (config.thermalSafety.enabled && currentTemp !== null) {
-    if (currentTemp >= config.thermalSafety.hotTemp) {
-      console.warn(`🔥 Device hot (${currentTemp}°C) - extending cooldown`);
-      cooldownTime = config.thermalSafety.extendedCooldown;
-    } else if (currentTemp >= config.thermalSafety.warmTemp) {
-      console.warn(`🌡️ Device warm (${currentTemp}°C) - adding 10s cooldown`);
-      cooldownTime += 10000;
-    }
-  }
-
-  return cooldownTime;
+  return order;
 };
 
 /**
- * Get collection frequency for a given context configuration and model
- * @param {Object} contextConfig - Context configuration object with label field
- * @param {string} modelName - Model name (e.g., "Llama-3.2-1B-Instruct")
- * @returns {number} Collection frequency in milliseconds
+ * Get RAG configs in Latin Square order for a session
+ * @param {number} sessionNumber - 1-indexed session number
+ * @returns {Array<Object>} contextLengths in randomized order
+ */
+export const getRAGConfigsForSession = (sessionNumber) => {
+  const config = PERFORMANCE_EXPERIMENT_CONFIG;
+  const order = getLatinSquareOrder(sessionNumber);
+  return order.map(idx => config.contextLengths[idx]);
+};
+
+/**
+ * Get collection frequency for a context/model combination
+ * @param {Object} contextConfig - Context config with label
+ * @param {string} modelName - Model name
+ * @returns {number} Collection frequency in ms
  */
 export const getCollectionFrequency = (contextConfig, modelName = null) => {
   const config = PERFORMANCE_EXPERIMENT_CONFIG;
   const contextLabel = contextConfig.label;
 
-  // If model-specific frequencies exist, use them
-  if (modelName && config.modelSpecificFrequencies && config.modelSpecificFrequencies[modelName]) {
+  if (modelName && config.modelSpecificFrequencies[modelName]) {
     const freq = config.modelSpecificFrequencies[modelName][contextLabel];
-    if (freq) {
-      console.log(`📊 Using model-specific collection frequency for ${modelName} (${contextLabel}): ${freq}ms`);
-      return freq;
-    }
+    if (freq) return freq;
   }
 
-  // Fall back to base freqCollection from contextConfig
-  return contextConfig.freqCollection || 50;
+  return config.defaultCollectionFrequency;
 };
 
-// Calculate total number of experiments
-export const getTotalExperiments = () => {
+/**
+ * Calculate total pre-computed contexts needed
+ * @returns {number} Total context count
+ */
+export const getTotalPreComputedContexts = () => {
   const config = PERFORMANCE_EXPERIMENT_CONFIG;
-  return config.models.length *
-         config.quantizationLevels.length *
-         config.contextLengths.length *
-         config.testQueries.length *
-         config.repetitionsPerConfig;
+  return config.testQueries.length * config.contextLengths.length;
 };
 
-// Get experiment configuration summary for display
-export const getExperimentSummary = () => {
+/**
+ * Calculate inferences per session
+ * @returns {number} Inferences per session
+ */
+export const getInferencesPerSession = () => {
   const config = PERFORMANCE_EXPERIMENT_CONFIG;
+  return config.testQueries.length * config.contextLengths.length;
+};
 
-  // Calculate more accurate time estimate with cooldown AND model reload overhead
-  const experimentsPerContext = config.models.length *
-    config.quantizationLevels.length *
-    config.testQueries.length *
-    config.repetitionsPerConfig;
+/**
+ * Estimate total sessions for a model based on battery depletion
+ * @param {string} modelName - Model name
+ * @returns {Object} Estimated sessions and runtime
+ */
+export const estimateSessionsForModel = (modelName) => {
+  // Empirical battery depletion rates (% per hour)
+  const depletionRates = {
+    "Gemma-3-270m-it": 8,      // ~12.5 hours to deplete 100%
+    "Qwen2.5-0.5B-Instruct": 12,  // ~8.3 hours
+    "Llama-3.2-1B-Instruct": 15,  // ~6.7 hours
+    "Gemma-3n-E2B-it": 18         // ~5.5 hours
+  };
 
-  let totalTimeSeconds = 0;
-  config.contextLengths.forEach(contextConfig => {
-    // Average inference time by context (empirical - now with KV-cache clearing, all runs are cold starts)
-    const avgInferenceTime = {
-      [TOKEN_COUNTS.noRAG]: 5,       // 5 seconds for no RAG
-      [TOKEN_COUNTS.lightRAG]: 15,   // 15 seconds for light RAG (cold start with full context processing)
-      [TOKEN_COUNTS.mediumRAG]: 25,  // 25 seconds for medium RAG (cold start)
-      [TOKEN_COUNTS.heavyRAG]: 50    // 50 seconds for heavy RAG (cold start)
-    }[contextConfig.tokens] || 26;  // Default to 26s average
+  const config = PERFORMANCE_EXPERIMENT_CONFIG;
+  const rate = depletionRates[modelName] || 12;
+  const batteryRange = 100 - config.batteryStopThreshold;  // 70%
+  const hoursToDeplete = batteryRange / rate;
 
-    const cooldownTime = getCooldownTime(contextConfig) / 1000;  // Convert to seconds
+  // Estimate session duration (queries × RAG configs × avg inference time + reloads)
+  const inferencesPerSession = getInferencesPerSession();
+  const avgInferenceSeconds = 30;  // Conservative average
+  const reloadsPerSession = config.testQueries.length;
+  const reloadSeconds = 2;
+  const delaySeconds = config.session.interInferenceDelay / 1000;
 
-    // Add model reload overhead (context release + reload) between repetitions
-    // Only applies between reps, not after last rep of each query×context combo
-    const modelReloadOverhead = config.clearKVCacheBetweenReps ? 3 : 0;  // ~3 seconds per reload
-    const reloadsPerContext = (config.repetitionsPerConfig - 1);  // N-1 reloads for N reps
+  const sessionDurationMinutes = (
+    (inferencesPerSession * avgInferenceSeconds) +
+    (reloadsPerSession * reloadSeconds) +
+    (inferencesPerSession * delaySeconds)
+  ) / 60;
 
-    const totalPerExperiment = avgInferenceTime + cooldownTime + modelReloadOverhead;
-    const totalPerQuery = (avgInferenceTime * config.repetitionsPerConfig) +
-                          (cooldownTime * config.repetitionsPerConfig) +
-                          (modelReloadOverhead * reloadsPerContext);
-
-    totalTimeSeconds += (config.models.length * config.quantizationLevels.length * config.testQueries.length * totalPerQuery);
-  });
-
-  const totalMinutes = Math.ceil(totalTimeSeconds / 60);
+  const estimatedSessions = Math.floor((hoursToDeplete * 60) / sessionDurationMinutes);
+  const estimatedInferences = estimatedSessions * inferencesPerSession;
 
   return {
-    totalExperiments: getTotalExperiments(),
-    models: config.models.length,
-    quantizationLevels: config.quantizationLevels.length,
-    contextLengths: config.contextLengths.length,
-    testQueries: config.testQueries.length,
-    repetitionsPerConfig: config.repetitionsPerConfig,
-    estimatedDuration: totalMinutes + " minutes",
-    estimatedDurationWithBreakdown: {
-      totalMinutes,
-      hours: Math.floor(totalMinutes / 60),
-      minutes: totalMinutes % 60
-    }
+    modelName,
+    batteryRange: `100% → ${config.batteryStopThreshold}%`,
+    estimatedHours: hoursToDeplete.toFixed(1),
+    sessionDurationMinutes: sessionDurationMinutes.toFixed(1),
+    estimatedSessions,
+    estimatedInferences,
+    inferencesPerSession
   };
 };
 
-// Generate unique experiment ID
-export const generateExperimentId = (model, quantLevel, contextConfig, queryId, repetition) => {
-  const timestamp = Date.now();
-  const contextLabel = contextConfig.label || contextConfig.tokens || contextConfig;
-  return `exp_${timestamp}_${model.split('-')[0]}_${quantLevel.split('.')[0]}_${contextLabel}_${queryId}_${repetition}`;
+/**
+ * Get experiment summary for display
+ * @returns {Object} Summary statistics
+ */
+export const getExperimentSummary = () => {
+  const config = PERFORMANCE_EXPERIMENT_CONFIG;
+
+  const modelEstimates = config.models.map(m => estimateSessionsForModel(m));
+  const totalEstimatedInferences = modelEstimates.reduce((sum, e) => sum + e.estimatedInferences, 0);
+  const totalEstimatedHours = modelEstimates.reduce((sum, e) => sum + parseFloat(e.estimatedHours), 0);
+
+  return {
+    design: 'Latin Square with Battery-Driven Stopping',
+    models: config.models.length,
+    quantizationLevels: config.quantizationLevels.length,
+    ragConfigs: config.contextLengths.length,
+    queries: config.testQueries.length,
+    preComputedContexts: getTotalPreComputedContexts(),
+    inferencesPerSession: getInferencesPerSession(),
+    batteryRange: `100% → ${config.batteryStopThreshold}%`,
+    thermalRange: `25°C → 45°C (pause at ${config.thermalPauseThreshold}°C)`,
+    modelEstimates,
+    totalEstimatedInferences,
+    totalEstimatedHours: totalEstimatedHours.toFixed(1),
+    pisaCoverage: getPISACoverageSummary(config.testQueries)
+  };
 };
 
-// Validate experiment configuration
+/**
+ * Validate experiment configuration
+ * @returns {Object} { valid: boolean, issues: string[] }
+ */
 export const validateExperimentConfig = () => {
   const config = PERFORMANCE_EXPERIMENT_CONFIG;
   const issues = [];
-  
+
   if (config.models.length === 0) {
-    issues.push("No models configured for testing");
+    issues.push("No models configured");
   }
-  
+
   if (config.quantizationLevels.length === 0) {
     issues.push("No quantization levels configured");
   }
-  
+
   if (config.testQueries.length === 0) {
     issues.push("No test queries configured");
   }
-  
-  if (config.repetitionsPerConfig < 1) {
-    issues.push("Repetitions per configuration must be at least 1");
+
+  if (config.contextLengths.length === 0) {
+    issues.push("No RAG configurations defined");
   }
-  
+
+  // Up to 98% allowed for quick testing
+  if (config.batteryStopThreshold < 20 || config.batteryStopThreshold > 98) {
+    issues.push("Battery threshold should be between 20% and 98%");
+  }
+
+  if (config.thermalPauseThreshold < 40 || config.thermalPauseThreshold > 55) {
+    issues.push("Thermal threshold should be between 40°C and 55°C");
+  }
+
+  // Validate queries have required fields
+  const invalidQueries = config.testQueries.filter(q => !validateQuestion(q).valid);
+  if (invalidQueries.length > 0) {
+    issues.push(`${invalidQueries.length} queries have invalid format`);
+  }
+
   return {
     valid: issues.length === 0,
     issues
   };
 };
 
-// Export token counts and helper functions for use in other modules
+/**
+ * Generate unique experiment ID
+ */
+export const generateExperimentId = (model, quantLevel, contextConfig, queryId, sessionNumber) => {
+  const timestamp = Date.now();
+  const contextLabel = contextConfig.label || contextConfig.tokens;
+  return `perf_${timestamp}_${model.split('-')[0]}_${quantLevel.split('.')[0]}_${contextLabel}_${queryId}_s${sessionNumber}`;
+};
+
+/**
+ * Update test queries at runtime (for UI configuration)
+ * @param {Array} queries - New query set
+ */
+export const setTestQueries = (queries) => {
+  const invalidQueries = queries.filter(q => !validateQuestion(q).valid);
+  if (invalidQueries.length > 0) {
+    console.warn(`${invalidQueries.length} invalid queries provided`);
+  }
+  PERFORMANCE_EXPERIMENT_CONFIG.testQueries = queries;
+};
+
+/**
+ * Reset test queries to default set (3 performance-optimized questions)
+ */
+export const resetToDefaultQueries = () => {
+  PERFORMANCE_EXPERIMENT_CONFIG.testQueries = getPerformanceDefaultQuestions();
+};
+
+/**
+ * Get available questions for UI selection
+ * @returns {Array} All questions with selection state
+ */
+export const getAvailableQuestionsForSelection = () => {
+  const selectedIds = PERFORMANCE_EXPERIMENT_CONFIG.testQueries.map(q => q.id);
+  return getAllQuestions().map(q => ({
+    ...q,
+    selected: selectedIds.includes(q.id)
+  }));
+};
+
+/**
+ * Format export data for a batch of inferences
+ * @param {Array} inferences - Inference results
+ * @param {Object} sessionInfo - Session metadata
+ * @returns {Object} Formatted export object
+ */
+export const formatPerformanceExport = (inferences, sessionInfo = {}) => {
+  const config = PERFORMANCE_EXPERIMENT_CONFIG;
+
+  return {
+    schemaVersion: config.exportSettings.schemaVersion,
+    dataSource: config.exportSettings.dataSource,
+    exportTimestamp: new Date().toISOString(),
+
+    sessionInfo: {
+      sessionId: sessionInfo.sessionId,
+      sessionNumber: sessionInfo.sessionNumber,
+      model: sessionInfo.model,
+      quantization: sessionInfo.quantization,
+      latinSquareOrder: sessionInfo.latinSquareOrder,
+      startBattery: sessionInfo.startBattery,
+      endBattery: sessionInfo.endBattery,
+      startTemp: sessionInfo.startTemp,
+      endTemp: sessionInfo.endTemp,
+      startTime: sessionInfo.startTime,
+      endTime: sessionInfo.endTime
+    },
+
+    experimentConfig: {
+      design: 'latin_square_battery_driven',
+      batteryThreshold: config.batteryStopThreshold,
+      thermalPauseThreshold: config.thermalPauseThreshold,
+      ragConfigs: config.contextLengths.map(c => c.label),
+      queryCount: config.testQueries.length
+    },
+
+    summary: {
+      totalInferences: inferences.length
+    },
+
+    inferences: inferences
+  };
+};
+
+// Export token counts for consistency with other modules
 export { TOKEN_COUNTS };
 
 export default PERFORMANCE_EXPERIMENT_CONFIG;

@@ -1,0 +1,23 @@
+Time-Series Analysis Summary — Latin Squares Performance Experiment
+========================================================================
+
+1. ITL DEGRADATION (early 0-25% vs late 75-100%)
+--------------------------------------------------
+  Gemma-270M     mean: +11.9%  (range: +2.9% to +23.5%)
+  Qwen-0.5B      mean: +19.9%  (range: +7.6% to +25.0%)
+  LFM2-700M      mean: -2.2%  (range: -5.9% to +0.1%)
+  Llama-1B       mean: +3.9%  (range: -1.3% to +11.8%)
+
+2. THERMAL HANDOFF (% of heavy_rag penalty baked in at token 1)
+--------------------------------------------------
+  Gemma-270M     92%  (start penalty: +9.9 ms, overall: +10.8 ms)
+  Qwen-0.5B      114%  (start penalty: +33.7 ms, overall: +29.6 ms)
+  LFM2-700M      54%  (start penalty: +7.8 ms, overall: +14.4 ms)
+  Llama-1B       120%  (start penalty: +42.8 ms, overall: +35.7 ms)
+
+3. PREFILL DVFS THROTTLING (heavy_rag, early vs late)
+--------------------------------------------------
+  Gemma-270M     1913 -> 1837 MHz  (drop: 77 MHz, 4.0%)
+  Qwen-0.5B      1843 -> 1676 MHz  (drop: 167 MHz, 9.1%)
+  LFM2-700M      1764 -> 1641 MHz  (drop: 123 MHz, 7.0%)
+  Llama-1B       1755 -> 1644 MHz  (drop: 111 MHz, 6.3%)

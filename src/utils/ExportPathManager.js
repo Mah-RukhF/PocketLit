@@ -2,18 +2,30 @@
 // Manages organized export paths for experiment data
 
 import RNFS from 'react-native-fs';
+import { Platform } from 'react-native';
 
 /**
  * ExportPathManager - Auto-organizes experiment exports into subdirectories
  *
- * Structure:
- * /data/user/0/com.smartva/files/experiments/
+ * Structure (Android - Downloads folder for easy access):
+ * /storage/emulated/0/Download/GoLLM/experiments/
+ *   ├── performance/<model>/<quantization>/   (organized by model)
+ *   └── quality/                              (flat, filenames are explicit)
+ *
+ * Structure (iOS - Documents folder):
+ * /var/mobile/.../Documents/GoLLM/experiments/
  *   ├── performance/<model>/<quantization>/
- *   └── quality/<model>/<quantization>/
+ *   └── quality/
  */
 class ExportPathManager {
   constructor() {
-    this.baseExportPath = `${RNFS.DocumentDirectoryPath}/experiments`;
+    // Use Downloads folder on Android for easy user access
+    // Use Documents folder on iOS (can be accessed via Files app if app enables file sharing)
+    const basePath = Platform.OS === 'android'
+      ? RNFS.DownloadDirectoryPath
+      : RNFS.DocumentDirectoryPath;
+
+    this.baseExportPath = `${basePath}/GoLLM/experiments`;
   }
 
   /**
@@ -39,20 +51,13 @@ class ExportPathManager {
   }
 
   /**
-   * Get organized export path for quality experiments
+   * Get export path for quality experiments
+   * All quality exports go to a single flat directory since filenames are explicit
    *
-   * @param {string} modelName - e.g., "Llama-3.2-1B-Instruct"
-   * @param {string} quantization - e.g., "Q8_0.gguf"
    * @returns {Promise<string>} - Full directory path
    */
-  async getQualityPath(modelName, quantization) {
-    // Clean model name
-    const cleanModel = modelName.replace(/\s+/g, '-').replace(/[^a-zA-Z0-9-_.]/g, '');
-
-    // Clean quantization
-    const cleanQuant = quantization.replace('.gguf', '');
-
-    const dirPath = `${this.baseExportPath}/quality/${cleanModel}/${cleanQuant}`;
+  async getQualityPath() {
+    const dirPath = `${this.baseExportPath}/quality`;
 
     // Create directory if it doesn't exist
     await this.ensureDirectoryExists(dirPath);
@@ -103,6 +108,7 @@ class ExportPathManager {
 
   /**
    * Generate full file path for quality experiment export
+   * All files go to /GoLLM/experiments/quality/ with explicit filenames
    *
    * @param {string} modelName
    * @param {string} quantization
@@ -110,7 +116,7 @@ class ExportPathManager {
    * @returns {Promise<string>} - Full file path
    */
   async getQualityFilePath(modelName, quantization, timestamp) {
-    const dirPath = await this.getQualityPath(modelName, quantization);
+    const dirPath = await this.getQualityPath();
 
     const cleanModel = modelName.replace(/\s+/g, '-').replace(/[^a-zA-Z0-9-_.]/g, '');
     const cleanQuant = quantization.replace('.gguf', '');

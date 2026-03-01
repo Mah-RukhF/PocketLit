@@ -25,6 +25,9 @@ class RAGService {
     this.userDocuments = new Map();
     this.nextDocumentId = 0;
     this.hasUserDocuments = false;
+
+    // Pre-computed embeddings for similarity calculation
+    this.documentEmbeddings = null; // Map<docIndex, Float32Array>
   }
 
   // Initialize the RAG system
@@ -41,6 +44,7 @@ class RAGService {
       await this._initializeEmbeddingModel();
       await this._initializeTokenizer();
       await this._loadMetadataIndex();
+      await this._loadEmbeddings();
 
       // Load existing user documents if any
       await this.loadUserDocuments();
@@ -390,7 +394,7 @@ class RAGService {
       isInitialized: this.isInitialized,
       totalDocuments: originalDocCount + userDocsCount, // Unified count
       originalDocuments: originalDocCount,
-      totalChunks: this.metadataIndex?.total_files || 0,
+      totalChunks: this.metadataIndex?.chunk_files?.length || 0,
       cachedChunks: this.metadataCache.size,
       cacheHitRate: this.cacheStats.hits + this.cacheStats.misses > 0
         ? Math.round(this.cacheStats.hits / (this.cacheStats.hits + this.cacheStats.misses) * 100)
@@ -467,6 +471,11 @@ class RAGService {
     await copyAssetIfNeeded(indexAssetPathGraph, originalIndexPathGraph);
     await copyAssetIfNeeded(metadataAssetPath, metadataPath);
 
+    // Copy embeddings file for similarity calculation
+    const embeddingsAssetPath = "embeddings.json";
+    const embeddingsPath = `${RNFS.DocumentDirectoryPath}/${embeddingsAssetPath}`;
+    await copyAssetIfNeeded(embeddingsAssetPath, embeddingsPath);
+
     // Copy all metadata chunk files
     await this._copyMetadataChunks();
   }
@@ -506,7 +515,8 @@ class RAGService {
       }
 
       const metadataIndex = JSON.parse(indexContent);
-      const totalFiles = metadataIndex.total_files;
+      const chunkFiles = metadataIndex.chunk_files || [];
+      const totalFiles = chunkFiles.length;
 
       console.log(`📦 Found ${totalFiles} metadata chunk files to copy`);
 
@@ -516,7 +526,7 @@ class RAGService {
       let skippedCount = 0;
 
       for (let i = 0; i < totalFiles; i++) {
-        const chunkInfo = metadataIndex.files[i];
+        const chunkInfo = chunkFiles[i];
         const filename = chunkInfo.filename;
         const destPath = `${metadataChunksDir}/${filename}`;
 
@@ -525,17 +535,22 @@ class RAGService {
         if (!exists) {
           try {
             if (Platform.OS === 'ios') {
-              const assetPath = `${RNFS.MainBundlePath}/${filename}`;
-              const assetExists = await RNFS.exists(assetPath);
-              const listedBundle = await RNFS.readDir(RNFS.MainBundlePath);
-              const listedDocuments = await RNFS.readDir(RNFS.DocumentDirectoryPath);
-              console.log("Bundle files:", listedBundle.map(f => f.name));
-              console.log("Document files:", listedDocuments.map(f => f.name));
-              if (assetExists) {
-                await RNFS.copyFile(assetPath, destPath);
+              // Try nested path first (folder reference), then flat path (synchronized group)
+              const nestedPath = `${RNFS.MainBundlePath}/metadata_chunks/${filename}`;
+              const flatPath = `${RNFS.MainBundlePath}/${filename}`;
+              let sourcePath = null;
+
+              if (await RNFS.exists(nestedPath)) {
+                sourcePath = nestedPath;
+              } else if (await RNFS.exists(flatPath)) {
+                sourcePath = flatPath;
+              }
+
+              if (sourcePath) {
+                await RNFS.copyFile(sourcePath, destPath);
                 copiedCount++;
               } else {
-                console.warn(`⚠️ iOS asset not found: metadata_chunks/${filename}`);
+                console.warn(`⚠️ iOS asset not found: ${filename} (tried metadata_chunks/ and bundle root)`);
               }
             } else {
               await RNFS.copyFileAssets(`metadata_chunks/${filename}`, destPath);
@@ -565,18 +580,35 @@ class RAGService {
   async _initializeEmbeddingModel() {
     try {
       console.log('🧠 Initializing embedding model...');
-      
+
       const modelPath = `${RNFS.DocumentDirectoryPath}/all-MiniLM-L6-v2.quant.onnx`;
       const modelExists = await RNFS.exists(modelPath);
-      
+
       if (!modelExists) {
         throw new Error('Embedding model not found. Please run asset copying first.');
       }
-      
+
+      const loadStart = Date.now();
+
       // Initialize ONNX Runtime session
       this.embeddingSession = await ort.InferenceSession.create(modelPath);
-      
-      console.log('✅ Embedding model initialized successfully');
+
+      const loadTime = Date.now() - loadStart;
+      console.log(`📦 Embedding model loaded (${loadTime}ms), running warmup...`);
+
+      // ONNX Runtime performs JIT compilation on first inference
+      // Run a warmup inference now so subsequent queries have accurate timing
+      const warmupStart = Date.now();
+      const dummyInputIds = new BigInt64Array([101n, 7953n, 2039n, 23032n, 102n]);
+      const dummyAttentionMask = new BigInt64Array([1n, 1n, 1n, 1n, 1n]);
+
+      await this.embeddingSession.run({
+        'input_ids': new ort.Tensor('int64', dummyInputIds, [1, 5]),
+        'attention_mask': new ort.Tensor('int64', dummyAttentionMask, [1, 5])
+      });
+
+      const warmupTime = Date.now() - warmupStart;
+      console.log(`✅ Embedding model ready (load: ${loadTime}ms, warmup: ${warmupTime}ms)`);
     } catch (error) {
       console.error('❌ Failed to initialize embedding model:', error);
       throw error;
@@ -618,11 +650,74 @@ class RAGService {
       const metadataContent = await RNFS.readFile(metadataPath, 'utf8');
       this.metadataIndex = JSON.parse(metadataContent);
       
-      console.log(`✅ Metadata index loaded: ${this.metadataIndex.total_documents} documents, ${this.metadataIndex.total_files} files`);
+      console.log(`✅ Metadata index loaded: ${this.metadataIndex.total_documents} documents, ${(this.metadataIndex.chunk_files || []).length} chunk files`);
     } catch (error) {
       console.error('❌ Failed to load metadata index:', error);
       throw error;
     }
+  }
+
+  async _loadEmbeddings() {
+    try {
+      console.log('📊 Loading pre-computed embeddings...');
+
+      const embeddingsPath = `${RNFS.DocumentDirectoryPath}/embeddings.json`;
+      const exists = await RNFS.exists(embeddingsPath);
+
+      if (!exists) {
+        console.warn('⚠️ Embeddings file not found - similarity scores will be estimated');
+        return;
+      }
+
+      const content = await RNFS.readFile(embeddingsPath, 'utf8');
+      const data = JSON.parse(content);
+
+      // Build map from document index to embedding
+      // The ids array contains "doc_0", "doc_1", etc. - extract the numeric index
+      this.documentEmbeddings = new Map();
+
+      for (let i = 0; i < data.ids.length; i++) {
+        const docId = data.ids[i];
+        const embedding = data.embeddings[i];
+
+        // Extract numeric index from "doc_X" format
+        const indexMatch = docId.match(/doc_(\d+)/);
+        if (indexMatch) {
+          const docIndex = parseInt(indexMatch[1], 10);
+          this.documentEmbeddings.set(docIndex, new Float32Array(embedding));
+        }
+      }
+
+      console.log(`✅ Loaded ${this.documentEmbeddings.size} document embeddings (dim=${data.embedding_dim})`);
+    } catch (error) {
+      console.error('❌ Failed to load embeddings:', error);
+      // Non-fatal - similarity will fall back to estimated values
+      this.documentEmbeddings = null;
+    }
+  }
+
+  /**
+   * Compute cosine similarity between two embedding vectors.
+   */
+  _cosineSimilarity(embeddingA, embeddingB) {
+    if (!embeddingA || !embeddingB || embeddingA.length !== embeddingB.length) {
+      return 0;
+    }
+
+    let dotProduct = 0;
+    let normA = 0;
+    let normB = 0;
+
+    for (let i = 0; i < embeddingA.length; i++) {
+      dotProduct += embeddingA[i] * embeddingB[i];
+      normA += embeddingA[i] * embeddingA[i];
+      normB += embeddingB[i] * embeddingB[i];
+    }
+
+    const magnitude = Math.sqrt(normA) * Math.sqrt(normB);
+    if (magnitude === 0) return 0;
+
+    return dotProduct / magnitude;
   }
 
   async _preloadPopularChunks() {
@@ -635,10 +730,11 @@ class RAGService {
       }
       
       // Load the first few metadata files for popular chunks
-      const preloadCount = Math.min(3, this.metadataIndex.files.length);
-      
+      const chunkFiles = this.metadataIndex.chunk_files || [];
+      const preloadCount = Math.min(3, chunkFiles.length);
+
       for (let i = 0; i < preloadCount; i++) {
-        const file = this.metadataIndex.files[i];
+        const file = chunkFiles[i];
         const metadataPath = `${RNFS.DocumentDirectoryPath}/metadata_chunks/${file.filename}`;
         
         try {
@@ -690,11 +786,12 @@ class RAGService {
 
     this.cacheStats.misses++;
 
-    if (!this.metadataIndex || chunkIndex >= this.metadataIndex.total_files) {
+    const chunkFiles = this.metadataIndex?.chunk_files || [];
+    if (!this.metadataIndex || chunkIndex >= chunkFiles.length) {
       throw new Error(`Invalid chunk index ${chunkIndex}`);
     }
 
-    const chunkInfo = this.metadataIndex.files[chunkIndex];
+    const chunkInfo = chunkFiles[chunkIndex];
     const filename = chunkInfo.filename;
     const chunkPath = `${RNFS.DocumentDirectoryPath}/metadata_chunks/${filename}`;
 
@@ -727,8 +824,8 @@ class RAGService {
       throw new Error(`Document index ${docIndex} out of range`);
     }
 
-    const chunkIndex = Math.floor(docIndex / this.metadataIndex.docs_per_file);
-    const positionInChunk = docIndex % this.metadataIndex.docs_per_file;
+    const chunkIndex = Math.floor(docIndex / this.metadataIndex.docs_per_chunk);
+    const positionInChunk = docIndex % this.metadataIndex.docs_per_chunk;
 
     const chunkData = await this._loadMetadataChunk(chunkIndex);
 
@@ -894,7 +991,21 @@ class RAGService {
       const retrievedDocs = [];
       for (let i = 0; i < results.neighbors.length; i++) {
         const idx = results.neighbors[i];
-        const distance = results.distances ? results.distances[i] : 'unknown';
+
+        // Compute actual cosine similarity using pre-computed embeddings
+        let similarity = 0;
+        let distance = 1;
+
+        if (this.documentEmbeddings && this.documentEmbeddings.has(idx)) {
+          const docEmbedding = this.documentEmbeddings.get(idx);
+          similarity = this._cosineSimilarity(queryEmbedding, docEmbedding);
+          distance = 1 - similarity;
+        } else {
+          // Fallback: use HNSW distance if available, otherwise estimate
+          const hnswDistance = results.distances ? results.distances[i] : 0;
+          similarity = 1 / (1 + parseFloat(hnswDistance || 0));
+          distance = hnswDistance || 0;
+        }
 
         try {
           // Check if this is a user document first
@@ -904,7 +1015,7 @@ class RAGService {
               ...userDoc,
               distance,
               retrievalIndex: i,
-              relevanceScore: 1 / (1 + parseFloat(distance))
+              relevanceScore: similarity
             });
           } else {
             // Load from original documents using the loadDocument method
@@ -914,7 +1025,7 @@ class RAGService {
                 ...doc,
                 distance,
                 retrievalIndex: i,
-                relevanceScore: 1 / (1 + parseFloat(distance))
+                relevanceScore: similarity
               });
             }
           }
@@ -1080,7 +1191,7 @@ class RAGService {
         index: {
           unifiedIndexPath: this.unifiedIndexPath,
           totalDocuments: this.metadataIndex?.total_documents || 0,
-          totalFiles: this.metadataIndex?.total_files || 0
+          totalFiles: this.metadataIndex?.chunk_files?.length || 0
         }
       };
       

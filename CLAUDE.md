@@ -4,13 +4,35 @@ This file provides **technical implementation guidance** for Claude Code (claude
 
 > **For project overview and getting started**: See [README.md](README.md)
 > **For dataset schema**: See [DATASET_DOCUMENTATION.md](DATASET_DOCUMENTATION.md)
-> **For quality evaluation**: See [quality_evaluation/README.md](quality_evaluation/README.md)
+> **For quality evaluation**: See [analysis/quality/README.md](analysis/quality/README.md)
+
+---
+
+## ⚠️ CRITICAL: DO NOT MODIFY MODEL NAMES
+
+**NEVER change model names/IDs in any config file unless EXPLICITLY asked to do so.**
+
+Model names must stay consistent across ALL of these files:
+- `src/config/ModelConfig.js` (MODEL_CONFIGS, HF_TO_GGUF, MODEL_FORMATS)
+- `src/config/QualityExperimentConfig.js`
+- `src/config/PerformanceExperimentConfig.js`
+- `src/services/ExperimentConfigService.js` (AVAILABLE_MODELS)
+- `src/screens/OnboardingScreen.tsx`
+
+Changing model names causes:
+1. Downloaded models to appear as "not downloaded"
+2. Experiments to fail silently
+3. Hard-to-debug issues that surface much later
+
+**If you think a model name needs changing, ASK THE USER FIRST.**
+
+---
 
 ## Project Summary
 
 GoLLM is a React Native mobile application (iOS/Android) for on-device LLM inference with Retrieval-Augmented Generation (RAG). The app enables mobile AI research by running quantized language models entirely offline with integrated RAG, performance monitoring, and performance experiment capabilities.
 
-**Experimental Hardware (Cycle 1):**
+**Experimental Hardware:**
 - **Device:** Samsung Galaxy A35 5G (Model: SM-A356E/DS)
 - **SoC:** Samsung Exynos 1380 (5nm process)
 - **CPU:** Octa-core (4×2.4 GHz Cortex-A78 + 4×2.0 GHz Cortex-A55)
@@ -20,7 +42,7 @@ GoLLM is a React Native mobile application (iOS/Android) for on-device LLM infer
 - **Thermal Design:** Passive cooling (no vapor chamber or active cooling)
 - **Android Version:** 15 (One UI 7.0)
 
-*All Cycle 1 performance experiments conducted on this single device. Device-specific thermal/DVFS characteristics may affect generalizability to other Android devices (Snapdragon, MediaTek, Google Tensor SoCs).*
+*All experiments (Cycle 1 pilot + Cycle 2 Latin squares) conducted on this single device. Device-specific thermal/DVFS characteristics may affect generalizability to other Android devices (Snapdragon, MediaTek, Google Tensor SoCs).*
 
 **Repository Organization:**
 - `experiment_data/` - All experimental datasets (system-level and quality)
@@ -70,19 +92,12 @@ npm lint
 source /opt/miniconda3/etc/profile.d/conda.sh
 conda activate gollm
 
-# Run analysis scripts
-python tier1_exploration.py
-python tier2_analysis.py
+# Run analysis scripts (performance)
+python analysis/performance/latin_squares_analysis.py
+python analysis/performance/latin_squares_visualizations.py
+python analysis/performance/time_series_analysis.py
 
 # Environment includes: pandas, numpy, matplotlib, seaborn, scipy, statsmodels, scikit-learn
-```
-
-### RAG Data Pipeline (Python)
-```bash
-# Build RAG knowledge base from documents (offline)
-cd rag_builder
-python embed_docs.py              # Character-based chunking (legacy)
-python embed_docs_token_based.py  # Token-based chunking (performance experiments)
 ```
 
 ## Architecture Overview
@@ -159,7 +174,7 @@ The RAG system uses a **hybrid JavaScript/Native architecture**:
 - Android: Java → JNI → Native lib (.so) → Static Rust core
 - Unified interface via React Native TurboModules
 
-See [system_architecture.md](system_architecture.md) for detailed diagrams.
+See `diagrams/` directory for architecture diagrams.
 
 ### Performance Experiment System
 
@@ -260,12 +275,13 @@ The metrics collection pipeline has been heavily optimized for minimal overhead:
 ## Experiment Data Organization
 
 **Performance datasets**: See [experiment_data/performance/README.md](experiment_data/performance/README.md) for:
-- Dataset generations (pre/post-refactor, schema v5.0.0 vs v6.0.0)
-- File organization and naming conventions
-- Transfer commands and merge script usage
-- Analysis guidelines
+- Latin squares dataset (primary, Cycle 2): 88 sessions, 1,056 inferences, schema v6.1.0
+- Legacy raw exports (Cycle 1): schema v5.0.0/v6.0.0, kept for reference
+- File organization, naming conventions, and transfer commands
 
-**Quality datasets**: Organized in `experiment_data/quality/` with simpler structure (single file per experiment session).
+**Quality datasets**: Organized in `experiment_data/quality/` — one file per model (4 files, 144 inferences each, 576 total).
+
+**Combined analysis**: See [analysis/Combined_Recommendations.md](analysis/Combined_Recommendations.md) for unified deployment guidance synthesising both reports.
 
 ## Project Structure
 
@@ -294,9 +310,9 @@ GoLLM/
 │       ├── RAGUtils.js              # RAG helpers (ranking, formatting)
 │       ├── DocumentProcessor.js     # Document chunking
 │       └── BundledTokenizer.js      # BERT tokenizer
-├── rag_builder/                      # Offline RAG data pipeline (Python)
-│   ├── embed_docs.py                # Character-based chunking
-│   └── embed_docs_token_based.py    # Token-based chunking
+├── scripts/
+│   ├── download_corpus.py           # Download & deploy RAG assets from corpus server
+│   ├── local_rag/                   # Local RAG experiment tools (dev only)
 ├── android/                          # Android native code
 │   └── app/src/main/java/com/gollm/
 │       ├── HNSWModule.java          # Native HNSW bridge
@@ -304,7 +320,7 @@ GoLLM/
 ├── ios/                              # iOS native code
 │   └── GoLLM/
 │       └── AppDelegate.swift        # iOS app initialization
-└── system_architecture.md            # Detailed architecture docs
+└── diagrams/                         # Architecture diagrams (SVG/EPS)
 ```
 
 ## Working with Performance Experiments
@@ -353,31 +369,27 @@ cargo build --release --target aarch64-linux-android  # Android
 
 ## RAG Knowledge Base
 
-### Document Processing
-- Input: PDFs, Excel, text files in `rag_builder/docs/`
-- Chunking: 1000 chars with 200-char overlap (sentence-aware)
+### Corpus Pipeline
+The RAG corpus is built by the [corpus-sync-server](https://github.com/bcss-uog/corpus-sync-server) (Modal cloud):
+- Scrapes UK financial literacy sources
+- Semantic extraction via Gemma 3 12B (self-contained knowledge chunks)
 - Embedding: MiniLM-L6-v2 (384-dim) via ONNX
-- Index: HNSW (M=16, ef_construction=200)
-- Output: Chunked metadata + memory-mapped index files
-
-### Deployment
-Generated assets are copied to:
-- `android/app/src/main/assets/`
-- `ios/assets/`
+- Index: HNSW (M=16, ef_construction=200, Rust)
 
 ### Updating Knowledge Base
-1. Add documents to `rag_builder/docs/`
-2. Run `python embed_docs.py` or `embed_docs_token_based.py`
+1. Update sources and redeploy the corpus-sync-server
+2. Run `python scripts/download_corpus.py <BASE_URL>` (downloads and deploys to android/ios/local_rag)
 3. Rebuild app to bundle new assets
-4. Metadata structure: Chunked files (1000 docs per 5MB file)
 
 ## Model Management
 
 ### Supported Models
-- Llama-3.2-1B-Instruct (recommended)
-- Qwen2.5-0.5B-Instruct
 - Gemma-3-270m-it
+- Qwen2.5-0.5B-Instruct
+- LFM2-700M
+- Llama-3.2-1B-Instruct
 - Gemma-3n-E2B-it
+- LFM2.5-1.2B-Instruct
 
 ### Quantization Levels
 - Q4_K_M: Fastest, lowest quality
@@ -385,10 +397,10 @@ Generated assets are copied to:
 - Q8_0: Highest quality (used in experiments)
 
 ### Adding New Models
-1. Add to [ModelConfig.js](src/config/ModelConfig.js) `MODEL_CONFIGS`
+1. Add to [ModelConfig.js](src/config/ModelConfig.js) `MODEL_CONFIGS` with context window
 2. Add HuggingFace repo to `HF_TO_GGUF` mapping
-3. Update `getOptimalChunkCount()` for recommended RAG chunks
-4. Test with experiment system before production use
+3. Test with experiment system before production use
+   - Note: RAG retrieval is now token-based (see `RETRIEVAL_TO_TOKENS` in QualityMapping.ts)
 
 ## Key Implementation Notes
 

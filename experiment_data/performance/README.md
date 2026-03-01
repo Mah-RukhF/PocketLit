@@ -1,260 +1,155 @@
-# Performance Experiment Data - File Organization
+# Performance Experiment Data
 
-This directory contains performance evaluation datasets for on-device LLM inference experiments.
+This directory contains raw performance experiment datasets exported from the GoLLM Android app.
 
-> **For schema details, experimental design, and analysis methodology:** See [DATASET_DOCUMENTATION.md](../../DATASET_DOCUMENTATION.md)
-
-## Quick Start
-
-```bash
-# Merge RAG configs into single files per model
-python merge_experiment_data.py
-
-# Merged files ready for analysis:
-ls merged/*.json
-```
+> **For schema details and field definitions:** See [DATASET_DOCUMENTATION.md](../../DATASET_DOCUMENTATION.md)
+> **For analysis scripts and results:** See [analysis/performance/](../../analysis/performance/)
 
 ## Directory Structure
 
 ```
 performance/
-├── raw_exports/          # Direct transfers from phone (organized by model/quant)
+├── README.md
+├── latin_squares/                # Current dataset (Cycle 2, schema v6.1.0)
+│   ├── gemma/                    #   41 sessions — Gemma-3-270m-it Q8_0
+│   ├── qwen/                     #   16 sessions — Qwen2.5-0.5B-Instruct Q8_0
+│   ├── liquid/                   #   19 sessions — LFM2-700M Q8_0
+│   └── llama/                    #   12 sessions — Llama-3.2-1B-Instruct Q8_0
+├── raw_exports/                  # Legacy dataset (Cycle 1, schema v5.0.0/v6.0.0)
+│   ├── Gemma-3-270m-it/
+│   ├── Gemma-3n-E2B-it/
 │   ├── Llama-3.2-1B-Instruct/
-│   │   ├── old/          # Pre-refactor datasets (schema v5.0.0)
-│   │   └── *.json        # Post-refactor datasets (schema v6.0.0)
 │   └── Qwen2.5-0.5B-Instruct/
-├── merged/               # Python-merged files (all 4 RAG configs combined)
-└── merge_experiment_data.py
+└── merge_experiment_data.py      # Merge utility (for raw_exports only)
 ```
 
-## Dataset Generations & File Organization
+## Latin Squares Dataset (Primary)
 
-### Pre-Refactor (OLD) - Schema v5.0.0
-- **Location**: `raw_exports/<model>/old/`
-- **Timestamp range**: ~1761814352396 to ~1761940116383
-- **Filename format**: `performance_experiment_<model>_<quant>.gguf_<rag_config>_<timestamp>.json`
-- **Example**: `performance_experiment_Llama-3.2-1B-Instruct_Q8_0.gguf_no_rag_1761940116383.json`
-- **Data source**: `performance_experiment_runner_v5.0.0`
-- **File sizes**: Larger (92 MB merged for Llama-3.2-1B)
-- **Top-level key**: `sessionInfo` (old naming)
+The primary dataset used for all published analysis. Uses a Latin squares experimental design to counterbalance position and order effects.
 
-### Post-Refactor (NEW) - Schema v6.0.0
-- **Location**: `raw_exports/<model>/*.json` (not in old/)
-- **Timestamp range**: 1762378077953+
-- **Filename format**: `performance_experiment_<model>_<quant>_<rag_config>_<timestamp>.json` (no .gguf)
-- **Example**: `performance_experiment_Llama-3.2-1B-Instruct_Q8_0_no_rag_1762378077953.json`
-- **Data source**: `performance_experiment_runner_v6.0.0`
-- **File sizes**: ~50% smaller (47 MB merged for Llama-3.2-1B)
-- **Top-level key**: `metadata` (harmonized naming)
+- **Schema**: v6.1.0 (`dataSource: performance_experiment_runner_v3.0.0`)
+- **Total**: 88 sessions, 1,056 inferences
+- **Device**: Samsung Galaxy A35 5G (Exynos 1380, 8GB LPDDR4X)
+- **Design**: 4x4 Latin squares (4 models x 4 RAG configs, counterbalanced)
+- **RAG corpus**: v20260119 (1,565 documents) — see [RAG Corpus Version](#rag-corpus-version) below
 
-**Why the size reduction?**
-v6.0.0 removed redundant computed fields from exports:
-- Removed: `coreCount`, `avgFrequencyKhz`, `coresOnline`, `valid`, `frequencyVariance`
-- Principle: Export raw data only; compute derived metrics during analysis
-- Additional optimizations: Flattened EventBus data, JSI-based collection, optimized C++ hot path
+### Session Counts
 
-## File Naming Patterns
+| Model | Directory | Sessions | Inferences |
+|-------|-----------|----------|------------|
+| Gemma-3-270m-it (270M) | `gemma/` | 41 | 492 |
+| LFM2-700M (700M) | `liquid/` | 19 | 228 |
+| Qwen2.5-0.5B-Instruct (500M) | `qwen/` | 16 | 192 |
+| Llama-3.2-1B-Instruct (1B) | `llama/` | 12 | 144 |
+| **Total** | | **88** | **1,056** |
 
-### Raw Exports (per RAG config)
+### File Format
+
+Each session file contains 12 inferences (3 questions x 4 RAG configs):
+
 ```
-performance_experiment_{modelName}_{quantization}_{ragConfig}_{timestamp}.json
+performance_experiment_{model}_{quantization}_latin_square_s{NNN}_{timestamp}.json
 ```
 
-Examples:
-- `performance_experiment_Qwen2.5-0.5B-Instruct_Q8_0_no_rag_1762416299266.json`
-- `performance_experiment_Llama-3.2-1B-Instruct_Q8_0_heavy_rag_1762378077953.json`
+Example: `performance_experiment_Llama-3.2-1B-Instruct_Q8_0_latin_square_s005_1769267648178.json`
 
-Each experiment session produces **4 files** (one per RAG config: no_rag, light_rag, medium_rag, heavy_rag).
+### JSON Structure (v6.1.0)
 
-### Merged Files (all RAG configs combined)
-```
-performance_experiment_{modelName}_{quantization}_{session_timestamp}.json
-```
-
-Examples:
-- `performance_experiment_Qwen2.5-0.5B-Instruct_Q8_0_1762416299287.json`
-- `performance_experiment_Llama-3.2-1B-Instruct_Q8_0_1762378077953.json`
-
-The timestamp in merged files matches the session start time (from `metadata.sessionId`).
-
-## Merge Script Usage
-
-`merge_experiment_data.py` combines the 4 RAG config files into a single analysis-ready file.
-
-**Features:**
-- Backward compatible (handles both schema v5.0.0 and v6.0.0)
-- Auto-detects schema version from metadata
-- Combines all RAG configs while preserving original data
-- Adds convenience fields for easier analysis:
-  - `ragConfig` - Added to each inference for filtering
-  - `actualContextLength` - Flattened from `phases.prefill.tokenCount`
-  - `ragConfigurations` - Consolidated object with `targetTokens` and `cooldownMs` per config
-  - `datasetStructure` - Experimental design metadata (inferences per config, queries, repetitions)
-
-**Input:** 4 files per experiment session in `raw_exports/`
-```
-raw_exports/Qwen2.5-0.5B-Instruct/
-├── performance_experiment_Qwen2.5-0.5B-Instruct_Q8_0_no_rag_1762416299266.json
-├── performance_experiment_Qwen2.5-0.5B-Instruct_Q8_0_light_rag_1762416299266.json
-├── performance_experiment_Qwen2.5-0.5B-Instruct_Q8_0_medium_rag_1762416299266.json
-└── performance_experiment_Qwen2.5-0.5B-Instruct_Q8_0_heavy_rag_1762416299266.json
+```json
+{
+  "schemaVersion": "6.1.0",
+  "dataSource": "performance_experiment_runner_v3.0.0",
+  "sessionInfo": {
+    "sessionId": "...",
+    "sessionNumber": 5,
+    "model": "Llama-3.2-1B-Instruct",
+    "quantization": "Q8_0.gguf",
+    "latinSquareOrder": [0, 1, 2, 3],
+    "startBattery": 85,
+    "endBattery": 82
+  },
+  "experimentConfig": {
+    "design": "latin_square",
+    "ragConfigs": ["no_rag", "light_rag", "medium_rag", "heavy_rag"],
+    "queryCount": 3
+  },
+  "inferences": [
+    {
+      "experimentId": "...",
+      "model": "Llama-3.2-1B-Instruct",
+      "contextConfig": "no_rag",
+      "queryId": "L2-01",
+      "latinSquarePosition": 0,
+      "phases": { ... },
+      "systemMetrics": { ... }
+    }
+  ]
+}
 ```
 
-**Output:** 1 merged file in `merged/`
+### How It Feeds Into Analysis
+
+The analysis pipeline in `analysis/performance/` reads these files directly:
+
+1. `latin_squares_analysis.py` loads all JSON sessions, extracts per-inference metrics, and produces `results/inference_data.csv` (1,056 rows)
+2. `latin_squares_visualizations.py` reads that CSV and generates figures
+3. `time_series_analysis.py` reads the JSON sessions directly for per-token time-series data
+
+---
+
+## Raw Exports (Legacy)
+
+Cycle 1 pilot data. Each experiment session exported **4 separate files** (one per RAG config) which needed merging.
+
+**Not used in published analysis** -- kept for reference and architectural comparison.
+
+### Schema Generations
+
+| Generation | Schema | Location | Data Source |
+|-----------|--------|----------|-------------|
+| Pre-refactor | v5.0.0 | `raw_exports/<model>/old/` | `performance_experiment_runner_v5.0.0` |
+| Post-refactor | v6.0.0 | `raw_exports/<model>/` | `performance_experiment_runner_v6.0.0` |
+
+### File Naming
+
 ```
-merged/performance_experiment_Qwen2.5-0.5B-Instruct_Q8_0_1762416299287.json
+performance_experiment_{model}_{quantization}_{ragConfig}_{timestamp}.json
 ```
 
-**Running the script:**
+Each session produces 4 files (no_rag, light_rag, medium_rag, heavy_rag).
+
+### Merge Script
+
+`merge_experiment_data.py` combines the 4 per-RAG files into a single analysis-ready file. Only needed for `raw_exports/` data -- the Latin squares sessions are already self-contained.
+
 ```bash
 python merge_experiment_data.py
 ```
 
-The script auto-discovers all RAG config sets in `raw_exports/` and merges them.
+Features:
+- Handles both v5.0.0 and v6.0.0 schemas
+- Auto-discovers RAG config sets in `raw_exports/`
+- Outputs to `merged/` directory
+- Idempotent -- safe to run multiple times
 
 ## File Transfer Workflow
 
-**From Android device to analysis:**
-
-1. **Export on device:** Experiments export incrementally (per RAG config) to device storage
-2. **Transfer to computer:** Copy `raw_exports/` directory via ADB, USB, or cloud sync
-3. **Organize by model:** Place in `raw_exports/{modelName}/` subdirectory
-4. **Merge for analysis:** Run `merge_experiment_data.py`
-5. **Analyze:** Use merged files with analysis scripts
-
-**ADB transfer example:**
 ```bash
-# Pull from device
-adb pull /storage/emulated/0/Documents/GoLLM/performance_experiment_*.json raw_exports/Qwen2.5-0.5B-Instruct/
+# Pull Latin squares sessions from device
+adb pull /storage/emulated/0/Documents/GoLLM/performance_experiment_*_latin_square_*.json latin_squares/llama/
 
-# Merge
-python merge_experiment_data.py
-
-# Files ready in merged/
+# Pull raw exports (legacy)
+adb pull /storage/emulated/0/Documents/GoLLM/performance_experiment_*.json raw_exports/Llama-3.2-1B-Instruct/
 ```
 
-## Schema Version Compatibility
+## RAG Corpus Version
 
-### v5.0.0 (Old) Structure:
-```json
-{
-  "sessionInfo": {
-    "sessionId": "...",
-    "config": { ... }
-  },
-  "inferences": [ ... ]
-}
-```
-
-### v6.0.0 (New) Structure:
-```json
-{
-  "metadata": {
-    "sessionId": "...",
-    "schemaVersion": "6.0.0",
-    "ragConfig": "light_rag",
-    "ragTargetTokens": 700,
-    "config": { ... }
-  },
-  "inferences": [ ... ]
-}
-```
-
-**Merge script handles both automatically.** Detects version from top-level key (`sessionInfo` vs `metadata`).
-
-## Dataset Versioning Best Practices
-
-### Organizing Old vs New Datasets
-
-**Keep old datasets separate:**
-```
-raw_exports/
-├── Llama-3.2-1B-Instruct/
-│   ├── old/                    # Pre-refactor (v5.0.0)
-│   └── *.json                  # Post-refactor (v6.0.0)
-```
-
-**DO NOT mix versions in analysis:**
-- Old (v5.0.0): Use for architectural comparison only
-- New (v6.0.0): Use for current performance analysis
-- Performance metrics are **not directly comparable** due to runner optimizations
-
-**File size indicator:**
-- v5.0.0 merged: ~90-100 MB (includes computed fields)
-- v6.0.0 merged: ~45-50 MB (raw data only)
-
-If a merged file is >80 MB, it's likely v5.0.0.
-
-## Analysis Workflow
-
-**Recommended workflow:**
-
-1. **Start with merged files** in `merged/` directory (already combined RAG configs)
-2. **Load schema reference:** Read DATASET_DOCUMENTATION.md for field definitions
-3. **Understand structure:** Review experimental design section in DATASET_DOCUMENTATION.md
-4. **Run analysis:** Use Python scripts in `analysis/performance/` directory
-5. **Refer to raw exports** only if investigating specific RAG config or debugging merge issues
-
-**Quick check of merged file:**
-```python
-import json
-
-with open('merged/performance_experiment_Qwen2.5-0.5B-Instruct_Q8_0_1762416299287.json') as f:
-    data = json.load(f)
-
-print(f"Schema version: {data['metadata']['schemaVersion']}")
-print(f"Total inferences: {data['metadata']['totalInferences']}")
-print(f"RAG configs: {data['metadata']['ragConfigurationsIncluded']}")
-print(f"Session duration: {data['metadata']['duration']}ms")
-```
-
-## File Size Reference
-
-**Typical file sizes (per model):**
-
-| Schema | RAG Config File | Merged File | Notes |
-|--------|-----------------|-------------|-------|
-| v5.0.0 | ~20-25 MB | ~90-100 MB | Includes computed metrics |
-| v6.0.0 | ~10-12 MB | ~45-50 MB | Raw data only |
-
-**Per inference data:**
-- Prefill phase: ~2-10 readings (50ms intervals)
-- Decode phase: ~48-50 readings (per token)
-- Each reading: ~15-20 fields (CPU, memory, battery, thermal, DVFS)
-
-v6.0.0 is smaller because:
-- Removed 5 computed DVFS fields per reading
-- Flattened nested structures (less JSON overhead)
-- No redundant metadata duplication
-
-## Troubleshooting
-
-**Merge script errors:**
-
-1. **"No RAG config files found"**
-   - Check files are in `raw_exports/{model}/` subdirectory
-   - Verify filename format matches expected pattern
-   - Ensure all 4 RAG configs present (no_rag, light_rag, medium_rag, heavy_rag)
-
-2. **"Session ID mismatch"**
-   - RAG config files must be from same experiment session
-   - Check timestamps in filenames match
-   - Verify all files have same `metadata.sessionId`
-
-3. **"Schema version mismatch"**
-   - Don't mix v5.0.0 and v6.0.0 files in same merge
-   - Keep old datasets in separate `old/` subdirectory
-
-**File organization tips:**
-- Use model-specific subdirectories (prevents filename collisions)
-- Keep session files together (all 4 RAG configs)
-- Archive old schema versions in `old/` subdirectory
-- Use timestamps to identify experiment sessions
+All experiments were run against **corpus version `20260119_094316`** (1,565 documents, 2 metadata chunks), built by the [corpus-sync-server](https://github.com/bcss-uog/corpus-sync-server) on January 19, 2026. The app's bundled corpus has since been updated to a newer build. Performance experiment data does not embed retrieved document text, so the RAG context used during each inference is not preserved in the export files. However, all experiments used the same corpus version, ensuring consistent retrieval across sessions.
 
 ## Notes
 
-- All current experiments use **Q8_0 quantization** (highest quality)
-- RAG configs are exported **incrementally** (4 separate files) to manage mobile memory
-- Merge script is **idempotent** - safe to run multiple times
-- Merged files are **analysis-ready** - no further preprocessing needed
-- For schema details, see **DATASET_DOCUMENTATION.md**
+- All experiments use **Q8_0 quantization** (highest quality)
+- RAG token budgets: no_rag (35), light (700), medium (1,200), heavy (2,400)
+- Latin squares sessions are self-contained (all 4 RAG configs in one file)
+- Raw export sessions are split across 4 files (require merging)
+- For schema field definitions, see [DATASET_DOCUMENTATION.md](../../DATASET_DOCUMENTATION.md)

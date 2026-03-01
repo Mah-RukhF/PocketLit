@@ -19,6 +19,7 @@ import {
   generateQualityExperimentId,
   getGroundTruthForQuery
 } from '../config/QualityExperimentConfig';
+import { SYSTEM_PROMPT, formatUserPrompt } from '../config/ExperimentPrompts';
 import RAGService from './RAGService';
 import ExportPathManager from '../utils/ExportPathManager';
 
@@ -33,14 +34,60 @@ export class QualityExperimentRunner {
     this.appContext = appContext;
     this.responses = [];
     this.sessionTimestamp = Date.now();
+    this.cancelled = false;
 
     // Session tracking (harmonized with PerformanceExperimentRunner)
     this.sessionId = `quality_experiment_${this.sessionTimestamp}`;
     this.sessionStartTime = null;  // Set when experiments start
     this.sessionEndTime = null;    // Set when experiments complete
 
+    // Progress tracking
+    this.totalExperiments = 0;
+    this.completedExperiments = 0;
+    this.currentModel = '';
+    this.currentConfig = '';
+    this.currentQuery = '';
+
     // Validate app context has required methods
     this.validateAppContext();
+  }
+
+  /**
+   * Check if experiment has been cancelled
+   * Uses appContext.checkCancelled() if available, otherwise internal flag
+   */
+  isCancelled() {
+    if (this.appContext.checkCancelled) {
+      return this.appContext.checkCancelled();
+    }
+    return this.cancelled;
+  }
+
+  /**
+   * Cancel the experiment
+   */
+  cancel() {
+    this.cancelled = true;
+  }
+
+  /**
+   * Update progress and notify the UI
+   */
+  updateProgress() {
+    if (!this.appContext.updateProgress) return;
+
+    const percentage = this.totalExperiments > 0
+      ? (this.completedExperiments / this.totalExperiments) * 100
+      : 0;
+
+    this.appContext.updateProgress({
+      current: this.completedExperiments,
+      total: this.totalExperiments,
+      percentage: Math.round(percentage * 10) / 10,
+      currentModel: this.currentModel,
+      currentConfig: this.currentConfig,
+      currentQuery: this.currentQuery,
+    });
   }
 
   /**
@@ -103,16 +150,63 @@ export class QualityExperimentRunner {
     // Track session start time
     this.sessionStartTime = Date.now();
 
+    // Calculate total experiments for progress tracking
+    this.totalExperiments = summary.totalExperiments;
+    this.completedExperiments = 0;
+
+    // Send initial progress update
+    this.updateProgress();
+
     try {
       // Iterate through all configurations
       for (const model of config.models) {
+        // Check for cancellation before each model
+        if (this.isCancelled()) {
+          console.log('🛑 Quality experiment cancelled before model:', model);
+          break;
+        }
+
         for (const quantLevel of config.quantizationLevels) {
+          // Check for cancellation before each quantization level
+          if (this.isCancelled()) {
+            console.log('🛑 Quality experiment cancelled before quantization:', quantLevel);
+            break;
+          }
+
           await this.runModelExperiments(model, quantLevel);
+        }
+
+        // Break outer loop if cancelled
+        if (this.isCancelled()) {
+          break;
         }
       }
 
       // Track session end time
       this.sessionEndTime = Date.now();
+
+      // Check if cancelled
+      if (this.isCancelled()) {
+        console.log('🛑 Quality experiment was cancelled');
+
+        // Export partial results if any
+        let exportPath = null;
+        if (this.responses.length > 0) {
+          console.log('📦 Exporting partial results...');
+          const exportResult = await this.exportResults('cancelled');
+          exportPath = exportResult.filepath;
+        }
+
+        // Deactivate keep awake
+        deactivateKeepAwake();
+
+        return {
+          success: false,
+          cancelled: true,
+          responsesCollected: this.responses.length,
+          exportPath
+        };
+      }
 
       // Export all responses
       const exportResult = await this.exportResults();
@@ -157,6 +251,10 @@ export class QualityExperimentRunner {
 
     console.log(`\n🤖 Testing model: ${modelFile}`);
 
+    // Update progress with current model
+    this.currentModel = model;
+    this.updateProgress();
+
     // Load model ONCE for this model/quant combination
     const loadResult = await this.loadModelForExperiment(modelFile);
     if (!loadResult.success) {
@@ -169,23 +267,57 @@ export class QualityExperimentRunner {
     try {
       // Iterate through RAG configurations
       for (const contextConfig of config.contextLengths) {
+        // Check for cancellation before each RAG config
+        if (this.isCancelled()) {
+          console.log('🛑 Quality experiment cancelled before RAG config:', contextConfig.label);
+          return;
+        }
+
         console.log(`\n  📚 RAG Config: ${contextConfig.label} (${contextConfig.tokens} tokens)`);
+
+        // Update progress with current RAG config
+        this.currentConfig = contextConfig.label;
+        this.updateProgress();
 
         // Iterate through queries
         for (const testQuery of config.evaluationQueries) {
+          // Check for cancellation before each query
+          if (this.isCancelled()) {
+            console.log('🛑 Quality experiment cancelled before query:', testQuery.id);
+            return;
+          }
+
           console.log(`    ❓ Query: ${testQuery.id}`);
+
+          // Update progress with current query
+          this.currentQuery = testQuery.query;
+          this.updateProgress();
 
           // Run repetitions for this query
           for (let rep = 1; rep <= config.repetitionsPerConfig; rep++) {
+            // Check for cancellation before each repetition
+            if (this.isCancelled()) {
+              console.log('🛑 Quality experiment cancelled before rep:', rep);
+              return;
+            }
+
             console.log(`      🔄 Rep ${rep}/${config.repetitionsPerConfig}`);
 
             try {
-              // CRITICAL FIX: Reload context AND clear RAG cache for each repetition
-              if (rep > 1) {
-                // Release previous context
-                await localContext.release();
+              // CRITICAL: Reload model for EVERY inference to ensure true cold-start TTFT
+              // Without this, llama.cpp's prompt caching could reuse KV cache from previous
+              // inference (same system prompt prefix), making TTFT artificially faster.
+              // Skip only for the very first inference (rep=1, first query, first RAG config)
+              const isVeryFirstInference = (rep === 1 &&
+                testQuery === config.evaluationQueries[0] &&
+                contextConfig === config.contextLengths[0]);
 
-                // Reload model for fresh cold start
+              if (!isVeryFirstInference) {
+                // NOTE: Don't manually release localContext here!
+                // loadModelForExperiment -> loadModel -> forceMemoryCleanup handles cleanup.
+                // Manual release causes "Context not found" errors on double-release.
+
+                // Reload model for fresh cold start (no KV cache carryover)
                 const reloadResult = await this.loadModelForExperiment(modelFile);
                 if (!reloadResult.success) {
                   throw new Error(`Model reload failed: ${modelFile}`);
@@ -202,7 +334,7 @@ export class QualityExperimentRunner {
 
               // CRITICAL FIX: Clear RAG cache before EACH query to ensure fresh retrieval
               // This ensures we're measuring actual RAG performance, not cache hits
-              if (contextConfig.ragChunks > 0) {
+              if (contextConfig.tokens > 35) {
                 RAGService.clearCaches();
                 console.log('      🗑️  Cleared RAG cache for fresh retrieval');
               }
@@ -219,23 +351,31 @@ export class QualityExperimentRunner {
 
               this.responses.push(response);
 
+              // Update progress after successful inference
+              this.completedExperiments++;
+              this.updateProgress();
+
             } catch (error) {
+              // If cancelled, exit immediately instead of continuing
+              if (error.message === 'CANCELLED' || this.isCancelled()) {
+                console.log('🛑 Exiting experiment loops due to cancellation');
+                return; // Exit runModelExperiments entirely
+              }
               console.error(`      ❌ Rep ${rep} failed:`, error.message);
-              // Continue with next repetition
+              // Continue with next repetition for other errors
             }
           }
         }
       }
 
     } finally {
-      // Cleanup context
-      if (localContext) {
-        try {
-          await localContext.release();
-        } catch (error) {
-          console.error('Failed to release context:', error);
-        }
-      }
+      // NOTE: Don't manually release localContext here!
+      // The context will be cleaned up by:
+      // 1. loadModel -> forceMemoryCleanup when the next model loads
+      // 2. Or by normal app lifecycle when experiments complete
+      // Manual release causes "Context not found" errors because localContext
+      // and App.tsx's context state point to the same native object.
+      localContext = null; // Just clear the reference
     }
   }
 
@@ -265,30 +405,48 @@ export class QualityExperimentRunner {
     let retrievedDocuments = [];
     let ragContext = null;
     let ragRetrievalTime = 0;
+    let actualContextTokens = 0;
 
-    if (contextConfig.ragChunks > 0) {
+    if (contextConfig.tokens > 35) {
+      // Check for cancellation before RAG retrieval
+      if (this.isCancelled()) {
+        throw new Error('CANCELLED');
+      }
+
+      console.log(`      📚 Attempting token-based RAG retrieval: target ${contextConfig.tokens} tokens`);
+
       const ragStart = Date.now();
 
-      // Retrieve documents
-      const ragResult = await RAGService.querySimilarDocuments(
+      // Use token-based retrieval to fill the token budget (not fixed chunk count)
+      // This ensures consistent context sizes regardless of individual document lengths
+      const ragResult = await RAGService.querySimilarDocumentsByTokens(
         testQuery.query,
-        contextConfig.ragChunks * 2,  // Get more candidates
-        null  // No stats update needed
+        contextConfig.tokens,  // Target token budget
+        20  // Max chunks to consider
       );
 
       ragRetrievalTime = Date.now() - ragStart;
 
-      // FIXED: querySimilarDocuments returns { documents, queryTime, cacheStats }
-      // No 'success' field - if it succeeds, documents will be populated
+      console.log(`      📚 RAG result: ${ragResult?.documents?.length || 0} documents, ${ragResult?.actualTokens || 0}/${contextConfig.tokens} tokens in ${ragRetrievalTime}ms`);
+
+      // Check for cancellation after RAG retrieval
+      if (this.isCancelled()) {
+        throw new Error('CANCELLED');
+      }
+
+      // querySimilarDocumentsByTokens returns { documents, actualTokens, targetTokens, queryTime, cacheStats }
       if (ragResult && ragResult.documents && ragResult.documents.length > 0) {
-        const selectedDocs = ragResult.documents.slice(0, contextConfig.ragChunks);
+        const selectedDocs = ragResult.documents;
+        actualContextTokens = ragResult.actualTokens || 0;
+
+        console.log(`      📚 Selected ${selectedDocs.length} documents (${actualContextTokens} tokens) for context`);
 
         // Format documents for LLM
         ragContext = selectedDocs
           .map((doc, i) => `[Document ${i+1}]\n${doc.text || doc.content || ''}`)
           .join('\n\n');
 
-        // FIXED: Save full document metadata with correct field names
+        // Save full document metadata with correct field names
         // Documents have: text, id, metadata, distance, relevanceScore, retrievalIndex
         retrievedDocuments = selectedDocs.map(doc => ({
           id: doc.id || 'unknown',
@@ -296,29 +454,31 @@ export class QualityExperimentRunner {
           similarity: doc.relevanceScore || (1 / (1 + parseFloat(doc.distance || 0))),
           distance: doc.distance,
           source: doc.metadata?.source || 'unknown',
+          tokenCount: doc.metadata?.token_count || 0,
           retrievalIndex: doc.retrievalIndex
         }));
+
+        console.log(`      📚 retrievedDocuments array has ${retrievedDocuments.length} items`);
+      } else {
+        console.warn(`      ⚠️ RAG retrieval returned no documents!`);
       }
-    }
-
-    // 2. Build prompt
-    const systemPrompt = "You are a helpful financial literacy assistant for UK consumers. Provide accurate, clear explanations based on UK financial regulations and consumer guidance.";
-
-    let userPrompt;
-    if (ragContext) {
-      userPrompt = `Context information:\n${ragContext}\n\nQuestion: ${testQuery.query}\n\nPlease provide a comprehensive answer based on the context provided.`;
     } else {
-      userPrompt = testQuery.query;
+      console.log(`      📚 No RAG for this config (tokens=${contextConfig.tokens})`);
     }
+
+    // 2. Build prompt (from shared ExperimentPrompts.js)
+    const userPrompt = formatUserPrompt(testQuery.query, ragContext);
 
     // 3. Generate response WITH TTFT AND TPS TRACKING
     const generationStart = Date.now();
     let ttft = 0; // Time to first token
     let firstTokenReceived = false;
+    let wasCancelled = false;
+    let stopRequested = false;
 
     const completion = await context.completion({
       messages: [
-        { role: 'system', content: systemPrompt },
+        { role: 'system', content: SYSTEM_PROMPT },
         { role: 'user', content: userPrompt }
       ],
       max_tokens: QUALITY_EXPERIMENT_CONFIG.generationSettings.maxTokens,
@@ -330,7 +490,23 @@ export class QualityExperimentRunner {
         ttft = Date.now() - generationStart;
         firstTokenReceived = true;
       }
+
+      // Check for cancellation during generation - call stopCompletion to abort
+      if (!stopRequested && this.isCancelled()) {
+        stopRequested = true;
+        wasCancelled = true;
+        console.log('🛑 Calling stopCompletion to abort inference');
+        // Call stopCompletion on the context - this actually stops llama.rn
+        context.stopCompletion().catch(err => {
+          console.warn('stopCompletion error:', err);
+        });
+      }
     });
+
+    // If cancelled during inference, throw to trigger early exit
+    if (wasCancelled) {
+      throw new Error('CANCELLED');
+    }
 
     const generationTime = Date.now() - generationStart;
     const totalTime = Date.now() - startTime;
@@ -341,7 +517,7 @@ export class QualityExperimentRunner {
 
     try {
       const formattedChat = await context.getFormattedChat([
-        { role: 'system', content: systemPrompt },
+        { role: 'system', content: SYSTEM_PROMPT },
         { role: 'user', content: userPrompt }
       ]);
       const prefillTokens = await context.tokenize(formattedChat.prompt);
@@ -369,11 +545,21 @@ export class QualityExperimentRunner {
       quantization: quantLevel,
       ragConfig: contextConfig.label,
 
+      // RAG token tracking (top-level for analysis)
+      targetTokenBudget: contextConfig.tokens,
+      actualContextTokens: actualContextTokens,
+
       // Query information
       queryId: testQuery.id,
       query: testQuery.query,
       queryCategory: testQuery.category,
       repetition,
+
+      // PISA metadata (for PISA-based analysis)
+      pisaLevel: testQuery.pisaLevel || null,
+      contentArea: testQuery.contentArea || null,
+      cognitiveProcess: testQuery.cognitiveProcess || null,
+      ukSpecific: testQuery.ukSpecific || false,
 
       // Generated response
       response: completion.text,
@@ -393,9 +579,13 @@ export class QualityExperimentRunner {
         ttft: ttft,  // Time to first token (includes RAG + prefill)
         tps: tps,    // Tokens per second during generation
         // Breakdown for analysis
-        ttftIncludesRAG: contextConfig.ragChunks > 0,
+        ttftIncludesRAG: contextConfig.tokens > 35,
         effectiveTTFT: ttft,  // Total user-perceived latency
-        ragOverhead: ragRetrievalTime
+        ragOverhead: ragRetrievalTime,
+        // Token-based context tracking
+        targetContextTokens: contextConfig.tokens,
+        actualContextTokens: actualContextTokens,
+        documentsRetrieved: retrievedDocuments.length
       },
 
       // Ground truth for evaluation
@@ -404,11 +594,27 @@ export class QualityExperimentRunner {
   }
 
   /**
-   * Export results to JSON file in organized directory structure
+   * Export results to JSON files in organized directory structure
    * Path: experiments/quality/<model>/<quantization>/quality_responses_*.json
+   * Creates separate files for each model to keep data organized
    */
   async exportResults(suffix = '') {
     console.log('\n💾 Exporting quality evaluation results...');
+
+    if (this.responses.length === 0) {
+      console.log('⚠️ No responses to export');
+      return { success: false, filepaths: [] };
+    }
+
+    // Group responses by model and quantization
+    const responsesByModel = {};
+    for (const response of this.responses) {
+      const key = `${response.model}|${response.quantization}`;
+      if (!responsesByModel[key]) {
+        responsesByModel[key] = [];
+      }
+      responsesByModel[key].push(response);
+    }
 
     // Prepare session info for unified schema
     const sessionInfo = {
@@ -418,44 +624,48 @@ export class QualityExperimentRunner {
       endTime: this.sessionEndTime || Date.now()
     };
 
-    // Format for Python evaluation pipeline (schema v2.0.0)
-    const exportData = formatQualityExport(this.responses, sessionInfo);
+    const exportedFiles = [];
 
-    // Extract model and quantization from first response (all same in session)
-    let modelName = 'unknown';
-    let quantization = 'unknown';
+    // Export separate file for each model/quantization combination
+    for (const [key, modelResponses] of Object.entries(responsesByModel)) {
+      const [modelName, quantization] = key.split('|');
 
-    if (this.responses.length > 0) {
-      const firstResponse = this.responses[0];
-      modelName = firstResponse.model || 'unknown';
-      quantization = firstResponse.quantization || 'unknown';
+      try {
+        // Format responses for this model
+        const exportData = formatQualityExport(modelResponses, sessionInfo);
+
+        // Get organized export path
+        const filepath = await ExportPathManager.getQualityFilePath(
+          modelName,
+          quantization,
+          this.sessionTimestamp
+        );
+
+        // Write to file
+        await RNFS.writeFile(filepath, JSON.stringify(exportData, null, 2), 'utf8');
+
+        console.log(`✅ Exported ${modelResponses.length} responses for ${modelName}:`);
+        console.log(`   ${filepath}`);
+        exportedFiles.push(filepath);
+
+      } catch (error) {
+        console.error(`❌ Export failed for ${modelName}:`, error);
+      }
     }
 
-    try {
-      // Get organized export path
-      const filepath = await ExportPathManager.getQualityFilePath(
-        modelName,
-        quantization,
-        this.sessionTimestamp
-      );
+    console.log(`\n📂 ${exportedFiles.length} file(s) saved to Downloads/GoLLM/experiments/quality/`);
+    console.log('💡 Access via: Files app → Downloads → GoLLM → experiments → quality');
 
-      // Write to file
-      await RNFS.writeFile(filepath, JSON.stringify(exportData, null, 2), 'utf8');
+    // Return both singular filepath (for display) and plural filepaths (for completeness)
+    // filepath uses the first exported file, or extracts just filename for cleaner display
+    const firstFile = exportedFiles[0] || '';
+    const displayFilename = firstFile.split('/').pop() || firstFile;
 
-      console.log(`✅ Exported ${this.responses.length} responses to:`);
-      console.log(`   ${filepath}`);
-      console.log('\nOrganized export structure:');
-      console.log(`   experiments/quality/${modelName}/${quantization.replace('.gguf', '')}/`);
-      console.log('\nNext steps:');
-      console.log('1. Transfer this file to your desktop: experiment_data/quality/');
-      console.log('2. Run: cd analysis/quality && python evaluate_financial_quality.py --input <file>');
-
-      return { success: true, filepath };
-
-    } catch (error) {
-      console.error('❌ Export failed:', error);
-      throw error;
-    }
+    return {
+      success: true,
+      filepath: displayFilename,  // Just filename for cleaner Alert display
+      filepaths: exportedFiles    // Full paths for programmatic access
+    };
   }
 
   /**

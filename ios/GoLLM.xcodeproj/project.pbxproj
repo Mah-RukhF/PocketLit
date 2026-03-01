@@ -3,38 +3,20 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 54;
+	objectVersion = 70;
 	objects = {
 
 /* Begin PBXBuildFile section */
 		0F55D765BCA282AED801CF57 /* libPods-GoLLM.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 9A5DB658C373C86CD4174208 /* libPods-GoLLM.a */; };
-		215AB9202E080DE600E4BF52 /* metadata_0007.json in Resources */ = {isa = PBXBuildFile; fileRef = 215AB90B2E080DE600E4BF52 /* metadata_0007.json */; };
-		215AB9212E080DE600E4BF52 /* metadata_0006.json in Resources */ = {isa = PBXBuildFile; fileRef = 215AB90A2E080DE600E4BF52 /* metadata_0006.json */; };
 		215AB9222E080DE600E4BF52 /* documents_hnsw_rs.hnsw.graph in Resources */ = {isa = PBXBuildFile; fileRef = 215AB91A2E080DE600E4BF52 /* documents_hnsw_rs.hnsw.graph */; };
 		215AB9232E080DE600E4BF52 /* all-MiniLM-L6-v2.quant.onnx in Resources */ = {isa = PBXBuildFile; fileRef = 215AB9182E080DE600E4BF52 /* all-MiniLM-L6-v2.quant.onnx */; };
-		215AB9242E080DE600E4BF52 /* metadata_0018.json in Resources */ = {isa = PBXBuildFile; fileRef = 215AB9162E080DE600E4BF52 /* metadata_0018.json */; };
-		215AB9252E080DE600E4BF52 /* metadata_0002.json in Resources */ = {isa = PBXBuildFile; fileRef = 215AB9062E080DE600E4BF52 /* metadata_0002.json */; };
-		215AB9262E080DE600E4BF52 /* metadata_0010.json in Resources */ = {isa = PBXBuildFile; fileRef = 215AB90E2E080DE600E4BF52 /* metadata_0010.json */; };
-		215AB9272E080DE600E4BF52 /* metadata_0015.json in Resources */ = {isa = PBXBuildFile; fileRef = 215AB9132E080DE600E4BF52 /* metadata_0015.json */; };
-		215AB9282E080DE600E4BF52 /* metadata_0008.json in Resources */ = {isa = PBXBuildFile; fileRef = 215AB90C2E080DE600E4BF52 /* metadata_0008.json */; };
-		215AB9292E080DE600E4BF52 /* metadata_0014.json in Resources */ = {isa = PBXBuildFile; fileRef = 215AB9122E080DE600E4BF52 /* metadata_0014.json */; };
 		215AB92A2E080DE600E4BF52 /* metadata_index.json in Resources */ = {isa = PBXBuildFile; fileRef = 215AB91B2E080DE600E4BF52 /* metadata_index.json */; };
-		215AB92B2E080DE600E4BF52 /* metadata_0012.json in Resources */ = {isa = PBXBuildFile; fileRef = 215AB9102E080DE600E4BF52 /* metadata_0012.json */; };
-		215AB92C2E080DE600E4BF52 /* metadata_0016.json in Resources */ = {isa = PBXBuildFile; fileRef = 215AB9142E080DE600E4BF52 /* metadata_0016.json */; };
-		215AB92D2E080DE600E4BF52 /* metadata_0011.json in Resources */ = {isa = PBXBuildFile; fileRef = 215AB90F2E080DE600E4BF52 /* metadata_0011.json */; };
 		215AB92E2E080DE600E4BF52 /* tokenizer_config_rn.json in Resources */ = {isa = PBXBuildFile; fileRef = 215AB91D2E080DE600E4BF52 /* tokenizer_config_rn.json */; };
-		215AB92F2E080DE600E4BF52 /* metadata_0003.json in Resources */ = {isa = PBXBuildFile; fileRef = 215AB9072E080DE600E4BF52 /* metadata_0003.json */; };
-		215AB9302E080DE600E4BF52 /* metadata_0013.json in Resources */ = {isa = PBXBuildFile; fileRef = 215AB9112E080DE600E4BF52 /* metadata_0013.json */; };
-		215AB9312E080DE600E4BF52 /* metadata_0004.json in Resources */ = {isa = PBXBuildFile; fileRef = 215AB9082E080DE600E4BF52 /* metadata_0004.json */; };
-		215AB9322E080DE600E4BF52 /* metadata_0005.json in Resources */ = {isa = PBXBuildFile; fileRef = 215AB9092E080DE600E4BF52 /* metadata_0005.json */; };
 		215AB9332E080DE600E4BF52 /* vocab.json in Resources */ = {isa = PBXBuildFile; fileRef = 215AB91E2E080DE600E4BF52 /* vocab.json */; };
-		215AB9342E080DE600E4BF52 /* metadata_0009.json in Resources */ = {isa = PBXBuildFile; fileRef = 215AB90D2E080DE600E4BF52 /* metadata_0009.json */; };
 		215AB9352E080DE600E4BF52 /* documents_hnsw_rs.hnsw.data in Resources */ = {isa = PBXBuildFile; fileRef = 215AB9192E080DE600E4BF52 /* documents_hnsw_rs.hnsw.data */; };
-		215AB9362E080DE600E4BF52 /* metadata_0000.json in Resources */ = {isa = PBXBuildFile; fileRef = 215AB9042E080DE600E4BF52 /* metadata_0000.json */; };
-		215AB9372E080DE600E4BF52 /* metadata_0017.json in Resources */ = {isa = PBXBuildFile; fileRef = 215AB9152E080DE600E4BF52 /* metadata_0017.json */; };
-		215AB9382E080DE600E4BF52 /* metadata_0001.json in Resources */ = {isa = PBXBuildFile; fileRef = 215AB9052E080DE600E4BF52 /* metadata_0001.json */; };
 		215AB9392E080DE600E4BF52 /* test_example.json in Resources */ = {isa = PBXBuildFile; fileRef = 215AB91C2E080DE600E4BF52 /* test_example.json */; };
 		21C709B82E02B88500E1969D /* libhnsw_lib.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 3990CA4E2DD2392800355BDF /* libhnsw_lib.a */; };
+		21D9A3852F24A00800811188 /* embeddings.json in Resources */ = {isa = PBXBuildFile; fileRef = 21D9A3842F24A00800811188 /* embeddings.json */; };
 		3990CA632DD2559700355BDF /* HnswSearchModule.m in Sources */ = {isa = PBXBuildFile; fileRef = 3990CA612DD251D600355BDF /* HnswSearchModule.m */; };
 		F929645FD741C5ADA1766E8B /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 90F9225B60FE27E6C97F0859 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
@@ -42,25 +24,6 @@
 /* Begin PBXFileReference section */
 		13B07F961A680F5B00A75B9A /* GoLLM.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GoLLM.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		215AB9032E07EA5300E4BF52 /* Hnsw-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Hnsw-Bridging-Header.h"; sourceTree = "<group>"; };
-		215AB9042E080DE600E4BF52 /* metadata_0000.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = metadata_0000.json; sourceTree = "<group>"; };
-		215AB9052E080DE600E4BF52 /* metadata_0001.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = metadata_0001.json; sourceTree = "<group>"; };
-		215AB9062E080DE600E4BF52 /* metadata_0002.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = metadata_0002.json; sourceTree = "<group>"; };
-		215AB9072E080DE600E4BF52 /* metadata_0003.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = metadata_0003.json; sourceTree = "<group>"; };
-		215AB9082E080DE600E4BF52 /* metadata_0004.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = metadata_0004.json; sourceTree = "<group>"; };
-		215AB9092E080DE600E4BF52 /* metadata_0005.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = metadata_0005.json; sourceTree = "<group>"; };
-		215AB90A2E080DE600E4BF52 /* metadata_0006.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = metadata_0006.json; sourceTree = "<group>"; };
-		215AB90B2E080DE600E4BF52 /* metadata_0007.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = metadata_0007.json; sourceTree = "<group>"; };
-		215AB90C2E080DE600E4BF52 /* metadata_0008.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = metadata_0008.json; sourceTree = "<group>"; };
-		215AB90D2E080DE600E4BF52 /* metadata_0009.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = metadata_0009.json; sourceTree = "<group>"; };
-		215AB90E2E080DE600E4BF52 /* metadata_0010.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = metadata_0010.json; sourceTree = "<group>"; };
-		215AB90F2E080DE600E4BF52 /* metadata_0011.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = metadata_0011.json; sourceTree = "<group>"; };
-		215AB9102E080DE600E4BF52 /* metadata_0012.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = metadata_0012.json; sourceTree = "<group>"; };
-		215AB9112E080DE600E4BF52 /* metadata_0013.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = metadata_0013.json; sourceTree = "<group>"; };
-		215AB9122E080DE600E4BF52 /* metadata_0014.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = metadata_0014.json; sourceTree = "<group>"; };
-		215AB9132E080DE600E4BF52 /* metadata_0015.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = metadata_0015.json; sourceTree = "<group>"; };
-		215AB9142E080DE600E4BF52 /* metadata_0016.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = metadata_0016.json; sourceTree = "<group>"; };
-		215AB9152E080DE600E4BF52 /* metadata_0017.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = metadata_0017.json; sourceTree = "<group>"; };
-		215AB9162E080DE600E4BF52 /* metadata_0018.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = metadata_0018.json; sourceTree = "<group>"; };
 		215AB9182E080DE600E4BF52 /* all-MiniLM-L6-v2.quant.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "all-MiniLM-L6-v2.quant.onnx"; sourceTree = "<group>"; };
 		215AB9192E080DE600E4BF52 /* documents_hnsw_rs.hnsw.data */ = {isa = PBXFileReference; lastKnownFileType = file; path = documents_hnsw_rs.hnsw.data; sourceTree = "<group>"; };
 		215AB91A2E080DE600E4BF52 /* documents_hnsw_rs.hnsw.graph */ = {isa = PBXFileReference; lastKnownFileType = file; path = documents_hnsw_rs.hnsw.graph; sourceTree = "<group>"; };
@@ -68,6 +31,7 @@
 		215AB91C2E080DE600E4BF52 /* test_example.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = test_example.json; sourceTree = "<group>"; };
 		215AB91D2E080DE600E4BF52 /* tokenizer_config_rn.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = tokenizer_config_rn.json; sourceTree = "<group>"; };
 		215AB91E2E080DE600E4BF52 /* vocab.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = vocab.json; sourceTree = "<group>"; };
+		21D9A3842F24A00800811188 /* embeddings.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = embeddings.json; sourceTree = "<group>"; };
 		3990CA4A2DD2286E00355BDF /* libhnsw_lib.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libhnsw_lib.a; path = lib/libhnsw_lib.a; sourceTree = "<group>"; };
 		3990CA4E2DD2392800355BDF /* libhnsw_lib.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = libhnsw_lib.a; sourceTree = "<group>"; };
 		3990CA512DD2392800355BDF /* libhnsw_lib 2.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = "libhnsw_lib 2.a"; sourceTree = "<group>"; };
@@ -75,14 +39,14 @@
 		3990CA602DD251D600355BDF /* HnswSearchModule.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HnswSearchModule.h; sourceTree = "<group>"; };
 		3990CA612DD251D600355BDF /* HnswSearchModule.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = HnswSearchModule.m; sourceTree = "<group>"; };
 		517944D21E7472DCD96FA138 /* Pods-GoLLM.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-GoLLM.debug.xcconfig"; path = "Target Support Files/Pods-GoLLM/Pods-GoLLM.debug.xcconfig"; sourceTree = "<group>"; };
-		90F9225B60FE27E6C97F0859 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		90F9225B60FE27E6C97F0859 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		9A5DB658C373C86CD4174208 /* libPods-GoLLM.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-GoLLM.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		DE5A95F2A64C1D254FB29EAE /* Pods-GoLLM.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-GoLLM.release.xcconfig"; path = "Target Support Files/Pods-GoLLM/Pods-GoLLM.release.xcconfig"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		211E8E312EB76321008CC313 /* Exceptions for "GoLLM" folder in "GoLLM" target */ = {
+		211E8E312EB76321008CC313 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
@@ -92,18 +56,8 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		211E8E2B2EB76057008CC313 /* GoLLM */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				211E8E312EB76321008CC313 /* Exceptions for "GoLLM" folder in "GoLLM" target */,
-			);
-			explicitFileTypes = {
-			};
-			explicitFolders = (
-			);
-			path = GoLLM;
-			sourceTree = "<group>";
-		};
+		211E8E2B2EB76057008CC313 /* GoLLM */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (211E8E312EB76321008CC313 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = GoLLM; sourceTree = "<group>"; };
+		21D9A3882F24A02100811188 /* metadata_chunks */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = metadata_chunks; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -119,36 +73,11 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		215AB9172E080DE600E4BF52 /* metadata_chunks */ = {
-			isa = PBXGroup;
-			children = (
-				215AB9042E080DE600E4BF52 /* metadata_0000.json */,
-				215AB9052E080DE600E4BF52 /* metadata_0001.json */,
-				215AB9062E080DE600E4BF52 /* metadata_0002.json */,
-				215AB9072E080DE600E4BF52 /* metadata_0003.json */,
-				215AB9082E080DE600E4BF52 /* metadata_0004.json */,
-				215AB9092E080DE600E4BF52 /* metadata_0005.json */,
-				215AB90A2E080DE600E4BF52 /* metadata_0006.json */,
-				215AB90B2E080DE600E4BF52 /* metadata_0007.json */,
-				215AB90C2E080DE600E4BF52 /* metadata_0008.json */,
-				215AB90D2E080DE600E4BF52 /* metadata_0009.json */,
-				215AB90E2E080DE600E4BF52 /* metadata_0010.json */,
-				215AB90F2E080DE600E4BF52 /* metadata_0011.json */,
-				215AB9102E080DE600E4BF52 /* metadata_0012.json */,
-				215AB9112E080DE600E4BF52 /* metadata_0013.json */,
-				215AB9122E080DE600E4BF52 /* metadata_0014.json */,
-				215AB9132E080DE600E4BF52 /* metadata_0015.json */,
-				215AB9142E080DE600E4BF52 /* metadata_0016.json */,
-				215AB9152E080DE600E4BF52 /* metadata_0017.json */,
-				215AB9162E080DE600E4BF52 /* metadata_0018.json */,
-			);
-			path = metadata_chunks;
-			sourceTree = "<group>";
-		};
 		215AB91F2E080DE600E4BF52 /* assets */ = {
 			isa = PBXGroup;
 			children = (
-				215AB9172E080DE600E4BF52 /* metadata_chunks */,
+				21D9A3882F24A02100811188 /* metadata_chunks */,
+				21D9A3842F24A00800811188 /* embeddings.json */,
 				215AB9182E080DE600E4BF52 /* all-MiniLM-L6-v2.quant.onnx */,
 				215AB9192E080DE600E4BF52 /* documents_hnsw_rs.hnsw.data */,
 				215AB91A2E080DE600E4BF52 /* documents_hnsw_rs.hnsw.graph */,
@@ -261,6 +190,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				211E8E2B2EB76057008CC313 /* GoLLM */,
+				21D9A3882F24A02100811188 /* metadata_chunks */,
 			);
 			name = GoLLM;
 			productName = EdgeLLM;
@@ -304,31 +234,13 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				215AB9202E080DE600E4BF52 /* metadata_0007.json in Resources */,
-				215AB9212E080DE600E4BF52 /* metadata_0006.json in Resources */,
 				215AB9222E080DE600E4BF52 /* documents_hnsw_rs.hnsw.graph in Resources */,
 				215AB9232E080DE600E4BF52 /* all-MiniLM-L6-v2.quant.onnx in Resources */,
-				215AB9242E080DE600E4BF52 /* metadata_0018.json in Resources */,
-				215AB9252E080DE600E4BF52 /* metadata_0002.json in Resources */,
-				215AB9262E080DE600E4BF52 /* metadata_0010.json in Resources */,
-				215AB9272E080DE600E4BF52 /* metadata_0015.json in Resources */,
-				215AB9282E080DE600E4BF52 /* metadata_0008.json in Resources */,
-				215AB9292E080DE600E4BF52 /* metadata_0014.json in Resources */,
 				215AB92A2E080DE600E4BF52 /* metadata_index.json in Resources */,
-				215AB92B2E080DE600E4BF52 /* metadata_0012.json in Resources */,
-				215AB92C2E080DE600E4BF52 /* metadata_0016.json in Resources */,
-				215AB92D2E080DE600E4BF52 /* metadata_0011.json in Resources */,
+				21D9A3852F24A00800811188 /* embeddings.json in Resources */,
 				215AB92E2E080DE600E4BF52 /* tokenizer_config_rn.json in Resources */,
-				215AB92F2E080DE600E4BF52 /* metadata_0003.json in Resources */,
-				215AB9302E080DE600E4BF52 /* metadata_0013.json in Resources */,
-				215AB9312E080DE600E4BF52 /* metadata_0004.json in Resources */,
-				215AB9322E080DE600E4BF52 /* metadata_0005.json in Resources */,
 				215AB9332E080DE600E4BF52 /* vocab.json in Resources */,
-				215AB9342E080DE600E4BF52 /* metadata_0009.json in Resources */,
 				215AB9352E080DE600E4BF52 /* documents_hnsw_rs.hnsw.data in Resources */,
-				215AB9362E080DE600E4BF52 /* metadata_0000.json in Resources */,
-				215AB9372E080DE600E4BF52 /* metadata_0017.json in Resources */,
-				215AB9382E080DE600E4BF52 /* metadata_0001.json in Resources */,
 				215AB9392E080DE600E4BF52 /* test_example.json in Resources */,
 				F929645FD741C5ADA1766E8B /* PrivacyInfo.xcprivacy in Resources */,
 			);
@@ -383,9 +295,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-GoLLM/Pods-GoLLM-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-GoLLM/Pods-GoLLM-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -400,9 +316,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-GoLLM/Pods-GoLLM-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-GoLLM/Pods-GoLLM-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -732,10 +652,7 @@
 					"-DFOLLY_CFG_NO_COROUTINES=1",
 					"-DFOLLY_HAVE_CLOCK_GETTIME=1",
 				);
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -807,10 +724,7 @@
 					"-DFOLLY_CFG_NO_COROUTINES=1",
 					"-DFOLLY_HAVE_CLOCK_GETTIME=1",
 				);
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;

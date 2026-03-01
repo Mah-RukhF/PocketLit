@@ -12,11 +12,16 @@ everything publication-ready from the start.
 Usage:
     import visualization_config as vizconfig
     vizconfig.apply_paper_style()
-    
-    # Use consistent colors
-    colors = vizconfig.get_rag_colors()
-    plt.plot(x, y, color=colors['heavy_rag'])
-    
+
+    # Use model-specific RAG visual properties
+    props = vizconfig.get_rag_props('qwen', 'heavy_rag')
+    plt.plot(x, y, **props)
+
+    # Or use base model colors for cross-model comparisons
+    for model in vizconfig.MODEL_ORDER:
+        plt.plot(x, y, color=vizconfig.MODEL_COLORS[model],
+                 label=vizconfig.MODEL_DISPLAY_NAMES[model])
+
     # Save in both formats for submission
     vizconfig.save_figure(fig, 'outputs/my_plot.png')
     # Saves: my_plot.png (500 DPI) + my_plot.eps (vector)
@@ -38,8 +43,53 @@ from cycler import cycler
 MODEL_COLORS = {
     'qwen': '#2ecc71',           # Green
     'llama': '#3498db',          # Blue
-    'gemma3_270m': '#f39c12',          # Orange/Gold
-    'gemma-3n-E2B': '#e74c3c',        # Red
+    'gemma3_270m': '#f39c12',    # Orange/Gold
+    'liquid': '#9b59b6',         # Purple
+}
+
+# Model metadata (keyed by same identifiers as MODEL_COLORS)
+MODEL_DISPLAY_NAMES = {
+    'gemma3_270m': 'Gemma-270M',
+    'qwen': 'Qwen-0.5B',
+    'liquid': 'LFM2-700M',
+    'llama': 'Llama-1B',
+}
+
+MODEL_FULL_NAMES = {
+    'gemma3_270m': 'Gemma-3-270m-it',
+    'qwen': 'Qwen2.5-0.5B-Instruct',
+    'liquid': 'LFM2-700M',
+    'llama': 'Llama-3.2-1B-Instruct',
+}
+
+MODEL_PARAMS = {
+    'gemma3_270m': 270,
+    'qwen': 500,
+    'liquid': 700,
+    'llama': 1000,
+}
+
+# Standard model ordering (by parameter count, ascending)
+MODEL_ORDER = ['gemma3_270m', 'qwen', 'liquid', 'llama']
+
+# ============================================================================
+# RAG CONFIGURATION CONSTANTS
+# ============================================================================
+
+RAG_ORDER = ['no_rag', 'light_rag', 'medium_rag', 'heavy_rag']
+
+RAG_LABELS = {
+    'no_rag': 'No RAG\n(35 tok)',
+    'light_rag': 'Light\n(700 tok)',
+    'medium_rag': 'Medium\n(1200 tok)',
+    'heavy_rag': 'Heavy\n(2400 tok)',
+}
+
+RAG_TOKENS = {
+    'no_rag': 35,
+    'light_rag': 700,
+    'medium_rag': 1200,
+    'heavy_rag': 2400,
 }
 
 # RAG configuration visual encodings per model
@@ -154,9 +204,9 @@ RAG_VISUAL_GEMMA = {
     }
 }
 
-RAG_VISUAL_GEMMA3N = {
+RAG_VISUAL_LIQUID = {
     'no_rag': {
-        'color': '#f5b7b1',       # Pale red
+        'color': '#d7bde2',       # Pale purple
         'marker': 'D',
         'linestyle': ':',
         'markersize': 6,
@@ -164,7 +214,7 @@ RAG_VISUAL_GEMMA3N = {
         'alpha': 0.8
     },
     'light_rag': {
-        'color': '#ec7063',       # Light red
+        'color': '#bb8fce',       # Light purple
         'marker': '^',
         'linestyle': '-.',
         'markersize': 7,
@@ -172,7 +222,7 @@ RAG_VISUAL_GEMMA3N = {
         'alpha': 0.9
     },
     'medium_rag': {
-        'color': '#e74c3c',       # Medium red (base model color)
+        'color': '#9b59b6',       # Medium purple (base model color)
         'marker': 'o',
         'linestyle': '--',
         'markersize': 6,
@@ -180,13 +230,22 @@ RAG_VISUAL_GEMMA3N = {
         'alpha': 1.0
     },
     'heavy_rag': {
-        'color': '#943126',       # Dark red
+        'color': '#6c3483',       # Dark purple
         'marker': 's',
         'linestyle': '-',
         'markersize': 7,
         'linewidth': 2.5,
         'alpha': 1.0
     }
+}
+
+# RAG line styles (model-independent — consistent across all model schemes)
+# Use these when you need linestyle/marker differentiation without model-specific color shading
+RAG_LINE_STYLES = {
+    'no_rag':     {'marker': 'D', 'linestyle': ':',  'linewidth': 1.5, 'markersize': 6},
+    'light_rag':  {'marker': '^', 'linestyle': '-.', 'linewidth': 2.0, 'markersize': 7},
+    'medium_rag': {'marker': 'o', 'linestyle': '--', 'linewidth': 2.0, 'markersize': 6},
+    'heavy_rag':  {'marker': 's', 'linestyle': '-',  'linewidth': 2.5, 'markersize': 7},
 }
 
 # Phase Colors (DEPRECATED - phase encoding now uses fillstyle: full=prefill, none=decode)
@@ -197,10 +256,10 @@ PHASE_COLORS = {
 }
 
 # System Metrics (for twin-axis plots - distinct but non-conflicting with RAG/model colors)
-# Design principle: Vibrant enough to be visible, distinct from model colors (green/blue/orange/red)
+# Design principle: Vibrant enough to be visible, distinct from model colors (green/blue/orange/purple)
 # Used for secondary y-axes showing context variables (temperature, memory, etc.)
 METRIC_COLORS = {
-    'temperature': "#3D0986",      # Purple (repurposed from PHASE_COLORS - most commonly used)
+    'temperature': '#e74c3c',      # Red (intuitive for heat; distinct from model colors)
     'memory': '#95A5A6',           # Light gray
     'cpu_freq': '#34495E',         # Dark gray
     'cpu_util': '#576574',         # Medium-dark gray
@@ -257,6 +316,11 @@ FIGSIZE_DOUBLE = (7.48, 4.0)       # 190mm width - double column (full width)
 FIGSIZE_SQUARE = (3.54, 3.54)      # Square figure (single column)
 FIGSIZE_TALL = (3.54, 5.0)         # Tall figure (single column)
 
+# Multi-panel layouts (all double column width = 190mm max)
+FIGSIZE_1x2 = (7.48, 3.5)         # 1×2 panel row
+FIGSIZE_1x3 = (7.48, 3.0)         # 1×3 panel row
+FIGSIZE_2x2 = (7.48, 6.0)         # 2×2 panel grid
+
 # =============================================================================
 # PLOT STYLING (ELSEVIER COMPLIANT)
 # =============================================================================
@@ -270,6 +334,24 @@ ERROR_BAR_LINEWIDTH = 1.2
 GRID_ALPHA = 0.3
 GRID_LINEWIDTH = 0.5
 GRID_LINESTYLE = '--'
+
+# Annotation box styles (for ax.text / ax.annotate bbox parameter)
+ANNOTATION_BBOX = dict(boxstyle='round,pad=0.3', facecolor='white', alpha=0.8, edgecolor='grey')
+CALLOUT_BBOX = dict(boxstyle='round,pad=0.4', facecolor='lightyellow', alpha=0.9, edgecolor='orange')
+FONT_SIZE_ANNOTATION = 8
+
+# Boxplot defaults (unpack with **BOXPLOT_STYLE in ax.boxplot())
+BOXPLOT_STYLE = {
+    'showfliers': True,
+    'patch_artist': True,
+    'flierprops': dict(marker='.', markersize=3, alpha=0.3),
+    'medianprops': dict(color='#2c3e50', linewidth=2),
+    'whiskerprops': dict(linewidth=1.0),
+    'capprops': dict(linewidth=1.0),
+}
+
+# Hatching pattern for secondary data (e.g., decode phase in stacked bars)
+HATCH_SECONDARY = '//'
 
 # =============================================================================
 # FUNCTIONS
@@ -335,7 +417,7 @@ def get_rag_visual_scheme(model):
     Parameters:
     -----------
     model : str
-        Model identifier: 'qwen', 'llama', 'gemma', or 'gemma3n'
+        Model identifier: 'qwen', 'llama', 'gemma', 'gemma3_270m', 'liquid', or 'lfm2'
 
     Returns:
     --------
@@ -352,7 +434,8 @@ def get_rag_visual_scheme(model):
         'llama': RAG_VISUAL_LLAMA,
         'gemma': RAG_VISUAL_GEMMA,
         'gemma3_270m': RAG_VISUAL_GEMMA,  # Alias for Gemma-3-270m-it
-        'gemma3n': RAG_VISUAL_GEMMA3N
+        'liquid': RAG_VISUAL_LIQUID,
+        'lfm2': RAG_VISUAL_LIQUID,        # Alias for LFM2-700M
     }
 
     if model not in schemes:
@@ -377,7 +460,7 @@ def get_rag_props(model, rag_config, phase=None):
     Parameters:
     -----------
     model : str
-        Model identifier: 'qwen', 'llama', 'gemma', or 'gemma3n'
+        Model identifier: 'qwen', 'llama', 'gemma', 'gemma3_270m', 'liquid', or 'lfm2'
     rag_config : str
         RAG configuration: 'no_rag', 'light_rag', 'medium_rag', or 'heavy_rag'
     phase : str, optional
@@ -760,6 +843,124 @@ def check_elsevier_compliance(fig, ax=None):
         print("✓ Figure meets Elsevier requirements")
     
     return len(warnings) == 0
+
+
+def get_model_display_name(model):
+    """
+    Get the short display name for a model.
+
+    Parameters:
+    -----------
+    model : str
+        Model identifier (vizconfig key or full HuggingFace name)
+
+    Returns:
+    --------
+    str
+        Short display name (e.g., 'Qwen-0.5B')
+
+    Example:
+    --------
+    >>> get_model_display_name('qwen')
+    'Qwen-0.5B'
+    >>> get_model_display_name('Qwen2.5-0.5B-Instruct')
+    'Qwen-0.5B'
+    """
+    if model in MODEL_DISPLAY_NAMES:
+        return MODEL_DISPLAY_NAMES[model]
+    # Try reverse lookup from full name
+    for key, full in MODEL_FULL_NAMES.items():
+        if full == model:
+            return MODEL_DISPLAY_NAMES[key]
+    return model
+
+
+def resolve_model_key(model):
+    """
+    Resolve any model identifier (full name, display name, alias) to a vizconfig key.
+
+    Parameters:
+    -----------
+    model : str
+        Any model identifier
+
+    Returns:
+    --------
+    str
+        Vizconfig key (e.g., 'qwen', 'llama', 'gemma3_270m', 'liquid')
+
+    Raises:
+    -------
+    ValueError
+        If the model identifier cannot be resolved
+    """
+    if model in MODEL_COLORS:
+        return model
+    # Try full name reverse lookup
+    for key, full in MODEL_FULL_NAMES.items():
+        if full == model:
+            return key
+    # Try display name reverse lookup
+    for key, display in MODEL_DISPLAY_NAMES.items():
+        if display == model:
+            return key
+    raise ValueError(f"Unknown model '{model}'. Available: {list(MODEL_COLORS.keys())} "
+                     f"or full names: {list(MODEL_FULL_NAMES.values())}")
+
+
+def add_annotation(ax, text, xy, xytext=None, style='info', fontsize=None, **kwargs):
+    """
+    Add a consistently-styled annotation to a plot.
+
+    Parameters:
+    -----------
+    ax : matplotlib.axes.Axes
+    text : str
+        Annotation text
+    xy : tuple
+        (x, y) point to annotate (in data coordinates), or use
+        transform=ax.transAxes in kwargs for axes-relative positioning
+    xytext : tuple, optional
+        (x, y) position for the text. If None, text is placed at xy.
+    style : str, default='info'
+        'info' — white background (ANNOTATION_BBOX)
+        'callout' — yellow background with arrow (CALLOUT_BBOX)
+    fontsize : int, optional
+        Override default FONT_SIZE_ANNOTATION
+    **kwargs : additional arguments passed to ax.annotate()
+    """
+    if fontsize is None:
+        fontsize = FONT_SIZE_ANNOTATION
+
+    bbox = ANNOTATION_BBOX if style == 'info' else CALLOUT_BBOX
+
+    ann_kwargs = {'fontsize': fontsize, 'bbox': bbox}
+
+    if xytext is not None:
+        ann_kwargs['xytext'] = xytext
+        if style == 'callout':
+            ann_kwargs['arrowprops'] = dict(arrowstyle='->', color='grey', lw=1.2)
+
+    ann_kwargs.update(kwargs)
+    ax.annotate(text, xy=xy, **ann_kwargs)
+
+
+def format_rag_xaxis(ax):
+    """
+    Apply standard RAG x-axis tick labels to a plot with 4 RAG positions.
+
+    Parameters:
+    -----------
+    ax : matplotlib.axes.Axes
+        Axis with x-ticks at positions 0, 1, 2, 3
+
+    Example:
+    --------
+    >>> ax.bar(range(4), values)
+    >>> format_rag_xaxis(ax)
+    """
+    ax.set_xticks(range(len(RAG_ORDER)))
+    ax.set_xticklabels([RAG_LABELS[r] for r in RAG_ORDER], fontsize=FONT_SIZE_TICK)
 
 
 # =============================================================================

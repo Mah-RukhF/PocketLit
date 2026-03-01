@@ -43,7 +43,7 @@ const RECOMMENDED_MODELS: RecommendedModel[] = [
     size: '1B',
   },
   {
-    label: 'Qwen2-0.5B-Instruct',
+    label: 'Qwen2.5-0.5B-Instruct',
     friendlyName: 'Qwen 2.5',
     description: 'Fast and efficient for quick responses',
     size: '0.5B',

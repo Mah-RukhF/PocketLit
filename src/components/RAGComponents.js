@@ -11,7 +11,6 @@ import {
   Animated,
 } from 'react-native';
 import Markdown from 'react-native-markdown-display';
-import { getOptimalChunkCount } from '../config/ModelConfig';
 import { getTheme } from '../utils/Theme';
 
 // Animated status text with shimmer/wave effect
@@ -423,8 +422,7 @@ export const EnhancedMessageBubble = ({
 export const RAGStatusBar = ({
   ragEnabled,
   onToggleRAG,
-  ragStats,
-  docCount
+  ragStats
 }) => {
   if (!ragStats?.isInitialized) return null;
 
@@ -443,7 +441,6 @@ export const RAGStatusBar = ({
       <View style={styles.ragStatusRight}>
         <Text style={styles.ragStatusText}>
           {ragStats.totalDocuments.toLocaleString()} docs available
-          {docCount && ` • ${docCount} per query`}
         </Text>
       </View>
     </View>
@@ -455,8 +452,6 @@ export const DebugPanel = ({
   ragStats,
   onRunDiagnostics,
   onClearCaches,
-  docCount,
-  onDocCountChange,
   selectedModel,
   onTestTerm
 }) => {
@@ -484,40 +479,8 @@ export const DebugPanel = ({
             Cached Chunks: {ragStats?.cachedChunks || 0}{'\n'}
             Cache Hit Rate: {ragStats?.cacheHitRate || 0}%{'\n'}
             Memory Usage: {ragStats?.memoryEstimate || 'N/A'}{'\n'}
-            Current Doc Count: {docCount} {docCount !== getOptimalChunkCount(selectedModel) ? '(Custom)' : '(Auto)'}
+            Selected Model: {selectedModel || 'None'}
           </Text>
-
-          {/* Document Count Selector */}
-          <View style={styles.docCountContainer}>
-            <View style={styles.docCountHeader}>
-              <Text style={styles.docCountLabel}>Documents per query:</Text>
-              <TouchableOpacity
-                onPress={() => onDocCountChange(null)}
-                style={styles.resetButton}
-              >
-                <Text style={styles.resetButtonText}>Auto</Text>
-              </TouchableOpacity>
-            </View>
-            <View style={styles.docCountSelector}>
-              {[3, 5, 8, 10, 15, 20, 25].map((count) => (
-                <TouchableOpacity
-                  key={count}
-                  style={[
-                    styles.docCountButton,
-                    docCount === count && styles.docCountButtonSelected
-                  ]}
-                  onPress={() => onDocCountChange(count)}
-                >
-                  <Text style={[
-                    styles.docCountButtonText,
-                    docCount === count && styles.docCountButtonTextSelected
-                  ]}>
-                    {count}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </View>
 
           {/* Action Buttons */}
           <View style={styles.debugActions}>

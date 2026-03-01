@@ -25,7 +25,6 @@ import SystemMetricsCollector from './src/services/SystemMetricsCollector';
 // DocumentManager functionality is now integrated into KnowledgeBaseDrawer
 import {
   MODEL_FORMATS,
-  getOptimalChunkCount,
   getModelDownloadInfo,
 } from './src/config/ModelConfig';
 import RAGUtils from './src/utils/RAGUtils';
@@ -47,6 +46,13 @@ import CPUBaselineManager from './src/services/CPUBaselineManager';
 import QualityExperimentRunner from './src/services/QualityExperimentRunner';
 import { QUALITY_EXPERIMENT_CONFIG } from './src/config/QualityExperimentConfig';
 
+// Import experiment config service for runtime configuration
+import { experimentConfigService } from './src/services/ExperimentConfigService';
+
+// Import experiment config screen
+import { ExperimentConfigScreen } from './src/screens/ExperimentConfigScreen';
+import { ExperimentRunningScreen } from './src/screens/ExperimentRunningScreen';
+
 // Import new UI components
 import { OnboardingScreen } from './src/screens/OnboardingScreen';
 import { ChatScreen } from './src/screens/ChatScreen';
@@ -59,9 +65,10 @@ import {
   QualityLevel,
   RetrievalAmount,
   buildGGUFFilename,
-  getDocCountFromRetrieval,
+  getTokenBudgetFromRetrieval,
   QUALITY_TO_QUANTIZATION,
 } from './src/utils/QualityMapping';
+import { SYSTEM_PROMPT } from './src/config/ExperimentPrompts';
 
 // Expose EventBus globally so native code can access it
 (global as any).EventBus = EventBus;
@@ -83,15 +90,18 @@ type Message = {
 const INITIAL_CONVERSATION: Message[] = [
   {
     role: "system",
-    content: "This is a conversation between user and assistant, a friendly chatbot. The assistant has access to a knowledge base and will use it to provide accurate information when available.",
+    content: SYSTEM_PROMPT,
   },
 ];
 
-type ScreenType = 'chat' | 'settings';
+type ScreenType = 'chat' | 'settings' | 'experimentConfig' | 'experimentRunning';
+type RunningExperimentType = 'performance' | 'quality' | null;
 
 function App(): React.JSX.Element {
   // Core app state
   const [context, setContext] = useState<any>(null);
+  // Ref to track current context for use in closures (avoids stale state in async callbacks)
+  const contextRef = useRef<any>(null);
   const [conversation, setConversation] = useState<Message[]>(INITIAL_CONVERSATION);
   const [userInput, setUserInput] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -153,27 +163,38 @@ function App(): React.JSX.Element {
   const [generationPhase, setGenerationPhase] = useState<'rag' | 'prefill' | 'decode' | null>(null);
   const [stopRequested, setStopRequested] = useState<boolean>(false);
 
+  // System initialization state - starts true, becomes false when RAG is ready
+  const [isSystemInitializing, setIsSystemInitializing] = useState<boolean>(true);
+  const [initializationMessage, setInitializationMessage] = useState<string>('Starting up...');
+
   // RAG state
   const [ragEnabled, setRagEnabled] = useState<boolean>(true);
   const [isLoadingRAG, setIsLoadingRAG] = useState<boolean>(false);
   const [isInitializingBaseline, setIsInitializingBaseline] = useState<boolean>(false);
   const [ragStats, setRagStats] = useState(RAGService.getStats());
-  const [customDocCount, setCustomDocCount] = useState<number | null>(getDocCountFromRetrieval('light'));
+  const [ragTokenBudget, setRagTokenBudget] = useState<number>(getTokenBudgetFromRetrieval('light'));
 
   // Document manager state
   // DocumentManager state removed - functionality now in KnowledgeBaseDrawer
 
   // Academic experiment state
   const [isExperimentRunning, setIsExperimentRunning] = useState<boolean>(false);
+  const [runningExperimentType, setRunningExperimentType] = useState<RunningExperimentType>(null);
+  const [initialExperimentType, setInitialExperimentType] = useState<'performance' | 'quality'>('performance');
   const [experimentCancelled, setExperimentCancelled] = useState<boolean>(false);
+  // Ref to track cancelled state for async operations (avoids closure issues)
+  const experimentCancelledRef = useRef<boolean>(false);
   const [experimentProgress, setExperimentProgress] = useState<{
     current: number;
-    total: number;
-    percentage: number;
+    total: number | null;
+    percentage: number | null;
     currentModel?: string;
     currentConfig?: string;
     currentQuery?: string;
     estimatedTimeRemaining?: string;
+    currentSession?: number;
+    battery?: number;
+    temperature?: number;
   } | null>(null);
 
   // Quality experiment state
@@ -235,6 +256,7 @@ function App(): React.JSX.Element {
     // iOS: Skip Perfetto initialization and proceed directly to RAG
     if (Platform.OS === 'ios') {
       console.log('🍎 iOS detected: Skipping Perfetto initialization, proceeding to RAG...');
+      setInitializationMessage('Preparing system...');
 
       const timer = setTimeout(() => {
         console.log('📡 iOS: Publishing PERFETTO_READY event after listener setup...');
@@ -251,6 +273,7 @@ function App(): React.JSX.Element {
 
     // Android: Continue with JSI polling and Perfetto initialization
     console.log('🚀 Android detected: Setting up JSI ready flag polling...');
+    setInitializationMessage('Initializing native modules...');
 
     const initializePerfettoAfterJSI = async () => {
       try {
@@ -352,6 +375,7 @@ function App(): React.JSX.Element {
 
     const unsubscribePerfettoReady = EventBus.subscribe(EventTypes.PERFETTO_READY, async () => {
       console.log('🔧 Perfetto ready, starting RAG initialization with full tracing...');
+      setInitializationMessage('Loading knowledge base...');
 
       try {
         if (ragEnabled) {
@@ -369,6 +393,8 @@ function App(): React.JSX.Element {
         }
       } catch (error) {
         console.error('❌ RAG initialization failed:', error);
+        // Even on error, allow user to use the app
+        setIsSystemInitializing(false);
         EventBus.publish(EventTypes.SYSTEM_ERROR, {
           type: 'rag_initialization_failed',
           service: 'AppStartup_RAG',
@@ -382,6 +408,9 @@ function App(): React.JSX.Element {
 
     const unsubscribeRAGReady = EventBus.subscribe(EventTypes.RAG_READY, async () => {
       console.log('🧪 RAG ready, starting RAG system test...');
+      setInitializationMessage('Verifying system...');
+      // Mark system as ready for user interaction
+      setIsSystemInitializing(false);
       try {
         await testRAGSystem();
         EventBus.publish(EventTypes.RAG_TEST_COMPLETE, {
@@ -575,6 +604,7 @@ function App(): React.JSX.Element {
         // Release the context first
         if (context) {
           await context.release();
+          contextRef.current = null;
           setContext(null);
           setConversation(INITIAL_CONVERSATION);
           setSelectedGGUF(null);
@@ -610,8 +640,11 @@ function App(): React.JSX.Element {
 
   const forceMemoryCleanup = async () => {
     try {
-      if (context) {
-        await context.release();
+      // Use ref instead of state to avoid stale closure issues in async callbacks
+      // (e.g., during experiments where loadModel is captured in a closure)
+      if (contextRef.current) {
+        await contextRef.current.release();
+        contextRef.current = null;
         setContext(null);
         setConversation(INITIAL_CONVERSATION);
       }
@@ -642,6 +675,8 @@ function App(): React.JSX.Element {
         n_gpu_layers: 1,
       });
 
+      // Update both ref and state - ref is used in closures, state triggers re-renders
+      contextRef.current = llamaContext;
       setContext(llamaContext);
 
       if (!silentMode) {
@@ -837,11 +872,11 @@ function App(): React.JSX.Element {
     }
   };
 
-  // Retrieval amount change
+  // Retrieval amount change - uses token-based retrieval for consistent context sizes
   const handleRetrievalAmountChange = (amount: RetrievalAmount) => {
     setRetrievalAmount(amount);
-    const docCount = getDocCountFromRetrieval(amount);
-    setCustomDocCount(docCount);
+    const tokenBudget = getTokenBudgetFromRetrieval(amount);
+    setRagTokenBudget(tokenBudget);
   };
 
   // Dark mode toggle handler
@@ -923,6 +958,7 @@ function App(): React.JSX.Element {
     }
 
     setIsExperimentRunning(true);
+    experimentCancelledRef.current = false;
     setExperimentCancelled(false);
     setExperimentProgress({
       current: 0,
@@ -946,10 +982,15 @@ function App(): React.JSX.Element {
             error: result.error
           };
         },
+        // Clear context state after runner releases it (prevents "Context not found" errors)
+        clearContext: () => {
+          contextRef.current = null;
+          setContext(null);
+        },
         updateProgress: (progress: any) => {
           setExperimentProgress(progress);
         },
-        checkCancelled: () => experimentCancelled,
+        checkCancelled: () => experimentCancelledRef.current,
         getCooldownTime: (contextConfig: any, modelName: string) => {
           return getCooldownTime(contextConfig, modelName);
         },
@@ -960,16 +1001,30 @@ function App(): React.JSX.Element {
       };
 
       const runner = new PerformanceExperimentRunner(appContext);
-      const result = await runner.runPerformanceExperiments();
+
+      // Get single selected model and quantization (one model per charge cycle design)
+      const selectedModel = experimentConfigService.getSelectedPerformanceModel();
+      const selectedQuant = experimentConfigService.getSelectedPerformanceQuantization();
+
+      if (!selectedModel || !selectedQuant) {
+        throw new Error('Please select a model and quantization in Experiment Config before starting.');
+      }
+
+      console.log(`📱 Starting performance experiment: ${selectedModel} @ ${selectedQuant}`);
+      const result = await runner.runPerformanceExperiments(selectedModel, selectedQuant);
 
       if (result.success) {
+        const title = result.cancelled
+          ? '🛑 Performance Experiments Cancelled'
+          : '🎓 Performance Experiments Complete!';
         Alert.alert(
-          '🎓 Performance Experiments Complete!',
-          `Completed: ${result.completedCount}/${result.totalCount} experiments\n` +
-          `Exported: ${result.exportedFiles.length} files\n\n` +
-          `Location: Documents/experiments/performance/\n\n` +
-          `Files:\n${result.exportedFiles.slice(0, 3).join('\n')}` +
-          (result.exportedFiles.length > 3 ? `\n... and ${result.exportedFiles.length - 3} more` : ''),
+          title,
+          `Model: ${result.model} @ ${result.quantization}\n` +
+          `Sessions: ${result.sessionsCompleted}\n` +
+          `Inferences: ${result.completedCount}\n` +
+          `Battery: ${result.batteryRange?.start}% → ${result.batteryRange?.end}%\n\n` +
+          `Exported: ${result.exportedFiles.length} files\n` +
+          `Location: Documents/experiments/performance/`,
           [{ text: 'OK' }]
         );
       } else {
@@ -985,14 +1040,18 @@ function App(): React.JSX.Element {
       );
     } finally {
       setIsExperimentRunning(false);
+      setRunningExperimentType(null);
       setExperimentProgress(null);
+      setCurrentScreen('settings');
       deactivateKeepAwake();
     }
   };
 
   const cancelPerformanceExperiment = () => {
     console.log('🛑 User cancelled performance experiment');
+    experimentCancelledRef.current = true;
     setExperimentCancelled(true);
+    // Navigation back happens in finally block when experiment stops
   };
 
   // Quality experiments
@@ -1009,7 +1068,17 @@ function App(): React.JSX.Element {
       return;
     }
 
+    // Reset cancellation state
+    experimentCancelledRef.current = false;
+    setExperimentCancelled(false);
     setIsRunningQualityExperiments(true);
+
+    // Initialize progress state for quality experiments
+    setExperimentProgress({
+      current: 0,
+      total: 0,
+      percentage: 0,
+    });
 
     try {
       const appContext = {
@@ -1021,17 +1090,41 @@ function App(): React.JSX.Element {
             context: result.context || context,
             modelFile
           };
-        }
+        },
+        // Provide cancellation check function
+        checkCancelled: () => experimentCancelledRef.current,
+        // Provide progress update callback
+        updateProgress: (progress: any) => {
+          setExperimentProgress(progress);
+        },
       };
 
       const runner = new QualityExperimentRunner(appContext);
       const result = await runner.runQualityExperiments();
 
-      if (result.success) {
+      if (result.cancelled) {
+        // Handle cancelled state
+        const exportLocation = Platform.OS === 'android'
+          ? 'Downloads/GoLLM/experiments/quality/'
+          : 'Files app → GoLLM → experiments → quality/';
+        Alert.alert(
+          'Quality Experiments Cancelled',
+          result.responsesCollected > 0
+            ? `Experiment was cancelled.\n\n` +
+              `Partial results (${result.responsesCollected} responses) saved to:\n` +
+              `${exportLocation}${result.exportPath}`
+            : 'Experiment was cancelled before collecting any data.',
+          [{ text: 'OK' }]
+        );
+      } else if (result.success) {
+        const exportLocation = Platform.OS === 'android'
+          ? 'Downloads/GoLLM/experiments/quality/'
+          : 'Files app → GoLLM → experiments → quality/';
         Alert.alert(
           'Quality Experiments Complete! ✅',
           `Collected ${result.responsesCollected} responses.\n\n` +
-          `File exported to Documents folder:\n` +
+          `Exported to:\n` +
+          `${exportLocation}\n` +
           `${result.exportPath}\n\n` +
           `Next steps:\n` +
           `1. Transfer file to desktop\n` +
@@ -1051,6 +1144,9 @@ function App(): React.JSX.Element {
       );
     } finally {
       setIsRunningQualityExperiments(false);
+      setRunningExperimentType(null);
+      setExperimentProgress(null);
+      setCurrentScreen('settings');
     }
   };
 
@@ -1099,25 +1195,30 @@ function App(): React.JSX.Element {
 
       if (ragEnabled && RAGService.getStats().isInitialized) {
         try {
-          console.log("🔍 Starting RAG retrieval...");
+          console.log(`🔍 Starting token-based RAG retrieval (target: ${ragTokenBudget} tokens)...`);
 
-          const baseChunkCount = getOptimalChunkCount(selectedGGUF);
-          const adaptiveChunkCount = customDocCount || RAGUtils.getAdaptiveChunkCount(userInput, baseChunkCount);
-
-          const ragResults = await RAGService.querySimilarDocuments(userInput, adaptiveChunkCount, updateRagStats);
+          // Use token-based retrieval for consistent context sizes
+          const ragResults = await RAGService.querySimilarDocumentsByTokens(
+            userInput,
+            ragTokenBudget,
+            20,  // Max chunks to consider
+            updateRagStats
+          );
           retrievedDocs = ragResults.documents;
 
           ragTiming = {
             queryTime: ragResults.queryTime,
-            cacheHits: ragResults.cacheStats.hits,
-            totalChunks: ragResults.cacheStats.hits + ragResults.cacheStats.misses
+            cacheHits: ragResults.cacheStats?.hits || 0,
+            totalChunks: (ragResults.cacheStats?.hits || 0) + (ragResults.cacheStats?.misses || 0),
+            actualTokens: ragResults.actualTokens,
+            targetTokens: ragResults.targetTokens
           };
 
           if (retrievedDocs.length > 0) {
             const rankedDocs = RAGUtils.rankDocumentsByRelevance(userInput, retrievedDocs);
             retrievedDocs = rankedDocs;
             retrievedContext = RAGUtils.formatRetrievedContext(retrievedDocs);
-            console.log(`✅ RAG retrieval: ${retrievedDocs.length} docs in ${(ragTiming.queryTime / 1000).toFixed(2)}s`);
+            console.log(`✅ RAG retrieval: ${retrievedDocs.length} docs, ${ragResults.actualTokens}/${ragTokenBudget} tokens in ${(ragTiming.queryTime / 1000).toFixed(2)}s`);
             setTimeout(() => RAGUtils.smartPrefetch(newConversation), 1000);
           } else {
             console.log("⚠️ RAG retrieval returned no relevant documents");
@@ -1205,7 +1306,7 @@ function App(): React.JSX.Element {
       let lastUIUpdate = 0;
       const UI_UPDATE_INTERVAL = 50; // Update UI at most every 50ms
       let pendingUIUpdate = false;
-
+7
       const flushUIUpdate = () => {
         if (!pendingUIUpdate) return;
         pendingUIUpdate = false;
@@ -1431,65 +1532,12 @@ function App(): React.JSX.Element {
     setAutoScrollEnabled(distanceFromBottom < 100);
   };
 
-  const runDiagnostics = async () => {
-    try {
-      const diagnostics = await RAGService.runDiagnostics();
-
-      if (!diagnostics || !('tests' in diagnostics) || !diagnostics.tests) {
-        throw new Error('Diagnostics failed to return test results');
-      }
-
-      const failedTests = Object.values(diagnostics.tests).filter(r =>
-        r === null || (typeof r === 'object' && !r)
-      ).length;
-      const totalTests = Object.keys(diagnostics.tests).length;
-
-      Alert.alert(
-        "RAG Diagnostics",
-        `${totalTests - failedTests}/${totalTests} tests passed\n\nCheck console for detailed results.`,
-        [{ text: "OK" }]
-      );
-    } catch (error) {
-      Alert.alert("Diagnostics Error", (error as Error).message);
-    }
-  };
-
-  const clearCaches = () => {
-    RAGService.clearCaches(() => {
-      setRagStats(RAGService.getStats());
-    });
-    Alert.alert("Cache Cleared", "All RAG caches have been cleared.");
-  };
-
-  const handleDocCountChange = (count: number | null) => {
-    setCustomDocCount(count);
-    if (count === null) {
-      console.log(`📊 Document count reset to auto mode`);
-    } else {
-      console.log(`📊 Custom document count set to: ${count}`);
-    }
-  };
-
   const clearChat = () => {
     setConversation(INITIAL_CONVERSATION);
     setTokensPerSecond([]);
     console.log('🧹 Chat cleared');
   };
 
-  const testTerm = async (term: string) => {
-    try {
-      const result = await RAGService.testTermEmbedding(term);
-      console.log(`🔍 Term test result for "${term}":`, result);
-      Alert.alert(
-        "Term Test Results",
-        `Term: ${result.term}\nSuccess: ${result.success}\nSearch Results: ${result.searchResults?.length || 0} docs\nEmbedding Dims: ${result.embeddingDimensions}`,
-        [{ text: "OK" }]
-      );
-    } catch (error) {
-      console.error('❌ Term test failed:', error);
-      Alert.alert("Test Failed", (error as Error).message);
-    }
-  };
 
   const handleDocumentAdded = () => {
     setRagStats(RAGService.getStats());
@@ -1507,15 +1555,23 @@ function App(): React.JSX.Element {
   // Onboarding screen
   if (!hasCompletedOnboarding) {
     return (
-      <OnboardingScreen
-        onComplete={handleOnboardingComplete}
-        downloadedModels={downloadedModels}
-        isDownloading={isDownloading}
-        downloadProgress={progress}
-        downloadingModel={downloadingModel}
-        onCancelDownload={handleCancelDownload}
-        isDarkMode={isDarkMode}
-      />
+      <>
+        <OnboardingScreen
+          onComplete={handleOnboardingComplete}
+          downloadedModels={downloadedModels}
+          isDownloading={isDownloading}
+          downloadProgress={progress}
+          downloadingModel={downloadingModel}
+          onCancelDownload={handleCancelDownload}
+          isDarkMode={isDarkMode}
+        />
+        {/* System initialization overlay - shows until RAG is ready */}
+        <LoadingOverlay
+          visible={isSystemInitializing}
+          message={initializationMessage}
+          isDarkMode={isDarkMode}
+        />
+      </>
     );
   }
 
@@ -1570,16 +1626,55 @@ function App(): React.JSX.Element {
           onToggleResearchMode={handleToggleResearchMode}
           isExperimentRunning={isExperimentRunning || isRunningQualityExperiments}
           experimentProgress={experimentProgress}
-          onStartPerformanceExperiment={startPerformanceExperiments}
+          onStartPerformanceExperiment={() => {
+            setInitialExperimentType('performance');
+            setCurrentScreen('experimentConfig');
+          }}
           onCancelExperiment={cancelPerformanceExperiment}
-          onStartQualityExperiment={startQualityExperiments}
+          onStartQualityExperiment={() => {
+            setInitialExperimentType('quality');
+            setCurrentScreen('experimentConfig');
+          }}
           isRunningQualityExperiments={isRunningQualityExperiments}
-          ragStats={ragStats}
-          onRunDiagnostics={runDiagnostics}
-          onClearCaches={clearCaches}
-          customDocCount={customDocCount}
-          onDocCountChange={handleDocCountChange}
-          onTestTerm={testTerm}
+        />
+      )}
+
+      {/* Experiment Config Screen */}
+      {currentScreen === 'experimentConfig' && (
+        <ExperimentConfigScreen
+          onClose={() => setCurrentScreen('settings')}
+          isDarkMode={isDarkMode}
+          downloadedModels={downloadedModels}
+          initialExperimentType={initialExperimentType}
+          onStartExperiment={(type) => {
+            // Navigate to running screen and start experiment
+            setRunningExperimentType(type);
+            setCurrentScreen('experimentRunning');
+            if (type === 'performance') {
+              startPerformanceExperiments();
+            } else {
+              startQualityExperiments();
+            }
+          }}
+        />
+      )}
+
+      {/* Experiment Running Screen */}
+      {currentScreen === 'experimentRunning' && (
+        <ExperimentRunningScreen
+          experimentType={runningExperimentType || 'quality'}
+          progress={experimentProgress}
+          onCancel={() => {
+            if (runningExperimentType === 'performance') {
+              cancelPerformanceExperiment();
+            } else {
+              // Cancel quality experiment
+              console.log('🛑 User cancelled quality experiment');
+              experimentCancelledRef.current = true;
+              setExperimentCancelled(true);
+            }
+          }}
+          isDarkMode={isDarkMode}
         />
       )}
 
@@ -1636,30 +1731,31 @@ function App(): React.JSX.Element {
       />
 
 
-      {/* Loading overlays */}
-      {isLoadingRAG && (
-        <View style={styles.loadingOverlay}>
-          <View style={[styles.loadingCard, isDarkMode && styles.loadingCardDark]}>
-            <ActivityIndicator size="large" color="#3B82F6" />
-            <Text style={[styles.loadingText, isDarkMode && styles.loadingTextDark]}>Initializing Knowledge Base...</Text>
-          </View>
-        </View>
-      )}
+      {/* RAG re-initialization overlay (when toggling RAG back on after disabling) */}
+      <LoadingOverlay
+        visible={isLoadingRAG && !isSystemInitializing}
+        message="Initializing knowledge base..."
+        isDarkMode={isDarkMode}
+      />
 
-      {isInitializingBaseline && (
-        <View style={styles.loadingOverlay}>
-          <View style={[styles.loadingCard, isDarkMode && styles.loadingCardDark]}>
-            <ActivityIndicator size="large" color="#10B981" />
-            <Text style={[styles.loadingText, isDarkMode && styles.loadingTextDark]}>Establishing CPU baselines...</Text>
-            <Text style={[styles.loadingSubtext, isDarkMode && styles.loadingSubtextDark]}>Preparing for research accuracy</Text>
-          </View>
-        </View>
-      )}
+      {/* CPU baseline establishment overlay */}
+      <LoadingOverlay
+        visible={isInitializingBaseline}
+        message="Establishing CPU baselines..."
+        isDarkMode={isDarkMode}
+      />
 
       {/* Model loading overlay with branded animation */}
       <LoadingOverlay
         visible={isModelLoading}
         message="Loading model..."
+        isDarkMode={isDarkMode}
+      />
+
+      {/* System initialization overlay - shows from app launch until RAG is ready */}
+      <LoadingOverlay
+        visible={isSystemInitializing}
+        message={initializationMessage}
         isDarkMode={isDarkMode}
       />
     </SafeAreaView>
@@ -1679,50 +1775,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  loadingOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  loadingCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 32,
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
-    elevation: 8,
-    maxWidth: 280,
-  },
-  loadingText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#1E293B',
-    marginTop: 16,
-    textAlign: 'center',
-  },
-  loadingSubtext: {
-    fontSize: 13,
-    color: '#64748B',
-    marginTop: 4,
-    textAlign: 'center',
-  },
-  loadingCardDark: {
-    backgroundColor: '#1E293B',
-  },
-  loadingTextDark: {
-    color: '#F1F5F9',
-  },
-  loadingSubtextDark: {
-    color: '#94A3B8',
   },
 });
 
