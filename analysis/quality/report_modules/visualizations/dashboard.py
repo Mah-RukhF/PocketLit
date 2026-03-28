@@ -85,7 +85,7 @@ def plot_executive_dashboard(df: pd.DataFrame, output_path: Path):
     _draw_variance_panel(ax9, df, models)
 
     # Add main title
-    fig.suptitle('GoLLM Quality Evaluation: Executive Dashboard',
+    fig.suptitle('PocketLit Quality Evaluation: Executive Dashboard',
                  fontsize=16, fontweight='bold', y=0.98)
 
     qconfig.save_quality_figure(fig, output_path / 'executive_dashboard.png')

@@ -11,7 +11,7 @@
 // References:
 // - OECD (2019). PISA 2018 Assessment and Analytical Framework. OECD Publishing.
 // - OECD (2020). PISA 2018 Results (Volume IV): Are Students Smart about Money?
-// - See GoLLM_Full_Question_Set.docx for detailed question justifications
+// - See PocketLit_Full_Question_Set.docx for detailed question justifications
 
 // ============================================================================
 // PISA FRAMEWORK CONSTANTS

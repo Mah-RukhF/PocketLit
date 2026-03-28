@@ -1,4 +1,4 @@
-# GoLLM: On-Device LLM with RAG for Mobile Research
+# PocketLit: On-Device LLM with RAG for Mobile Research
 
 A React Native mobile application for on-device Large Language Model (LLM) inference with integrated Retrieval-Augmented Generation (RAG). Built for academic research on mobile AI performance, energy efficiency, and output quality.
 
@@ -61,7 +61,7 @@ All experiments use Q8_0 quantization.
 ## Repository Structure
 
 ```
-GoLLM/
+PocketLit/
 ├── App.tsx                              # Main application, experiment orchestration
 │
 ├── src/
@@ -142,7 +142,7 @@ GoLLM/
 │   ├── MainPage.tex                    # Main document
 │   ├── 2_Introduction.tex
 │   ├── 3_RelatedWork.tex
-│   ├── 4_GoLLM_Architecture.tex
+│   ├── 4_PocketLit_Architecture.tex
 │   ├── 5_Evaluation.tex
 │   ├── 6_Discussion.tex
 │   ├── 7_Conclusion.tex
@@ -153,13 +153,13 @@ GoLLM/
 │
 ├── android/                             # Android native code
 │   └── app/src/main/
-│       ├── java/com/gollm/
+│       ├── java/uk/co/uogs/pocketlit/
 │       │   ├── HNSWModule.java         # HNSW JNI bridge
 │       │   └── PerfettoLLMModule.java  # Perfetto tracing bridge
 │       └── assets/                     # Bundled assets (ONNX model, HNSW index)
 │
 ├── ios/                                 # iOS native code
-│   ├── GoLLM/
+│   ├── PocketLit/
 │   │   └── AppDelegate.swift           # iOS initialization
 │   └── lib/                            # Rust static library (.a)
 │
@@ -186,7 +186,7 @@ GoLLM/
 ```bash
 # Clone repository
 git clone <repo-url>
-cd GoLLM
+cd PocketLit
 
 # Install JavaScript dependencies
 npm install
@@ -220,7 +220,7 @@ npm start -- --reset-cache
 npx react-native run-android
 
 # Open iOS project file in Xcode and push play
-sudo open ios/GoLLM.xcworkspace
+sudo open ios/PocketLit.xcworkspace
 ```
 
 
@@ -231,14 +231,14 @@ sudo open ios/GoLLM.xcworkspace
 2. Tap "Start Performance Experiment" (purple button)
 3. Confirm experiment parameters
 4. Wait for completion (~60-90 min per model)
-5. Export: `/data/user/0/com.gollm/files/experiments/performance/<model>/<quant>/performance_experiment_*.json`
+5. Export: `/data/user/0/uk.co.uogs.pocketlit/files/experiments/performance/<model>/<quant>/performance_experiment_*.json`
 
 **Quality Evaluation:**
 1. Open app → Model Selection
 2. Tap "Start Quality Experiments" (green button)
 3. Confirm experiment parameters
 4. Wait for completion (~60-90 min per model)
-5. Export: `/data/user/0/com.gollm/files/experiments/quality/<model>/<quant>/quality_responses_*.json`
+5. Export: `/data/user/0/uk.co.uogs.pocketlit/files/experiments/quality/<model>/<quant>/quality_responses_*.json`
 
 **Transfer files from phone:**
 - Android: See [experiment_data/performance/README.md](experiment_data/performance/README.md) for transfer commands
@@ -247,9 +247,9 @@ sudo open ios/GoLLM.xcworkspace
 ### Running Analysis
 
 ```bash
-# IMPORTANT: All Python analysis scripts use the 'gollm' conda environment
+# IMPORTANT: All Python analysis scripts use the 'pocketlit' conda environment
 source /opt/miniconda3/etc/profile.d/conda.sh
-conda activate gollm
+conda activate pocketlit
 
 # Performance analysis (Latin squares data)
 python analysis/performance/latin_squares_analysis.py

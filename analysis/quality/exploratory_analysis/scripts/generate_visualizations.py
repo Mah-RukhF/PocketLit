@@ -1,5 +1,5 @@
 """
-GoLLM RAG Analysis - Generate All Visualizations
+PocketLit RAG Analysis - Generate All Visualizations
 =================================================
 Generates all visualizations from the analysis.
 
@@ -859,7 +859,7 @@ RAG Rules:
     ax8.set_title('Key Statistics', fontsize=14, fontweight='bold', pad=10)
     
     model_names = ', '.join([get_model_short(m) for m in MODELS])
-    fig.suptitle(f'GoLLM RAG Analysis: Executive Dashboard ({len(MODELS)} Models)\nSmall On-Device LLMs for UK Financial Literacy',
+    fig.suptitle(f'PocketLit RAG Analysis: Executive Dashboard ({len(MODELS)} Models)\nSmall On-Device LLMs for UK Financial Literacy',
                  fontsize=18, fontweight='bold', y=0.98)
     
     plt.savefig(output_dir / 'viz_executive_dashboard.png', dpi=150, bbox_inches='tight', 

@@ -1,6 +1,6 @@
 # Exploratory Analysis
 
-Reproducible analysis scripts for the GoLLM RAG evaluation study: comparing small on-device LLMs (Gemma 270M, Qwen 0.5B, Liquid 700M, Llama 1B) with varying RAG configurations for UK financial literacy applications.
+Reproducible analysis scripts for the PocketLit RAG evaluation study: comparing small on-device LLMs (Gemma 270M, Qwen 0.5B, Liquid 700M, Llama 1B) with varying RAG configurations for UK financial literacy applications.
 
 For the publication-ready summary, see [`../Quality_Experiments_Report.md`](../Quality_Experiments_Report.md).
 
@@ -9,7 +9,7 @@ For the publication-ready summary, see [`../Quality_Experiments_Report.md`](../Q
 ```bash
 # Activate the project conda environment
 source /opt/miniconda3/etc/profile.d/conda.sh
-conda activate gollm
+conda activate pocketlit
 
 # Run all analysis
 python run_all.py

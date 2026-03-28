@@ -1,4 +1,4 @@
-# GoLLM RAG Analysis - Master Findings
+# PocketLit RAG Analysis - Master Findings
 
 ## Executive Summary
 

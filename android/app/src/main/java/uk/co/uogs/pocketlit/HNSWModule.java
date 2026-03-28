@@ -1,4 +1,4 @@
-package com.gollm;
+package uk.co.uogs.pocketlit;
 
 import com.facebook.react.bridge.NativeModule;
 import com.facebook.react.bridge.ReactApplicationContext;

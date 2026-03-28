@@ -30,7 +30,7 @@ Changing model names causes:
 
 ## Project Summary
 
-GoLLM is a React Native mobile application (iOS/Android) for on-device LLM inference with Retrieval-Augmented Generation (RAG). The app enables mobile AI research by running quantized language models entirely offline with integrated RAG, performance monitoring, and performance experiment capabilities.
+PocketLit is a React Native mobile application (iOS/Android) for on-device LLM inference with Retrieval-Augmented Generation (RAG). The app enables mobile AI research by running quantized language models entirely offline with integrated RAG, performance monitoring, and performance experiment capabilities.
 
 **Experimental Hardware:**
 - **Device:** Samsung Galaxy A35 5G (Model: SM-A356E/DS)
@@ -86,11 +86,11 @@ npm lint
 
 ### Python Analysis Scripts
 ```bash
-# IMPORTANT: All Python analysis scripts use the 'gollm' conda environment
+# IMPORTANT: All Python analysis scripts use the 'pocketlit' conda environment
 # Activate before running any scripts in analysis/ directory
 
 source /opt/miniconda3/etc/profile.d/conda.sh
-conda activate gollm
+conda activate pocketlit
 
 # Run analysis scripts (performance)
 python analysis/performance/latin_squares_analysis.py
@@ -286,7 +286,7 @@ The metrics collection pipeline has been heavily optimized for minimal overhead:
 ## Project Structure
 
 ```
-GoLLM/
+PocketLit/
 ├── App.tsx                           # Main app & experiment orchestration
 ├── src/
 │   ├── components/                   # React Native UI components
@@ -314,11 +314,11 @@ GoLLM/
 │   ├── download_corpus.py           # Download & deploy RAG assets from corpus server
 │   ├── local_rag/                   # Local RAG experiment tools (dev only)
 ├── android/                          # Android native code
-│   └── app/src/main/java/com/gollm/
+│   └── app/src/main/java/uk/co/uogs/pocketlit/
 │       ├── HNSWModule.java          # Native HNSW bridge
 │       └── PerfettoLLMModule.java   # Perfetto native interface
 ├── ios/                              # iOS native code
-│   └── GoLLM/
+│   └── PocketLit/
 │       └── AppDelegate.swift        # iOS app initialization
 └── diagrams/                         # Architecture diagrams (SVG/EPS)
 ```
@@ -362,7 +362,7 @@ cargo build --release --target aarch64-linux-android  # Android
 
 ### Adding Native Metrics
 1. Update PerfettoNativeInterface method signatures
-2. Implement in Android: [PerfettoLLMModule.java](android/app/src/main/java/com/gollm/PerfettoLLMModule.java)
+2. Implement in Android: [PerfettoLLMModule.java](android/app/src/main/java/uk/co/uogs/pocketlit/PerfettoLLMModule.java)
 3. Implement in iOS: Objective-C bindings (if needed)
 4. Expose via [PerfettoLLMTracer.js](src/services/PerfettoLLMTracer.js)
 5. Update [SystemMetricsCollector.js](src/services/SystemMetricsCollector.js) to use new metrics

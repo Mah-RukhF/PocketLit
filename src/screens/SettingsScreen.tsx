@@ -162,7 +162,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             style={styles.logoImage}
             resizeMode="contain"
           />
-          <Text style={themedStyles.appName}>GoLLM</Text>
+          <Text style={themedStyles.appName}>PocketLit</Text>
           <Text style={themedStyles.appTagline}>On-device AI, your way</Text>
         </View>
 

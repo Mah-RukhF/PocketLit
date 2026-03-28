@@ -8,7 +8,7 @@ runs mixed-effects regressions, and saves a flattened CSV for
 the visualization script.
 
 Usage:
-    conda activate gollm
+    conda activate pocketlit
     python latin_squares_analysis.py
 
 Outputs:

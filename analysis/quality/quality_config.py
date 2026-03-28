@@ -1,5 +1,5 @@
 """
-Quality Evaluation Configuration for GoLLM Financial Literacy Assessment
+Quality Evaluation Configuration for PocketLit Financial Literacy Assessment
 ==========================================================================
 
 Centralized configuration for quality evaluation metrics, prompts, and visualization.
@@ -370,7 +370,7 @@ if __name__ == "__main__":
     Run this file directly to see available settings.
     """
     print("=" * 80)
-    print("GoLLM Quality Evaluation Configuration")
+    print("PocketLit Quality Evaluation Configuration")
     print("=" * 80)
     print(f"\nVersion: {QUALITY_CONFIG_VERSION}")
     print(f"Compatible with schema versions: {COMPATIBLE_SCHEMA_VERSIONS}")

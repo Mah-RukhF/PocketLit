@@ -1,6 +1,6 @@
 # Quality Evaluation Analysis
 
-This directory contains the quality evaluation pipeline for GoLLM financial literacy experiments.
+This directory contains the quality evaluation pipeline for PocketLit financial literacy experiments.
 
 ## Overview
 
@@ -33,7 +33,7 @@ cp env.example .env
 ```bash
 # Activate conda environment
 source /opt/miniconda3/etc/profile.d/conda.sh
-conda activate gollm
+conda activate pocketlit
 
 # Run with defaults (gpt-5-nano judge, gpt-4o-mini RAGAS)
 python evaluate_financial_quality.py \
@@ -163,7 +163,7 @@ Current dataset: 576 responses (4 models x 4 RAG configs x 36 questions).
 
 ## Dependencies
 
-All dependencies are specified in `requirements.txt` and should be installed in the `gollm` conda environment:
+All dependencies are specified in `requirements.txt` and should be installed in the `pocketlit` conda environment:
 
 ```bash
 pip install -r requirements.txt
@@ -260,4 +260,4 @@ analysis/quality/
 
 **Numerical re-evaluation**: Use `--reeval-numerical` flag to re-run numerical extraction without API calls on an existing CSV.
 
-**Dependency issues**: Run `pip install -r requirements.txt` in the `gollm` conda environment. Verify with `pip list | grep -E "ragas|openai|pydantic|langchain"`.
+**Dependency issues**: Run `pip install -r requirements.txt` in the `pocketlit` conda environment. Verify with `pip list | grep -E "ragas|openai|pydantic|langchain"`.

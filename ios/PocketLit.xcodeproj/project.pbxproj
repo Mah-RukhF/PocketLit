@@ -3,11 +3,11 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 70;
+	objectVersion = 54;
 	objects = {
 
 /* Begin PBXBuildFile section */
-		0F55D765BCA282AED801CF57 /* libPods-GoLLM.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 9A5DB658C373C86CD4174208 /* libPods-GoLLM.a */; };
+		0F55D765BCA282AED801CF57 /* libPods-PocketLit.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 9A5DB658C373C86CD4174208 /* libPods-PocketLit.a */; };
 		215AB9222E080DE600E4BF52 /* documents_hnsw_rs.hnsw.graph in Resources */ = {isa = PBXBuildFile; fileRef = 215AB91A2E080DE600E4BF52 /* documents_hnsw_rs.hnsw.graph */; };
 		215AB9232E080DE600E4BF52 /* all-MiniLM-L6-v2.quant.onnx in Resources */ = {isa = PBXBuildFile; fileRef = 215AB9182E080DE600E4BF52 /* all-MiniLM-L6-v2.quant.onnx */; };
 		215AB92A2E080DE600E4BF52 /* metadata_index.json in Resources */ = {isa = PBXBuildFile; fileRef = 215AB91B2E080DE600E4BF52 /* metadata_index.json */; };
@@ -22,7 +22,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		13B07F961A680F5B00A75B9A /* GoLLM.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GoLLM.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		13B07F961A680F5B00A75B9A /* PocketLit.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PocketLit.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		215AB9032E07EA5300E4BF52 /* Hnsw-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Hnsw-Bridging-Header.h"; sourceTree = "<group>"; };
 		215AB9182E080DE600E4BF52 /* all-MiniLM-L6-v2.quant.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; path = "all-MiniLM-L6-v2.quant.onnx"; sourceTree = "<group>"; };
 		215AB9192E080DE600E4BF52 /* documents_hnsw_rs.hnsw.data */ = {isa = PBXFileReference; lastKnownFileType = file; path = documents_hnsw_rs.hnsw.data; sourceTree = "<group>"; };
@@ -38,26 +38,47 @@
 		3990CA5F2DD251D600355BDF /* HnswSearch.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HnswSearch.h; sourceTree = "<group>"; };
 		3990CA602DD251D600355BDF /* HnswSearchModule.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HnswSearchModule.h; sourceTree = "<group>"; };
 		3990CA612DD251D600355BDF /* HnswSearchModule.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = HnswSearchModule.m; sourceTree = "<group>"; };
-		517944D21E7472DCD96FA138 /* Pods-GoLLM.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-GoLLM.debug.xcconfig"; path = "Target Support Files/Pods-GoLLM/Pods-GoLLM.debug.xcconfig"; sourceTree = "<group>"; };
+		517944D21E7472DCD96FA138 /* Pods-PocketLit.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PocketLit.debug.xcconfig"; path = "Target Support Files/Pods-PocketLit/Pods-PocketLit.debug.xcconfig"; sourceTree = "<group>"; };
 		90F9225B60FE27E6C97F0859 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		9A5DB658C373C86CD4174208 /* libPods-GoLLM.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-GoLLM.a"; sourceTree = BUILT_PRODUCTS_DIR; };
-		DE5A95F2A64C1D254FB29EAE /* Pods-GoLLM.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-GoLLM.release.xcconfig"; path = "Target Support Files/Pods-GoLLM/Pods-GoLLM.release.xcconfig"; sourceTree = "<group>"; };
+		9A5DB658C373C86CD4174208 /* libPods-PocketLit.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-PocketLit.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		DE5A95F2A64C1D254FB29EAE /* Pods-PocketLit.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PocketLit.release.xcconfig"; path = "Target Support Files/Pods-PocketLit/Pods-PocketLit.release.xcconfig"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		211E8E312EB76321008CC313 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		211E8E2C2EB76058008CC313 /* Exceptions for "PocketLit" folder in "PocketLit" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
 			);
-			target = 13B07F861A680F5B00A75B9A /* GoLLM */;
+			target = 13B07F861A680F5B00A75B9A /* PocketLit */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		211E8E2B2EB76057008CC313 /* GoLLM */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (211E8E312EB76321008CC313 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = GoLLM; sourceTree = "<group>"; };
-		21D9A3882F24A02100811188 /* metadata_chunks */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = metadata_chunks; sourceTree = "<group>"; };
+		211E8E2B2EB76057008CC313 /* PocketLit */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				211E8E2C2EB76058008CC313 /* Exceptions for "PocketLit" folder in "PocketLit" target */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = PocketLit;
+			sourceTree = "<group>";
+		};
+		21D9A3882F24A02100811188 /* metadata_chunks */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = metadata_chunks;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -66,7 +87,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				21C709B82E02B88500E1969D /* libhnsw_lib.a in Frameworks */,
-				0F55D765BCA282AED801CF57 /* libPods-GoLLM.a in Frameworks */,
+				0F55D765BCA282AED801CF57 /* libPods-PocketLit.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -95,7 +116,7 @@
 				3990CA522DD2392800355BDF /* lib */,
 				3990CA4A2DD2286E00355BDF /* libhnsw_lib.a */,
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
-				9A5DB658C373C86CD4174208 /* libPods-GoLLM.a */,
+				9A5DB658C373C86CD4174208 /* libPods-PocketLit.a */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -140,7 +161,7 @@
 				3990CA5F2DD251D600355BDF /* HnswSearch.h */,
 				3990CA602DD251D600355BDF /* HnswSearchModule.h */,
 				3990CA612DD251D600355BDF /* HnswSearchModule.m */,
-				211E8E2B2EB76057008CC313 /* GoLLM */,
+				211E8E2B2EB76057008CC313 /* PocketLit */,
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
@@ -155,7 +176,7 @@
 		83CBBA001A601CBA00E9B192 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				13B07F961A680F5B00A75B9A /* GoLLM.app */,
+				13B07F961A680F5B00A75B9A /* PocketLit.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -163,8 +184,8 @@
 		BBD78D7AC51CEA395F1C20DB /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				517944D21E7472DCD96FA138 /* Pods-GoLLM.debug.xcconfig */,
-				DE5A95F2A64C1D254FB29EAE /* Pods-GoLLM.release.xcconfig */,
+				517944D21E7472DCD96FA138 /* Pods-PocketLit.debug.xcconfig */,
+				DE5A95F2A64C1D254FB29EAE /* Pods-PocketLit.release.xcconfig */,
 			);
 			path = Pods;
 			sourceTree = "<group>";
@@ -172,9 +193,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		13B07F861A680F5B00A75B9A /* GoLLM */ = {
+		13B07F861A680F5B00A75B9A /* PocketLit */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "GoLLM" */;
+			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "PocketLit" */;
 			buildPhases = (
 				18010F43630556B946CF052B /* [CP] Check Pods Manifest.lock */,
 				13B07F871A680F5B00A75B9A /* Sources */,
@@ -189,12 +210,12 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				211E8E2B2EB76057008CC313 /* GoLLM */,
+				211E8E2B2EB76057008CC313 /* PocketLit */,
 				21D9A3882F24A02100811188 /* metadata_chunks */,
 			);
-			name = GoLLM;
+			name = PocketLit;
 			productName = EdgeLLM;
-			productReference = 13B07F961A680F5B00A75B9A /* GoLLM.app */;
+			productReference = 13B07F961A680F5B00A75B9A /* PocketLit.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -211,7 +232,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "GoLLM" */;
+			buildConfigurationList = 83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "PocketLit" */;
 			compatibilityVersion = "Xcode 12.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -224,7 +245,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				13B07F861A680F5B00A75B9A /* GoLLM */,
+				13B07F861A680F5B00A75B9A /* PocketLit */,
 			);
 		};
 /* End PBXProject section */
@@ -280,7 +301,7 @@
 			outputFileListPaths = (
 			);
 			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-GoLLM-checkManifestLockResult.txt",
+				"$(DERIVED_FILE_DIR)/Pods-PocketLit-checkManifestLockResult.txt",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -293,19 +314,15 @@
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-GoLLM/Pods-GoLLM-resources-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			inputPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-PocketLit/Pods-PocketLit-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-GoLLM/Pods-GoLLM-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			outputPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-PocketLit/Pods-PocketLit-resources-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-GoLLM/Pods-GoLLM-resources.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-PocketLit/Pods-PocketLit-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 		D8A5905DFDAD78D9181D472B /* [CP] Embed Pods Frameworks */ = {
@@ -314,19 +331,15 @@
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-GoLLM/Pods-GoLLM-frameworks-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			inputPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-PocketLit/Pods-PocketLit-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-GoLLM/Pods-GoLLM-frameworks-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			outputPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-PocketLit/Pods-PocketLit-frameworks-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-GoLLM/Pods-GoLLM-frameworks.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-PocketLit/Pods-PocketLit-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
@@ -345,7 +358,7 @@
 /* Begin XCBuildConfiguration section */
 		13B07F941A680F5B00A75B9A /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 517944D21E7472DCD96FA138 /* Pods-GoLLM.debug.xcconfig */;
+			baseConfigurationReference = 517944D21E7472DCD96FA138 /* Pods-PocketLit.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -427,8 +440,8 @@
 					"\"$(PODS_ROOT)/Headers/Private/React-Core\"",
 					"\"$(PODS_ROOT)/Headers/Private/Yoga\"",
 				);
-				INFOPLIST_FILE = GoLLM/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = GoLLM;
+				INFOPLIST_FILE = PocketLit/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = PocketLit;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
 				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -448,8 +461,8 @@
 					"-lc++",
 					"-lhnsw_lib",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.brandon.GoLLM-";
-				PRODUCT_NAME = GoLLM;
+				PRODUCT_BUNDLE_IDENTIFIER = uk.co.uogs.pocketlit;
+				PRODUCT_NAME = PocketLit;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -465,7 +478,7 @@
 		};
 		13B07F951A680F5B00A75B9A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = DE5A95F2A64C1D254FB29EAE /* Pods-GoLLM.release.xcconfig */;
+			baseConfigurationReference = DE5A95F2A64C1D254FB29EAE /* Pods-PocketLit.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -546,8 +559,8 @@
 					"\"$(PODS_ROOT)/Headers/Private/React-Core\"",
 					"\"$(PODS_ROOT)/Headers/Private/Yoga\"",
 				);
-				INFOPLIST_FILE = GoLLM/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = GoLLM;
+				INFOPLIST_FILE = PocketLit/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = PocketLit;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
 				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -567,8 +580,8 @@
 					"-lc++",
 					"-lhnsw_lib",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.brandon.GoLLM-";
-				PRODUCT_NAME = GoLLM;
+				PRODUCT_BUNDLE_IDENTIFIER = uk.co.uogs.pocketlit;
+				PRODUCT_NAME = PocketLit;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -652,7 +665,10 @@
 					"-DFOLLY_CFG_NO_COROUTINES=1",
 					"-DFOLLY_HAVE_CLOCK_GETTIME=1",
 				);
-				OTHER_LDFLAGS = "$(inherited)  ";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					" ",
+				);
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -724,7 +740,10 @@
 					"-DFOLLY_CFG_NO_COROUTINES=1",
 					"-DFOLLY_HAVE_CLOCK_GETTIME=1",
 				);
-				OTHER_LDFLAGS = "$(inherited)  ";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					" ",
+				);
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -737,7 +756,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "GoLLM" */ = {
+		13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "PocketLit" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				13B07F941A680F5B00A75B9A /* Debug */,
@@ -746,7 +765,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "GoLLM" */ = {
+		83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "PocketLit" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				83CBBA201A601CBA00E9B192 /* Debug */,

@@ -1,6 +1,6 @@
 # Combined Deployment Recommendations
 
-This document synthesises findings from the [Performance Experiments Report](performance/Performance_Experiments_Report.md) and the [Quality Experiments Report](quality/Quality_Experiments_Report.md) into unified deployment guidance for GoLLM.
+This document synthesises findings from the [Performance Experiments Report](performance/Performance_Experiments_Report.md) and the [Quality Experiments Report](quality/Quality_Experiments_Report.md) into unified deployment guidance for PocketLit.
 
 **Experimental context:** 4 models (Gemma-3-270m-it, Qwen2.5-0.5B-Instruct, LFM2-700M, Llama-3.2-1B-Instruct), 4 RAG configurations (no\_rag, light\_rag, medium\_rag, heavy\_rag), Q8\_0 quantization, Samsung Galaxy A35 5G (Exynos 1380, 8 GB RAM). Performance data: 1,056 inferences across 88 sessions. Quality data: 576 LLM-judged responses across 12 queries.
 

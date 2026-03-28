@@ -7,7 +7,7 @@ Reads the inference-level CSV produced by latin_squares_analysis.py
 and generates publication-quality figures.
 
 Usage:
-    conda activate gollm
+    conda activate pocketlit
     python latin_squares_analysis.py        # first: produces CSV + stats
     python latin_squares_visualizations.py  # then:  produces figures
 

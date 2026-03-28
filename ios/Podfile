@@ -4,7 +4,7 @@
 # This fix runs BEFORE any CocoaPods parsing happens to avoid the error:
 #   "Unable to find compatibility version string for object version 70"
 # =============================================================================
-project_path = File.join(__dir__, 'GoLLM.xcodeproj/project.pbxproj')
+project_path = File.join(__dir__, 'PocketLit.xcodeproj/project.pbxproj')
 if File.exist?(project_path)
   content = File.read(project_path)
   if content =~ /objectVersion = (70|77)/
@@ -26,7 +26,7 @@ platform :ios, min_ios_version_supported
 prepare_react_native_project!
 
 # Disable React Native's automatic PrivacyInfo.xcprivacy handling
-# We already have one in GoLLM/ folder that Xcode 16 auto-includes via PBXFileSystemSynchronizedRootGroup
+# We already have one in PocketLit/ folder that Xcode 16 auto-includes via PBXFileSystemSynchronizedRootGroup
 # This prevents the "Multiple commands produce PrivacyInfo.xcprivacy" build error
 ENV['RCT_AGGREGATE_PRIVACY_FILES'] = '0'
 
@@ -36,7 +36,7 @@ if linkage != nil
   use_frameworks! :linkage => linkage.to_sym
 end
 
-target 'GoLLM' do
+target 'PocketLit' do
   config = use_native_modules!
 
   use_react_native!(

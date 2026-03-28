@@ -1,6 +1,6 @@
 # Quality Experiment Data
 
-This directory contains raw quality experiment response datasets collected on-device via the GoLLM app.
+This directory contains raw quality experiment response datasets collected on-device via the PocketLit app.
 
 > **For evaluation and analysis:** See [analysis/quality/](../../analysis/quality/)
 > **For dataset schema details:** See [DATASET_DOCUMENTATION.md](../../DATASET_DOCUMENTATION.md)

@@ -1105,8 +1105,8 @@ function App(): React.JSX.Element {
       if (result.cancelled) {
         // Handle cancelled state
         const exportLocation = Platform.OS === 'android'
-          ? 'Downloads/GoLLM/experiments/quality/'
-          : 'Files app → GoLLM → experiments → quality/';
+          ? 'Downloads/PocketLit/experiments/quality/'
+          : 'Files app → PocketLit → experiments → quality/';
         Alert.alert(
           'Quality Experiments Cancelled',
           result.responsesCollected > 0
@@ -1118,8 +1118,8 @@ function App(): React.JSX.Element {
         );
       } else if (result.success) {
         const exportLocation = Platform.OS === 'android'
-          ? 'Downloads/GoLLM/experiments/quality/'
-          : 'Files app → GoLLM → experiments → quality/';
+          ? 'Downloads/PocketLit/experiments/quality/'
+          : 'Files app → PocketLit → experiments → quality/';
         Alert.alert(
           'Quality Experiments Complete! ✅',
           `Collected ${result.responsesCollected} responses.\n\n` +

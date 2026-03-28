@@ -1,6 +1,6 @@
 # Performance Experiment Data
 
-This directory contains raw performance experiment datasets exported from the GoLLM Android app.
+This directory contains raw performance experiment datasets exported from the PocketLit Android app.
 
 > **For schema details and field definitions:** See [DATASET_DOCUMENTATION.md](../../DATASET_DOCUMENTATION.md)
 > **For analysis scripts and results:** See [analysis/performance/](../../analysis/performance/)
@@ -136,10 +136,10 @@ Features:
 
 ```bash
 # Pull Latin squares sessions from device
-adb pull /storage/emulated/0/Documents/GoLLM/performance_experiment_*_latin_square_*.json latin_squares/llama/
+adb pull /storage/emulated/0/Documents/PocketLit/performance_experiment_*_latin_square_*.json latin_squares/llama/
 
 # Pull raw exports (legacy)
-adb pull /storage/emulated/0/Documents/GoLLM/performance_experiment_*.json raw_exports/Llama-3.2-1B-Instruct/
+adb pull /storage/emulated/0/Documents/PocketLit/performance_experiment_*.json raw_exports/Llama-3.2-1B-Instruct/
 ```
 
 ## RAG Corpus Version

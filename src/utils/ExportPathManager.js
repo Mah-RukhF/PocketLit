@@ -8,12 +8,12 @@ import { Platform } from 'react-native';
  * ExportPathManager - Auto-organizes experiment exports into subdirectories
  *
  * Structure (Android - Downloads folder for easy access):
- * /storage/emulated/0/Download/GoLLM/experiments/
+ * /storage/emulated/0/Download/PocketLit/experiments/
  *   ├── performance/<model>/<quantization>/   (organized by model)
  *   └── quality/                              (flat, filenames are explicit)
  *
  * Structure (iOS - Documents folder):
- * /var/mobile/.../Documents/GoLLM/experiments/
+ * /var/mobile/.../Documents/PocketLit/experiments/
  *   ├── performance/<model>/<quantization>/
  *   └── quality/
  */
@@ -25,7 +25,7 @@ class ExportPathManager {
       ? RNFS.DownloadDirectoryPath
       : RNFS.DocumentDirectoryPath;
 
-    this.baseExportPath = `${basePath}/GoLLM/experiments`;
+    this.baseExportPath = `${basePath}/PocketLit/experiments`;
   }
 
   /**
@@ -108,7 +108,7 @@ class ExportPathManager {
 
   /**
    * Generate full file path for quality experiment export
-   * All files go to /GoLLM/experiments/quality/ with explicit filenames
+   * All files go to /PocketLit/experiments/quality/ with explicit filenames
    *
    * @param {string} modelName
    * @param {string} quantization

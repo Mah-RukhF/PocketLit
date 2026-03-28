@@ -809,7 +809,7 @@ void notifyJSIReady(Runtime& runtime) {
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_gollm_PerfettoLLMModule_installJSIBindings(JNIEnv *env, jobject thiz, jlong jsiPtr) {
+Java_uk_co_uogs_pocketlit_PerfettoLLMModule_installJSIBindings(JNIEnv *env, jobject thiz, jlong jsiPtr) {
     // CRITICAL: Add defensive checks to prevent native crashes
     if (jsiPtr == 0) {
         LOGI("ERROR: JSI runtime pointer is null, cannot install bindings");

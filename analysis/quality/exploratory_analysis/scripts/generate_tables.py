@@ -1,5 +1,5 @@
 """
-GoLLM RAG Analysis - Generate All Tables
+PocketLit RAG Analysis - Generate All Tables
 =========================================
 Generates all tables from the Master Findings document as CSV files.
 

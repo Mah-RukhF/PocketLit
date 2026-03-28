@@ -1,4 +1,4 @@
-package com.gollm;
+package uk.co.uogs.pocketlit;
 
 import com.facebook.react.bridge.ReactApplicationContext;
 import com.facebook.react.bridge.ReactContextBaseJavaModule;
@@ -12,10 +12,10 @@ import android.os.PowerManager;
 import android.os.Build;
 
 public class PerfettoLLMModule extends ReactContextBaseJavaModule {
-    
+
     private static boolean libraryLoaded = false;
     private static boolean bindingsInstalled = false;
-    
+
     static {
         try {
             System.loadLibrary("perfetto_dvfs_native");
@@ -73,7 +73,7 @@ public class PerfettoLLMModule extends ReactContextBaseJavaModule {
             promise.reject("LIBRARY_NOT_LOADED", "Native library not loaded");
             return;
         }
-        
+
         if (bindingsInstalled) {
             promise.resolve(true);
             return;
@@ -154,7 +154,7 @@ public class PerfettoLLMModule extends ReactContextBaseJavaModule {
             // Use IntentFilter to get voltage from battery broadcast intent
             android.content.IntentFilter ifilter = new android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED);
             android.content.Intent batteryStatus = getReactApplicationContext().registerReceiver(null, ifilter);
-            
+
             if (batteryStatus != null) {
                 int voltage = batteryStatus.getIntExtra(android.os.BatteryManager.EXTRA_VOLTAGE, -1);
                 // Voltage is in millivolts, convert to microvolts
@@ -186,7 +186,7 @@ public class PerfettoLLMModule extends ReactContextBaseJavaModule {
             // Battery temperature is available from the battery status intent
             android.content.IntentFilter ifilter = new android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED);
             android.content.Intent batteryStatus = getReactApplicationContext().registerReceiver(null, ifilter);
-            
+
             if (batteryStatus != null) {
                 int temperature = batteryStatus.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, -1);
                 // Temperature is in tenths of degrees Celsius (e.g., 275 = 27.5°C)

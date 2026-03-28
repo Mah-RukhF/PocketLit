@@ -653,8 +653,8 @@ export class QualityExperimentRunner {
       }
     }
 
-    console.log(`\n📂 ${exportedFiles.length} file(s) saved to Downloads/GoLLM/experiments/quality/`);
-    console.log('💡 Access via: Files app → Downloads → GoLLM → experiments → quality');
+    console.log(`\n📂 ${exportedFiles.length} file(s) saved to Downloads/PocketLit/experiments/quality/`);
+    console.log('💡 Access via: Files app → Downloads → PocketLit → experiments → quality');
 
     // Return both singular filepath (for display) and plural filepaths (for completeness)
     // filepath uses the first exported file, or extracts just filename for cleaner display

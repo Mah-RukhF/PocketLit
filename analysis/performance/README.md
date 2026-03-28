@@ -1,6 +1,6 @@
 # Performance Experiment Analysis
 
-This directory contains the statistical analysis and visualization pipeline for GoLLM's Latin squares performance experiments.
+This directory contains the statistical analysis and visualization pipeline for PocketLit's Latin squares performance experiments.
 
 ## Overview
 
@@ -19,7 +19,7 @@ No API keys are required -- all analysis is pure local statistical computation.
 
 ```bash
 source /opt/miniconda3/etc/profile.d/conda.sh
-conda activate gollm
+conda activate pocketlit
 
 python latin_squares_analysis.py
 ```
@@ -132,11 +132,11 @@ All three are imported by the visualization and time-series scripts.
 
 ## Dependencies
 
-All scripts use the `gollm` conda environment:
+All scripts use the `pocketlit` conda environment:
 
 ```bash
 source /opt/miniconda3/etc/profile.d/conda.sh
-conda activate gollm
+conda activate pocketlit
 ```
 
 Key packages: `pandas`, `numpy`, `matplotlib`, `seaborn`, `scipy`, `statsmodels`.

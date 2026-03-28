@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Metrics Computation Utilities for GoLLM Performance Analysis
+Metrics Computation Utilities for PocketLit Performance Analysis
 
 Research-grade metric calculations for mobile LLM performance analysis.
 All functions use device-independent formulas and industry-standard computations.

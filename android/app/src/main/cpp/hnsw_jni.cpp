@@ -57,7 +57,7 @@ extern "C" {
 
 
 extern "C" JNIEXPORT jintArray JNICALL
-Java_com_gollm_HNSWModule_searchKnn(JNIEnv *env, jobject thiz, jfloatArray query_array, jint dimension, jint k, jstring index_path, jstring base_name) {
+Java_uk_co_uogs_pocketlit_HNSWModule_searchKnn(JNIEnv *env, jobject thiz, jfloatArray query_array, jint dimension, jint k, jstring index_path, jstring base_name) {
     LOGI("searchKnn called with dimension=%d, k=%d", dimension, k);
 
     // Convert Java strings to C strings
@@ -122,7 +122,7 @@ Java_com_gollm_HNSWModule_searchKnn(JNIEnv *env, jobject thiz, jfloatArray query
 }
 
 extern "C" JNIEXPORT jint JNICALL
-Java_com_gollm_HNSWModule_buildIndex(JNIEnv *env, jobject thiz, jfloatArray embeddings_array, jint num_docs, jint dimension, jstring index_path, jstring base_name, jint m, jint ef_construction) {
+Java_uk_co_uogs_pocketlit_HNSWModule_buildIndex(JNIEnv *env, jobject thiz, jfloatArray embeddings_array, jint num_docs, jint dimension, jstring index_path, jstring base_name, jint m, jint ef_construction) {
     LOGI("buildIndex called with num_docs=%d, dimension=%d", num_docs, dimension);
 
     // Convert Java strings to C strings
@@ -169,7 +169,7 @@ Java_com_gollm_HNSWModule_buildIndex(JNIEnv *env, jobject thiz, jfloatArray embe
 }
 
 extern "C" JNIEXPORT jint JNICALL
-Java_com_gollm_HNSWModule_addToIndex(JNIEnv *env, jobject thiz, jfloatArray embeddings_array, jint num_new_docs, jint dimension, jstring index_path, jstring base_name, jint start_id) {
+Java_uk_co_uogs_pocketlit_HNSWModule_addToIndex(JNIEnv *env, jobject thiz, jfloatArray embeddings_array, jint num_new_docs, jint dimension, jstring index_path, jstring base_name, jint start_id) {
     LOGI("addToIndex called with num_new_docs=%d, dimension=%d, start_id=%d", num_new_docs, dimension, start_id);
 
     // Convert Java strings to C strings
@@ -215,7 +215,7 @@ Java_com_gollm_HNSWModule_addToIndex(JNIEnv *env, jobject thiz, jfloatArray embe
 }
 
 extern "C" JNIEXPORT jint JNICALL
-Java_com_gollm_HNSWModule_getDocumentCount(JNIEnv *env, jobject thiz, jstring index_path, jstring base_name) {
+Java_uk_co_uogs_pocketlit_HNSWModule_getDocumentCount(JNIEnv *env, jobject thiz, jstring index_path, jstring base_name) {
     LOGI("getDocumentCount called");
 
     // Convert Java strings to C strings
@@ -247,7 +247,7 @@ Java_com_gollm_HNSWModule_getDocumentCount(JNIEnv *env, jobject thiz, jstring in
 }
 
 extern "C" JNIEXPORT jint JNICALL
-Java_com_gollm_HNSWModule_clearCache(JNIEnv *env, jobject thiz) {
+Java_uk_co_uogs_pocketlit_HNSWModule_clearCache(JNIEnv *env, jobject thiz) {
     LOGI("clearCache called");
 
     int status = -1;
@@ -271,7 +271,7 @@ Java_com_gollm_HNSWModule_clearCache(JNIEnv *env, jobject thiz) {
 }
 
 extern "C" JNIEXPORT jint JNICALL
-Java_com_gollm_HNSWModule_buildIndexFromCSV(JNIEnv *env, jobject thiz, jstring csv_path, jint dimension, jstring index_path, jstring base_name, jint m, jint ef_construction) {
+Java_uk_co_uogs_pocketlit_HNSWModule_buildIndexFromCSV(JNIEnv *env, jobject thiz, jstring csv_path, jint dimension, jstring index_path, jstring base_name, jint m, jint ef_construction) {
     LOGI("buildIndexFromCSV called with dimension=%d, m=%d, ef_construction=%d", dimension, m, ef_construction);
 
     // Convert Java strings to C strings

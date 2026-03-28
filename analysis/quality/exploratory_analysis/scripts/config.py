@@ -1,5 +1,5 @@
 """
-GoLLM RAG Analysis - Configuration and Utilities
+PocketLit RAG Analysis - Configuration and Utilities
 =================================================
 Shared configuration, constants, and helper functions for all analysis scripts.
 """
@@ -103,7 +103,7 @@ def calculate_best_rag_effect(df, model, metric='llm_judge_overall'):
     return best_rag, effects[best_rag]
 
 if __name__ == "__main__":
-    print("GoLLM Analysis Configuration")
+    print("PocketLit Analysis Configuration")
     print(f"Data path: {DATA_PATH}")
     print(f"Tables output: {TABLES_OUTPUT}")
     print(f"Visualizations output: {VIZ_OUTPUT}")

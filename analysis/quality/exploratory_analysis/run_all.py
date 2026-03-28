@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-GoLLM RAG Analysis - Main Runner
+PocketLit RAG Analysis - Main Runner
 ================================
 Run all analysis scripts to reproduce tables and visualizations.
 
@@ -32,7 +32,7 @@ def main():
         data_path = DATA_PATH
     
     print("=" * 70)
-    print("GoLLM RAG Analysis - Reproducing All Results")
+    print("PocketLit RAG Analysis - Reproducing All Results")
     print("=" * 70)
     
     # Check if data exists

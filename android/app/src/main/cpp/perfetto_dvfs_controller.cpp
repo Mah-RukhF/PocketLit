@@ -919,7 +919,7 @@ PerfettoDVFSController::EnhancedProcessMetrics PerfettoDVFSController::getEnhanc
     
     try {
         metrics.pid = getpid();
-        metrics.name = "GoLLM";
+        metrics.name = "PocketLit";
         metrics.valid = true;
         
     } catch (const std::exception& e) {
@@ -1298,7 +1298,7 @@ static jmethodID g_getThermalStatusImpl = nullptr;
 
 // Initialize JNI references (call this once at startup)
 extern "C" JNIEXPORT void JNICALL
-Java_com_gollm_PerfettoLLMModule_nativeInitBatteryThermal(JNIEnv* env, jobject thiz) {
+Java_uk_co_uogs_pocketlit_PerfettoLLMModule_nativeInitBatteryThermal(JNIEnv* env, jobject thiz) {
     env->GetJavaVM(&g_jvm);
 
     // Cache the module instance

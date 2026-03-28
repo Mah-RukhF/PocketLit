@@ -91,7 +91,7 @@ Each outcome is a publishable finding. The second — that small models cannot d
 
 ## 6. How It Runs
 
-The experiment uses GoLLM's existing on-device quality experiment pipeline:
+The experiment uses PocketLit's existing on-device quality experiment pipeline:
 
 1. **On phone** (Samsung Galaxy A35 5G): `QualityExperimentRunner` loads each model via llama.rn, retrieves documents via native Rust HNSW search, runs inference, and exports JSON with full responses + context
 2. **Random context addition:** For random conditions, documents are sampled randomly from the same corpus instead of by HNSW similarity — same token budget, same formatting, just irrelevant content

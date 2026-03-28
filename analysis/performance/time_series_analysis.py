@@ -13,7 +13,7 @@ degrades during decode, how DVFS self-throttles during prefill, and how
 prefill thermal state carries over into decode performance.
 
 Usage:
-    conda activate gollm
+    conda activate pocketlit
     python time_series_analysis.py
 
 Outputs:

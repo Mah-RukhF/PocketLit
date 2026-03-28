@@ -284,8 +284,8 @@ class PerformanceExperimentRunner {
       console.log(`   📊 Inferences completed: ${results.completedCount}`);
       console.log(`   🔋 Battery: ${results.initialBattery}% → ${results.finalBattery}%`);
       console.log(`   📁 Exported: ${results.exportedFiles.length} files`);
-      console.log('\n📂 Files saved to Downloads/GoLLM/experiments/performance/');
-      console.log('💡 Access via: Files app → Downloads → GoLLM → experiments');
+      console.log('\n📂 Files saved to Downloads/PocketLit/experiments/performance/');
+      console.log('💡 Access via: Files app → Downloads → PocketLit → experiments');
 
       return {
         success: true,
