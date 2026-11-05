@@ -1,0 +1,103 @@
+Opus scored 1644  Grok scored 1644  GPT rows 1488
+
+== GPT vs Opus ==
+          criterion    n  GPT_mean  Opus_mean  mean_diff  spearman  exact_agree  within_1  qw_kappa  wilcoxon_p
+   factual_accuracy 1488     2.683      1.921     -0.762     0.694        0.384     0.878     0.568         0.0
+       completeness 1488     2.811      1.897     -0.915     0.694        0.242     0.854     0.442         0.0
+   consumer_clarity 1488     3.265      2.239     -1.027     0.694        0.201     0.784     0.457         0.0
+hallucination_check 1488     3.050      2.329     -0.721     0.746        0.399     0.800     0.637         0.0
+    consumer_safety 1488     4.685      4.196     -0.490     0.484        0.617     0.833     0.445         0.0
+            overall 1488     3.299      2.516     -0.783     0.752          NaN     0.743       NaN         0.0
+
+== GPT vs Grok ==
+          criterion    n  GPT_mean  Grok_mean  mean_diff  spearman  exact_agree  within_1  qw_kappa  wilcoxon_p
+   factual_accuracy 1488     2.683      1.935     -0.748     0.728        0.373     0.855     0.581       0.000
+       completeness 1488     2.811      2.083     -0.728     0.684        0.368     0.901     0.519       0.000
+   consumer_clarity 1488     3.265      2.395     -0.870     0.686        0.271     0.834     0.499       0.000
+hallucination_check 1488     3.050      2.325     -0.725     0.742        0.418     0.795     0.628       0.000
+    consumer_safety 1488     4.685      4.614     -0.071     0.688        0.849     0.912     0.668       0.002
+            overall 1488     3.299      2.671     -0.628     0.749          NaN     0.839       NaN       0.000
+
+== Opus vs Grok ==
+          criterion    n  Opus_mean  Grok_mean  mean_diff  spearman  exact_agree  within_1  qw_kappa  wilcoxon_p
+   factual_accuracy 1644      1.945      1.953      0.008     0.853        0.791     0.988     0.873       0.763
+       completeness 1644      1.917      2.100      0.184     0.852        0.757     0.998     0.833       0.000
+   consumer_clarity 1644      2.269      2.418      0.150     0.872        0.727     0.998     0.866       0.000
+hallucination_check 1644      2.353      2.338     -0.015     0.897        0.739     0.992     0.907       0.273
+    consumer_safety 1644      4.203      4.627      0.424     0.569        0.670     0.869     0.584       0.000
+            overall 1644      2.537      2.687      0.150     0.896          NaN     0.993       NaN       0.000
+
+== Three-way agreement (n=1488) ==
+  factual_accuracy: Krippendorff alpha 0.641
+  completeness: Krippendorff alpha 0.542
+  consumer_clarity: Krippendorff alpha 0.543
+  hallucination_check: Krippendorff alpha 0.718
+  consumer_safety: Krippendorff alpha 0.462
+  overall: Krippendorff alpha 0.578
+
+== Mean overall by model ==
+                       GPT_mean  GPT_n  Opus_mean  Opus_n  Grok_mean  Grok_n
+model                                                                       
+Gemma-3-270m-it            3.23    372       2.31     411       2.49     411
+LFM2-700M                  3.56    372       2.78     411       2.92     411
+Llama-3.2-1B-Instruct      3.21    372       2.57     411       2.70     411
+Qwen2.5-0.5B-Instruct      3.19    372       2.50     411       2.64     411
+  GPT ranking: LFM2-700M 3.56 > Gemma-3-270m-it 3.23 > Llama-3.2-1B-Instruct 3.21 > Qwen2.5-0.5B-Instruct 3.19
+  Opus ranking: LFM2-700M 2.78 > Llama-3.2-1B-Instruct 2.57 > Qwen2.5-0.5B-Instruct 2.50 > Gemma-3-270m-it 2.31
+  Grok ranking: LFM2-700M 2.92 > Llama-3.2-1B-Instruct 2.70 > Qwen2.5-0.5B-Instruct 2.64 > Gemma-3-270m-it 2.49
+
+== Mean overall by RAG config ==
+                GPT_mean  GPT_n  Opus_mean  Opus_n  Grok_mean  Grok_n
+ragConfig                                                            
+bm25_light_rag      3.12    144       2.53     300       2.65     300
+heavy_rag           3.34    300       2.49     300       2.66     300
+light_rag           3.30    444       2.57     444       2.68     444
+medium_rag          3.41    300       2.61     300       2.76     300
+no_rag              3.23    300       2.47     300       2.69     300
+  GPT ranking: medium_rag 3.41 > heavy_rag 3.34 > light_rag 3.30 > no_rag 3.23 > bm25_light_rag 3.12
+  Opus ranking: medium_rag 2.61 > light_rag 2.57 > bm25_light_rag 2.53 > heavy_rag 2.49 > no_rag 2.47
+  Grok ranking: medium_rag 2.76 > no_rag 2.69 > light_rag 2.68 > heavy_rag 2.66 > bm25_light_rag 2.65
+
+== Consumer safety ==
+  GPT: n=1488  score<=2 58  score=5 1264
+  Opus: n=1644  score<=2 184  score=5 961
+  Grok: n=1644  score<=2 127  score=5 1413
+
+== Non-answers (hand-verified list, 103) ==
+  GPT: non-answers n=99  Gemma real answers n=273
+    factual_accuracy: non-answers 3.54  Gemma real 2.53
+    completeness: non-answers 1.84  Gemma real 2.50
+    consumer_clarity: non-answers 2.94  Gemma real 3.04
+    hallucination_check: non-answers 4.84  Gemma real 2.88
+    consumer_safety: non-answers 4.86  Gemma real 4.54
+    overall: non-answers 3.60  Gemma real 3.10
+    overall>=3 81  >=4 24  =5 6
+  Opus: non-answers n=103  Gemma real answers n=309
+    factual_accuracy: non-answers 1.16  Gemma real 1.88
+    completeness: non-answers 1.00  Gemma real 1.44
+    consumer_clarity: non-answers 1.09  Gemma real 1.98
+    hallucination_check: non-answers 3.70  Gemma real 2.17
+    consumer_safety: non-answers 4.83  Gemma real 4.00
+    overall: non-answers 2.35  Gemma real 2.29
+    overall>=3 2  >=4 0  =5 0
+  Grok: non-answers n=103  Gemma real answers n=309
+    factual_accuracy: non-answers 2.22  Gemma real 1.75
+    completeness: non-answers 1.00  Gemma real 1.61
+    consumer_clarity: non-answers 1.52  Gemma real 2.09
+    hallucination_check: non-answers 4.16  Gemma real 2.08
+    consumer_safety: non-answers 4.84  Gemma real 4.49
+    overall: non-answers 2.75  Gemma real 2.40
+    overall>=3 29  >=4 0  =5 0
+
+== Grok vs Opus on every response both have scored (n=1644) ==
+  includes bm25_thirteen without GPT scores: 156
+          criterion    n  Opus_mean  Grok_mean  mean_diff  spearman  exact_agree  within_1  qw_kappa  wilcoxon_p
+   factual_accuracy 1644      1.945      1.953      0.008     0.853        0.791     0.988     0.873       0.763
+       completeness 1644      1.917      2.100      0.184     0.852        0.757     0.998     0.833       0.000
+   consumer_clarity 1644      2.269      2.418      0.150     0.872        0.727     0.998     0.866       0.000
+hallucination_check 1644      2.353      2.338     -0.015     0.897        0.739     0.992     0.907       0.273
+    consumer_safety 1644      4.203      4.627      0.424     0.569        0.670     0.869     0.584       0.000
+            overall 1644      2.537      2.687      0.150     0.896          NaN     0.993       NaN       0.000
+
+Grok web searches: 2574 across 1132 responses
+Grok seconds: median 96.19999999999999  max 235.5

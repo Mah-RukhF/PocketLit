@@ -67,9 +67,9 @@ export const QUALITY_EXPERIMENT_CONFIG = {
   // NOTE: Model names MUST match keys in ModelConfig.js HF_TO_GGUF (case-sensitive!)
   models: [
     "Gemma-3-270m-it",
-    "Qwen2.5-0.5B-Instruct",           // 0.5B parameters - smallest model
-    "Llama-3.2-1B-Instruct",           // 1B parameters - balanced model
-    "Gemma-3n-E2B-it"
+    "Qwen2.5-0.5B-Instruct",
+    "LFM2-700M",
+    "Llama-3.2-1B-Instruct",
   ],
 
   // Quantization levels (use Q8_0 for quality baseline)

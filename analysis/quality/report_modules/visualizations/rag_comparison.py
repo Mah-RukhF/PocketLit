@@ -574,6 +574,13 @@ def plot_question_rag_heatmap(df: pd.DataFrame, output_path: Path, is_multi_mode
         output_path: Path to save output
         is_multi_model: Whether multiple models are present
     """
+    if 'no_rag' not in df['ragConfig'].unique():
+        # This plot measures RAG effect relative to a no_rag baseline; skip
+        # gracefully for datasets that don't include one (e.g. the BM25
+        # comparison batch, which only has bm25_light_rag vs light_rag).
+        print("  ⏭️  Skipping question×RAG heatmap: no 'no_rag' baseline in this dataset")
+        return
+
     # Calculate RAG effect per question × model
     results = []
 

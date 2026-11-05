@@ -1,0 +1,10 @@
+# Opus judge (run_claude_evaluation.py) + comparison (compare_judges.py)
+# Install with: pip install -r requirements-opus-judge.txt
+anthropic>=2.3
+openai==2.8.1      # only imported for the shared GPT-judge prompt
+pydantic
+python-dotenv
+pandas
+scipy
+krippendorff   # compare_three_judges.py, build_new_results.py
+openpyxl       # build_new_results.py (Excel output)

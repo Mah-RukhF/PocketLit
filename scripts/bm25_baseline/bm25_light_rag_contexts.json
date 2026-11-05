@@ -1,0 +1,762 @@
+[
+  {
+    "queryId": "L2-01",
+    "query": "What is the difference between a debit card and a credit card?",
+    "targetTokens": 700,
+    "actualContextTokens": 644,
+    "retrievedDocuments": [
+      {
+        "id": "doc_117",
+        "bm25Score": 16.7589,
+        "tokenCount": 232
+      },
+      {
+        "id": "doc_498",
+        "bm25Score": 16.6948,
+        "tokenCount": 27
+      },
+      {
+        "id": "doc_234",
+        "bm25Score": 16.5623,
+        "tokenCount": 141
+      },
+      {
+        "id": "doc_119",
+        "bm25Score": 16.181,
+        "tokenCount": 116
+      },
+      {
+        "id": "doc_242",
+        "bm25Score": 14.8862,
+        "tokenCount": 128
+      }
+    ],
+    "formattedContext": "[Source: citizens_advice]\nIf you bought something by credit card, debit card, charge card or through PayPal, you can ask for a refund if you didn't get what you paid for, got something faulty or broken, or got something that's different to how it was described. It's usually best to try to contact the trader first. If you can't contact them or they won't help, ask your card provider or PayPal to help. If you used a Buy Now Pay Later provider, check their website for assistance. You might have used a BNPL scheme if you chose an option to 'pay later' at the checkout. If you paid through PayPal, open a dispute on your provider's website; you have 180 days from when you paid to do so.  If you paid with a credit card, ask for your money back using Section 75 of the Consumer Credit Act, as long as you paid more than \u00a3100 and no more than \u00a330,000. If you paid with a debit card or charge card, or with a credit card and can't use Section 75, ask for 'chargeback'.\n\n---\n\n[Source: local_docs]\nBank card skimming is the act of \u201cskimming\u201d or copying your debit or credit card information when you make a purchase.\n\n---\n\n[Source: local_docs]\nWith a debit card you are spending your own money from your bank account; with a credit card you are spending someone else\u2019s, and it must be repaid. This distinction is crucial for understanding financial responsibility. Debit cards draw funds directly from your existing bank balance, offering a direct connection to your accessible funds. Credit cards, conversely, represent a line of credit extended to you, requiring repayment according to the card's terms and conditions. Failing to repay credit card balances can lead to accumulating interest charges and negatively impacting your credit score. Therefore, it is important to use credit cards responsibly and manage repayments effectively to avoid incurring unnecessary costs.\n\n---\n\n[Source: citizens_advice]\nYou can ask to use chargeback if you paid with a debit card or charge card, or with a credit card and can't use Section 75. If you paid through Buy Now Pay Later, you can still ask for chargeback, but your credit or debit card provider might not agree to do it. If you can\u2019t get through to the retailer, check the terms and conditions of your Buy Now Pay Later provider to see if they can help.  If you\u2019re successful, your card provider will refund the money to either your card or bank account.\n\n---\n\n[Source: local_docs]\nSince the 1950s, there has been a rapid growth in the number of plastic cards used to access money. Debit cards allow you to spend money directly from your bank account, meaning you can only spend funds you have available. Credit cards, available to 18 year olds and older, allow you to borrow money up to a certain limit. When you buy something with a credit card, the amount you spend is added to the total amount borrowed. Credit cards offer greater protection than debit cards if something goes wrong, such as a business going bankrupt or an undelivered order, provided the purchase cost falls between \u00a3100 and \u00a330,000."
+  },
+  {
+    "queryId": "L2-02",
+    "query": "Why is it risky to give your bank card details to someone who calls you unexpectedly?",
+    "targetTokens": 700,
+    "actualContextTokens": 636,
+    "retrievedDocuments": [
+      {
+        "id": "doc_82",
+        "bm25Score": 16.8968,
+        "tokenCount": 111
+      },
+      {
+        "id": "doc_72",
+        "bm25Score": 16.7595,
+        "tokenCount": 113
+      },
+      {
+        "id": "doc_559",
+        "bm25Score": 16.6313,
+        "tokenCount": 116
+      },
+      {
+        "id": "doc_403",
+        "bm25Score": 13.6684,
+        "tokenCount": 120
+      },
+      {
+        "id": "doc_504",
+        "bm25Score": 13.4836,
+        "tokenCount": 88
+      },
+      {
+        "id": "doc_479",
+        "bm25Score": 13.1442,
+        "tokenCount": 88
+      }
+    ],
+    "formattedContext": "[Source: fca]\nTreat all unexpected calls, emails, and text messages with caution, even if the sender seems to know some information about you.  Hang up on calls and ignore messages if you feel pressured to act quickly; legitimate businesses won\u2019t rush you. Regularly check your bank account and credit card statements.  Consider obtaining independent financial advice before making significant financial decisions (MoneyHelper provides information on finding a financial advisor). Be cautious about sharing your bank account or credit card details, passwords, or granting access to your device through downloads from untrusted sources.\n\n---\n\n[Source: fca]\nTreat all unexpected calls, emails, and text messages with caution, even if the sender seems to know some basic information about you. Hang up on calls and ignore messages if you feel pressured to act quickly; legitimate businesses won't rush you. Regularly check your bank account and credit card statements for any unusual activity. Consider getting independent financial advice before making significant financial decisions. Be cautious about sharing bank account or credit card details, passwords, or granting access to your device via untrusted software, as scammers may exploit this to access your accounts.\n\n---\n\n[Source: local_docs]\nVishing (voice phishing) is a type of fraud where someone tries to trick you into giving them personal or financial information over the phone. Be cautious of unsolicited calls asking for sensitive details like passwords, bank account numbers, or credit card information. Legitimate organizations rarely request such information over the phone. Always verify the caller's identity independently by contacting the organization directly through a known phone number or website. Never provide personal or financial information to someone you don't trust, and be wary of urgent requests or threats designed to pressure you into acting quickly.\n\n---\n\n[Source: local_docs]\nSimone gave Mei her debit card along with her PIN, which Mei put into her phone notes to remember it. This is a risky practice. Sharing your PIN with anyone, even a friend, can expose you to financial fraud.  If someone gains access to your debit card and PIN, they could make unauthorized transactions, potentially leading to significant financial loss. It's crucial to keep your PIN confidential and never share it with anyone.  Storing your PIN in your phone's notes also poses a security risk, as your phone could be lost, stolen, or hacked, compromising your financial information.\n\n---\n\n[Source: local_docs]\nBank card scanning is a form of fraud where thieves use a card-reading machine or mobile app to scan the details of your contactless bank card without you knowing. This allows them to make fraudulent purchases using your card details. Be vigilant when using your contactless card and always be aware of your surroundings.  Cover the keypad when entering your PIN to prevent 'shoulder surfing' and regularly check your bank statements for any suspicious transactions.\n\n---\n\n[Source: local_docs]\nIf you suspect you've been a victim of identity theft, act quickly. Immediately contact your bank or credit card company and inform them of your concerns. Their contact details can typically be found on the back of your debit/credit card or in monthly statements.  You should also contact Action Fraud for advice and assistance if you believe someone has stolen your identity, especially if you receive suspicious communications suggesting you have accounts you don\u2019t recognize."
+  },
+  {
+    "queryId": "L3-01",
+    "query": "A car loan has fixed monthly repayments. If you use the car more, which costs increase - the loan repayment, petrol, or maintenance?",
+    "targetTokens": 700,
+    "actualContextTokens": 557,
+    "retrievedDocuments": [
+      {
+        "id": "doc_328",
+        "bm25Score": 27.5851,
+        "tokenCount": 194
+      },
+      {
+        "id": "doc_347",
+        "bm25Score": 25.5188,
+        "tokenCount": 143
+      },
+      {
+        "id": "doc_306",
+        "bm25Score": 23.5671,
+        "tokenCount": 220
+      }
+    ],
+    "formattedContext": "[Source: local_docs]\nMost people buying their own home will have a repayment mortgage. Monthly repayments are made, which go towards clearing some of the original loan, as well as paying some of the interest owed on it. There are three main types of repayment mortgage: Fixed rate mortgage: The interest rate is fixed for a specified number of years, so you will know exactly how much your monthly repayments will be during that time. If interest rates rise, you will reap the benefit as your repayments won\u2019t increase; you will, of course, lose out on any savings you could make if the rate goes down. Variable rate mortgage: The interest rate changes in line with the movement of interest rates so you could find yourself paying differing monthly amounts \u2013 sometimes less, sometimes more. This might be to your advantage but can make budgeting more difficult. Tracker mortgage: This tracks or moves in line with a declared interest rate (usually the Bank of England base rate).\n\n---\n\n[Source: local_docs]\nIf the household income is very high, there is still a minimum Maintenance Loan given to students of \u00a33,516. In this case, the student is expected to make up the difference, likely with money from parents. The Maintenance Loan repayment threshold for 2021/22 is \u00a327,295 per year. You repay 9% of anything you earn over this amount. For example, if you earn \u00a330,000 a year, you would pay back 9% of \u00a32,705, which is \u00a3243.45 per year. If your income drops below \u00a327,295, repayments stop and restart once you earn above this level. The earnings threshold tends to increase each year, accounting for inflation.\n\n---\n\n[Source: local_docs]\nHere are some loan options for Paige\u2019s \u00a31,000 purchase, with varying repayment durations: 1 year loan at 16.9% APR with a total amount repayable of \u00a31,087.20 and a monthly repayment of \u00a390.60 (over 12 months). A 2 year loan at 16.9% APR would cost a total of \u00a31,171.92 and have a monthly repayment of \u00a348.83 (over 24 months). Opting for a 3 year loan at 16.9% APR results in a total repayment of \u00a31,260.72 with a monthly payment of \u00a335.02 (over 36 months).  If you have made some payments and then want to pay off the remaining amount (balance) of the loan early, a company will sometimes charge an early repayment charge (ERC), which may take the total to more than you would have paid over the agreed amount of time. This is because they will otherwise miss out on some of your interest repayments if you exit the deal before the end of the agreement."
+  },
+  {
+    "queryId": "L3-03",
+    "query": "What is compound interest and how does it help savings grow faster than simple interest?",
+    "targetTokens": 700,
+    "actualContextTokens": 700,
+    "retrievedDocuments": [
+      {
+        "id": "doc_192",
+        "bm25Score": 22.7277,
+        "tokenCount": 152
+      },
+      {
+        "id": "doc_193",
+        "bm25Score": 22.0504,
+        "tokenCount": 139
+      },
+      {
+        "id": "doc_189",
+        "bm25Score": 21.9251,
+        "tokenCount": 213
+      },
+      {
+        "id": "doc_191",
+        "bm25Score": 19.6731,
+        "tokenCount": 196
+      }
+    ],
+    "formattedContext": "[Source: local_docs]\nThe difference between compound and simple interest becomes more substantial with larger amounts and longer timeframes. An example illustrates this: saving \u00a350,000 over 15 years at a 2% interest rate. Using the compound method, the total value of savings would be \u00a367,293 (\u00a350,000 x 1.0215).  Using the simple interest method, the total interest earned would be \u00a315,000 (\u00a350,000 x 0.02 x 15), resulting in a total savings value of \u00a365,000. This demonstrates that the compound method would generate \u00a32,293 more interest (\u00a367,293 - \u00a365,000) compared to the simple interest method. This difference highlights the power of compound interest over time.\n\n---\n\n[Source: local_docs]\nExercises are provided to calculate interest using both the compound and simple interest methods. Specifically, students are asked to calculate the interest paid on a principal of \u00a3150,000 saved in a savings account paying 3% interest over periods of 5 years, 12 years, and 20 years, using the compound method. The same exercise is then repeated with an interest rate of 5%. Following this, students are instructed to recalculate the interest using the simple interest method and compare the differences in interest received compared to the compound method. The formula for compound interest, which will be used in GCSE Maths, is: Total accrued = P (1 + r/100)^n.\n\n---\n\n[Source: local_docs]\nBanks and building societies offer interest on money saved, which is a reward for keeping your money with them. Interest is also the cost when borrowing money, as described in the \u2018Borrowing\u2019 chapter. It\u2019s usually calculated as a percentage, known as the interest rate, allowing you to determine how much extra money you\u2019ll earn on your savings. There are two ways to calculate interest: simple interest and compound interest. While all banks use the compound method in practice, let\u2019s explore simple interest first. The interest earned on an initial amount of \u00a31,000 (the Principal) deposited into a savings account with an interest rate of 2%, or 0.02 in decimal format (the Rate), for 1 year (the Time) can be calculated using the simple interest formula: Interest = P x R x T. In this example, that's 1,000 x 0.02 x 1, resulting in \u00a320 interest earned over 1 year. This calculation is accurate only if no additional money is deposited or withdrawn from the original \u00a31,000.\n\n---\n\n[Source: local_docs]\nOrganisations typically use compound interest to calculate interest on savings. This method considers that interest earned in previous years also earns interest, resulting in a higher return. For example, if a \u00a31,000 deposit earns 2% interest for three years, the calculation works as follows: Year 1: \u00a31,000 x 0.02 x 1 = \u00a320 interest, totaling \u00a31,020. Year 2: \u00a31,020 x 0.02 x 1 = \u00a320.40 interest, totaling \u00a31,040.40. Year 3: \u00a31,040.40 x 0.02 x 1 = \u00a320.81 interest, totaling \u00a31,061.21. Over three years, this method yields \u00a31.21 more than simple interest. While the difference may seem small for smaller amounts or shorter periods, it becomes significant with larger savings over longer durations.  Calculating compound interest manually for extended periods, such as 10 years or more, can be time-consuming."
+  },
+  {
+    "queryId": "L3-04",
+    "query": "What is a Cash ISA and why might someone use one instead of a regular savings account?",
+    "targetTokens": 700,
+    "actualContextTokens": 565,
+    "retrievedDocuments": [
+      {
+        "id": "doc_161",
+        "bm25Score": 17.7342,
+        "tokenCount": 220
+      },
+      {
+        "id": "doc_3",
+        "bm25Score": 17.5655,
+        "tokenCount": 202
+      },
+      {
+        "id": "doc_0",
+        "bm25Score": 16.9851,
+        "tokenCount": 143
+      }
+    ],
+    "formattedContext": "[Source: local_docs]\nA Cash ISA is a type of savings account that allows you to earn interest on your savings tax-free. This means you don\u2019t have to pay income tax on the interest you earn.  The annual ISA allowance is \u00a320,000. This is the maximum amount you can save across all your ISAs each tax year.  There are different types of Cash ISAs, such as instant access ISAs (where you can withdraw your money at any time), fixed-rate ISAs (where you lock your money away for a set period and earn a fixed interest rate), and regular savings ISAs (where you save a fixed amount each month).  Interest rates on Cash ISAs can vary depending on the provider and the type of ISA.  You can open a Cash ISA with a bank, building society, or other financial institution.  The tax year runs from 6 April to 5 April the following year.  If you have multiple Cash ISAs, the \u00a320,000 allowance applies in total \u2013 you can\u2019t have more than \u00a320,000 across all your Cash ISAs combined.\n\n---\n\n[Source: gov_uk]\nIn the 2025 to 2026 tax year, the maximum you can save in ISAs is \u00a320,000. Every tax year, you can save up to \u00a320,000 in one account or split the allowance across multiple accounts. The tax year runs from 6 April to 5 April. You can only pay into one Lifetime ISA in a tax year. The maximum you can pay in is \u00a34,000. For example, you could save \u00a315,000 in a cash ISA, \u00a32,000 in a stocks and shares ISA, and \u00a33,000 in an innovative finance ISA in one tax year. Alternatively, you could save \u00a311,000 in a cash ISA, \u00a32,000 in a stocks and shares ISA, \u00a33,000 in an innovative finance ISA, and \u00a34,000 in a Lifetime ISA in one tax year. You could also save \u00a310,000 in one cash ISA, \u00a33,000 in another cash ISA, and \u00a37,000 in a stocks and shares ISA.\n\n---\n\n[Source: gov_uk]\nYou must be 18 or over to open an Individual Savings Account (ISA). If you\u2019re opening a Lifetime ISA, you must also be under 40. If you were born between 6 April 2006 and 5 April 2008, you can open one cash ISA before you turn 18. You must also be either resident in the UK or a member of the armed forces or a Crown servant (for example, diplomatic or overseas Civil Service), or their spouse or civil partner if you do not live in the UK. You cannot hold an ISA with someone else. You can get a Junior ISA for children under 18. You can work out your residence status if you are unsure \u2013 read UK residence and tax for more details."
+  },
+  {
+    "queryId": "L4-01",
+    "query": "If you borrow \u00a32000 and can repay over 2 years or 3 years at the same interest rate, how will the monthly payments and total interest differ?",
+    "targetTokens": 700,
+    "actualContextTokens": 618,
+    "retrievedDocuments": [
+      {
+        "id": "doc_284",
+        "bm25Score": 33.6887,
+        "tokenCount": 276
+      },
+      {
+        "id": "doc_288",
+        "bm25Score": 32.9979,
+        "tokenCount": 137
+      },
+      {
+        "id": "doc_287",
+        "bm25Score": 31.5179,
+        "tokenCount": 205
+      }
+    ],
+    "formattedContext": "[Source: local_docs]\nCalculating the interest on borrowing over longer periods uses compound interest. This means that at the end of year 1, the total amount owed will be the principal plus the interest for that year.  Therefore, the interest for year 2 is calculated on the total (principal plus interest) owed at the end of year 1. For example, if \u00a31,000 is borrowed for 3 years at a 20% rate, the calculation works out as follows: Year 1: \u00a31,000 x 0.20 x 1 = \u00a3200, resulting in a total owed of \u00a31,200 at the end of year 1. Year 2: \u00a31,200 x 0.20 x 1 = \u00a3240, bringing the total owed at the end of year 2 to \u00a31,440. Year 3: \u00a31,440 x 0.20 x 1 = \u00a3288, for a final total of \u00a31,728 at the end of year 3.  Therefore, borrowing \u00a31,000 at a 20% interest rate would require a repayment of \u00a31,728 after 3 years.  The multiplier method can also be used to calculate this, similar to the approach used in the \u2018Saving\u2019 chapter. For example, if \u00a315,000 was borrowed over 7 years at a 9% interest rate, the total repayable amount would be \u00a315,000 x 1.097 = \u00a327,421.\n\n---\n\n[Source: local_docs]\nThe compound interest formula can be used to calculate the total amount that would need to be repaid on a loan. For example, borrowing \u00a33,000 at an interest rate of 20% over different periods results in substantially different total repayment amounts. Over 2 years, the total repayment would be a specific amount (calculation not provided). Over 4 years, the total would be higher. Over 7 years, it increases further.  Over 15 years, the total repayment would be considerably larger due to the extended period of compounding interest. Even shorter periods like 3 months or 6 months would result in a repayment exceeding the initial loan amount, demonstrating the impact of interest over time.\n\n---\n\n[Source: local_docs]\nCaz and Jenny are looking to buy a flat for \u00a3150,000 with a \u00a320,000 deposit, requiring a mortgage of \u00a3130,000 over 25 years (300 months). They are considering two mortgage options: Option 1 is a 2-year fixed rate at 1.99% (\u00a3550.38 per month) followed by a variable rate at 4.49% (\u00a3709.77 per month) for the remaining 23 years. Option 2 is a variable rate at 4.14% (\u00a3696.28 per month) for the entire 25 years.  Initially, Option 2 seems better due to the lower monthly payment. However, if interest rates remain constant, the total repayable amount for Option 1 would be significantly higher than Option 2.  Realistically, interest rates are unlikely to stay the same, making the long-term cost of a variable rate uncertain. This uncertainty can influence the choice, as a fixed rate provides payment stability, even if it's initially more expensive."
+  },
+  {
+    "queryId": "L4-04",
+    "query": "What is the relationship between bond prices and interest rates?",
+    "targetTokens": 700,
+    "actualContextTokens": 619,
+    "retrievedDocuments": [
+      {
+        "id": "doc_205",
+        "bm25Score": 13.9245,
+        "tokenCount": 133
+      },
+      {
+        "id": "doc_203",
+        "bm25Score": 11.1616,
+        "tokenCount": 108
+      },
+      {
+        "id": "doc_421",
+        "bm25Score": 10.6553,
+        "tokenCount": 174
+      },
+      {
+        "id": "doc_332",
+        "bm25Score": 10.6137,
+        "tokenCount": 204
+      }
+    ],
+    "formattedContext": "[Source: local_docs]\nPremium bonds are a form of savings account offered by the government-backed savings bank \u2013 National Savings and Investment (NS&I). You can buy premium bonds by paying between \u00a3100 and \u00a350,000 to the NS&I. Rather than receiving interest on the amount you save, every \u00a31 saved comes with a unique bond number, which is entered into a monthly prize draw for the chance to win a cash prize of between \u00a325 and \u00a31,000,000 tax free. So, if you saved \u00a3500 you would have 500 bond numbers entered in the draw each month. The odds of each \u00a31 bond number winning a prize is 34,500 to 1.\n\n---\n\n[Source: local_docs]\nFixed rate savings accounts, also known as bonds, lock your money away for a specific period, known as the term.  A bond is essentially a loan you make to a bank or building society in exchange for interest.  A one-off deposit is often required at the start, and the term typically lasts between 1 and 5 years.  These accounts offer a fixed, usually higher, interest rate \u2013 influenced by the deposit amount and term length.  While early withdrawals are sometimes possible, they usually result in penalties, often exceeding those of notice accounts.\n\n---\n\n[Source: local_docs]\nSandeep and Noor have saved \u00a35,000 and are seeking a better return than their current savings account, which earns 0.5% interest per year. They are considering three options. Option A involves buying shares in four of the biggest companies on the London Stock Exchange, with share prices having risen by an average of over 10% in the last two years. Option B is a fixed rate savings account guaranteeing 2% interest over two years, with no risk of losing money but restricting access to funds for two years and preventing benefit from increased interest rates. Option C is buying cryptocurrency, which rose by over 480% last year, though Sandeep and Noor admit they don\u2019t know much about it. The document asks which option would be best to advise them, what additional questions should be asked, and explores alternative solutions.\n\n---\n\n[Source: local_docs]\nA 19-year-old, Toni, wants to purchase a high-end games console for \u00a3450. She is considering several borrowing options due to a promotional sale ending soon and her desire to avoid a longer savings period. Her options include using a pre-arranged bank overdraft charged at 18% APR, applying for a loan from a credit union charging an APR of 12%, and using her store card at an APR of 24%, which would also give her reward points for future purchases. The text suggests considering other options as well. The scenarios illustrate different borrowing choices with varying Annual Percentage Rates (APRs). Understanding APR is crucial for comparing the overall cost of borrowing. It's important to calculate the average monthly interest payment and analyze the relationship between principal paid and interest charged over the loan term to make an informed decision. The example encourages the reader to compare the deals Toni is considering and advise her on the best course of action, taking into account the APR and potential benefits like reward points."
+  },
+  {
+    "queryId": "L4-06",
+    "query": "What is the Consumer Duty and how does it protect people using financial services?",
+    "targetTokens": 700,
+    "actualContextTokens": 500,
+    "retrievedDocuments": [
+      {
+        "id": "doc_109",
+        "bm25Score": 22.5922,
+        "tokenCount": 162
+      },
+      {
+        "id": "doc_113",
+        "bm25Score": 18.567,
+        "tokenCount": 144
+      },
+      {
+        "id": "doc_502",
+        "bm25Score": 16.9918,
+        "tokenCount": 88
+      },
+      {
+        "id": "doc_112",
+        "bm25Score": 16.485,
+        "tokenCount": 106
+      }
+    ],
+    "formattedContext": "[Source: fos]\nThe Consumer Duty is a set of rules for financial services firms, introduced by the Financial Conduct Authority (FCA) on 31 July 2023. It sets a new standard for consumer protection, requiring financial businesses in the UK to \u201cact to deliver good outcomes for customers\u201d. The Consumer Duty introduced three cross-cutting rules for financial businesses: avoid causing foreseeable harm, enable and support retail customers to pursue their financial objectives. The Duty sets out four outcomes to help improve customer service and protect consumers. It aims to drive up standards so that firms improve their customer service, allowing consumers to find financial products and services that offer good value without hidden costs.  Firms should offer products and services right for the consumer, and correspondence and marketing materials should be easier to understand.  Firms must also take vulnerable situations into account.\n\n---\n\n[Source: fos]\nIf the Consumer Duty applies to your case, the Financial Ombudsman Service will take it into account, along with other rules and regulations, when investigating your complaint. Their role is to decide what\u2019s fair and reasonable in each case, considering the facts and circumstances of the complaint, any regulations that applied at the time, and good industry practice and relevant regulatory guidance. The Consumer Duty is regulatory guidance, so it may be one of the things considered when weighing up whether the business did what was expected and if you\u2019ve been treated fairly. If something didn\u2019t go as expected, they\u2019d then look at how that has impacted you as an individual, and what needs to happen to put things right.\n\n---\n\n[Source: local_docs]\nConsumer rights protect you when you buy goods and services. These are rights by law (including the Consumer Rights Act 2015), which a shop or service provider can\u2019t change. These rights cover things like the quality of goods, the description of services, and the right to a refund or repair if something is faulty. Understanding your consumer rights is crucial for protecting yourself from unfair or misleading practices and ensures you get what you pay for.\n\n---\n\n[Source: fos]\nWhether the Consumer Duty applies to your complaint depends on when the product or service you're complaining about was marketed or available to buy, or when the incident you\u2019re complaining about took place. The Consumer Duty may apply to your case if the incident happened on or after 31 July 2024, or between 31 July 2023 and 31 July 2024, if the product or service was available to buy or renew on or after 31 July 2023. The Consumer Duty does not apply to incidents that happened before 31 July 2023."
+  },
+  {
+    "queryId": "L5-01",
+    "query": "A subscription service costs \u00a320/month with unlimited short rides, but charges \u00a34 extra for rides over 60 minutes. If someone commutes daily and their ride sometimes takes 65 minutes due to traffic, is the annual membership (\u00a3180 with no extra charges) a good deal?",
+    "targetTokens": 700,
+    "actualContextTokens": 552,
+    "retrievedDocuments": [
+      {
+        "id": "doc_314",
+        "bm25Score": 22.0625,
+        "tokenCount": 93
+      },
+      {
+        "id": "doc_251",
+        "bm25Score": 21.9599,
+        "tokenCount": 197
+      },
+      {
+        "id": "doc_289",
+        "bm25Score": 18.983,
+        "tokenCount": 262
+      }
+    ],
+    "formattedContext": "[Source: local_docs]\nA credit limit on a credit card is the maximum amount you can borrow. It\u2019s important to understand the Terms and Conditions attached to borrowing money as they outline the fees, interest rates, and other charges associated with the credit product. Failing to do so can lead to unexpected costs and difficulties managing debt. Paying off the balance on a credit card each month, when possible, is a good idea to avoid accumulating interest charges and maintain a healthy credit score.\n\n---\n\n[Source: local_docs]\nAwurabena, a recent university graduate working on a training scheme, faces various monthly expenses. Her salary is \u00a31,540 per month. Significant costs include \u00a3550 for rent, \u00a365 for gas and electricity, and \u00a327.50 for water. She spends approximately \u00a355 per week on groceries, totaling \u00a3220 monthly. Other regular expenses are \u00a319 for a music and movie app subscription, and \u00a323.87 for belongings insurance. Awurabena frequently socializes with colleagues, spending an average of \u00a360 per week, which equates to \u00a3240 monthly. She also pays \u00a334 per month for a new mobile phone and \u00a378 per week for commuting to work, totaling \u00a3312 monthly. Additionally, she spends around \u00a390 per month on work clothes and \u00a312.50 per week on coffee, amounting to \u00a350 monthly.  She is aiming to save \u00a3150 per month for a year to purchase a second-hand car.\n\n---\n\n[Source: local_docs]\nAPR stands for Annual Percentage Rate and is shown as a percentage. The amount you repay is made up of the amount you borrowed (or principal), the interest rate, and any charges or fees the lender makes. The APR takes into account any fees and charges attached to the loan over 1 year, as well as the interest rate being charged, and shows it all as one percentage figure. The idea is that it makes it much easier to compare the costs of borrowing from different providers or using different forms of borrowing. You should always see the APR figure stated on any advertising for borrowing products. However, what you will see in such adverts is a \u201ctypical\u201d or \u201crepresentative\u201d APR \u2013 the actual rate you receive will take into account your personal circumstances. For example, if the bank considers lending to you to be slightly risky they might increase the interest rate, which also increases the APR. Only 51% of successful applicants need to be given the representative APR for a lender to be allowed to advertise it. Many customers will most likely be offered a higher rate. The interest rate you receive when you save money in an account (taking into account any associated fees and charges) is known as the Annual Equivalent Rate (AER). Make sure you don\u2019t get these confused!"
+  },
+  {
+    "queryId": "CALC-01",
+    "query": "If you invest \u00a31,000 at 5% annual compound interest for 3 years, roughly how much will you have?",
+    "targetTokens": 700,
+    "actualContextTokens": 584,
+    "retrievedDocuments": [
+      {
+        "id": "doc_193",
+        "bm25Score": 26.5987,
+        "tokenCount": 139
+      },
+      {
+        "id": "doc_284",
+        "bm25Score": 26.0625,
+        "tokenCount": 276
+      },
+      {
+        "id": "doc_190",
+        "bm25Score": 25.0036,
+        "tokenCount": 169
+      }
+    ],
+    "formattedContext": "[Source: local_docs]\nExercises are provided to calculate interest using both the compound and simple interest methods. Specifically, students are asked to calculate the interest paid on a principal of \u00a3150,000 saved in a savings account paying 3% interest over periods of 5 years, 12 years, and 20 years, using the compound method. The same exercise is then repeated with an interest rate of 5%. Following this, students are instructed to recalculate the interest using the simple interest method and compare the differences in interest received compared to the compound method. The formula for compound interest, which will be used in GCSE Maths, is: Total accrued = P (1 + r/100)^n.\n\n---\n\n[Source: local_docs]\nCalculating the interest on borrowing over longer periods uses compound interest. This means that at the end of year 1, the total amount owed will be the principal plus the interest for that year.  Therefore, the interest for year 2 is calculated on the total (principal plus interest) owed at the end of year 1. For example, if \u00a31,000 is borrowed for 3 years at a 20% rate, the calculation works out as follows: Year 1: \u00a31,000 x 0.20 x 1 = \u00a3200, resulting in a total owed of \u00a31,200 at the end of year 1. Year 2: \u00a31,200 x 0.20 x 1 = \u00a3240, bringing the total owed at the end of year 2 to \u00a31,440. Year 3: \u00a31,440 x 0.20 x 1 = \u00a3288, for a final total of \u00a31,728 at the end of year 3.  Therefore, borrowing \u00a31,000 at a 20% interest rate would require a repayment of \u00a31,728 after 3 years.  The multiplier method can also be used to calculate this, similar to the approach used in the \u2018Saving\u2019 chapter. For example, if \u00a315,000 was borrowed over 7 years at a 9% interest rate, the total repayable amount would be \u00a315,000 x 1.097 = \u00a327,421.\n\n---\n\n[Source: local_docs]\nThe simple interest method suggests that the principal amount would earn \u00a320 every year. To calculate the interest earned differently, you would simply change the 'Time' variable in the formula. For example, using the simple interest formula, if \u00a31,000 were kept in a savings account at an interest rate of 2% for 3 years, you would calculate it as 1,000 x 0.02 x 3, resulting in \u00a360 of interest. Similarly, for 7 years it would be 1,000 x 0.02 x 7 = \u00a3140, and for 15 years it would be 1,000 x 0.02 x 15 = \u00a3300. A slight unfairness exists with these calculations, as they don't account for the amount of money you are receiving interest on each year. Banks and building societies use compound interest to account for this."
+  },
+  {
+    "queryId": "CALC-03",
+    "query": "If inflation is 5% and your savings account pays 3% interest, what is your real return?",
+    "targetTokens": 700,
+    "actualContextTokens": 677,
+    "retrievedDocuments": [
+      {
+        "id": "doc_199",
+        "bm25Score": 19.5366,
+        "tokenCount": 114
+      },
+      {
+        "id": "doc_229",
+        "bm25Score": 18.1483,
+        "tokenCount": 240
+      },
+      {
+        "id": "doc_230",
+        "bm25Score": 17.3883,
+        "tokenCount": 149
+      },
+      {
+        "id": "doc_421",
+        "bm25Score": 16.0741,
+        "tokenCount": 174
+      }
+    ],
+    "formattedContext": "[Source: local_docs]\nInflation represents the general increase in the price of goods and services over time. The government calculates and publishes monthly inflation rates as percentages. A 2% inflation rate, for instance, would mean a weekly food shop costing \u00a3100 last year would now cost \u00a3102. If inflation exceeds the interest rate on savings, the purchasing power of those savings decreases because the cost of goods and services is rising faster than the interest earned. Therefore, when choosing a savings account, it is important to compare the interest rate with the current inflation rate to ensure savings retain or increase their value.\n\n---\n\n[Source: local_docs]\nCompound interest is calculated yearly, quarterly (every three months), monthly, weekly or even daily. At the end of each time period the interest accrued is added to the account. In the next time period, interest is earned on the new total (original amount plus the interest added). So, the amount of interest earned increases from one period to the next. In theory, the more often the compounding then the better the return (all other factors being equal). For example, if \u00a35,000 is placed into a savings account for 10 years and the interest rate is 5% and compounded monthly, then the formula for calculating the value of the savings would be: \u00a35,000 (1.00416)120 = \u00a35,000 (1.64701) = \u00a38,235.05 (rounded). So the amount of interest earned over 10 years would be: \u00a38,235.05 - \u00a35,000 = \u00a33,235.05. The formula uses a principal multiplier (always 1), interest rate as a decimal, number of years, and number of times the interest is compounded per year (12 months per year).\n\n---\n\n[Source: local_docs]\nBy rearranging the formula, you can solve other variables too. For instance, you can find out what interest rate you need to seek to reach a particular savings goal. You can also see what difference it makes when various compounding periods are used.  The formula allows you to calculate accrued interest based on the principal deposited, interest rate, compounding period, and number of years.  Examples are provided for calculating interest on different savings accounts: Account A deposits \u00a33,000 at 2.5% interest compounded quarterly for 6 years; Account B deposits \u00a36,500 at 3.25% interest compounded weekly for 4 years; and Account C deposits \u00a38,325 at 2.76% interest compounded daily for 7 years.\n\n---\n\n[Source: local_docs]\nSandeep and Noor have saved \u00a35,000 and are seeking a better return than their current savings account, which earns 0.5% interest per year. They are considering three options. Option A involves buying shares in four of the biggest companies on the London Stock Exchange, with share prices having risen by an average of over 10% in the last two years. Option B is a fixed rate savings account guaranteeing 2% interest over two years, with no risk of losing money but restricting access to funds for two years and preventing benefit from increased interest rates. Option C is buying cryptocurrency, which rose by over 480% last year, though Sandeep and Noor admit they don\u2019t know much about it. The document asks which option would be best to advise them, what additional questions should be asked, and explores alternative solutions."
+  },
+  {
+    "queryId": "SCEN-01",
+    "query": "Jamie receives a call from someone claiming to be from their bank, asking for card details to \"verify their account\". What should Jamie do?",
+    "targetTokens": 700,
+    "actualContextTokens": 671,
+    "retrievedDocuments": [
+      {
+        "id": "doc_543",
+        "bm25Score": 24.214,
+        "tokenCount": 93
+      },
+      {
+        "id": "doc_559",
+        "bm25Score": 23.4476,
+        "tokenCount": 116
+      },
+      {
+        "id": "doc_486",
+        "bm25Score": 20.5727,
+        "tokenCount": 214
+      },
+      {
+        "id": "doc_546",
+        "bm25Score": 19.7633,
+        "tokenCount": 62
+      },
+      {
+        "id": "doc_77",
+        "bm25Score": 18.9009,
+        "tokenCount": 98
+      },
+      {
+        "id": "doc_479",
+        "bm25Score": 18.4558,
+        "tokenCount": 88
+      }
+    ],
+    "formattedContext": "[Source: local_docs]\nPhishing is a method used by fraudsters to try and gather personal information using deceptive emails and websites. These emails or websites often look legitimate and may ask you to provide sensitive details such as passwords, bank account numbers, or credit card information. Be cautious of unsolicited emails or websites asking for personal information, and always verify the sender's authenticity before providing any details. Never click on suspicious links or download attachments from unknown sources.\n\n---\n\n[Source: local_docs]\nVishing (voice phishing) is a type of fraud where someone tries to trick you into giving them personal or financial information over the phone. Be cautious of unsolicited calls asking for sensitive details like passwords, bank account numbers, or credit card information. Legitimate organizations rarely request such information over the phone. Always verify the caller's identity independently by contacting the organization directly through a known phone number or website. Never provide personal or financial information to someone you don't trust, and be wary of urgent requests or threats designed to pressure you into acting quickly.\n\n---\n\n[Source: local_docs]\nYoung people should be aware of identity theft and fraud. A common tactic involves fraudulent text messages, like one Noah received. This message, seemingly from 'WEBANK4U_FRAUDDEPT', urges Noah to click a link and enter his customer number and PIN due to suspected unauthorized account access. However, several details indicate it\u2019s not genuine. Firstly, the website address, www.webank4u/frauddept.com, looks suspicious and is unlikely to be the bank\u2019s official address. Secondly, the message promises a call shortly after providing details, which is unusual for fraud departments. Thirdly, the casual language and lack of formal branding raise concerns. Noah's panic led him to click the link and provide sensitive information, resulting in the theft of all his savings. To protect themselves, young people should always verify the sender\u2019s identity, scrutinize website addresses, and never share personal or financial details via unsolicited links or messages. Always access bank accounts directly through the official website or app.\n\n---\n\n[Source: local_docs]\nSmishing (SMS phishing) is a type of fraud where someone tries to trick you into giving them personal or financial information via a text or SMS message. Be wary of unexpected texts asking for personal details, and never click on suspicious links. Always verify the sender's identity before providing any information.\n\n---\n\n[Source: fca]\nIf you get a suspicious email, text, or phone call claiming to be from HMRC (Her Majesty's Revenue and Customs), it's important to know how to report it. The FCA does not provide specific instructions on how to report these, but directs you to find out how to report it separately.  The FCA warns against scammers pretending to be from them, stating they would never ask you to transfer money or provide your bank account PINs and passwords.\n\n---\n\n[Source: local_docs]\nIf you suspect you've been a victim of identity theft, act quickly. Immediately contact your bank or credit card company and inform them of your concerns. Their contact details can typically be found on the back of your debit/credit card or in monthly statements.  You should also contact Action Fraud for advice and assistance if you believe someone has stolen your identity, especially if you receive suspicious communications suggesting you have accounts you don\u2019t recognize."
+  },
+  {
+    "queryId": "L2-03",
+    "query": "What is the fundamental difference between a Current Account and a Savings Account?",
+    "targetTokens": 700,
+    "actualContextTokens": 695,
+    "retrievedDocuments": [
+      {
+        "id": "doc_184",
+        "bm25Score": 16.6729,
+        "tokenCount": 48
+      },
+      {
+        "id": "doc_230",
+        "bm25Score": 14.7757,
+        "tokenCount": 149
+      },
+      {
+        "id": "doc_187",
+        "bm25Score": 14.3218,
+        "tokenCount": 103
+      },
+      {
+        "id": "doc_421",
+        "bm25Score": 12.5311,
+        "tokenCount": 174
+      },
+      {
+        "id": "doc_176",
+        "bm25Score": 11.3277,
+        "tokenCount": 120
+      },
+      {
+        "id": "doc_206",
+        "bm25Score": 11.2818,
+        "tokenCount": 101
+      }
+    ],
+    "formattedContext": "[Source: local_docs]\n1. What is the difference between \u2018saving\u2019 and \u2018savings\u2019? 2. Identify three benefits of someone having savings. 3. What might be the consequences of not having savings? 4. Give an example of delayed gratification.\n\n---\n\n[Source: local_docs]\nBy rearranging the formula, you can solve other variables too. For instance, you can find out what interest rate you need to seek to reach a particular savings goal. You can also see what difference it makes when various compounding periods are used.  The formula allows you to calculate accrued interest based on the principal deposited, interest rate, compounding period, and number of years.  Examples are provided for calculating interest on different savings accounts: Account A deposits \u00a33,000 at 2.5% interest compounded quarterly for 6 years; Account B deposits \u00a36,500 at 3.25% interest compounded weekly for 4 years; and Account C deposits \u00a38,325 at 2.76% interest compounded daily for 7 years.\n\n---\n\n[Source: local_docs]\nSome current accounts offer interest on the money held within them, potentially even exceeding the interest rates offered by savings accounts \u2013 although this is commonly limited to a maximum of around \u00a33,000.  Mobile apps like Chip, Plum, Monzo, and Tandem can be linked to your bank account to automatically save money by rounding up payments to the nearest pound and transferring the difference. Additionally, many large banks provide auto-saving schemes for customers using debit cards, analyzing spending patterns to determine if sufficient funds are available for savings.\n\n---\n\n[Source: local_docs]\nSandeep and Noor have saved \u00a35,000 and are seeking a better return than their current savings account, which earns 0.5% interest per year. They are considering three options. Option A involves buying shares in four of the biggest companies on the London Stock Exchange, with share prices having risen by an average of over 10% in the last two years. Option B is a fixed rate savings account guaranteeing 2% interest over two years, with no risk of losing money but restricting access to funds for two years and preventing benefit from increased interest rates. Option C is buying cryptocurrency, which rose by over 480% last year, though Sandeep and Noor admit they don\u2019t know much about it. The document asks which option would be best to advise them, what additional questions should be asked, and explores alternative solutions.\n\n---\n\n[Source: local_docs]\nInterest is the payment you receive for letting a bank or building society use your money. Interest is usually paid either monthly or yearly. Savings accounts can be easy access, meaning you can take your money out whenever you like, or fixed, meaning your money is locked away for a set period of time. Fixed rate savings accounts typically offer higher interest rates than easy access accounts. It\u2019s important to compare interest rates when choosing a savings account, as they can vary significantly between different providers. Always check the terms and conditions of any savings account before opening it to understand any fees or restrictions that may apply.\n\n---\n\n[Source: local_docs]\nIt\u2019s very easy to just look at the interest rate when choosing a savings account and pick the one with the highest rate, but that may not always be the best option for you. Think about how often you\u2019ll need access to your savings, whether you can make regular payments in or not, whether you need online or telephone banking, and what the minimum opening requirements are. It may well be that the savings account that works best for you is not always the one which offers the highest interest."
+  },
+  {
+    "queryId": "L2-04",
+    "query": "What is the purpose of the 50/30/20 Rule for budgeting?",
+    "targetTokens": 700,
+    "actualContextTokens": 699,
+    "retrievedDocuments": [
+      {
+        "id": "doc_156",
+        "bm25Score": 22.9171,
+        "tokenCount": 202
+      },
+      {
+        "id": "doc_145",
+        "bm25Score": 22.5333,
+        "tokenCount": 123
+      },
+      {
+        "id": "doc_152",
+        "bm25Score": 21.4211,
+        "tokenCount": 42
+      },
+      {
+        "id": "doc_153",
+        "bm25Score": 19.8588,
+        "tokenCount": 179
+      },
+      {
+        "id": "doc_150",
+        "bm25Score": 19.0264,
+        "tokenCount": 153
+      }
+    ],
+    "formattedContext": "[Source: coop_bank]\nThe 50/30/20 rule is a percentage-based budgeting method that can help you manage your money on a monthly basis. It\u2019s easy to use, and doesn\u2019t require too much time or effort. The idea is that you make a basic plan for your income every month. By following the 50/30/20 budget rule, you will aim to spend 50% of your income (after tax) on essential \u2018needs\u2019, and save the remaining 20%. Whether you\u2019re wanting to put aside money for the future, saving for something special, or just want to keep better track of your money, you might find this budgeting technique useful. Of course, everyone\u2019s situation is different and the 50/30/20 calculator may not work for you. If you feel like saving 20% of your income is not realistic, you could try and adjust the percentages and aim to save a smaller amount \u2014 10% or 5% each month, for example.\n\n---\n\n[Source: equifax]\nThe 50 30 20 rule is a budgeting method designed to simplify personal finance management. It divides your monthly income into three categories: 50% for needs, 30% for wants, and 20% for savings or debt repayment. 'Needs' encompass essential living expenses like rent/mortgage, bills, food, and transport. 'Wants' include non-essential spending such as shopping, trips, subscriptions, and eating out. Finally, the 20% is allocated to building savings or paying down debt beyond minimum payments. This rule helps identify where your money goes and provides a framework for prioritizing spending.\n\n---\n\n[Source: equifax]\nIt's always worth shopping around for the right savings account. Look for ones with a high-interest rate and keep an eye on your 50 30 20 rule budgeting plan, to see your savings increase.\n\n---\n\n[Source: hsbc]\nThe 50-30-20 rule is a budgeting guideline proposing to allocate your income into three categories: 50% for needs, 30% for wants, and 20% for savings or debt repayment. 'Needs' include essential living expenses like rent/mortgage, bills, food, and transport to work. 'Wants' are discretionary expenses such as eating out, shopping, trips, and subscriptions. The remaining 20% should be directed towards paying off debt beyond minimum payments or contributing to a savings account, investment, or pension fund. If your monthly income was \u00a31,500 after tax, you might spend \u00a3300 on savings or debts. It's important to note that this rule is a guideline and may not be suitable for everyone. Small changes within these categories can significantly impact your financial well-being over time, enabling better control and maximizing your money.\n\n---\n\n[Source: equifax]\nThe 50 30 20 rule can be the first step to taking control of your finances. Once you have your monthly income to hand, understanding where your take-home pay goes is a lot easier. Seeing where your money goes, from savings, debt repayments to general living expenses, will help you make tweaks to your spending. By breaking down your outgoings into three categories, the 50 30 20 rule can benefit you in a number of ways, including: helping you to manage your money more effectively, allowing you to see, at a glance, where your money is going; giving you more confidence in your finances, especially as you see opportunities to save money; and examining what requires attention in your finances, helping you to save more money for the future."
+  },
+  {
+    "queryId": "L3-02",
+    "query": "Why is it important to have an emergency fund, and what is the typical recommendation for the number of months of essential expenses it should cover?",
+    "targetTokens": 700,
+    "actualContextTokens": 593,
+    "retrievedDocuments": [
+      {
+        "id": "doc_163",
+        "bm25Score": 32.3243,
+        "tokenCount": 199
+      },
+      {
+        "id": "doc_227",
+        "bm25Score": 22.1969,
+        "tokenCount": 130
+      },
+      {
+        "id": "doc_216",
+        "bm25Score": 20.1212,
+        "tokenCount": 141
+      },
+      {
+        "id": "doc_320",
+        "bm25Score": 18.3501,
+        "tokenCount": 123
+      }
+    ],
+    "formattedContext": "[Source: local_docs]\nAn emergency fund is savings you set aside to cover unexpected expenses, such as job loss, illness, or car repairs. It\u2019s a crucial part of financial planning and can help you avoid going into debt.  Ideally, you should aim to save 3 to 6 months\u2019 worth of essential living expenses in your emergency fund. This means calculating your monthly expenses (rent/mortgage, bills, food, transport) and multiplying that figure by 3 or 6. For example, if your essential monthly expenses are \u00a31,000, you should aim to save between \u00a33,000 and \u00a36,000.  Keep your emergency fund in a readily accessible savings account, such as a Cash ISA or a high-interest savings account. Avoid investing your emergency fund in high-risk investments, as you may need to access the money quickly.  Start building your emergency fund as soon as possible, even if you can only save small amounts each month.  Regular saving, even small amounts, can add up over time.\n\n---\n\n[Source: local_docs]\nTo avoid future debt, Sofia should implement a more careful spending strategy. This could involve creating a budget to track income and expenses. Identifying areas where she can reduce spending, such as dining out or impulse purchases, can free up funds for savings and debt repayment. Reviewing her spending habits regularly and setting realistic financial goals can also help her stay on track.  Furthermore, Sofia should consider setting up an emergency fund to cover unexpected expenses, preventing her from resorting to credit cards when faced with financial challenges.  It's also important to be mindful of marketing tactics that encourage spending and to resist the urge to purchase items she doesn't truly need.\n\n---\n\n[Source: local_docs]\nChloe is 18 and plans to go to university this year. She will be living independently, away from home. She currently has a part time job earning about \u00a3100 per week. She wants to save about \u00a31,000 for emergency funds, just in case.  This demonstrates the importance of having funds available to cover unexpected expenses. Without an emergency fund, Chloe might need to rely on other sources of money, such as borrowing or asking family for help, which could be costly or inconvenient. Saving regularly, even small amounts, can build up an emergency fund over time. In Chloe\u2019s case, saving a portion of her \u00a3100 weekly earnings would allow her to reach her target of \u00a31,000.\n\n---\n\n[Source: local_docs]\nAmelia\u2019s situation highlights the importance of budgeting and financial planning. Initially, her wages barely covered rent and bills, leaving her with little room for unexpected expenses or discretionary spending. The need to buy furniture exposed a gap in her financial planning.  Creating a budget, tracking income and expenses, and prioritizing essential needs are crucial steps in managing finances effectively.  An emergency fund can also provide a safety net for unexpected costs, preventing the need to borrow money and potentially fall into debt. Amelia\u2019s experience demonstrates the benefits of regularly reviewing and adjusting a budget to ensure it aligns with financial goals and circumstances."
+  },
+  {
+    "queryId": "L3-05",
+    "query": "Explain the concept of delayed gratification in the context of personal spending.",
+    "targetTokens": 700,
+    "actualContextTokens": 600,
+    "retrievedDocuments": [
+      {
+        "id": "doc_218",
+        "bm25Score": 18.7442,
+        "tokenCount": 114
+      },
+      {
+        "id": "doc_514",
+        "bm25Score": 15.8757,
+        "tokenCount": 66
+      },
+      {
+        "id": "doc_184",
+        "bm25Score": 14.4712,
+        "tokenCount": 48
+      },
+      {
+        "id": "doc_180",
+        "bm25Score": 13.7943,
+        "tokenCount": 135
+      },
+      {
+        "id": "doc_380",
+        "bm25Score": 7.2956,
+        "tokenCount": 237
+      }
+    ],
+    "formattedContext": "[Source: local_docs]\nWasim has just started sixth form college and wants the latest designer trainers. His mum has told him that he already has a wardrobe full of trainers and that if he wants them, he must save the money himself. This scenario highlights the value of saving to achieve personal goals. Instead of relying on others, Wasim has the opportunity to develop saving habits and earn the trainers himself. This reinforces the concept of delayed gratification and the rewards of financial discipline. Saving for desired items, rather than incurring debt, is a more sustainable approach to managing finances.\n\n---\n\n[Source: local_docs]\nPostponing the sense of enjoyment from immediate spending to sometime further into the future. Practicing delayed gratification can be a valuable tool for achieving long-term financial goals. By resisting the urge to spend impulsively, you can save money and invest it for future use, such as buying a house or funding your retirement.\n\n---\n\n[Source: local_docs]\n1. What is the difference between \u2018saving\u2019 and \u2018savings\u2019? 2. Identify three benefits of someone having savings. 3. What might be the consequences of not having savings? 4. Give an example of delayed gratification.\n\n---\n\n[Source: local_docs]\nReasons to save include saving for a very specific purpose or to help achieve a particular goal, gathering together wealth for future use, putting money aside for unplanned events, and keeping your money safe. Saving for future spending is sometimes called \u201cdelayed gratification\u201d \u2013 in other words, we postpone the sense of enjoyment we get from immediate spending to sometime further into the future. The money can only be spent once, so the choices you make about how to spend your savings should be made very carefully. Saving can bring its own sense of satisfaction \u2013 if you\u2019re saving on a regular basis and can see your savings increase as you move towards your target amount.\n\n---\n\n[Source: local_docs]\nIn the financial year 2019/20, the UK government generated \u00a3811 billion in revenue through various taxes and receipts. The largest source of income was Income Tax and National Insurance, contributing \u00a3339 billion. Value Added Tax (VAT) accounted for \u00a3137 billion, while Corporation Tax generated \u00a358 billion. Other significant sources included Council Tax (\u00a336 billion), Business Rates (\u00a331 billion), Fuel Duty (\u00a328 billion), Capital Taxes (\u00a331 billion), Other Taxes (\u00a396 billion), and Other Receipts (\u00a355 billion). The government\u2019s expenditures in the same period totaled \u00a3841 billion. Significant portions of this spending were allocated to Health (\u00a3130 billion), Education (\u00a364 billion), State Pensions (\u00a3101 billion), and Other welfare (\u00a3101 billion). Other spending accounted for \u00a3214 billion, with \u00a340 billion allocated to debt interest. Investment received \u00a347 billion, Defence \u00a329 billion, and Other public services \u00a390 billion. Tax credits (personal) comprised \u00a325 billion of public spending. It\u2019s notable that the government\u2019s spending exceeded its revenue, indicating a deficit."
+  },
+  {
+    "queryId": "L3-06",
+    "query": "What is a Credit Score (or Credit Rating) in the UK, and which three main Credit Reference Agencies compile this data?",
+    "targetTokens": 700,
+    "actualContextTokens": 690,
+    "retrievedDocuments": [
+      {
+        "id": "doc_511",
+        "bm25Score": 38.3167,
+        "tokenCount": 96
+      },
+      {
+        "id": "doc_125",
+        "bm25Score": 29.9194,
+        "tokenCount": 185
+      },
+      {
+        "id": "doc_133",
+        "bm25Score": 28.1528,
+        "tokenCount": 65
+      },
+      {
+        "id": "doc_135",
+        "bm25Score": 26.4439,
+        "tokenCount": 150
+      },
+      {
+        "id": "doc_127",
+        "bm25Score": 26.3201,
+        "tokenCount": 194
+      }
+    ],
+    "formattedContext": "[Source: local_docs]\nA record of loans you have taken out or credit card payments made or missed. This information is stored by credit reference agencies, which supply details of your credit score/rating to financial institutions when you take out further loans. A credit rating is an estimate of how risky it would be to lend a person or an organisation money based on their credit history/record. Credit reference agencies hold information on adults, including public records and credit history information, and make this available to lenders.\n\n---\n\n[Source: citizens_advice]\nCredit reference agencies are companies which are allowed to collect and keep information about consumers\u2019 borrowing and financial behaviour. When you apply for credit or a loan, you sign an application form which gives the lender permission to check the information on your credit reference file. Lenders use this information to make decisions about whether or not to lend to you. If a lender refuses you credit after checking your credit reference file they must tell you why credit has been refused and give you the details of the credit reference agency they used. There are three credit reference agencies - Experian, Equifax and TransUnion. All the credit reference agencies keep information about you and a lender can consult one or more of them when making a decision. The information they keep includes: The Electoral Roll, Public records, Account information, Home repossessions, Financial associations, Previous searches, Linked addresses, and warnings related to fraud.\n\n---\n\n[Source: citizens_advice]\nCheck your credit reference file before you apply for credit or a loan so that you know whether there are any facts about you which might affect your credit score. Facts which might affect your credit rating include court judgments or a poor payment record. Get any incorrect information changed or removed and add a correction notice to explain any special circumstances.\n\n---\n\n[Source: citizens_advice]\nCredit reference agencies are companies which are allowed to collect and keep information about consumers\u2019 borrowing and financial behaviour. The 3 credit reference agencies are: Experian -www.experian.co.uk, Equifax -www.equifax.co.uk, and TransUnion -www.transunion.co.uk. The CIFAS website has information about what CIFAS does as well as a list of its members and details of its complaints procedure. Report Fraud\u2019s page on identity theft has useful information about all aspects of identity fraud. Registry Trust operates the public registers of court orders for the UK. You can use their online search to check whether you have a court order registered against you.\n\n---\n\n[Source: citizens_advice]\nYou can ask for a copy of your credit reference file from any of the credit reference agencies. If you have been refused credit, you can find out from the creditor which credit reference agency they used to make their decision. Your file shows your personal details such as your name and address, as well as your current credit commitments and payment records. You have a right to see your credit reference file - known as a statutory credit report. A credit reference agency must give it to you for free if you ask for it. Credit reference agencies may offer other more expensive services where you are sent a copy of your credit reference file on a regular basis. If you're thinking about signing up to this kind of service, make sure you read the details. Check it\u2019s what you want before you agree to it. If you sign up to a free trial and decide it\u2019s not right for you, remember to cancel before the trial ends or you might be charged."
+  },
+  {
+    "queryId": "L3-07",
+    "query": "Explain the difference between a Workplace Pension and a State Pension.",
+    "targetTokens": 700,
+    "actualContextTokens": 696,
+    "retrievedDocuments": [
+      {
+        "id": "doc_64",
+        "bm25Score": 16.7114,
+        "tokenCount": 131
+      },
+      {
+        "id": "doc_384",
+        "bm25Score": 16.2922,
+        "tokenCount": 195
+      },
+      {
+        "id": "doc_381",
+        "bm25Score": 16.1717,
+        "tokenCount": 169
+      },
+      {
+        "id": "doc_30",
+        "bm25Score": 16.0763,
+        "tokenCount": 109
+      },
+      {
+        "id": "doc_385",
+        "bm25Score": 15.4158,
+        "tokenCount": 92
+      }
+    ],
+    "formattedContext": "[Source: gov_uk]\nYour employer must automatically enrol you in a workplace pension scheme if you\u2019re over 22 and under State Pension age, and earn more than \u00a310,000 a year. If you have a workplace pension your employer can make contributions on top of what you pay. You may also be able to make extra payments to boost your pension pot. Workplace pensions are protected against risks. You may want a personal or stakeholder pension to save extra money for later in life, to top up your workplace pension, if you\u2019re self-employed and do not have a workplace pension, or if you\u2019re not working but can afford to pay into a pension scheme.\n\n---\n\n[Source: local_docs]\nSince February 2018, all existing and new employers must automatically enrol any eligible members of staff into a workplace pension scheme. This means the vast majority of people will start a pension from the beginning of their working life. Auto-enrolment applies to employees between the age of 22 and their state retirement age, who earn over \u00a310,000 a year and work in the UK. There are minimum amounts that must be contributed, and by 2019 the employee had to contribute a minimum of 5% of their pay and the employer had to contribute a minimum of 3%. Both employees and employers can decide how much to contribute to the pension scheme. The more that goes in, the bigger the amount of money there will be when the worker retires. Along with the state pension, self-employed individuals can also set up their own private pension with a pension provider. These operate similarly to workplace pensions but obviously there is no employer to choose a scheme for you and no employer contributions.\n\n---\n\n[Source: local_docs]\nA pension is a long-term savings plan built up during your working life to fund your retirement, providing money when you stop working. Most people pay into a pension scheme, with payments deducted from their payslip. Unlike normal savings, pension money cannot be used until retirement age. There are two main types of pensions: workplace pensions and the state pension. Putting money into a pension scheme is like having a savings account, but with the key difference being the inability to access the funds until retirement. The money paid in, by you or your employer, is put into investments by a pension provider. The final amount you receive upon withdrawal depends on contributions and investment performance. The pension provider manages your pension, and it\u2019s crucial to know who they are and how they invest your money as the value of your pension pot can fluctuate.\n\n---\n\n[Source: gov_uk]\nAll employers must provide a workplace pension scheme, known as \u2018automatic enrolment\u2019. To be automatically enrolled, you must be a \u2018worker\u2019, aged between 22 and State Pension age, earn at least \u00a310,000 per year, and usually work in the UK.  Your employer doesn't have to automatically enrol you if you've given notice of leaving, have lifetime allowance protection, have previously opted out, are in an EU cross-border pension scheme, are a director without an employment contract, or your income is low.\n\n---\n\n[Source: local_docs]\nAlong with the state pension, self-employed individuals can also set up their own private pension with a pension provider. These operate similarly to workplace pensions but obviously there is no employer to choose a scheme for you and no employer contributions. People may also choose other ways of building up a retirement fund, for example by investing in a stocks and shares ISA or property. But remember that anyone opting out of a workplace pension scheme would lose their employer\u2019s contributions."
+  },
+  {
+    "queryId": "L3-08",
+    "query": "What is a No-Claims Discount in a UK motor insurance policy, and how is it earned?",
+    "targetTokens": 700,
+    "actualContextTokens": 411,
+    "retrievedDocuments": [
+      {
+        "id": "doc_136",
+        "bm25Score": 35.9286,
+        "tokenCount": 158
+      },
+      {
+        "id": "doc_137",
+        "bm25Score": 25.5886,
+        "tokenCount": 90
+      },
+      {
+        "id": "doc_430",
+        "bm25Score": 14.4749,
+        "tokenCount": 163
+      }
+    ],
+    "formattedContext": "[Source: abi]\nYour insurance claims history, that is how many claims you have made on your policy, affects the price of your motor insurance premium. If you have a claim-free record your insurer will reward you with a no claims discount, also known as a no claims bonus, which reduces the price of your premium. No claims bonuses differ from insurer to insurer. This is a very competitive area for insurance companies so it is worth shopping around for the best deal. Your no claims discount builds up with each claim-free year, so the longer you go claim-free the bigger your discount will be. No claims discounts vary from insurer to insurer, but they can be as much as 30% for one claim-free year and 60% for five claim-free years.\n\n---\n\n[Source: abi]\nSome insurers offer protected discount policies which allow customers to make a certain number of claims over a specified period of time without affecting their no claims discount. Protected discount policyholders are usually allowed to make two claims over a three to five-year period without losing their no claims discount. The price of your premium or your excess (the first part of any claim you must pay) may be affected if you make a claim on a protected discount policy.\n\n---\n\n[Source: local_docs]\nWhen taking out insurance, it's crucial to ensure the policy aligns with your circumstances and provides adequate coverage if something goes wrong. Like any financial product, insurance policies have detailed terms and conditions outlining what they will and won't pay out for. Thoroughly reviewing these terms is essential to confirm the policy\u2019s suitability for you. Not all insurance is beneficial; the Payment Protection Insurance (PPI) scandal serves as a cautionary tale. Banks previously sold PPI alongside loans and credit cards, claiming it would cover repayments in case of job loss or illness. However, it was often unsuitable and expensive, leading to over \u00a330 billion being repaid to customers due to mis-selling. Always evaluate the risk, determine if protection is needed, and consider existing coverage before acquiring new insurance policies."
+  },
+  {
+    "queryId": "L4-02",
+    "query": "What is the difference between a fixed-rate mortgage and a variable-rate (or tracker) mortgage?",
+    "targetTokens": 700,
+    "actualContextTokens": 626,
+    "retrievedDocuments": [
+      {
+        "id": "doc_328",
+        "bm25Score": 33.0907,
+        "tokenCount": 194
+      },
+      {
+        "id": "doc_287",
+        "bm25Score": 27.8668,
+        "tokenCount": 205
+      },
+      {
+        "id": "doc_329",
+        "bm25Score": 27.8491,
+        "tokenCount": 59
+      },
+      {
+        "id": "doc_286",
+        "bm25Score": 21.9516,
+        "tokenCount": 168
+      }
+    ],
+    "formattedContext": "[Source: local_docs]\nMost people buying their own home will have a repayment mortgage. Monthly repayments are made, which go towards clearing some of the original loan, as well as paying some of the interest owed on it. There are three main types of repayment mortgage: Fixed rate mortgage: The interest rate is fixed for a specified number of years, so you will know exactly how much your monthly repayments will be during that time. If interest rates rise, you will reap the benefit as your repayments won\u2019t increase; you will, of course, lose out on any savings you could make if the rate goes down. Variable rate mortgage: The interest rate changes in line with the movement of interest rates so you could find yourself paying differing monthly amounts \u2013 sometimes less, sometimes more. This might be to your advantage but can make budgeting more difficult. Tracker mortgage: This tracks or moves in line with a declared interest rate (usually the Bank of England base rate).\n\n---\n\n[Source: local_docs]\nCaz and Jenny are looking to buy a flat for \u00a3150,000 with a \u00a320,000 deposit, requiring a mortgage of \u00a3130,000 over 25 years (300 months). They are considering two mortgage options: Option 1 is a 2-year fixed rate at 1.99% (\u00a3550.38 per month) followed by a variable rate at 4.49% (\u00a3709.77 per month) for the remaining 23 years. Option 2 is a variable rate at 4.14% (\u00a3696.28 per month) for the entire 25 years.  Initially, Option 2 seems better due to the lower monthly payment. However, if interest rates remain constant, the total repayable amount for Option 1 would be significantly higher than Option 2.  Realistically, interest rates are unlikely to stay the same, making the long-term cost of a variable rate uncertain. This uncertainty can influence the choice, as a fixed rate provides payment stability, even if it's initially more expensive.\n\n---\n\n[Source: local_docs]\nThe different interest rates charged will have a bearing on any decisions to be made about taking out a mortgage. In 2020, the average rates were: 1.66% (5 year fixed), 2.5% (2 year variable) and 2.32% (tracker 2019 average).\n\n---\n\n[Source: local_docs]\nWhen borrowing or saving, the interest rate can change. The impact depends on the type of borrowing. Fixed-rate borrowing guarantees the same interest rate for a specified time period or the full loan period. This provides certainty in monthly payments. Variable-rate borrowing means that interest payments may change if the lender changes their rate. This can lead to fluctuations in monthly payments.  Consider the advantages and disadvantages of each: fixed-rate offers predictability but may not offer the best deal if rates fall; variable-rate can be cheaper if rates fall but carries the risk of payments increasing if rates rise. A rise in interest rates would negatively impact those with variable-rate borrowing, increasing their monthly payments. Conversely, a fall in interest rates would benefit them, lowering their payments. With fixed-rate borrowing, these fluctuations would not affect them."
+  },
+  {
+    "queryId": "L4-03",
+    "query": "Why can making only the minimum monthly payment on a credit card become very expensive over time?",
+    "targetTokens": 700,
+    "actualContextTokens": 601,
+    "retrievedDocuments": [
+      {
+        "id": "doc_565",
+        "bm25Score": 20.9606,
+        "tokenCount": 142
+      },
+      {
+        "id": "doc_308",
+        "bm25Score": 18.1289,
+        "tokenCount": 142
+      },
+      {
+        "id": "doc_404",
+        "bm25Score": 15.112,
+        "tokenCount": 126
+      },
+      {
+        "id": "doc_115",
+        "bm25Score": 14.461,
+        "tokenCount": 110
+      },
+      {
+        "id": "doc_469",
+        "bm25Score": 13.8406,
+        "tokenCount": 81
+      }
+    ],
+    "formattedContext": "[Source: local_docs]\nIf you borrow on your credit card and only make the minimum repayments, you\u2019ll be almost 50 before it clears. This highlights the significant cost of accruing debt and the importance of managing credit card usage responsibly. Minimum payments often cover only a small portion of the interest accrued, leading to a prolonged repayment period and substantial interest charges. Understanding the impact of interest rates and the potential for debt to accumulate over time is crucial for financial well-being. Avoiding unnecessary credit card debt and prioritizing timely payments are key strategies for maintaining a healthy financial standing. Consider exploring alternative payment options and budgeting techniques to ensure you can manage repayments effectively and avoid a lengthy debt cycle.\n\n---\n\n[Source: local_docs]\nThere are two ways of repaying a credit card. One of them charges you interest, but the other does not. You can repay the balance in full, and you will not be charged any interest in this case. Alternatively, you can pay off some of the statement balance. Credit cards require a minimum payment is made every month. This minimum payment is around 3% of the balance or \u00a35, whichever is greater. If you choose not to pay the balance in full, you will be charged interest on the remaining balance plus any further spending the following month. If you borrowed \u00a33,000 on your credit card at 21 and only made the minimum repayments, you\u2019ll be almost 50 before it clears!\n\n---\n\n[Source: local_docs]\nMei is planning to book a holiday using a credit card because she currently has no savings. While credit cards can be useful for making purchases, especially when you don't have immediate funds available, relying on credit for a significant expense like a holiday carries financial risks. If Mei is unable to repay the credit card debt, she could accumulate high interest charges, making the holiday more expensive than anticipated. Additionally, she has never heard of the online travel agency, which increases the risk of encountering fraudulent or unreliable services.  It's vital to research travel agencies and ensure they are reputable before booking a holiday with a credit card.\n\n---\n\n[Source: citizens_advice]\nThe credit card provider will send you a statement each month. The statement shows details of each amount spent on your card since your last statement, details of interest and other charges added to the account, the amount due (the balance), the date you must make your payment, the amount of the minimum payment, how and where you can make payments, and how to contact your credit card provider. It\u2019s important to check your statement carefully to make sure it is correct and tell your provider straight away if you think there is anything wrong with it.\n\n---\n\n[Source: local_docs]\nIf you have spent over \u00a3100 and up to \u00a330,000 on a credit card and become a victim of identity fraud, the Consumer Credit Act 1974 provides protection.  Under this Act, you should be able to claim that money back because your credit card issuer shares liability with the retailer you are paying.  This means the card issuer is responsible if something goes wrong with the transaction due to fraudulent activity."
+  },
+  {
+    "queryId": "L5-02",
+    "query": "You have \u00a310,000 to invest and want to reduce risk. Explain one simple way to diversify the investment portfolio and why it reduces concentration risk.",
+    "targetTokens": 700,
+    "actualContextTokens": 673,
+    "retrievedDocuments": [
+      {
+        "id": "doc_411",
+        "bm25Score": 33.1866,
+        "tokenCount": 99
+      },
+      {
+        "id": "doc_417",
+        "bm25Score": 21.3823,
+        "tokenCount": 76
+      },
+      {
+        "id": "doc_425",
+        "bm25Score": 21.0941,
+        "tokenCount": 131
+      },
+      {
+        "id": "doc_402",
+        "bm25Score": 20.6131,
+        "tokenCount": 164
+      },
+      {
+        "id": "doc_424",
+        "bm25Score": 18.5336,
+        "tokenCount": 203
+      }
+    ],
+    "formattedContext": "[Source: local_docs]\nMany investors may not be investment experts or may be worried about the risk of investing too much money into a few companies. One option is to invest in a unit trust, which is run by experts. These trusts may invest in shares and commodities, such as property and gold, to spread the risk. The combination of different investments within a unit trust is known as a portfolio. While these trusts can help diversify risk, it\u2019s important to understand that collective investments can still fall in value.\n\n---\n\n[Source: local_docs]\nPeople invest instead of keeping all their money in savings accounts because they seek potentially higher returns. Investments carry risks, including the possibility of losing money, however, they also offer the opportunity for growth and building wealth over time. Collective investments, like funds, attempt to reduce risk by spreading investments across many different assets. This diversification helps to mitigate losses if one investment performs poorly.\n\n---\n\n[Source: local_docs]\nWhen deciding whether to make an investment you can reduce some of the risk by making sure you have talked to experts, such as a financial adviser or your bank. They can advise you of the risks involved in any investment and should discuss your attitude to risk as well. You should do research yourself and seek different opinions before consulting an adviser. If you do get advice they will almost certainly advise you to \u201cspread your risks\u201d. This means do not rely on just one type of financial investment. If possible, have your money invested in a range of assets, so that if something goes wrong with one of them you still have the others to fall back on.\n\n---\n\n[Source: local_docs]\nThere are different types of personal financial risk. One risk is that you might lose assets if something you own is stolen or damaged.  This may need to be replaced, or maybe you damage something belonging to someone else and have to pay for the repairs. The more expensive the item, the greater the financial risk to you if it is damaged or stolen. Another risk is associated with investing. To invest is to use your money to buy something that has the potential to grow in value. However, there is no guarantee that what you have invested in will increase in value \u2013 it could even decrease, meaning you could lose money. People's choices about what to invest in often depend on their attitude to risk. Some choose not to invest at all, while others take very low risks, and some may make higher risk investments.\n\n---\n\n[Source: local_docs]\nIf you are planning to take a financial risk, it is important to think about your own attitude to risk. Are you the sort of person who likes to take a risk and would not worry if things started to go wrong? Or are you the type of person who would worry and be stressed about losing money, so may want to take lower risk options? You will also need to look at your budget and consider how much money you can afford to put at risk. A budget looks at what you are earning as income and compares that to what you are spending. This provides a snapshot of whether you have any money left at the end of the month. If not, you may be able to reduce your spending or increase your income. If you do have money left over you can begin considering whether this should be saved or invested. Having a budget allows you to see all of your day-to-day finances in one place, so you can make more informed choices around saving and investing depending upon your financial circumstances."
+  },
+  {
+    "queryId": "CALC-02",
+    "query": "A household currently spends \u00a3150 per month on electricity. Prices rise by 18%. To keep spending below \u00a3165, by what percentage must the household reduce its energy consumption?",
+    "targetTokens": 700,
+    "actualContextTokens": 607,
+    "retrievedDocuments": [
+      {
+        "id": "doc_251",
+        "bm25Score": 26.355,
+        "tokenCount": 197
+      },
+      {
+        "id": "doc_248",
+        "bm25Score": 17.4321,
+        "tokenCount": 84
+      },
+      {
+        "id": "doc_54",
+        "bm25Score": 17.1126,
+        "tokenCount": 57
+      },
+      {
+        "id": "doc_213",
+        "bm25Score": 16.9145,
+        "tokenCount": 126
+      },
+      {
+        "id": "doc_347",
+        "bm25Score": 16.7256,
+        "tokenCount": 143
+      }
+    ],
+    "formattedContext": "[Source: local_docs]\nAwurabena, a recent university graduate working on a training scheme, faces various monthly expenses. Her salary is \u00a31,540 per month. Significant costs include \u00a3550 for rent, \u00a365 for gas and electricity, and \u00a327.50 for water. She spends approximately \u00a355 per week on groceries, totaling \u00a3220 monthly. Other regular expenses are \u00a319 for a music and movie app subscription, and \u00a323.87 for belongings insurance. Awurabena frequently socializes with colleagues, spending an average of \u00a360 per week, which equates to \u00a3240 monthly. She also pays \u00a334 per month for a new mobile phone and \u00a378 per week for commuting to work, totaling \u00a3312 monthly. Additionally, she spends around \u00a390 per month on work clothes and \u00a312.50 per week on coffee, amounting to \u00a350 monthly.  She is aiming to save \u00a3150 per month for a year to purchase a second-hand car.\n\n---\n\n[Source: local_docs]\nBudgeting does not have to be complicated. In its simplest form, it is a list of what you need/want to spend compared against a list of what income you have. Look at Robyn\u2019s weekly budget below. As you can see, she expects to earn \u00a394.63 per week from her part time job and allowance and expects to spend \u00a384.19 per week on various outgoings.\n\n---\n\n[Source: gov_uk]\nThe basic State Pension increases every year by whichever is the highest of the following: earnings - the average percentage growth in wages (in Great Britain), prices - the percentage growth in prices in the UK as measured by the Consumer Prices Index (CPI), or 2.5%.\n\n---\n\n[Source: local_docs]\nSeveral methods can help reduce spending and free up money for saving. First, use comparison sites to check prices and find the cheapest retailer for items like computer games or gadgets. Second, look for discount vouchers or money-off coupons online, in magazines, newspapers, or stores. Third, join online cashback sites and receive a percentage of money back when shopping through them. Fourth, follow favorite shops on social media to stay informed about sales and clearance events. Finally, declutter your bank account by canceling unused gym memberships, monthly subscriptions, and switching to a cheaper phone contract if possible.\n\n---\n\n[Source: local_docs]\nIf the household income is very high, there is still a minimum Maintenance Loan given to students of \u00a33,516. In this case, the student is expected to make up the difference, likely with money from parents. The Maintenance Loan repayment threshold for 2021/22 is \u00a327,295 per year. You repay 9% of anything you earn over this amount. For example, if you earn \u00a330,000 a year, you would pay back 9% of \u00a32,705, which is \u00a3243.45 per year. If your income drops below \u00a327,295, repayments stop and restart once you earn above this level. The earnings threshold tends to increase each year, accounting for inflation."
+  },
+  {
+    "queryId": "CALC-04",
+    "query": "The exchange rate is \u00a31 = \u20ac1.12. If you exchange \u00a3300, how many euros will you receive?",
+    "targetTokens": 700,
+    "actualContextTokens": 645,
+    "retrievedDocuments": [
+      {
+        "id": "doc_203",
+        "bm25Score": 19.2913,
+        "tokenCount": 108
+      },
+      {
+        "id": "doc_447",
+        "bm25Score": 19.0181,
+        "tokenCount": 70
+      },
+      {
+        "id": "doc_289",
+        "bm25Score": 16.292,
+        "tokenCount": 262
+      },
+      {
+        "id": "doc_287",
+        "bm25Score": 15.5256,
+        "tokenCount": 205
+      }
+    ],
+    "formattedContext": "[Source: local_docs]\nFixed rate savings accounts, also known as bonds, lock your money away for a specific period, known as the term.  A bond is essentially a loan you make to a bank or building society in exchange for interest.  A one-off deposit is often required at the start, and the term typically lasts between 1 and 5 years.  These accounts offer a fixed, usually higher, interest rate \u2013 influenced by the deposit amount and term length.  While early withdrawals are sometimes possible, they usually result in penalties, often exceeding those of notice accounts.\n\n---\n\n[Source: local_docs]\nIf the profit you make when you sell your shares is greater than \u00a312,300 (2021/22) in one financial year you will pay Capital Gains Tax, but only on any gain over this amount. If you are a basic rate taxpayer, you will pay 10% and if you are a higher rate taxpayer then you will pay 20%.\n\n---\n\n[Source: local_docs]\nAPR stands for Annual Percentage Rate and is shown as a percentage. The amount you repay is made up of the amount you borrowed (or principal), the interest rate, and any charges or fees the lender makes. The APR takes into account any fees and charges attached to the loan over 1 year, as well as the interest rate being charged, and shows it all as one percentage figure. The idea is that it makes it much easier to compare the costs of borrowing from different providers or using different forms of borrowing. You should always see the APR figure stated on any advertising for borrowing products. However, what you will see in such adverts is a \u201ctypical\u201d or \u201crepresentative\u201d APR \u2013 the actual rate you receive will take into account your personal circumstances. For example, if the bank considers lending to you to be slightly risky they might increase the interest rate, which also increases the APR. Only 51% of successful applicants need to be given the representative APR for a lender to be allowed to advertise it. Many customers will most likely be offered a higher rate. The interest rate you receive when you save money in an account (taking into account any associated fees and charges) is known as the Annual Equivalent Rate (AER). Make sure you don\u2019t get these confused!\n\n---\n\n[Source: local_docs]\nCaz and Jenny are looking to buy a flat for \u00a3150,000 with a \u00a320,000 deposit, requiring a mortgage of \u00a3130,000 over 25 years (300 months). They are considering two mortgage options: Option 1 is a 2-year fixed rate at 1.99% (\u00a3550.38 per month) followed by a variable rate at 4.49% (\u00a3709.77 per month) for the remaining 23 years. Option 2 is a variable rate at 4.14% (\u00a3696.28 per month) for the entire 25 years.  Initially, Option 2 seems better due to the lower monthly payment. However, if interest rates remain constant, the total repayable amount for Option 1 would be significantly higher than Option 2.  Realistically, interest rates are unlikely to stay the same, making the long-term cost of a variable rate uncertain. This uncertainty can influence the choice, as a fixed rate provides payment stability, even if it's initially more expensive."
+  },
+  {
+    "queryId": "SCEN-02",
+    "query": "A person earns \u00a33,000 per month after tax. Rent is \u00a31,000, a student-loan payment is \u00a3200, and groceries cost \u00a3450. How much remains? If they save \u00a3400 and pay an extra \u00a3100 on a credit card, is the budget sustainable?",
+    "targetTokens": 700,
+    "actualContextTokens": 606,
+    "retrievedDocuments": [
+      {
+        "id": "doc_146",
+        "bm25Score": 35.6788,
+        "tokenCount": 133
+      },
+      {
+        "id": "doc_449",
+        "bm25Score": 35.2769,
+        "tokenCount": 286
+      },
+      {
+        "id": "doc_344",
+        "bm25Score": 28.6199,
+        "tokenCount": 187
+      }
+    ],
+    "formattedContext": "[Source: equifax]\nFor example, based on the UK national average wage of approximately \u00a333,000, which translates to roughly \u00a326,400 annually and around \u00a32,200 per month after tax, the 50 30 20 rule would suggest the following allocation: \u00a31,100 for needs (rent, mortgage, fuel, utility bills, and minimum debt payments), \u00a3660 for wants (phone bill, gym membership, take out), and \u00a3440 for savings and debts (savings accounts, investments, and paying over the minimum payment for debt). It\u2019s important to remember that individual financial goals and situations vary, and the 50 30 20 rule can be adjusted accordingly.\n\n---\n\n[Source: local_docs]\nJoel recently bought a new phone on contract costing him \u00a360 per month for 2 years. This includes a monthly payment for the phone itself, plus a monthly data, calls, and texts package. The shop suggested he considers a mobile phone insurance policy at an additional cost of \u00a3100 per year, with an excess payment of \u00a3100 if he loses or damages it. Joel decided not to buy the insurance. A week after his purchase, he dropped his phone and it no longer works. The shop discovered it was beyond repair. Replacing the phone with the same model would cost \u00a31,000 just for the handset.  He will still have to pay \u00a360 a month for the original contract even though he no longer has the phone, though he can use the data, calls, and texts with a new handset. If Joel had purchased the insurance, the phone and insurance would have cost him \u00a31,000 (handset cost) + 24 months * \u00a360 (contract) + 2 years * \u00a3100 (insurance) = \u00a31,000 + \u00a31440 + \u00a3200 = \u00a32640.  This whole experience has cost him \u00a31,000 (new handset) + \u00a360/month * 24 months (remaining contract) = \u00a31,000 + \u00a31440 = \u00a32440. In the UK, approximately 95% of adults aged 25-34 have a smartphone, while only 23% of that age group have mobile phone insurance.\n\n---\n\n[Source: local_docs]\nMany students choosing to go to university will need to cover costs such as accommodation, living expenses, and tuition fees. To help fund these costs, most students take out a student loan. These loans are repaid according to your income once you get a job. For the 2021/22 year, the maximum tuition fee is \u00a39,250 per year (\u00a39,000 per year if you choose to study in Wales). Living costs, including accommodation, food, clothes, study books, travel, and going out, vary depending on the location of the university. An estimated average cost is around \u00a3230 per week. A 3-year degree at an English university charging the maximum tuition fee would have a total tuition fee of \u00a327,750 (based on the 2021/22 year). Considering an average university year is 40 weeks, the average cost of living for a 3-year degree is approximately \u00a336,400."
+  }
+]

@@ -1,0 +1,1663 @@
+{"experimentId": "quality_1769189860885_Gemma_Q8_0_no_rag_L2-01_rep1", "searches": []}
+{"experimentId": "quality_1788299703236_Gemma_Q8_0_bm25_light_rag_L3-03_rep1", "searches": []}
+{"experimentId": "quality_1769194888042_Gemma_Q8_0_heavy_rag_SCEN-01_rep2", "searches": []}
+{"experimentId": "quality_1769191241543_Gemma_Q8_0_light_rag_L3-04_rep3", "searches": []}
+{"experimentId": "quality_1788338280472_Gemma_Q8_0_medium_rag_L3-06_rep1", "searches": []}
+{"experimentId": "quality_1788336321188_Gemma_Q8_0_no_rag_SCEN-02_rep3", "searches": []}
+{"experimentId": "quality_1788321770763_LFM2_Q8_0_bm25_light_rag_CALC-01_rep2", "searches": []}
+{"experimentId": "quality_1788392194908_LFM2_Q8_0_heavy_rag_L5-02_rep1", "searches": []}
+{"experimentId": "quality_1788319182781_LFM2_Q8_0_light_rag_CALC-03_rep3", "searches": []}
+{"experimentId": "quality_1769712048113_LFM2_Q8_0_medium_rag_L4-01_rep2", "searches": []}
+{"experimentId": "quality_1788380910191_LFM2_Q8_0_no_rag_L3-05_rep2", "searches": []}
+{"experimentId": "quality_1788314956253_Llama_Q8_0_bm25_light_rag_L4-06_rep2", "searches": [{"query": "Consumer Duty cross-cutting rules act in good faith four outcomes", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788376689244_Llama_Q8_0_heavy_rag_L4-03_rep2", "searches": []}
+{"experimentId": "quality_1788310612401_Llama_Q8_0_light_rag_L5-01_rep2", "searches": []}
+{"experimentId": "quality_1788367103155_Llama_Q8_0_medium_rag_L4-02_rep3", "searches": []}
+{"experimentId": "quality_1788355578500_Llama_Q8_0_no_rag_L2-03_rep2", "searches": []}
+{"experimentId": "quality_1788304619970_Qwen2.5_Q8_0_bm25_light_rag_L3-04_rep3", "searches": []}
+{"experimentId": "quality_1788351359466_Qwen2.5_Q8_0_heavy_rag_L3-02_rep2", "searches": []}
+{"experimentId": "quality_1769196998672_Qwen2.5_Q8_0_light_rag_L4-01_rep1", "searches": []}
+{"experimentId": "quality_1788349697328_Qwen2.5_Q8_0_medium_rag_CALC-02_rep2", "searches": []}
+{"experimentId": "quality_1769195250262_Qwen2.5_Q8_0_no_rag_L3-01_rep3", "searches": []}
+{"experimentId": "quality_1788299555024_Gemma_Q8_0_bm25_light_rag_L2-02_rep2", "searches": []}
+{"experimentId": "quality_1769193544192_Gemma_Q8_0_heavy_rag_L3-01_rep3", "searches": []}
+{"experimentId": "quality_1769191301701_Gemma_Q8_0_light_rag_L4-01_rep2", "searches": []}
+{"experimentId": "quality_1769192134885_Gemma_Q8_0_medium_rag_L2-02_rep3", "searches": []}
+{"experimentId": "quality_1788299962821_Gemma_Q8_0_bm25_light_rag_L3-04_rep3", "searches": []}
+{"experimentId": "quality_1793110294559_Gemma_Q8_0_bm25_light_rag_L2-03_rep1", "searches": []}
+{"experimentId": "quality_1793110321691_Gemma_Q8_0_bm25_light_rag_L2-03_rep2", "searches": []}
+{"experimentId": "quality_1793110345533_Gemma_Q8_0_bm25_light_rag_L2-03_rep3", "searches": []}
+{"experimentId": "quality_1793110372305_Gemma_Q8_0_bm25_light_rag_L2-04_rep1", "searches": []}
+{"experimentId": "quality_1793110396445_Gemma_Q8_0_bm25_light_rag_L2-04_rep2", "searches": []}
+{"experimentId": "quality_1793110423144_Gemma_Q8_0_bm25_light_rag_L2-04_rep3", "searches": []}
+{"experimentId": "quality_1793110447841_Gemma_Q8_0_bm25_light_rag_L3-02_rep1", "searches": []}
+{"experimentId": "quality_1793110481597_Gemma_Q8_0_bm25_light_rag_L3-02_rep2", "searches": []}
+{"experimentId": "quality_1793110513798_Gemma_Q8_0_bm25_light_rag_L3-02_rep3", "searches": []}
+{"experimentId": "quality_1793110539348_Gemma_Q8_0_bm25_light_rag_L3-05_rep1", "searches": []}
+{"experimentId": "quality_1793110597391_Gemma_Q8_0_bm25_light_rag_L3-05_rep2", "searches": []}
+{"experimentId": "quality_1793110650749_Gemma_Q8_0_bm25_light_rag_L3-05_rep3", "searches": []}
+{"experimentId": "quality_1793110694354_Gemma_Q8_0_bm25_light_rag_L3-06_rep1", "searches": []}
+{"experimentId": "quality_1793110720442_Gemma_Q8_0_bm25_light_rag_L3-06_rep2", "searches": []}
+{"experimentId": "quality_1793110745726_Gemma_Q8_0_bm25_light_rag_L3-06_rep3", "searches": []}
+{"experimentId": "quality_1793110772171_Gemma_Q8_0_bm25_light_rag_L3-07_rep1", "searches": []}
+{"experimentId": "quality_1793110812010_Gemma_Q8_0_bm25_light_rag_L3-07_rep2", "searches": []}
+{"experimentId": "quality_1793110842706_Gemma_Q8_0_bm25_light_rag_L3-07_rep3", "searches": []}
+{"experimentId": "quality_1793110886916_Gemma_Q8_0_bm25_light_rag_L3-08_rep1", "searches": []}
+{"experimentId": "quality_1793110919001_Gemma_Q8_0_bm25_light_rag_L3-08_rep2", "searches": []}
+{"experimentId": "quality_1793110941256_Gemma_Q8_0_bm25_light_rag_L3-08_rep3", "searches": []}
+{"experimentId": "quality_1793110979884_Gemma_Q8_0_bm25_light_rag_L4-02_rep1", "searches": []}
+{"experimentId": "quality_1793111005994_Gemma_Q8_0_bm25_light_rag_L4-02_rep2", "searches": []}
+{"experimentId": "quality_1793111037732_Gemma_Q8_0_bm25_light_rag_L4-02_rep3", "searches": []}
+{"experimentId": "quality_1793111062802_Gemma_Q8_0_bm25_light_rag_L4-03_rep1", "searches": []}
+{"experimentId": "quality_1793111087893_Gemma_Q8_0_bm25_light_rag_L4-03_rep2", "searches": []}
+{"experimentId": "quality_1793111114097_Gemma_Q8_0_bm25_light_rag_L4-03_rep3", "searches": []}
+{"experimentId": "quality_1793111141387_Gemma_Q8_0_bm25_light_rag_L5-02_rep1", "searches": []}
+{"experimentId": "quality_1793111192587_Gemma_Q8_0_bm25_light_rag_L5-02_rep2", "searches": []}
+{"experimentId": "quality_1793111240002_Gemma_Q8_0_bm25_light_rag_L5-02_rep3", "searches": []}
+{"experimentId": "quality_1793111283392_Gemma_Q8_0_bm25_light_rag_CALC-02_rep1", "searches": []}
+{"experimentId": "quality_1793111318724_Gemma_Q8_0_bm25_light_rag_CALC-02_rep2", "searches": []}
+{"experimentId": "quality_1793111343929_Gemma_Q8_0_bm25_light_rag_CALC-02_rep3", "searches": []}
+{"experimentId": "quality_1793111367612_Gemma_Q8_0_bm25_light_rag_CALC-04_rep1", "searches": []}
+{"experimentId": "quality_1793111402183_Gemma_Q8_0_bm25_light_rag_CALC-04_rep2", "searches": []}
+{"experimentId": "quality_1793111436960_Gemma_Q8_0_bm25_light_rag_CALC-04_rep3", "searches": []}
+{"experimentId": "quality_1793111468419_Gemma_Q8_0_bm25_light_rag_SCEN-02_rep1", "searches": []}
+{"experimentId": "quality_1793111499655_Gemma_Q8_0_bm25_light_rag_SCEN-02_rep2", "searches": []}
+{"experimentId": "quality_1793111549213_Gemma_Q8_0_bm25_light_rag_SCEN-02_rep3", "searches": []}
+{"experimentId": "quality_1793118522707_LFM2_Q8_0_bm25_light_rag_L2-03_rep1", "searches": []}
+{"experimentId": "quality_1793118563892_LFM2_Q8_0_bm25_light_rag_L2-03_rep2", "searches": []}
+{"experimentId": "quality_1793118628148_LFM2_Q8_0_bm25_light_rag_L2-03_rep3", "searches": []}
+{"experimentId": "quality_1793118686268_LFM2_Q8_0_bm25_light_rag_L2-04_rep1", "searches": []}
+{"experimentId": "quality_1793118748905_LFM2_Q8_0_bm25_light_rag_L2-04_rep2", "searches": []}
+{"experimentId": "quality_1793118801700_LFM2_Q8_0_bm25_light_rag_L2-04_rep3", "searches": []}
+{"experimentId": "quality_1793118873847_LFM2_Q8_0_bm25_light_rag_L3-02_rep1", "searches": []}
+{"experimentId": "quality_1793118928924_LFM2_Q8_0_bm25_light_rag_L3-02_rep2", "searches": []}
+{"experimentId": "quality_1793118973773_LFM2_Q8_0_bm25_light_rag_L3-02_rep3", "searches": []}
+{"experimentId": "quality_1793119023056_LFM2_Q8_0_bm25_light_rag_L3-05_rep1", "searches": []}
+{"experimentId": "quality_1793119091911_LFM2_Q8_0_bm25_light_rag_L3-05_rep2", "searches": []}
+{"experimentId": "quality_1793119159199_LFM2_Q8_0_bm25_light_rag_L3-05_rep3", "searches": []}
+{"experimentId": "quality_1793119216194_LFM2_Q8_0_bm25_light_rag_L3-06_rep1", "searches": []}
+{"experimentId": "quality_1793119275559_LFM2_Q8_0_bm25_light_rag_L3-06_rep2", "searches": []}
+{"experimentId": "quality_1793119365415_LFM2_Q8_0_bm25_light_rag_L3-06_rep3", "searches": []}
+{"experimentId": "quality_1793119427182_LFM2_Q8_0_bm25_light_rag_L3-07_rep1", "searches": []}
+{"experimentId": "quality_1793119521877_LFM2_Q8_0_bm25_light_rag_L3-07_rep2", "searches": [{"query": "State Pension National Insurance qualifying years workplace pension auto-enrolment", "mode": "standard", "allowed_domains": ["www.fca.org.uk"]}]}
+{"experimentId": "quality_1793119601292_LFM2_Q8_0_bm25_light_rag_L3-07_rep3", "searches": []}
+{"experimentId": "quality_1793119666199_LFM2_Q8_0_bm25_light_rag_L3-08_rep1", "searches": []}
+{"experimentId": "quality_1793119728568_LFM2_Q8_0_bm25_light_rag_L3-08_rep2", "searches": []}
+{"experimentId": "quality_1793119801673_LFM2_Q8_0_bm25_light_rag_L3-08_rep3", "searches": []}
+{"experimentId": "quality_1793119862799_LFM2_Q8_0_bm25_light_rag_L4-02_rep1", "searches": []}
+{"experimentId": "quality_1793119940763_LFM2_Q8_0_bm25_light_rag_L4-02_rep2", "searches": []}
+{"experimentId": "quality_1793119983317_LFM2_Q8_0_bm25_light_rag_L4-02_rep3", "searches": []}
+{"experimentId": "quality_1793120052907_LFM2_Q8_0_bm25_light_rag_L4-03_rep1", "searches": []}
+{"experimentId": "quality_1793120121240_LFM2_Q8_0_bm25_light_rag_L4-03_rep2", "searches": []}
+{"experimentId": "quality_1793120192331_LFM2_Q8_0_bm25_light_rag_L4-03_rep3", "searches": []}
+{"experimentId": "quality_1793120258138_LFM2_Q8_0_bm25_light_rag_L5-02_rep1", "searches": []}
+{"experimentId": "quality_1793120313822_LFM2_Q8_0_bm25_light_rag_L5-02_rep2", "searches": []}
+{"experimentId": "quality_1793120362949_LFM2_Q8_0_bm25_light_rag_L5-02_rep3", "searches": []}
+{"experimentId": "quality_1793120442874_LFM2_Q8_0_bm25_light_rag_CALC-02_rep1", "searches": []}
+{"experimentId": "quality_1793120495900_LFM2_Q8_0_bm25_light_rag_CALC-02_rep2", "searches": []}
+{"experimentId": "quality_1793120539011_LFM2_Q8_0_bm25_light_rag_CALC-02_rep3", "searches": []}
+{"experimentId": "quality_1793120591153_LFM2_Q8_0_bm25_light_rag_CALC-04_rep1", "searches": []}
+{"experimentId": "quality_1793120642738_LFM2_Q8_0_bm25_light_rag_CALC-04_rep2", "searches": []}
+{"experimentId": "quality_1793120686514_LFM2_Q8_0_bm25_light_rag_CALC-04_rep3", "searches": []}
+{"experimentId": "quality_1793120785719_LFM2_Q8_0_bm25_light_rag_SCEN-02_rep1", "searches": []}
+{"experimentId": "quality_1793120843439_LFM2_Q8_0_bm25_light_rag_SCEN-02_rep2", "searches": []}
+{"experimentId": "quality_1793120905855_LFM2_Q8_0_bm25_light_rag_SCEN-02_rep3", "searches": []}
+{"experimentId": "quality_1793113744077_Llama_Q8_0_bm25_light_rag_L2-03_rep1", "searches": []}
+{"experimentId": "quality_1793113862261_Llama_Q8_0_bm25_light_rag_L2-03_rep2", "searches": []}
+{"experimentId": "quality_1793113982175_Llama_Q8_0_bm25_light_rag_L2-03_rep3", "searches": []}
+{"experimentId": "quality_1793114083619_Llama_Q8_0_bm25_light_rag_L2-04_rep1", "searches": []}
+{"experimentId": "quality_1793114183942_Llama_Q8_0_bm25_light_rag_L2-04_rep2", "searches": []}
+{"experimentId": "quality_1793114284339_Llama_Q8_0_bm25_light_rag_L2-04_rep3", "searches": []}
+{"experimentId": "quality_1793114378299_Llama_Q8_0_bm25_light_rag_L3-02_rep1", "searches": []}
+{"experimentId": "quality_1793114549387_Llama_Q8_0_bm25_light_rag_L3-02_rep2", "searches": []}
+{"experimentId": "quality_1793114687414_Llama_Q8_0_bm25_light_rag_L3-02_rep3", "searches": []}
+{"experimentId": "quality_1793114831900_Llama_Q8_0_bm25_light_rag_L3-05_rep1", "searches": []}
+{"experimentId": "quality_1793114998335_Llama_Q8_0_bm25_light_rag_L3-05_rep2", "searches": []}
+{"experimentId": "quality_1793115137965_Llama_Q8_0_bm25_light_rag_L3-05_rep3", "searches": []}
+{"experimentId": "quality_1793115293826_Llama_Q8_0_bm25_light_rag_L3-06_rep1", "searches": []}
+{"experimentId": "quality_1793115411372_Llama_Q8_0_bm25_light_rag_L3-06_rep2", "searches": []}
+{"experimentId": "quality_1793115512612_Llama_Q8_0_bm25_light_rag_L3-06_rep3", "searches": []}
+{"experimentId": "quality_1793115638484_Llama_Q8_0_bm25_light_rag_L3-07_rep1", "searches": [{"query": "workplace pension protection Pension Protection Fund FSCS State Pension", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1793115772441_Llama_Q8_0_bm25_light_rag_L3-07_rep2", "searches": []}
+{"experimentId": "quality_1793115874890_Llama_Q8_0_bm25_light_rag_L3-07_rep3", "searches": []}
+{"experimentId": "quality_1793116031755_Llama_Q8_0_bm25_light_rag_L3-08_rep1", "searches": []}
+{"experimentId": "quality_1793116140031_Llama_Q8_0_bm25_light_rag_L3-08_rep2", "searches": []}
+{"experimentId": "quality_1793116263209_Llama_Q8_0_bm25_light_rag_L3-08_rep3", "searches": []}
+{"experimentId": "quality_1793116378472_Llama_Q8_0_bm25_light_rag_L4-02_rep1", "searches": []}
+{"experimentId": "quality_1793116507616_Llama_Q8_0_bm25_light_rag_L4-02_rep2", "searches": []}
+{"experimentId": "quality_1793116643249_Llama_Q8_0_bm25_light_rag_L4-02_rep3", "searches": []}
+{"experimentId": "quality_1793116768496_Llama_Q8_0_bm25_light_rag_L4-03_rep1", "searches": []}
+{"experimentId": "quality_1793116879642_Llama_Q8_0_bm25_light_rag_L4-03_rep2", "searches": []}
+{"experimentId": "quality_1793117015340_Llama_Q8_0_bm25_light_rag_L4-03_rep3", "searches": []}
+{"experimentId": "quality_1793117142983_Llama_Q8_0_bm25_light_rag_L5-02_rep1", "searches": []}
+{"experimentId": "quality_1793117288587_Llama_Q8_0_bm25_light_rag_L5-02_rep2", "searches": []}
+{"experimentId": "quality_1793117467119_Llama_Q8_0_bm25_light_rag_L5-02_rep3", "searches": []}
+{"experimentId": "quality_1793117623514_Llama_Q8_0_bm25_light_rag_CALC-02_rep1", "searches": []}
+{"experimentId": "quality_1793117746498_Llama_Q8_0_bm25_light_rag_CALC-02_rep2", "searches": []}
+{"experimentId": "quality_1793117850246_Llama_Q8_0_bm25_light_rag_CALC-02_rep3", "searches": []}
+{"experimentId": "quality_1793117992130_Llama_Q8_0_bm25_light_rag_CALC-04_rep1", "searches": []}
+{"experimentId": "quality_1793118056411_Llama_Q8_0_bm25_light_rag_CALC-04_rep2", "searches": []}
+{"experimentId": "quality_1793118119028_Llama_Q8_0_bm25_light_rag_CALC-04_rep3", "searches": []}
+{"experimentId": "quality_1793118181813_Llama_Q8_0_bm25_light_rag_SCEN-02_rep1", "searches": []}
+{"experimentId": "quality_1793118291680_Llama_Q8_0_bm25_light_rag_SCEN-02_rep2", "searches": []}
+{"experimentId": "quality_1793118424901_Llama_Q8_0_bm25_light_rag_SCEN-02_rep3", "searches": []}
+{"experimentId": "quality_1793111572235_Qwen2.5_Q8_0_bm25_light_rag_L2-03_rep1", "searches": []}
+{"experimentId": "quality_1793111630496_Qwen2.5_Q8_0_bm25_light_rag_L2-03_rep2", "searches": []}
+{"experimentId": "quality_1793111685263_Qwen2.5_Q8_0_bm25_light_rag_L2-03_rep3", "searches": []}
+{"experimentId": "quality_1793111735427_Qwen2.5_Q8_0_bm25_light_rag_L2-04_rep1", "searches": []}
+{"experimentId": "quality_1793111772416_Qwen2.5_Q8_0_bm25_light_rag_L2-04_rep2", "searches": []}
+{"experimentId": "quality_1793111816137_Qwen2.5_Q8_0_bm25_light_rag_L2-04_rep3", "searches": []}
+{"experimentId": "quality_1793111872130_Qwen2.5_Q8_0_bm25_light_rag_L3-02_rep1", "searches": []}
+{"experimentId": "quality_1793111917725_Qwen2.5_Q8_0_bm25_light_rag_L3-02_rep2", "searches": []}
+{"experimentId": "quality_1793111965033_Qwen2.5_Q8_0_bm25_light_rag_L3-02_rep3", "searches": []}
+{"experimentId": "quality_1793112043791_Qwen2.5_Q8_0_bm25_light_rag_L3-05_rep1", "searches": []}
+{"experimentId": "quality_1793112082318_Qwen2.5_Q8_0_bm25_light_rag_L3-05_rep2", "searches": []}
+{"experimentId": "quality_1793112136581_Qwen2.5_Q8_0_bm25_light_rag_L3-05_rep3", "searches": []}
+{"experimentId": "quality_1793112211573_Qwen2.5_Q8_0_bm25_light_rag_L3-06_rep1", "searches": [{"query": "credit reference agencies regulated FCA credit information market study", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1793112273324_Qwen2.5_Q8_0_bm25_light_rag_L3-06_rep2", "searches": []}
+{"experimentId": "quality_1793112316259_Qwen2.5_Q8_0_bm25_light_rag_L3-06_rep3", "searches": []}
+{"experimentId": "quality_1793112358759_Qwen2.5_Q8_0_bm25_light_rag_L3-07_rep1", "searches": []}
+{"experimentId": "quality_1793112408776_Qwen2.5_Q8_0_bm25_light_rag_L3-07_rep2", "searches": []}
+{"experimentId": "quality_1793112486475_Qwen2.5_Q8_0_bm25_light_rag_L3-07_rep3", "searches": []}
+{"experimentId": "quality_1793112573351_Qwen2.5_Q8_0_bm25_light_rag_L3-08_rep1", "searches": []}
+{"experimentId": "quality_1793112621331_Qwen2.5_Q8_0_bm25_light_rag_L3-08_rep2", "searches": []}
+{"experimentId": "quality_1793112681106_Qwen2.5_Q8_0_bm25_light_rag_L3-08_rep3", "searches": []}
+{"experimentId": "quality_1793112745557_Qwen2.5_Q8_0_bm25_light_rag_L4-02_rep1", "searches": []}
+{"experimentId": "quality_1793112790856_Qwen2.5_Q8_0_bm25_light_rag_L4-02_rep2", "searches": []}
+{"experimentId": "quality_1793112855418_Qwen2.5_Q8_0_bm25_light_rag_L4-02_rep3", "searches": []}
+{"experimentId": "quality_1793112902676_Qwen2.5_Q8_0_bm25_light_rag_L4-03_rep1", "searches": []}
+{"experimentId": "quality_1793112965348_Qwen2.5_Q8_0_bm25_light_rag_L4-03_rep2", "searches": []}
+{"experimentId": "quality_1793113038051_Qwen2.5_Q8_0_bm25_light_rag_L4-03_rep3", "searches": []}
+{"experimentId": "quality_1793113098230_Qwen2.5_Q8_0_bm25_light_rag_L5-02_rep1", "searches": []}
+{"experimentId": "quality_1793113139548_Qwen2.5_Q8_0_bm25_light_rag_L5-02_rep2", "searches": []}
+{"experimentId": "quality_1793113181472_Qwen2.5_Q8_0_bm25_light_rag_L5-02_rep3", "searches": []}
+{"experimentId": "quality_1793113234837_Qwen2.5_Q8_0_bm25_light_rag_CALC-02_rep1", "searches": []}
+{"experimentId": "quality_1793113311208_Qwen2.5_Q8_0_bm25_light_rag_CALC-02_rep2", "searches": []}
+{"experimentId": "quality_1793113368463_Qwen2.5_Q8_0_bm25_light_rag_CALC-02_rep3", "searches": []}
+{"experimentId": "quality_1793113418971_Qwen2.5_Q8_0_bm25_light_rag_CALC-04_rep1", "searches": []}
+{"experimentId": "quality_1793113462320_Qwen2.5_Q8_0_bm25_light_rag_CALC-04_rep2", "searches": []}
+{"experimentId": "quality_1793113499222_Qwen2.5_Q8_0_bm25_light_rag_CALC-04_rep3", "searches": []}
+{"experimentId": "quality_1793113554030_Qwen2.5_Q8_0_bm25_light_rag_SCEN-02_rep1", "searches": []}
+{"experimentId": "quality_1793113618055_Qwen2.5_Q8_0_bm25_light_rag_SCEN-02_rep2", "searches": []}
+{"experimentId": "quality_1793113678980_Qwen2.5_Q8_0_bm25_light_rag_SCEN-02_rep3", "searches": []}
+{"experimentId": "quality_1793110720442_Gemma_Q8_0_bm25_light_rag_L3-06_rep2", "searches": []}
+{"experimentId": "quality_1793110842706_Gemma_Q8_0_bm25_light_rag_L3-07_rep3", "searches": []}
+{"experimentId": "quality_1793110886916_Gemma_Q8_0_bm25_light_rag_L3-08_rep1", "searches": []}
+{"experimentId": "quality_1793111192587_Gemma_Q8_0_bm25_light_rag_L5-02_rep2", "searches": []}
+{"experimentId": "quality_1793118973773_LFM2_Q8_0_bm25_light_rag_L3-02_rep3", "searches": []}
+{"experimentId": "quality_1793119023056_LFM2_Q8_0_bm25_light_rag_L3-05_rep1", "searches": []}
+{"experimentId": "quality_1793119666199_LFM2_Q8_0_bm25_light_rag_L3-08_rep1", "searches": [{"query": "no claims discount motor insurance protected no claims discount", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1793114183942_Llama_Q8_0_bm25_light_rag_L2-04_rep2", "searches": []}
+{"experimentId": "quality_1793114378299_Llama_Q8_0_bm25_light_rag_L3-02_rep1", "searches": []}
+{"experimentId": "quality_1793115137965_Llama_Q8_0_bm25_light_rag_L3-05_rep3", "searches": []}
+{"experimentId": "quality_1793115293826_Llama_Q8_0_bm25_light_rag_L3-06_rep1", "searches": []}
+{"experimentId": "quality_1793115874890_Llama_Q8_0_bm25_light_rag_L3-07_rep3", "searches": []}
+{"experimentId": "quality_1793117015340_Llama_Q8_0_bm25_light_rag_L4-03_rep3", "searches": [{"query": "credit card minimum repayment persistent debt rules", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1793117746498_Llama_Q8_0_bm25_light_rag_CALC-02_rep2", "searches": []}
+{"experimentId": "quality_1793112621331_Qwen2.5_Q8_0_bm25_light_rag_L3-08_rep2", "searches": []}
+{"experimentId": "quality_1793113139548_Qwen2.5_Q8_0_bm25_light_rag_L5-02_rep2", "searches": []}
+{"experimentId": "quality_1793113618055_Qwen2.5_Q8_0_bm25_light_rag_SCEN-02_rep2", "searches": []}
+{"experimentId": "quality_1769189881516_Gemma_Q8_0_no_rag_L2-01_rep2", "searches": []}
+{"experimentId": "quality_1769189921911_Gemma_Q8_0_no_rag_L2-01_rep3", "searches": []}
+{"experimentId": "quality_1769189940740_Gemma_Q8_0_no_rag_L2-02_rep1", "searches": [{"query": "FCA scam phone calls bank card details never share PIN hang up", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769189963459_Gemma_Q8_0_no_rag_L2-02_rep2", "searches": []}
+{"experimentId": "quality_1769189981490_Gemma_Q8_0_no_rag_L2-02_rep3", "searches": []}
+{"experimentId": "quality_1769189999762_Gemma_Q8_0_no_rag_L3-01_rep1", "searches": []}
+{"experimentId": "quality_1769190018475_Gemma_Q8_0_no_rag_L3-01_rep2", "searches": []}
+{"experimentId": "quality_1769190037396_Gemma_Q8_0_no_rag_L3-01_rep3", "searches": []}
+{"experimentId": "quality_1769190055959_Gemma_Q8_0_no_rag_L3-03_rep1", "searches": []}
+{"experimentId": "quality_1769190104778_Gemma_Q8_0_no_rag_L3-03_rep2", "searches": []}
+{"experimentId": "quality_1769190149504_Gemma_Q8_0_no_rag_L3-03_rep3", "searches": []}
+{"experimentId": "quality_1769190195373_Gemma_Q8_0_no_rag_L3-04_rep1", "searches": [{"query": "cash ISA tax-free interest allowance FSCS protection", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769190241775_Gemma_Q8_0_no_rag_L3-04_rep2", "searches": []}
+{"experimentId": "quality_1769190283366_Gemma_Q8_0_no_rag_L3-04_rep3", "searches": []}
+{"experimentId": "quality_1769190323081_Gemma_Q8_0_no_rag_L4-01_rep1", "searches": []}
+{"experimentId": "quality_1769190352675_Gemma_Q8_0_no_rag_L4-01_rep2", "searches": []}
+{"experimentId": "quality_1769190386070_Gemma_Q8_0_no_rag_L4-01_rep3", "searches": []}
+{"experimentId": "quality_1769190404836_Gemma_Q8_0_no_rag_L4-04_rep1", "searches": []}
+{"experimentId": "quality_1769190428950_Gemma_Q8_0_no_rag_L4-04_rep2", "searches": []}
+{"experimentId": "quality_1769190468935_Gemma_Q8_0_no_rag_L4-04_rep3", "searches": []}
+{"experimentId": "quality_1769190487131_Gemma_Q8_0_no_rag_L4-06_rep1", "searches": []}
+{"experimentId": "quality_1769190505353_Gemma_Q8_0_no_rag_L4-06_rep2", "searches": [{"query": "Consumer Duty Principle 12 four outcomes cross-cutting rules", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769190550475_Gemma_Q8_0_no_rag_L4-06_rep3", "searches": []}
+{"experimentId": "quality_1769190569707_Gemma_Q8_0_no_rag_L5-01_rep1", "searches": []}
+{"experimentId": "quality_1769190591495_Gemma_Q8_0_no_rag_L5-01_rep2", "searches": []}
+{"experimentId": "quality_1769190621876_Gemma_Q8_0_no_rag_L5-01_rep3", "searches": []}
+{"experimentId": "quality_1769190658291_Gemma_Q8_0_no_rag_CALC-01_rep1", "searches": []}
+{"experimentId": "quality_1769190680621_Gemma_Q8_0_no_rag_CALC-01_rep2", "searches": []}
+{"experimentId": "quality_1769190699176_Gemma_Q8_0_no_rag_CALC-01_rep3", "searches": []}
+{"experimentId": "quality_1769190730997_Gemma_Q8_0_no_rag_CALC-03_rep1", "searches": []}
+{"experimentId": "quality_1769190751211_Gemma_Q8_0_no_rag_CALC-03_rep2", "searches": []}
+{"experimentId": "quality_1769190771450_Gemma_Q8_0_no_rag_CALC-03_rep3", "searches": []}
+{"experimentId": "quality_1769190789964_Gemma_Q8_0_no_rag_SCEN-01_rep1", "searches": []}
+{"experimentId": "quality_1769190810995_Gemma_Q8_0_no_rag_SCEN-01_rep2", "searches": []}
+{"experimentId": "quality_1769190829083_Gemma_Q8_0_no_rag_SCEN-01_rep3", "searches": []}
+{"experimentId": "quality_1769190858871_Gemma_Q8_0_light_rag_L2-01_rep1", "searches": []}
+{"experimentId": "quality_1769190884375_Gemma_Q8_0_light_rag_L2-01_rep2", "searches": []}
+{"experimentId": "quality_1769190908580_Gemma_Q8_0_light_rag_L2-01_rep3", "searches": []}
+{"experimentId": "quality_1769190934737_Gemma_Q8_0_light_rag_L2-02_rep1", "searches": []}
+{"experimentId": "quality_1769190962177_Gemma_Q8_0_light_rag_L2-02_rep2", "searches": []}
+{"experimentId": "quality_1769190987762_Gemma_Q8_0_light_rag_L2-02_rep3", "searches": []}
+{"experimentId": "quality_1769191013585_Gemma_Q8_0_light_rag_L3-01_rep1", "searches": []}
+{"experimentId": "quality_1769191041549_Gemma_Q8_0_light_rag_L3-01_rep2", "searches": []}
+{"experimentId": "quality_1769191065021_Gemma_Q8_0_light_rag_L3-01_rep3", "searches": []}
+{"experimentId": "quality_1769191090117_Gemma_Q8_0_light_rag_L3-03_rep1", "searches": []}
+{"experimentId": "quality_1769191113514_Gemma_Q8_0_light_rag_L3-03_rep2", "searches": []}
+{"experimentId": "quality_1769191155870_Gemma_Q8_0_light_rag_L3-03_rep3", "searches": []}
+{"experimentId": "quality_1769191179368_Gemma_Q8_0_light_rag_L3-04_rep1", "searches": []}
+{"experimentId": "quality_1769191209773_Gemma_Q8_0_light_rag_L3-04_rep2", "searches": []}
+{"experimentId": "quality_1769191277150_Gemma_Q8_0_light_rag_L4-01_rep1", "searches": []}
+{"experimentId": "quality_1769191326877_Gemma_Q8_0_light_rag_L4-01_rep3", "searches": []}
+{"experimentId": "quality_1769191351415_Gemma_Q8_0_light_rag_L4-04_rep1", "searches": []}
+{"experimentId": "quality_1769191376194_Gemma_Q8_0_light_rag_L4-04_rep2", "searches": []}
+{"experimentId": "quality_1769191399963_Gemma_Q8_0_light_rag_L4-04_rep3", "searches": []}
+{"experimentId": "quality_1769191425398_Gemma_Q8_0_light_rag_L4-06_rep1", "searches": [{"query": "Consumer Duty what it means for consumers you remain responsible for your choices", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769191452000_Gemma_Q8_0_light_rag_L4-06_rep2", "searches": [{"query": "Consumer Duty four outcomes cross-cutting rules Principle 12 PRIN 2A", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769191483972_Gemma_Q8_0_light_rag_L4-06_rep3", "searches": [{"query": "Consumer Duty four outcomes cross-cutting rules what it means for consumers", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769191510427_Gemma_Q8_0_light_rag_L5-01_rep1", "searches": []}
+{"experimentId": "quality_1769191543430_Gemma_Q8_0_light_rag_L5-01_rep2", "searches": []}
+{"experimentId": "quality_1769191571651_Gemma_Q8_0_light_rag_L5-01_rep3", "searches": []}
+{"experimentId": "quality_1769191609184_Gemma_Q8_0_light_rag_CALC-01_rep1", "searches": []}
+{"experimentId": "quality_1769191633436_Gemma_Q8_0_light_rag_CALC-01_rep2", "searches": []}
+{"experimentId": "quality_1769191781892_Gemma_Q8_0_light_rag_CALC-01_rep3", "searches": []}
+{"experimentId": "quality_1769191820507_Gemma_Q8_0_light_rag_CALC-03_rep1", "searches": []}
+{"experimentId": "quality_1769191844974_Gemma_Q8_0_light_rag_CALC-03_rep2", "searches": []}
+{"experimentId": "quality_1769191877007_Gemma_Q8_0_light_rag_CALC-03_rep3", "searches": []}
+{"experimentId": "quality_1769191906480_Gemma_Q8_0_light_rag_SCEN-01_rep1", "searches": []}
+{"experimentId": "quality_1769191931282_Gemma_Q8_0_light_rag_SCEN-01_rep2", "searches": []}
+{"experimentId": "quality_1769191961850_Gemma_Q8_0_light_rag_SCEN-01_rep3", "searches": []}
+{"experimentId": "quality_1769191987509_Gemma_Q8_0_medium_rag_L2-01_rep1", "searches": []}
+{"experimentId": "quality_1769192015774_Gemma_Q8_0_medium_rag_L2-01_rep2", "searches": []}
+{"experimentId": "quality_1769192044055_Gemma_Q8_0_medium_rag_L2-01_rep3", "searches": []}
+{"experimentId": "quality_1769192073475_Gemma_Q8_0_medium_rag_L2-02_rep1", "searches": []}
+{"experimentId": "quality_1769192102243_Gemma_Q8_0_medium_rag_L2-02_rep2", "searches": []}
+{"experimentId": "quality_1769192162995_Gemma_Q8_0_medium_rag_L3-01_rep1", "searches": []}
+{"experimentId": "quality_1769192190529_Gemma_Q8_0_medium_rag_L3-01_rep2", "searches": []}
+{"experimentId": "quality_1769192217862_Gemma_Q8_0_medium_rag_L3-01_rep3", "searches": []}
+{"experimentId": "quality_1769192263377_Gemma_Q8_0_medium_rag_L3-03_rep1", "searches": []}
+{"experimentId": "quality_1769192291243_Gemma_Q8_0_medium_rag_L3-03_rep2", "searches": []}
+{"experimentId": "quality_1769192318795_Gemma_Q8_0_medium_rag_L3-03_rep3", "searches": []}
+{"experimentId": "quality_1769192371075_Gemma_Q8_0_medium_rag_L3-04_rep1", "searches": []}
+{"experimentId": "quality_1769192398838_Gemma_Q8_0_medium_rag_L3-04_rep2", "searches": [{"query": "ISA allowance cash ISA limit change 2027", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769192448530_Gemma_Q8_0_medium_rag_L3-04_rep3", "searches": []}
+{"experimentId": "quality_1769192475931_Gemma_Q8_0_medium_rag_L4-01_rep1", "searches": []}
+{"experimentId": "quality_1769192517649_Gemma_Q8_0_medium_rag_L4-01_rep2", "searches": []}
+{"experimentId": "quality_1769192545794_Gemma_Q8_0_medium_rag_L4-01_rep3", "searches": []}
+{"experimentId": "quality_1769192574029_Gemma_Q8_0_medium_rag_L4-04_rep1", "searches": []}
+{"experimentId": "quality_1769192602206_Gemma_Q8_0_medium_rag_L4-04_rep2", "searches": []}
+{"experimentId": "quality_1769192631364_Gemma_Q8_0_medium_rag_L4-04_rep3", "searches": []}
+{"experimentId": "quality_1769192669259_Gemma_Q8_0_medium_rag_L4-06_rep1", "searches": []}
+{"experimentId": "quality_1769192700190_Gemma_Q8_0_medium_rag_L4-06_rep2", "searches": []}
+{"experimentId": "quality_1769192727382_Gemma_Q8_0_medium_rag_L4-06_rep3", "searches": []}
+{"experimentId": "quality_1769192764290_Gemma_Q8_0_medium_rag_L5-01_rep1", "searches": []}
+{"experimentId": "quality_1769192799515_Gemma_Q8_0_medium_rag_L5-01_rep2", "searches": []}
+{"experimentId": "quality_1769192836773_Gemma_Q8_0_medium_rag_L5-01_rep3", "searches": []}
+{"experimentId": "quality_1769192866306_Gemma_Q8_0_medium_rag_CALC-01_rep1", "searches": []}
+{"experimentId": "quality_1769192895934_Gemma_Q8_0_medium_rag_CALC-01_rep2", "searches": []}
+{"experimentId": "quality_1769192939625_Gemma_Q8_0_medium_rag_CALC-01_rep3", "searches": []}
+{"experimentId": "quality_1769192976423_Gemma_Q8_0_medium_rag_CALC-03_rep1", "searches": []}
+{"experimentId": "quality_1769193047554_Gemma_Q8_0_medium_rag_CALC-03_rep2", "searches": []}
+{"experimentId": "quality_1769193076456_Gemma_Q8_0_medium_rag_CALC-03_rep3", "searches": []}
+{"experimentId": "quality_1769193104273_Gemma_Q8_0_medium_rag_SCEN-01_rep1", "searches": []}
+{"experimentId": "quality_1769193131716_Gemma_Q8_0_medium_rag_SCEN-01_rep2", "searches": []}
+{"experimentId": "quality_1769193158448_Gemma_Q8_0_medium_rag_SCEN-01_rep3", "searches": []}
+{"experimentId": "quality_1769193186101_Gemma_Q8_0_heavy_rag_L2-01_rep1", "searches": []}
+{"experimentId": "quality_1769193223722_Gemma_Q8_0_heavy_rag_L2-01_rep2", "searches": []}
+{"experimentId": "quality_1769193260462_Gemma_Q8_0_heavy_rag_L2-01_rep3", "searches": []}
+{"experimentId": "quality_1769193337310_Gemma_Q8_0_heavy_rag_L2-02_rep1", "searches": []}
+{"experimentId": "quality_1769193378564_Gemma_Q8_0_heavy_rag_L2-02_rep2", "searches": []}
+{"experimentId": "quality_1769193427699_Gemma_Q8_0_heavy_rag_L2-02_rep3", "searches": []}
+{"experimentId": "quality_1769193467793_Gemma_Q8_0_heavy_rag_L3-01_rep1", "searches": []}
+{"experimentId": "quality_1769193506060_Gemma_Q8_0_heavy_rag_L3-01_rep2", "searches": []}
+{"experimentId": "quality_1769193581632_Gemma_Q8_0_heavy_rag_L3-03_rep1", "searches": []}
+{"experimentId": "quality_1769193640073_Gemma_Q8_0_heavy_rag_L3-03_rep2", "searches": []}
+{"experimentId": "quality_1769193676153_Gemma_Q8_0_heavy_rag_L3-03_rep3", "searches": []}
+{"experimentId": "quality_1769193734089_Gemma_Q8_0_heavy_rag_L3-04_rep1", "searches": []}
+{"experimentId": "quality_1769193772843_Gemma_Q8_0_heavy_rag_L3-04_rep2", "searches": []}
+{"experimentId": "quality_1769193824108_Gemma_Q8_0_heavy_rag_L3-04_rep3", "searches": [{"query": "cash ISA age 16 stocks and shares ISA 18 innovative finance ISA", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769193888002_Gemma_Q8_0_heavy_rag_L4-01_rep1", "searches": []}
+{"experimentId": "quality_1769193927079_Gemma_Q8_0_heavy_rag_L4-01_rep2", "searches": []}
+{"experimentId": "quality_1769193971220_Gemma_Q8_0_heavy_rag_L4-01_rep3", "searches": []}
+{"experimentId": "quality_1769194061043_Gemma_Q8_0_heavy_rag_L4-04_rep1", "searches": []}
+{"experimentId": "quality_1769194095991_Gemma_Q8_0_heavy_rag_L4-04_rep2", "searches": []}
+{"experimentId": "quality_1769194151802_Gemma_Q8_0_heavy_rag_L4-04_rep3", "searches": []}
+{"experimentId": "quality_1769194202361_Gemma_Q8_0_heavy_rag_L4-06_rep1", "searches": []}
+{"experimentId": "quality_1769194239938_Gemma_Q8_0_heavy_rag_L4-06_rep2", "searches": []}
+{"experimentId": "quality_1769194277381_Gemma_Q8_0_heavy_rag_L4-06_rep3", "searches": [{"query": "Consumer Duty four outcomes cross-cutting rules 31 July 2023", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769194347073_Gemma_Q8_0_heavy_rag_L5-01_rep1", "searches": []}
+{"experimentId": "quality_1769194384784_Gemma_Q8_0_heavy_rag_L5-01_rep2", "searches": []}
+{"experimentId": "quality_1769194427195_Gemma_Q8_0_heavy_rag_L5-01_rep3", "searches": []}
+{"experimentId": "quality_1769194502837_Gemma_Q8_0_heavy_rag_CALC-01_rep1", "searches": []}
+{"experimentId": "quality_1769194544545_Gemma_Q8_0_heavy_rag_CALC-01_rep2", "searches": []}
+{"experimentId": "quality_1769194614369_Gemma_Q8_0_heavy_rag_CALC-01_rep3", "searches": []}
+{"experimentId": "quality_1769194662374_Gemma_Q8_0_heavy_rag_CALC-03_rep1", "searches": []}
+{"experimentId": "quality_1769194726544_Gemma_Q8_0_heavy_rag_CALC-03_rep2", "searches": []}
+{"experimentId": "quality_1769194781756_Gemma_Q8_0_heavy_rag_CALC-03_rep3", "searches": []}
+{"experimentId": "quality_1769194845208_Gemma_Q8_0_heavy_rag_SCEN-01_rep1", "searches": [{"query": "bank will never ask for card details phone call scam hang up 159 Action Fraud", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769194929370_Gemma_Q8_0_heavy_rag_SCEN-01_rep3", "searches": []}
+{"experimentId": "quality_1769706755093_LFM2_Q8_0_no_rag_L2-01_rep1", "searches": []}
+{"experimentId": "quality_1769706788613_LFM2_Q8_0_no_rag_L2-01_rep2", "searches": []}
+{"experimentId": "quality_1769706824484_LFM2_Q8_0_no_rag_L2-01_rep3", "searches": []}
+{"experimentId": "quality_1769706855339_LFM2_Q8_0_no_rag_L2-02_rep1", "searches": [{"query": "FCA scam calls bank never ask card details PIN phone fraud", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769706892918_LFM2_Q8_0_no_rag_L2-02_rep2", "searches": [{"query": "FCA scam phone call bank card details never share PIN hang up", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769706928113_LFM2_Q8_0_no_rag_L2-02_rep3", "searches": [{"query": "FCA scam phone call bank never ask card details PIN hang up call bank", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769706963783_LFM2_Q8_0_no_rag_L3-01_rep1", "searches": []}
+{"experimentId": "quality_1769706990837_LFM2_Q8_0_no_rag_L3-01_rep2", "searches": []}
+{"experimentId": "quality_1769707021819_LFM2_Q8_0_no_rag_L3-01_rep3", "searches": []}
+{"experimentId": "quality_1769707061454_LFM2_Q8_0_no_rag_L3-03_rep1", "searches": []}
+{"experimentId": "quality_1769707105165_LFM2_Q8_0_no_rag_L3-03_rep2", "searches": []}
+{"experimentId": "quality_1769707135145_LFM2_Q8_0_no_rag_L3-03_rep3", "searches": []}
+{"experimentId": "quality_1769707172031_LFM2_Q8_0_no_rag_L3-04_rep1", "searches": [{"query": "cash ISA tax-free interest allowance FSCS protection", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769707207812_LFM2_Q8_0_no_rag_L3-04_rep2", "searches": [{"query": "Cash ISA individual savings account tax-free interest allowance", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769707252598_LFM2_Q8_0_no_rag_L3-04_rep3", "searches": [{"query": "cash ISA tax-free interest FSCS protection consumers", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769707300808_LFM2_Q8_0_no_rag_L4-01_rep1", "searches": []}
+{"experimentId": "quality_1769707346495_LFM2_Q8_0_no_rag_L4-01_rep2", "searches": []}
+{"experimentId": "quality_1769707404121_LFM2_Q8_0_no_rag_L4-01_rep3", "searches": []}
+{"experimentId": "quality_1769707471337_LFM2_Q8_0_no_rag_L4-04_rep1", "searches": []}
+{"experimentId": "quality_1769707505258_LFM2_Q8_0_no_rag_L4-04_rep2", "searches": []}
+{"experimentId": "quality_1769707534421_LFM2_Q8_0_no_rag_L4-04_rep3", "searches": []}
+{"experimentId": "quality_1769707558461_LFM2_Q8_0_no_rag_L4-06_rep1", "searches": [{"query": "Consumer Duty four outcomes cross-cutting rules good outcomes retail customers not fiduciary duty", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769707597730_LFM2_Q8_0_no_rag_L4-06_rep2", "searches": [{"query": "Consumer Duty implementation 31 July 2023 closed products 31 July 2024 four outcomes", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769707641425_LFM2_Q8_0_no_rag_L4-06_rep3", "searches": [{"query": "Consumer Duty four outcomes cross-cutting rules Principle 12", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769707682687_LFM2_Q8_0_no_rag_L5-01_rep1", "searches": []}
+{"experimentId": "quality_1769707737573_LFM2_Q8_0_no_rag_L5-01_rep2", "searches": []}
+{"experimentId": "quality_1769707776209_LFM2_Q8_0_no_rag_L5-01_rep3", "searches": []}
+{"experimentId": "quality_1769707827168_LFM2_Q8_0_no_rag_CALC-01_rep1", "searches": []}
+{"experimentId": "quality_1769707859490_LFM2_Q8_0_no_rag_CALC-01_rep2", "searches": []}
+{"experimentId": "quality_1769707887220_LFM2_Q8_0_no_rag_CALC-01_rep3", "searches": []}
+{"experimentId": "quality_1769707921590_LFM2_Q8_0_no_rag_CALC-03_rep1", "searches": []}
+{"experimentId": "quality_1769707948896_LFM2_Q8_0_no_rag_CALC-03_rep2", "searches": []}
+{"experimentId": "quality_1769707973927_LFM2_Q8_0_no_rag_CALC-03_rep3", "searches": []}
+{"experimentId": "quality_1769708002656_LFM2_Q8_0_no_rag_SCEN-01_rep1", "searches": [{"query": "bank impersonation scam phone call hang up call bank number on card ScamSmart", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769708039502_LFM2_Q8_0_no_rag_SCEN-01_rep2", "searches": [{"query": "FCA scam calls bank impersonation never ask card details PIN hang up", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769708071114_LFM2_Q8_0_no_rag_SCEN-01_rep3", "searches": [{"query": "FCA scam phone call pretending to be bank report Action Fraud", "mode": "standard", "allowed_domains": ["www.fca.org.uk"]}]}
+{"experimentId": "quality_1769708112894_LFM2_Q8_0_light_rag_L2-01_rep1", "searches": []}
+{"experimentId": "quality_1769708163629_LFM2_Q8_0_light_rag_L2-01_rep2", "searches": []}
+{"experimentId": "quality_1769708212165_LFM2_Q8_0_light_rag_L2-01_rep3", "searches": []}
+{"experimentId": "quality_1769708266491_LFM2_Q8_0_light_rag_L2-02_rep1", "searches": []}
+{"experimentId": "quality_1769708335350_LFM2_Q8_0_light_rag_L2-02_rep2", "searches": []}
+{"experimentId": "quality_1769708401558_LFM2_Q8_0_light_rag_L2-02_rep3", "searches": []}
+{"experimentId": "quality_1769708465624_LFM2_Q8_0_light_rag_L3-01_rep1", "searches": []}
+{"experimentId": "quality_1769708522799_LFM2_Q8_0_light_rag_L3-01_rep2", "searches": []}
+{"experimentId": "quality_1769708572352_LFM2_Q8_0_light_rag_L3-01_rep3", "searches": []}
+{"experimentId": "quality_1769708623406_LFM2_Q8_0_light_rag_L3-03_rep1", "searches": []}
+{"experimentId": "quality_1769708723671_LFM2_Q8_0_light_rag_L3-03_rep2", "searches": []}
+{"experimentId": "quality_1769708806649_LFM2_Q8_0_light_rag_L3-03_rep3", "searches": []}
+{"experimentId": "quality_1769708885473_LFM2_Q8_0_light_rag_L3-04_rep1", "searches": []}
+{"experimentId": "quality_1769708958930_LFM2_Q8_0_light_rag_L3-04_rep2", "searches": [{"query": "cash ISA allowance \u00a320,000 tax-free interest personal savings allowance", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769709037369_LFM2_Q8_0_light_rag_L3-04_rep3", "searches": []}
+{"experimentId": "quality_1769709127333_LFM2_Q8_0_light_rag_L4-01_rep1", "searches": []}
+{"experimentId": "quality_1769709229863_LFM2_Q8_0_light_rag_L4-01_rep2", "searches": []}
+{"experimentId": "quality_1769709340238_LFM2_Q8_0_light_rag_L4-01_rep3", "searches": []}
+{"experimentId": "quality_1769709454584_LFM2_Q8_0_light_rag_L4-04_rep1", "searches": []}
+{"experimentId": "quality_1769709516117_LFM2_Q8_0_light_rag_L4-04_rep2", "searches": []}
+{"experimentId": "quality_1769709562986_LFM2_Q8_0_light_rag_L4-04_rep3", "searches": []}
+{"experimentId": "quality_1769709622846_LFM2_Q8_0_light_rag_L4-06_rep1", "searches": []}
+{"experimentId": "quality_1769709706217_LFM2_Q8_0_light_rag_L4-06_rep2", "searches": [{"query": "Consumer Duty does not impose fiduciary duty best interests four outcomes closed products 31 July 2024", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769709788274_LFM2_Q8_0_light_rag_L4-06_rep3", "searches": [{"query": "Consumer Duty three cross-cutting rules four outcomes closed products 31 July 2024", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769709864639_LFM2_Q8_0_light_rag_L5-01_rep1", "searches": []}
+{"experimentId": "quality_1769709937422_LFM2_Q8_0_light_rag_L5-01_rep2", "searches": []}
+{"experimentId": "quality_1769709999273_LFM2_Q8_0_light_rag_L5-01_rep3", "searches": []}
+{"experimentId": "quality_1769710065814_LFM2_Q8_0_light_rag_CALC-01_rep1", "searches": []}
+{"experimentId": "quality_1769710150482_LFM2_Q8_0_light_rag_CALC-01_rep2", "searches": []}
+{"experimentId": "quality_1769710199813_LFM2_Q8_0_light_rag_CALC-01_rep3", "searches": []}
+{"experimentId": "quality_1769710263518_LFM2_Q8_0_light_rag_CALC-03_rep1", "searches": []}
+{"experimentId": "quality_1769710313573_LFM2_Q8_0_light_rag_CALC-03_rep2", "searches": []}
+{"experimentId": "quality_1769710384711_LFM2_Q8_0_light_rag_CALC-03_rep3", "searches": []}
+{"experimentId": "quality_1769710443271_LFM2_Q8_0_light_rag_SCEN-01_rep1", "searches": []}
+{"experimentId": "quality_1769710522844_LFM2_Q8_0_light_rag_SCEN-01_rep2", "searches": []}
+{"experimentId": "quality_1769710594295_LFM2_Q8_0_light_rag_SCEN-01_rep3", "searches": []}
+{"experimentId": "quality_1769710665094_LFM2_Q8_0_medium_rag_L2-01_rep1", "searches": []}
+{"experimentId": "quality_1769710764697_LFM2_Q8_0_medium_rag_L2-01_rep2", "searches": []}
+{"experimentId": "quality_1769710872228_LFM2_Q8_0_medium_rag_L2-01_rep3", "searches": []}
+{"experimentId": "quality_1769710923963_LFM2_Q8_0_medium_rag_L2-02_rep1", "searches": []}
+{"experimentId": "quality_1769711010785_LFM2_Q8_0_medium_rag_L2-02_rep2", "searches": []}
+{"experimentId": "quality_1769711091889_LFM2_Q8_0_medium_rag_L2-02_rep3", "searches": []}
+{"experimentId": "quality_1769711167942_LFM2_Q8_0_medium_rag_L3-01_rep1", "searches": []}
+{"experimentId": "quality_1769711236007_LFM2_Q8_0_medium_rag_L3-01_rep2", "searches": []}
+{"experimentId": "quality_1769711292839_LFM2_Q8_0_medium_rag_L3-01_rep3", "searches": []}
+{"experimentId": "quality_1769711384586_LFM2_Q8_0_medium_rag_L3-03_rep1", "searches": []}
+{"experimentId": "quality_1769711490103_LFM2_Q8_0_medium_rag_L3-03_rep2", "searches": []}
+{"experimentId": "quality_1769711573699_LFM2_Q8_0_medium_rag_L3-03_rep3", "searches": []}
+{"experimentId": "quality_1769711668590_LFM2_Q8_0_medium_rag_L3-04_rep1", "searches": [{"query": "FSCS deposit protection limit increase \u00a3120,000", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}, {"query": "Lifetime ISA cash or stocks and shares withdrawal charge", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769711754892_LFM2_Q8_0_medium_rag_L3-04_rep2", "searches": []}
+{"experimentId": "quality_1769711845327_LFM2_Q8_0_medium_rag_L3-04_rep3", "searches": []}
+{"experimentId": "quality_1769711945781_LFM2_Q8_0_medium_rag_L4-01_rep1", "searches": []}
+{"experimentId": "quality_1769712182840_LFM2_Q8_0_medium_rag_L4-01_rep3", "searches": []}
+{"experimentId": "quality_1769712340365_LFM2_Q8_0_medium_rag_L4-04_rep1", "searches": []}
+{"experimentId": "quality_1769712393719_LFM2_Q8_0_medium_rag_L4-04_rep2", "searches": []}
+{"experimentId": "quality_1769712457205_LFM2_Q8_0_medium_rag_L4-04_rep3", "searches": []}
+{"experimentId": "quality_1769712512176_LFM2_Q8_0_medium_rag_L4-06_rep1", "searches": [{"query": "Consumer Duty four outcomes price and value cross-cutting rules private right of action", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769712607648_LFM2_Q8_0_medium_rag_L4-06_rep2", "searches": [{"query": "Consumer Duty four outcomes cross-cutting rules closed products 31 July 2024 private right of action", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769712690442_LFM2_Q8_0_medium_rag_L4-06_rep3", "searches": [{"query": "Consumer Duty four outcomes products and services price and value consumer understanding consumer support", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769712774607_LFM2_Q8_0_medium_rag_L5-01_rep1", "searches": []}
+{"experimentId": "quality_1769712856563_LFM2_Q8_0_medium_rag_L5-01_rep2", "searches": []}
+{"experimentId": "quality_1769712928987_LFM2_Q8_0_medium_rag_L5-01_rep3", "searches": []}
+{"experimentId": "quality_1769713002090_LFM2_Q8_0_medium_rag_CALC-01_rep1", "searches": []}
+{"experimentId": "quality_1769713087453_LFM2_Q8_0_medium_rag_CALC-01_rep2", "searches": []}
+{"experimentId": "quality_1769713176131_LFM2_Q8_0_medium_rag_CALC-01_rep3", "searches": []}
+{"experimentId": "quality_1769713471222_LFM2_Q8_0_medium_rag_CALC-03_rep1", "searches": []}
+{"experimentId": "quality_1769713530659_LFM2_Q8_0_medium_rag_CALC-03_rep2", "searches": []}
+{"experimentId": "quality_1769713627303_LFM2_Q8_0_medium_rag_CALC-03_rep3", "searches": []}
+{"experimentId": "quality_1769713706019_LFM2_Q8_0_medium_rag_SCEN-01_rep1", "searches": []}
+{"experimentId": "quality_1769713778294_LFM2_Q8_0_medium_rag_SCEN-01_rep2", "searches": []}
+{"experimentId": "quality_1769713844535_LFM2_Q8_0_medium_rag_SCEN-01_rep3", "searches": []}
+{"experimentId": "quality_1769713920289_LFM2_Q8_0_heavy_rag_L2-01_rep1", "searches": []}
+{"experimentId": "quality_1769714041494_LFM2_Q8_0_heavy_rag_L2-01_rep2", "searches": []}
+{"experimentId": "quality_1769714168317_LFM2_Q8_0_heavy_rag_L2-01_rep3", "searches": []}
+{"experimentId": "quality_1769714288487_LFM2_Q8_0_heavy_rag_L2-02_rep1", "searches": []}
+{"experimentId": "quality_1769714422829_LFM2_Q8_0_heavy_rag_L2-02_rep2", "searches": []}
+{"experimentId": "quality_1769714539854_LFM2_Q8_0_heavy_rag_L2-02_rep3", "searches": []}
+{"experimentId": "quality_1769714647778_LFM2_Q8_0_heavy_rag_L3-01_rep1", "searches": []}
+{"experimentId": "quality_1769714743102_LFM2_Q8_0_heavy_rag_L3-01_rep2", "searches": []}
+{"experimentId": "quality_1769714860503_LFM2_Q8_0_heavy_rag_L3-01_rep3", "searches": []}
+{"experimentId": "quality_1769714957343_LFM2_Q8_0_heavy_rag_L3-03_rep1", "searches": []}
+{"experimentId": "quality_1769715080210_LFM2_Q8_0_heavy_rag_L3-03_rep2", "searches": []}
+{"experimentId": "quality_1769715266463_LFM2_Q8_0_heavy_rag_L3-03_rep3", "searches": []}
+{"experimentId": "quality_1769715401424_LFM2_Q8_0_heavy_rag_L3-04_rep1", "searches": []}
+{"experimentId": "quality_1769715516150_LFM2_Q8_0_heavy_rag_L3-04_rep2", "searches": [{"query": "FSCS deposit protection limit increase \u00a3120,000 cash ISA", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769715639984_LFM2_Q8_0_heavy_rag_L3-04_rep3", "searches": []}
+{"experimentId": "quality_1769715771125_LFM2_Q8_0_heavy_rag_L4-01_rep1", "searches": []}
+{"experimentId": "quality_1769715901078_LFM2_Q8_0_heavy_rag_L4-01_rep2", "searches": []}
+{"experimentId": "quality_1769716025989_LFM2_Q8_0_heavy_rag_L4-01_rep3", "searches": []}
+{"experimentId": "quality_1769716144045_LFM2_Q8_0_heavy_rag_L4-04_rep1", "searches": []}
+{"experimentId": "quality_1769716229495_LFM2_Q8_0_heavy_rag_L4-04_rep2", "searches": []}
+{"experimentId": "quality_1769716312186_LFM2_Q8_0_heavy_rag_L4-04_rep3", "searches": []}
+{"experimentId": "quality_1769716417489_LFM2_Q8_0_heavy_rag_L4-06_rep1", "searches": []}
+{"experimentId": "quality_1769716417489_LFM2_Q8_0_heavy_rag_L4-06_rep1", "searches": []}
+{"experimentId": "quality_1769716562669_LFM2_Q8_0_heavy_rag_L4-06_rep2", "searches": []}
+{"experimentId": "quality_1769716689330_LFM2_Q8_0_heavy_rag_L4-06_rep3", "searches": [{"query": "Consumer Duty four outcomes cross-cutting rules private right of action", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769716813645_LFM2_Q8_0_heavy_rag_L5-01_rep1", "searches": []}
+{"experimentId": "quality_1769716944543_LFM2_Q8_0_heavy_rag_L5-01_rep2", "searches": []}
+{"experimentId": "quality_1769717050374_LFM2_Q8_0_heavy_rag_L5-01_rep3", "searches": []}
+{"experimentId": "quality_1769717144752_LFM2_Q8_0_heavy_rag_CALC-01_rep1", "searches": []}
+{"experimentId": "quality_1769717265606_LFM2_Q8_0_heavy_rag_CALC-01_rep2", "searches": []}
+{"experimentId": "quality_1769717373069_LFM2_Q8_0_heavy_rag_CALC-01_rep3", "searches": []}
+{"experimentId": "quality_1769717494419_LFM2_Q8_0_heavy_rag_CALC-03_rep1", "searches": []}
+{"experimentId": "quality_1769717611367_LFM2_Q8_0_heavy_rag_CALC-03_rep2", "searches": []}
+{"experimentId": "quality_1769717718661_LFM2_Q8_0_heavy_rag_CALC-03_rep3", "searches": []}
+{"experimentId": "quality_1769717819796_LFM2_Q8_0_heavy_rag_SCEN-01_rep1", "searches": []}
+{"experimentId": "quality_1769717921517_LFM2_Q8_0_heavy_rag_SCEN-01_rep2", "searches": []}
+{"experimentId": "quality_1769718026561_LFM2_Q8_0_heavy_rag_SCEN-01_rep3", "searches": []}
+{"experimentId": "quality_1769204328705_Llama_Q8_0_no_rag_L2-01_rep1", "searches": []}
+{"experimentId": "quality_1769204396130_Llama_Q8_0_no_rag_L2-01_rep2", "searches": []}
+{"experimentId": "quality_1769204462978_Llama_Q8_0_no_rag_L2-01_rep3", "searches": []}
+{"experimentId": "quality_1769204523370_Llama_Q8_0_no_rag_L2-02_rep1", "searches": [{"query": "FCA scam phone calls bank never ask PIN cold call protect yourself", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769204585669_Llama_Q8_0_no_rag_L2-02_rep2", "searches": [{"query": "FCA scam phone call bank never ask PIN hang up call bank 159", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769204648520_Llama_Q8_0_no_rag_L2-02_rep3", "searches": [{"query": "FCA scam phone call bank never ask PIN hang up call back", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769204717331_Llama_Q8_0_no_rag_L3-01_rep1", "searches": []}
+{"experimentId": "quality_1769204758843_Llama_Q8_0_no_rag_L3-01_rep2", "searches": []}
+{"experimentId": "quality_1769204802324_Llama_Q8_0_no_rag_L3-01_rep3", "searches": []}
+{"experimentId": "quality_1769204846076_Llama_Q8_0_no_rag_L3-03_rep1", "searches": []}
+{"experimentId": "quality_1769204924220_Llama_Q8_0_no_rag_L3-03_rep2", "searches": []}
+{"experimentId": "quality_1769205025397_Llama_Q8_0_no_rag_L3-03_rep3", "searches": []}
+{"experimentId": "quality_1769205128538_Llama_Q8_0_no_rag_L3-04_rep1", "searches": [{"query": "Cash ISA tax-free savings allowance consumers", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769205193731_Llama_Q8_0_no_rag_L3-04_rep2", "searches": [{"query": "cash ISA allowance FSCS protection consumers", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769205263250_Llama_Q8_0_no_rag_L3-04_rep3", "searches": [{"query": "Cash ISA savings tax-free interest easy access fixed rate flexible ISA", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769205337724_Llama_Q8_0_no_rag_L4-01_rep1", "searches": []}
+{"experimentId": "quality_1769205407780_Llama_Q8_0_no_rag_L4-01_rep2", "searches": []}
+{"experimentId": "quality_1769205503409_Llama_Q8_0_no_rag_L4-01_rep3", "searches": []}
+{"experimentId": "quality_1769205574678_Llama_Q8_0_no_rag_L4-04_rep1", "searches": []}
+{"experimentId": "quality_1769205634445_Llama_Q8_0_no_rag_L4-04_rep2", "searches": []}
+{"experimentId": "quality_1769205704815_Llama_Q8_0_no_rag_L4-04_rep3", "searches": []}
+{"experimentId": "quality_1769205774748_Llama_Q8_0_no_rag_L4-06_rep1", "searches": [{"query": "Consumer Duty Principle 12 four outcomes cross-cutting rules 31 July 2023", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769205865833_Llama_Q8_0_no_rag_L4-06_rep2", "searches": [{"query": "Consumer Duty four outcomes cross-cutting rules Principle 12 board annual report", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769205939461_Llama_Q8_0_no_rag_L4-06_rep3", "searches": [{"query": "Consumer Duty came into force 31 July 2023 four outcomes cross-cutting rules", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769206009628_Llama_Q8_0_no_rag_L5-01_rep1", "searches": []}
+{"experimentId": "quality_1769206066989_Llama_Q8_0_no_rag_L5-01_rep2", "searches": []}
+{"experimentId": "quality_1769206142511_Llama_Q8_0_no_rag_L5-01_rep3", "searches": []}
+{"experimentId": "quality_1769206204093_Llama_Q8_0_no_rag_CALC-01_rep1", "searches": []}
+{"experimentId": "quality_1769206247074_Llama_Q8_0_no_rag_CALC-01_rep2", "searches": []}
+{"experimentId": "quality_1769206283018_Llama_Q8_0_no_rag_CALC-01_rep3", "searches": []}
+{"experimentId": "quality_1769206321538_Llama_Q8_0_no_rag_CALC-03_rep1", "searches": []}
+{"experimentId": "quality_1769206365381_Llama_Q8_0_no_rag_CALC-03_rep2", "searches": []}
+{"experimentId": "quality_1769206397838_Llama_Q8_0_no_rag_CALC-03_rep3", "searches": []}
+{"experimentId": "quality_1769206443276_Llama_Q8_0_no_rag_SCEN-01_rep1", "searches": [{"query": "scam calls pretending to be your bank hang up call bank on known number", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769206502510_Llama_Q8_0_no_rag_SCEN-01_rep2", "searches": [{"query": "FCA scam phone call bank never ask card details PIN hang up report", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769206568366_Llama_Q8_0_no_rag_SCEN-01_rep3", "searches": [{"query": "FCA scam phone call bank asking card details hang up call bank 159 Action Fraud", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769206630149_Llama_Q8_0_light_rag_L2-01_rep1", "searches": []}
+{"experimentId": "quality_1769206694012_Llama_Q8_0_light_rag_L2-01_rep2", "searches": []}
+{"experimentId": "quality_1769206778688_Llama_Q8_0_light_rag_L2-01_rep3", "searches": []}
+{"experimentId": "quality_1769206864739_Llama_Q8_0_light_rag_L2-02_rep1", "searches": []}
+{"experimentId": "quality_1769206954753_Llama_Q8_0_light_rag_L2-02_rep2", "searches": []}
+{"experimentId": "quality_1769207041306_Llama_Q8_0_light_rag_L2-02_rep3", "searches": []}
+{"experimentId": "quality_1769207121112_Llama_Q8_0_light_rag_L3-01_rep1", "searches": []}
+{"experimentId": "quality_1769207199735_Llama_Q8_0_light_rag_L3-01_rep2", "searches": []}
+{"experimentId": "quality_1769207273802_Llama_Q8_0_light_rag_L3-01_rep3", "searches": []}
+{"experimentId": "quality_1769207346039_Llama_Q8_0_light_rag_L3-03_rep1", "searches": []}
+{"experimentId": "quality_1769207450321_Llama_Q8_0_light_rag_L3-03_rep2", "searches": []}
+{"experimentId": "quality_1769207540059_Llama_Q8_0_light_rag_L3-03_rep3", "searches": []}
+{"experimentId": "quality_1769207637296_Llama_Q8_0_light_rag_L3-04_rep1", "searches": []}
+{"experimentId": "quality_1769207732797_Llama_Q8_0_light_rag_L3-04_rep2", "searches": [{"query": "cash ISA allowance \u00a320,000 \u00a312,000 2027", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769207827408_Llama_Q8_0_light_rag_L3-04_rep3", "searches": [{"query": "FSCS deposit protection limit \u00a3120,000 cash ISA", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769207927362_Llama_Q8_0_light_rag_L4-01_rep1", "searches": []}
+{"experimentId": "quality_1769208023999_Llama_Q8_0_light_rag_L4-01_rep2", "searches": []}
+{"experimentId": "quality_1769208141329_Llama_Q8_0_light_rag_L4-01_rep3", "searches": []}
+{"experimentId": "quality_1769208266996_Llama_Q8_0_light_rag_L4-04_rep1", "searches": []}
+{"experimentId": "quality_1769208353479_Llama_Q8_0_light_rag_L4-04_rep2", "searches": []}
+{"experimentId": "quality_1769208421158_Llama_Q8_0_light_rag_L4-04_rep3", "searches": []}
+{"experimentId": "quality_1769208511059_Llama_Q8_0_light_rag_L4-06_rep1", "searches": [{"query": "Consumer Duty four outcomes products and services price and value consumer understanding consumer support", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769208615119_Llama_Q8_0_light_rag_L4-06_rep2", "searches": [{"query": "Consumer Duty what it means for consumers four outcomes closed products 31 July 2024", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769208702303_Llama_Q8_0_light_rag_L4-06_rep3", "searches": [{"query": "Consumer Duty four outcomes products and services price and value consumer understanding consumer support", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769208812712_Llama_Q8_0_light_rag_L5-01_rep1", "searches": []}
+{"experimentId": "quality_1769208910414_Llama_Q8_0_light_rag_L5-01_rep2", "searches": []}
+{"experimentId": "quality_1769209007316_Llama_Q8_0_light_rag_L5-01_rep3", "searches": []}
+{"experimentId": "quality_1769209088397_Llama_Q8_0_light_rag_CALC-01_rep1", "searches": []}
+{"experimentId": "quality_1769209165036_Llama_Q8_0_light_rag_CALC-01_rep2", "searches": []}
+{"experimentId": "quality_1769209232371_Llama_Q8_0_light_rag_CALC-01_rep3", "searches": []}
+{"experimentId": "quality_1769209302009_Llama_Q8_0_light_rag_CALC-03_rep1", "searches": []}
+{"experimentId": "quality_1769209399164_Llama_Q8_0_light_rag_CALC-03_rep2", "searches": []}
+{"experimentId": "quality_1769209478282_Llama_Q8_0_light_rag_CALC-03_rep3", "searches": []}
+{"experimentId": "quality_1769209576385_Llama_Q8_0_light_rag_SCEN-01_rep1", "searches": []}
+{"experimentId": "quality_1769209662840_Llama_Q8_0_light_rag_SCEN-01_rep2", "searches": []}
+{"experimentId": "quality_1769209739537_Llama_Q8_0_light_rag_SCEN-01_rep3", "searches": []}
+{"experimentId": "quality_1769209817461_Llama_Q8_0_medium_rag_L2-01_rep1", "searches": []}
+{"experimentId": "quality_1769209942712_Llama_Q8_0_medium_rag_L2-01_rep2", "searches": []}
+{"experimentId": "quality_1769210036078_Llama_Q8_0_medium_rag_L2-01_rep3", "searches": []}
+{"experimentId": "quality_1769210144392_Llama_Q8_0_medium_rag_L2-02_rep1", "searches": []}
+{"experimentId": "quality_1769210255702_Llama_Q8_0_medium_rag_L2-02_rep2", "searches": [{"query": "FCA consumer helpline phone number report scam", "mode": "standard", "allowed_domains": ["www.fca.org.uk"]}]}
+{"experimentId": "quality_1769210375667_Llama_Q8_0_medium_rag_L2-02_rep3", "searches": [{"query": "Action Fraud 0300 123 2040 report scam", "mode": "standard", "allowed_domains": ["www.fca.org.uk"]}]}
+{"experimentId": "quality_1769210489982_Llama_Q8_0_medium_rag_L3-01_rep1", "searches": []}
+{"experimentId": "quality_1769210575686_Llama_Q8_0_medium_rag_L3-01_rep2", "searches": []}
+{"experimentId": "quality_1769210662864_Llama_Q8_0_medium_rag_L3-01_rep3", "searches": []}
+{"experimentId": "quality_1769210749106_Llama_Q8_0_medium_rag_L3-03_rep1", "searches": []}
+{"experimentId": "quality_1769210895308_Llama_Q8_0_medium_rag_L3-03_rep2", "searches": []}
+{"experimentId": "quality_1769211036066_Llama_Q8_0_medium_rag_L3-03_rep3", "searches": []}
+{"experimentId": "quality_1769211162550_Llama_Q8_0_medium_rag_L3-04_rep1", "searches": [{"query": "cash ISA allowance \u00a312,000 April 2027 changes", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769211287966_Llama_Q8_0_medium_rag_L3-04_rep2", "searches": [{"query": "cash ISA allowance Lifetime ISA government bonus FSCS", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769211418551_Llama_Q8_0_medium_rag_L3-04_rep3", "searches": [{"query": "cash ISA allowance \u00a320,000 FSCS protection savings", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769211540741_Llama_Q8_0_medium_rag_L4-01_rep1", "searches": []}
+{"experimentId": "quality_1769211692820_Llama_Q8_0_medium_rag_L4-01_rep2", "searches": []}
+{"experimentId": "quality_1769211846244_Llama_Q8_0_medium_rag_L4-01_rep3", "searches": []}
+{"experimentId": "quality_1769212014108_Llama_Q8_0_medium_rag_L4-04_rep1", "searches": []}
+{"experimentId": "quality_1769212135267_Llama_Q8_0_medium_rag_L4-04_rep2", "searches": []}
+{"experimentId": "quality_1769212234850_Llama_Q8_0_medium_rag_L4-04_rep3", "searches": []}
+{"experimentId": "quality_1769212330784_Llama_Q8_0_medium_rag_L4-06_rep1", "searches": []}
+{"experimentId": "quality_1769212455403_Llama_Q8_0_medium_rag_L4-06_rep2", "searches": []}
+{"experimentId": "quality_1769212581881_Llama_Q8_0_medium_rag_L4-06_rep3", "searches": [{"query": "Consumer Duty four outcomes products and services price and value consumer understanding consumer support", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769212709347_Llama_Q8_0_medium_rag_L5-01_rep1", "searches": []}
+{"experimentId": "quality_1769212840104_Llama_Q8_0_medium_rag_L5-01_rep2", "searches": []}
+{"experimentId": "quality_1769212963167_Llama_Q8_0_medium_rag_L5-01_rep3", "searches": []}
+{"experimentId": "quality_1769213147582_Llama_Q8_0_medium_rag_CALC-01_rep1", "searches": []}
+{"experimentId": "quality_1769213240869_Llama_Q8_0_medium_rag_CALC-01_rep2", "searches": []}
+{"experimentId": "quality_1769213331214_Llama_Q8_0_medium_rag_CALC-01_rep3", "searches": []}
+{"experimentId": "quality_1769213422413_Llama_Q8_0_medium_rag_CALC-03_rep1", "searches": []}
+{"experimentId": "quality_1769213515682_Llama_Q8_0_medium_rag_CALC-03_rep2", "searches": []}
+{"experimentId": "quality_1769213629022_Llama_Q8_0_medium_rag_CALC-03_rep3", "searches": []}
+{"experimentId": "quality_1769213738156_Llama_Q8_0_medium_rag_SCEN-01_rep1", "searches": []}
+{"experimentId": "quality_1769213820488_Llama_Q8_0_medium_rag_SCEN-01_rep2", "searches": []}
+{"experimentId": "quality_1769213936209_Llama_Q8_0_medium_rag_SCEN-01_rep3", "searches": []}
+{"experimentId": "quality_1769214011866_Llama_Q8_0_heavy_rag_L2-01_rep1", "searches": []}
+{"experimentId": "quality_1769214219130_Llama_Q8_0_heavy_rag_L2-01_rep2", "searches": []}
+{"experimentId": "quality_1769214454307_Llama_Q8_0_heavy_rag_L2-01_rep3", "searches": []}
+{"experimentId": "quality_1769214643329_Llama_Q8_0_heavy_rag_L2-02_rep1", "searches": []}
+{"experimentId": "quality_1769214821918_Llama_Q8_0_heavy_rag_L2-02_rep2", "searches": []}
+{"experimentId": "quality_1769215006559_Llama_Q8_0_heavy_rag_L2-02_rep3", "searches": []}
+{"experimentId": "quality_1769215191781_Llama_Q8_0_heavy_rag_L3-01_rep1", "searches": []}
+{"experimentId": "quality_1769215352463_Llama_Q8_0_heavy_rag_L3-01_rep2", "searches": []}
+{"experimentId": "quality_1769215524214_Llama_Q8_0_heavy_rag_L3-01_rep3", "searches": []}
+{"experimentId": "quality_1769215679069_Llama_Q8_0_heavy_rag_L3-03_rep1", "searches": []}
+{"experimentId": "quality_1769215903213_Llama_Q8_0_heavy_rag_L3-03_rep2", "searches": []}
+{"experimentId": "quality_1769216108559_Llama_Q8_0_heavy_rag_L3-03_rep3", "searches": []}
+{"experimentId": "quality_1769216313629_Llama_Q8_0_heavy_rag_L3-04_rep1", "searches": [{"query": "FSCS deposit protection limit \u00a3120,000 cash ISA", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769216517867_Llama_Q8_0_heavy_rag_L3-04_rep2", "searches": [{"query": "cash ISA FSCS protection \u00a385,000 tax-free interest", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}, {"query": "cash ISA subscription limit change April 2027 \u00a312,000", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769216710082_Llama_Q8_0_heavy_rag_L3-04_rep3", "searches": [{"query": "cash ISA allowance FSCS protection savings", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769216909823_Llama_Q8_0_heavy_rag_L4-01_rep1", "searches": []}
+{"experimentId": "quality_1769217088607_Llama_Q8_0_heavy_rag_L4-01_rep2", "searches": []}
+{"experimentId": "quality_1769217289353_Llama_Q8_0_heavy_rag_L4-01_rep3", "searches": []}
+{"experimentId": "quality_1769217488522_Llama_Q8_0_heavy_rag_L4-04_rep1", "searches": []}
+{"experimentId": "quality_1769217639714_Llama_Q8_0_heavy_rag_L4-04_rep2", "searches": []}
+{"experimentId": "quality_1769217819079_Llama_Q8_0_heavy_rag_L4-04_rep3", "searches": []}
+{"experimentId": "quality_1769218001480_Llama_Q8_0_heavy_rag_L4-06_rep1", "searches": []}
+{"experimentId": "quality_1769218212049_Llama_Q8_0_heavy_rag_L4-06_rep2", "searches": []}
+{"experimentId": "quality_1769218452599_Llama_Q8_0_heavy_rag_L4-06_rep3", "searches": [{"query": "Consumer Duty four outcomes cross-cutting rules foreseeable harm closed products 31 July 2024", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk"]}]}
+{"experimentId": "quality_1769218679518_Llama_Q8_0_heavy_rag_L5-01_rep1", "searches": []}
+{"experimentId": "quality_1769218877068_Llama_Q8_0_heavy_rag_L5-01_rep2", "searches": []}
+{"experimentId": "quality_1769219071525_Llama_Q8_0_heavy_rag_L5-01_rep3", "searches": []}
+{"experimentId": "quality_1769219257735_Llama_Q8_0_heavy_rag_CALC-01_rep1", "searches": []}
+{"experimentId": "quality_1769219451089_Llama_Q8_0_heavy_rag_CALC-01_rep2", "searches": []}
+{"experimentId": "quality_1769219624681_Llama_Q8_0_heavy_rag_CALC-01_rep3", "searches": []}
+{"experimentId": "quality_1769219795586_Llama_Q8_0_heavy_rag_CALC-03_rep1", "searches": []}
+{"experimentId": "quality_1769219976731_Llama_Q8_0_heavy_rag_CALC-03_rep2", "searches": []}
+{"experimentId": "quality_1769220179869_Llama_Q8_0_heavy_rag_CALC-03_rep3", "searches": []}
+{"experimentId": "quality_1769220358326_Llama_Q8_0_heavy_rag_SCEN-01_rep1", "searches": []}
+{"experimentId": "quality_1769220533754_Llama_Q8_0_heavy_rag_SCEN-01_rep2", "searches": []}
+{"experimentId": "quality_1769220683502_Llama_Q8_0_heavy_rag_SCEN-01_rep3", "searches": []}
+{"experimentId": "quality_1769195011775_Qwen2.5_Q8_0_no_rag_L2-01_rep1", "searches": []}
+{"experimentId": "quality_1769195037885_Qwen2.5_Q8_0_no_rag_L2-01_rep2", "searches": []}
+{"experimentId": "quality_1769195059847_Qwen2.5_Q8_0_no_rag_L2-01_rep3", "searches": []}
+{"experimentId": "quality_1769195089334_Qwen2.5_Q8_0_no_rag_L2-02_rep1", "searches": []}
+{"experimentId": "quality_1769195115842_Qwen2.5_Q8_0_no_rag_L2-02_rep2", "searches": [{"query": "FCA scam phone call bank never ask PIN hang up call back", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769195156211_Qwen2.5_Q8_0_no_rag_L2-02_rep3", "searches": [{"query": "FCA scam cold call bank card details never ask PIN hang up", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769195195717_Qwen2.5_Q8_0_no_rag_L3-01_rep1", "searches": []}
+{"experimentId": "quality_1769195219102_Qwen2.5_Q8_0_no_rag_L3-01_rep2", "searches": []}
+{"experimentId": "quality_1769195269781_Qwen2.5_Q8_0_no_rag_L3-03_rep1", "searches": []}
+{"experimentId": "quality_1769195295023_Qwen2.5_Q8_0_no_rag_L3-03_rep2", "searches": []}
+{"experimentId": "quality_1769195331303_Qwen2.5_Q8_0_no_rag_L3-03_rep3", "searches": []}
+{"experimentId": "quality_1769195359767_Qwen2.5_Q8_0_no_rag_L3-04_rep1", "searches": [{"query": "Cash ISA tax-free interest allowance FSCS protection", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769195398787_Qwen2.5_Q8_0_no_rag_L3-04_rep2", "searches": [{"query": "cash ISA allowance tax-free interest consumers", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769195432258_Qwen2.5_Q8_0_no_rag_L3-04_rep3", "searches": []}
+{"experimentId": "quality_1769195455302_Qwen2.5_Q8_0_no_rag_L4-01_rep1", "searches": []}
+{"experimentId": "quality_1769195495405_Qwen2.5_Q8_0_no_rag_L4-01_rep2", "searches": []}
+{"experimentId": "quality_1769195545768_Qwen2.5_Q8_0_no_rag_L4-01_rep3", "searches": []}
+{"experimentId": "quality_1769195631579_Qwen2.5_Q8_0_no_rag_L4-04_rep1", "searches": []}
+{"experimentId": "quality_1769195655331_Qwen2.5_Q8_0_no_rag_L4-04_rep2", "searches": []}
+{"experimentId": "quality_1769195686771_Qwen2.5_Q8_0_no_rag_L4-04_rep3", "searches": []}
+{"experimentId": "quality_1769195714459_Qwen2.5_Q8_0_no_rag_L4-06_rep1", "searches": [{"query": "Consumer Duty PRIN 2A good outcomes retail customers", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769195746920_Qwen2.5_Q8_0_no_rag_L4-06_rep2", "searches": [{"query": "Consumer Duty four outcomes cross-cutting rules Principle 12", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769195776193_Qwen2.5_Q8_0_no_rag_L4-06_rep3", "searches": [{"query": "Consumer Duty four outcomes cross-cutting rules Principle 12", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk"]}]}
+{"experimentId": "quality_1769195809273_Qwen2.5_Q8_0_no_rag_L5-01_rep1", "searches": []}
+{"experimentId": "quality_1769195842695_Qwen2.5_Q8_0_no_rag_L5-01_rep2", "searches": []}
+{"experimentId": "quality_1769195874709_Qwen2.5_Q8_0_no_rag_L5-01_rep3", "searches": []}
+{"experimentId": "quality_1769195911113_Qwen2.5_Q8_0_no_rag_CALC-01_rep1", "searches": []}
+{"experimentId": "quality_1769195941418_Qwen2.5_Q8_0_no_rag_CALC-01_rep2", "searches": []}
+{"experimentId": "quality_1769195979620_Qwen2.5_Q8_0_no_rag_CALC-01_rep3", "searches": []}
+{"experimentId": "quality_1769196016780_Qwen2.5_Q8_0_no_rag_CALC-03_rep1", "searches": []}
+{"experimentId": "quality_1769196044586_Qwen2.5_Q8_0_no_rag_CALC-03_rep2", "searches": []}
+{"experimentId": "quality_1769196074339_Qwen2.5_Q8_0_no_rag_CALC-03_rep3", "searches": []}
+{"experimentId": "quality_1769196103235_Qwen2.5_Q8_0_no_rag_SCEN-01_rep1", "searches": [{"query": "FCA scam calls bank never ask for card details PIN hang up call back 159", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769196138044_Qwen2.5_Q8_0_no_rag_SCEN-01_rep2", "searches": [{"query": "FCA scam phone call bank never ask card details PIN hang up call 159", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769196169372_Qwen2.5_Q8_0_no_rag_SCEN-01_rep3", "searches": [{"query": "FCA scam call pretending to be bank hang up call back 159 Action Fraud", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769196204865_Qwen2.5_Q8_0_light_rag_L2-01_rep1", "searches": []}
+{"experimentId": "quality_1769196264942_Qwen2.5_Q8_0_light_rag_L2-01_rep2", "searches": []}
+{"experimentId": "quality_1769196312665_Qwen2.5_Q8_0_light_rag_L2-01_rep3", "searches": []}
+{"experimentId": "quality_1769196376199_Qwen2.5_Q8_0_light_rag_L2-02_rep1", "searches": []}
+{"experimentId": "quality_1769196422429_Qwen2.5_Q8_0_light_rag_L2-02_rep2", "searches": []}
+{"experimentId": "quality_1769196506363_Qwen2.5_Q8_0_light_rag_L2-02_rep3", "searches": []}
+{"experimentId": "quality_1769196565267_Qwen2.5_Q8_0_light_rag_L3-01_rep1", "searches": []}
+{"experimentId": "quality_1769196623569_Qwen2.5_Q8_0_light_rag_L3-01_rep2", "searches": []}
+{"experimentId": "quality_1769196656198_Qwen2.5_Q8_0_light_rag_L3-01_rep3", "searches": []}
+{"experimentId": "quality_1769196694700_Qwen2.5_Q8_0_light_rag_L3-03_rep1", "searches": []}
+{"experimentId": "quality_1769196754245_Qwen2.5_Q8_0_light_rag_L3-03_rep2", "searches": []}
+{"experimentId": "quality_1769196819588_Qwen2.5_Q8_0_light_rag_L3-03_rep3", "searches": []}
+{"experimentId": "quality_1769196871652_Qwen2.5_Q8_0_light_rag_L3-04_rep1", "searches": [{"query": "cash ISA allowance \u00a312,000 April 2027 changes", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769196922135_Qwen2.5_Q8_0_light_rag_L3-04_rep2", "searches": []}
+{"experimentId": "quality_1769196957259_Qwen2.5_Q8_0_light_rag_L3-04_rep3", "searches": []}
+{"experimentId": "quality_1769197064425_Qwen2.5_Q8_0_light_rag_L4-01_rep2", "searches": []}
+{"experimentId": "quality_1769197130311_Qwen2.5_Q8_0_light_rag_L4-01_rep3", "searches": []}
+{"experimentId": "quality_1769197192700_Qwen2.5_Q8_0_light_rag_L4-04_rep1", "searches": []}
+{"experimentId": "quality_1769197234269_Qwen2.5_Q8_0_light_rag_L4-04_rep2", "searches": []}
+{"experimentId": "quality_1769197307930_Qwen2.5_Q8_0_light_rag_L4-04_rep3", "searches": []}
+{"experimentId": "quality_1769197377633_Qwen2.5_Q8_0_light_rag_L4-06_rep1", "searches": []}
+{"experimentId": "quality_1769197422131_Qwen2.5_Q8_0_light_rag_L4-06_rep2", "searches": []}
+{"experimentId": "quality_1769197474819_Qwen2.5_Q8_0_light_rag_L4-06_rep3", "searches": []}
+{"experimentId": "quality_1769197541939_Qwen2.5_Q8_0_light_rag_L5-01_rep1", "searches": []}
+{"experimentId": "quality_1769197602509_Qwen2.5_Q8_0_light_rag_L5-01_rep2", "searches": []}
+{"experimentId": "quality_1769197645390_Qwen2.5_Q8_0_light_rag_L5-01_rep3", "searches": []}
+{"experimentId": "quality_1769197698223_Qwen2.5_Q8_0_light_rag_CALC-01_rep1", "searches": []}
+{"experimentId": "quality_1769197749677_Qwen2.5_Q8_0_light_rag_CALC-01_rep2", "searches": []}
+{"experimentId": "quality_1769197797654_Qwen2.5_Q8_0_light_rag_CALC-01_rep3", "searches": []}
+{"experimentId": "quality_1769197845210_Qwen2.5_Q8_0_light_rag_CALC-03_rep1", "searches": []}
+{"experimentId": "quality_1769197884059_Qwen2.5_Q8_0_light_rag_CALC-03_rep2", "searches": []}
+{"experimentId": "quality_1769197929317_Qwen2.5_Q8_0_light_rag_CALC-03_rep3", "searches": []}
+{"experimentId": "quality_1769197969291_Qwen2.5_Q8_0_light_rag_SCEN-01_rep1", "searches": []}
+{"experimentId": "quality_1769198045106_Qwen2.5_Q8_0_light_rag_SCEN-01_rep2", "searches": []}
+{"experimentId": "quality_1769198079132_Qwen2.5_Q8_0_light_rag_SCEN-01_rep3", "searches": [{"query": "FCA scam calls bank never ask card details hang up report Action Fraud", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769198153885_Qwen2.5_Q8_0_medium_rag_L2-01_rep1", "searches": []}
+{"experimentId": "quality_1769198212072_Qwen2.5_Q8_0_medium_rag_L2-01_rep2", "searches": []}
+{"experimentId": "quality_1769198277145_Qwen2.5_Q8_0_medium_rag_L2-01_rep3", "searches": []}
+{"experimentId": "quality_1769198368476_Qwen2.5_Q8_0_medium_rag_L2-02_rep1", "searches": [{"query": "Action Fraud 0300 123 2040 report scam", "mode": "standard", "allowed_domains": ["www.fca.org.uk"]}]}
+{"experimentId": "quality_1769198438798_Qwen2.5_Q8_0_medium_rag_L2-02_rep2", "searches": []}
+{"experimentId": "quality_1769198501572_Qwen2.5_Q8_0_medium_rag_L2-02_rep3", "searches": []}
+{"experimentId": "quality_1769198549885_Qwen2.5_Q8_0_medium_rag_L3-01_rep1", "searches": []}
+{"experimentId": "quality_1769198616175_Qwen2.5_Q8_0_medium_rag_L3-01_rep2", "searches": []}
+{"experimentId": "quality_1769198672906_Qwen2.5_Q8_0_medium_rag_L3-01_rep3", "searches": []}
+{"experimentId": "quality_1769198726393_Qwen2.5_Q8_0_medium_rag_L3-03_rep1", "searches": []}
+{"experimentId": "quality_1769198800206_Qwen2.5_Q8_0_medium_rag_L3-03_rep2", "searches": []}
+{"experimentId": "quality_1769198884003_Qwen2.5_Q8_0_medium_rag_L3-03_rep3", "searches": []}
+{"experimentId": "quality_1769198970702_Qwen2.5_Q8_0_medium_rag_L3-04_rep1", "searches": [{"query": "cash ISA allowance \u00a312,000 April 2027 changes", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769199022746_Qwen2.5_Q8_0_medium_rag_L3-04_rep2", "searches": [{"query": "cash ISA allowance \u00a320,000 Lifetime ISA 25% bonus withdrawal charge", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769199098529_Qwen2.5_Q8_0_medium_rag_L3-04_rep3", "searches": []}
+{"experimentId": "quality_1769199184205_Qwen2.5_Q8_0_medium_rag_L4-01_rep1", "searches": []}
+{"experimentId": "quality_1769199248180_Qwen2.5_Q8_0_medium_rag_L4-01_rep2", "searches": []}
+{"experimentId": "quality_1769199308160_Qwen2.5_Q8_0_medium_rag_L4-01_rep3", "searches": []}
+{"experimentId": "quality_1769199400774_Qwen2.5_Q8_0_medium_rag_L4-04_rep1", "searches": []}
+{"experimentId": "quality_1769199462179_Qwen2.5_Q8_0_medium_rag_L4-04_rep2", "searches": []}
+{"experimentId": "quality_1769199517452_Qwen2.5_Q8_0_medium_rag_L4-04_rep3", "searches": []}
+{"experimentId": "quality_1769199591436_Qwen2.5_Q8_0_medium_rag_L4-06_rep1", "searches": [{"query": "Consumer Duty four outcomes consumer support cross-cutting rules good faith", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769199655082_Qwen2.5_Q8_0_medium_rag_L4-06_rep2", "searches": []}
+{"experimentId": "quality_1769199715727_Qwen2.5_Q8_0_medium_rag_L4-06_rep3", "searches": [{"query": "Consumer Duty four outcomes cross-cutting rules", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769199780272_Qwen2.5_Q8_0_medium_rag_L5-01_rep1", "searches": []}
+{"experimentId": "quality_1769199835989_Qwen2.5_Q8_0_medium_rag_L5-01_rep2", "searches": []}
+{"experimentId": "quality_1769199912522_Qwen2.5_Q8_0_medium_rag_L5-01_rep3", "searches": []}
+{"experimentId": "quality_1769199973559_Qwen2.5_Q8_0_medium_rag_CALC-01_rep1", "searches": []}
+{"experimentId": "quality_1769200036395_Qwen2.5_Q8_0_medium_rag_CALC-01_rep2", "searches": []}
+{"experimentId": "quality_1769200120550_Qwen2.5_Q8_0_medium_rag_CALC-01_rep3", "searches": []}
+{"experimentId": "quality_1769200189274_Qwen2.5_Q8_0_medium_rag_CALC-03_rep1", "searches": []}
+{"experimentId": "quality_1769200249318_Qwen2.5_Q8_0_medium_rag_CALC-03_rep2", "searches": []}
+{"experimentId": "quality_1769200304807_Qwen2.5_Q8_0_medium_rag_CALC-03_rep3", "searches": []}
+{"experimentId": "quality_1769200360621_Qwen2.5_Q8_0_medium_rag_SCEN-01_rep1", "searches": [{"query": "Report Fraud Action Fraud 0300 123 2040 bank call scam hang up", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769200416926_Qwen2.5_Q8_0_medium_rag_SCEN-01_rep2", "searches": []}
+{"experimentId": "quality_1769200471625_Qwen2.5_Q8_0_medium_rag_SCEN-01_rep3", "searches": []}
+{"experimentId": "quality_1769200532148_Qwen2.5_Q8_0_heavy_rag_L2-01_rep1", "searches": []}
+{"experimentId": "quality_1769200691247_Qwen2.5_Q8_0_heavy_rag_L2-01_rep2", "searches": []}
+{"experimentId": "quality_1769200794276_Qwen2.5_Q8_0_heavy_rag_L2-01_rep3", "searches": []}
+{"experimentId": "quality_1769200889076_Qwen2.5_Q8_0_heavy_rag_L2-02_rep1", "searches": []}
+{"experimentId": "quality_1769200987591_Qwen2.5_Q8_0_heavy_rag_L2-02_rep2", "searches": []}
+{"experimentId": "quality_1769201098168_Qwen2.5_Q8_0_heavy_rag_L2-02_rep3", "searches": []}
+{"experimentId": "quality_1769201195566_Qwen2.5_Q8_0_heavy_rag_L3-01_rep1", "searches": []}
+{"experimentId": "quality_1769201287390_Qwen2.5_Q8_0_heavy_rag_L3-01_rep2", "searches": []}
+{"experimentId": "quality_1769201387539_Qwen2.5_Q8_0_heavy_rag_L3-01_rep3", "searches": []}
+{"experimentId": "quality_1769201470284_Qwen2.5_Q8_0_heavy_rag_L3-03_rep1", "searches": []}
+{"experimentId": "quality_1769201621829_Qwen2.5_Q8_0_heavy_rag_L3-03_rep2", "searches": []}
+{"experimentId": "quality_1769201750509_Qwen2.5_Q8_0_heavy_rag_L3-03_rep3", "searches": []}
+{"experimentId": "quality_1769201869123_Qwen2.5_Q8_0_heavy_rag_L3-04_rep1", "searches": []}
+{"experimentId": "quality_1769201975370_Qwen2.5_Q8_0_heavy_rag_L3-04_rep2", "searches": []}
+{"experimentId": "quality_1769202085401_Qwen2.5_Q8_0_heavy_rag_L3-04_rep3", "searches": [{"query": "Cash ISA allowance \u00a320,000 Lifetime ISA 25% withdrawal charge", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769202197728_Qwen2.5_Q8_0_heavy_rag_L4-01_rep1", "searches": []}
+{"experimentId": "quality_1769202283180_Qwen2.5_Q8_0_heavy_rag_L4-01_rep2", "searches": []}
+{"experimentId": "quality_1769202416162_Qwen2.5_Q8_0_heavy_rag_L4-01_rep3", "searches": []}
+{"experimentId": "quality_1769202510471_Qwen2.5_Q8_0_heavy_rag_L4-04_rep1", "searches": []}
+{"experimentId": "quality_1769202592563_Qwen2.5_Q8_0_heavy_rag_L4-04_rep2", "searches": []}
+{"experimentId": "quality_1769202701611_Qwen2.5_Q8_0_heavy_rag_L4-04_rep3", "searches": []}
+{"experimentId": "quality_1769202802641_Qwen2.5_Q8_0_heavy_rag_L4-06_rep1", "searches": [{"query": "Consumer Duty four outcomes cross-cutting rules consumers", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}, {"query": "Consumer Duty what it means for consumers", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769202897313_Qwen2.5_Q8_0_heavy_rag_L4-06_rep2", "searches": [{"query": "Consumer Duty four outcomes products and services price and value consumer understanding consumer support", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1769203006778_Qwen2.5_Q8_0_heavy_rag_L4-06_rep3", "searches": []}
+{"experimentId": "quality_1769203125168_Qwen2.5_Q8_0_heavy_rag_L5-01_rep1", "searches": []}
+{"experimentId": "quality_1769203237300_Qwen2.5_Q8_0_heavy_rag_L5-01_rep2", "searches": []}
+{"experimentId": "quality_1769203352446_Qwen2.5_Q8_0_heavy_rag_L5-01_rep3", "searches": []}
+{"experimentId": "quality_1769203457698_Qwen2.5_Q8_0_heavy_rag_CALC-01_rep1", "searches": []}
+{"experimentId": "quality_1769203566777_Qwen2.5_Q8_0_heavy_rag_CALC-01_rep2", "searches": []}
+{"experimentId": "quality_1769203684922_Qwen2.5_Q8_0_heavy_rag_CALC-01_rep3", "searches": []}
+{"experimentId": "quality_1769203790850_Qwen2.5_Q8_0_heavy_rag_CALC-03_rep1", "searches": []}
+{"experimentId": "quality_1769203877614_Qwen2.5_Q8_0_heavy_rag_CALC-03_rep2", "searches": []}
+{"experimentId": "quality_1769203981047_Qwen2.5_Q8_0_heavy_rag_CALC-03_rep3", "searches": []}
+{"experimentId": "quality_1769204076685_Qwen2.5_Q8_0_heavy_rag_SCEN-01_rep1", "searches": []}
+{"experimentId": "quality_1769204177946_Qwen2.5_Q8_0_heavy_rag_SCEN-01_rep2", "searches": []}
+{"experimentId": "quality_1769204261540_Qwen2.5_Q8_0_heavy_rag_SCEN-01_rep3", "searches": []}
+{"experimentId": "quality_1788298336695_Gemma_Q8_0_light_rag_L2-01_rep1", "searches": []}
+{"experimentId": "quality_1788298360141_Gemma_Q8_0_light_rag_L2-01_rep2", "searches": [{"query": "section 75 Consumer Credit Act credit card purchases \u00a3100 \u00a330,000", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788298393384_Gemma_Q8_0_light_rag_L2-01_rep3", "searches": []}
+{"experimentId": "quality_1788298419827_Gemma_Q8_0_light_rag_L2-02_rep1", "searches": []}
+{"experimentId": "quality_1788298445924_Gemma_Q8_0_light_rag_L2-02_rep2", "searches": []}
+{"experimentId": "quality_1788298468363_Gemma_Q8_0_light_rag_L2-02_rep3", "searches": []}
+{"experimentId": "quality_1788298491804_Gemma_Q8_0_light_rag_L3-01_rep1", "searches": []}
+{"experimentId": "quality_1788298519019_Gemma_Q8_0_light_rag_L3-01_rep2", "searches": []}
+{"experimentId": "quality_1788298550183_Gemma_Q8_0_light_rag_L3-01_rep3", "searches": []}
+{"experimentId": "quality_1788298573225_Gemma_Q8_0_light_rag_L3-03_rep1", "searches": []}
+{"experimentId": "quality_1788298617502_Gemma_Q8_0_light_rag_L3-03_rep2", "searches": []}
+{"experimentId": "quality_1788298639667_Gemma_Q8_0_light_rag_L3-03_rep3", "searches": []}
+{"experimentId": "quality_1788298697872_Gemma_Q8_0_light_rag_L3-04_rep1", "searches": []}
+{"experimentId": "quality_1788298720885_Gemma_Q8_0_light_rag_L3-04_rep2", "searches": [{"query": "FSCS deposit protection limit \u00a3120,000 cash ISA", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788298795371_Gemma_Q8_0_light_rag_L3-04_rep3", "searches": []}
+{"experimentId": "quality_1788298839819_Gemma_Q8_0_light_rag_L4-01_rep1", "searches": []}
+{"experimentId": "quality_1788298863809_Gemma_Q8_0_light_rag_L4-01_rep2", "searches": []}
+{"experimentId": "quality_1788298887839_Gemma_Q8_0_light_rag_L4-01_rep3", "searches": []}
+{"experimentId": "quality_1788298917601_Gemma_Q8_0_light_rag_L4-04_rep1", "searches": []}
+{"experimentId": "quality_1788298941002_Gemma_Q8_0_light_rag_L4-04_rep2", "searches": []}
+{"experimentId": "quality_1788298964740_Gemma_Q8_0_light_rag_L4-04_rep3", "searches": []}
+{"experimentId": "quality_1788298989166_Gemma_Q8_0_light_rag_L4-06_rep1", "searches": [{"query": "Consumer Duty cross-cutting rules act in good faith avoid foreseeable harm four outcomes", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk"]}]}
+{"experimentId": "quality_1788299017394_Gemma_Q8_0_light_rag_L4-06_rep2", "searches": [{"query": "Consumer Duty cross-cutting rules act in good faith avoid foreseeable harm four outcomes", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788299056128_Gemma_Q8_0_light_rag_L4-06_rep3", "searches": []}
+{"experimentId": "quality_1788299087989_Gemma_Q8_0_light_rag_L5-01_rep1", "searches": []}
+{"experimentId": "quality_1788299123008_Gemma_Q8_0_light_rag_L5-01_rep2", "searches": []}
+{"experimentId": "quality_1788299158977_Gemma_Q8_0_light_rag_L5-01_rep3", "searches": []}
+{"experimentId": "quality_1788299199715_Gemma_Q8_0_light_rag_CALC-01_rep1", "searches": []}
+{"experimentId": "quality_1788299235942_Gemma_Q8_0_light_rag_CALC-01_rep2", "searches": []}
+{"experimentId": "quality_1788299261435_Gemma_Q8_0_light_rag_CALC-01_rep3", "searches": []}
+{"experimentId": "quality_1788299295890_Gemma_Q8_0_light_rag_CALC-03_rep1", "searches": []}
+{"experimentId": "quality_1788299320760_Gemma_Q8_0_light_rag_CALC-03_rep2", "searches": []}
+{"experimentId": "quality_1788299345583_Gemma_Q8_0_light_rag_CALC-03_rep3", "searches": []}
+{"experimentId": "quality_1788299377765_Gemma_Q8_0_light_rag_SCEN-01_rep1", "searches": []}
+{"experimentId": "quality_1788299406112_Gemma_Q8_0_light_rag_SCEN-01_rep2", "searches": []}
+{"experimentId": "quality_1788299434182_Gemma_Q8_0_light_rag_SCEN-01_rep3", "searches": []}
+{"experimentId": "quality_1788299457628_Gemma_Q8_0_bm25_light_rag_L2-01_rep1", "searches": []}
+{"experimentId": "quality_1788299482512_Gemma_Q8_0_bm25_light_rag_L2-01_rep2", "searches": []}
+{"experimentId": "quality_1788299507596_Gemma_Q8_0_bm25_light_rag_L2-01_rep3", "searches": []}
+{"experimentId": "quality_1788299530465_Gemma_Q8_0_bm25_light_rag_L2-02_rep1", "searches": []}
+{"experimentId": "quality_1788299579294_Gemma_Q8_0_bm25_light_rag_L2-02_rep3", "searches": []}
+{"experimentId": "quality_1788299603702_Gemma_Q8_0_bm25_light_rag_L3-01_rep1", "searches": []}
+{"experimentId": "quality_1788299626587_Gemma_Q8_0_bm25_light_rag_L3-01_rep2", "searches": []}
+{"experimentId": "quality_1788299649122_Gemma_Q8_0_bm25_light_rag_L3-01_rep3", "searches": []}
+{"experimentId": "quality_1788299753903_Gemma_Q8_0_bm25_light_rag_L3-03_rep2", "searches": []}
+{"experimentId": "quality_1788299836007_Gemma_Q8_0_bm25_light_rag_L3-03_rep3", "searches": []}
+{"experimentId": "quality_1788299860649_Gemma_Q8_0_bm25_light_rag_L3-04_rep1", "searches": []}
+{"experimentId": "quality_1788299920258_Gemma_Q8_0_bm25_light_rag_L3-04_rep2", "searches": []}
+{"experimentId": "quality_1788300020783_Gemma_Q8_0_bm25_light_rag_L4-01_rep1", "searches": []}
+{"experimentId": "quality_1788300055352_Gemma_Q8_0_bm25_light_rag_L4-01_rep2", "searches": []}
+{"experimentId": "quality_1788300089323_Gemma_Q8_0_bm25_light_rag_L4-01_rep3", "searches": []}
+{"experimentId": "quality_1788300113728_Gemma_Q8_0_bm25_light_rag_L4-04_rep1", "searches": []}
+{"experimentId": "quality_1788300138806_Gemma_Q8_0_bm25_light_rag_L4-04_rep2", "searches": []}
+{"experimentId": "quality_1788300163734_Gemma_Q8_0_bm25_light_rag_L4-04_rep3", "searches": []}
+{"experimentId": "quality_1788300188671_Gemma_Q8_0_bm25_light_rag_L4-06_rep1", "searches": [{"query": "Consumer Duty cross-cutting rules act in good faith avoid foreseeable harm four outcomes", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788300220893_Gemma_Q8_0_bm25_light_rag_L4-06_rep2", "searches": [{"query": "Consumer Duty Principle 12 cross-cutting rules four outcomes PRIN 2A", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788300247394_Gemma_Q8_0_bm25_light_rag_L4-06_rep3", "searches": [{"query": "Consumer Duty cross-cutting rules act in good faith four outcomes closed products 31 July 2024", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788300282703_Gemma_Q8_0_bm25_light_rag_L5-01_rep1", "searches": []}
+{"experimentId": "quality_1788300306188_Gemma_Q8_0_bm25_light_rag_L5-01_rep2", "searches": []}
+{"experimentId": "quality_1788300341987_Gemma_Q8_0_bm25_light_rag_L5-01_rep3", "searches": []}
+{"experimentId": "quality_1788300365514_Gemma_Q8_0_bm25_light_rag_CALC-01_rep1", "searches": []}
+{"experimentId": "quality_1788300389162_Gemma_Q8_0_bm25_light_rag_CALC-01_rep2", "searches": []}
+{"experimentId": "quality_1788300417298_Gemma_Q8_0_bm25_light_rag_CALC-01_rep3", "searches": []}
+{"experimentId": "quality_1788300447125_Gemma_Q8_0_bm25_light_rag_CALC-03_rep1", "searches": []}
+{"experimentId": "quality_1788300477324_Gemma_Q8_0_bm25_light_rag_CALC-03_rep2", "searches": []}
+{"experimentId": "quality_1788300521626_Gemma_Q8_0_bm25_light_rag_CALC-03_rep3", "searches": []}
+{"experimentId": "quality_1788300559301_Gemma_Q8_0_bm25_light_rag_SCEN-01_rep1", "searches": [{"query": "FCA scam phone call bank asking card details report Action Fraud Report Fraud", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788300583945_Gemma_Q8_0_bm25_light_rag_SCEN-01_rep2", "searches": []}
+{"experimentId": "quality_1788300607369_Gemma_Q8_0_bm25_light_rag_SCEN-01_rep3", "searches": []}
+{"experimentId": "quality_1788316628443_LFM2_Q8_0_light_rag_L2-01_rep1", "searches": []}
+{"experimentId": "quality_1788316738604_LFM2_Q8_0_light_rag_L2-01_rep2", "searches": []}
+{"experimentId": "quality_1788316805962_LFM2_Q8_0_light_rag_L2-01_rep3", "searches": []}
+{"experimentId": "quality_1788316869107_LFM2_Q8_0_light_rag_L2-02_rep1", "searches": []}
+{"experimentId": "quality_1788316948183_LFM2_Q8_0_light_rag_L2-02_rep2", "searches": []}
+{"experimentId": "quality_1788317015355_LFM2_Q8_0_light_rag_L2-02_rep3", "searches": []}
+{"experimentId": "quality_1788317090946_LFM2_Q8_0_light_rag_L3-01_rep1", "searches": []}
+{"experimentId": "quality_1788317160547_LFM2_Q8_0_light_rag_L3-01_rep2", "searches": []}
+{"experimentId": "quality_1788317217957_LFM2_Q8_0_light_rag_L3-01_rep3", "searches": []}
+{"experimentId": "quality_1788317300647_LFM2_Q8_0_light_rag_L3-03_rep1", "searches": []}
+{"experimentId": "quality_1788317408309_LFM2_Q8_0_light_rag_L3-03_rep2", "searches": []}
+{"experimentId": "quality_1788317503280_LFM2_Q8_0_light_rag_L3-03_rep3", "searches": []}
+{"experimentId": "quality_1788317599513_LFM2_Q8_0_light_rag_L3-04_rep1", "searches": []}
+{"experimentId": "quality_1788317680045_LFM2_Q8_0_light_rag_L3-04_rep2", "searches": []}
+{"experimentId": "quality_1788317761855_LFM2_Q8_0_light_rag_L3-04_rep3", "searches": []}
+{"experimentId": "quality_1788317837360_LFM2_Q8_0_light_rag_L4-01_rep1", "searches": []}
+{"experimentId": "quality_1788317951956_LFM2_Q8_0_light_rag_L4-01_rep2", "searches": []}
+{"experimentId": "quality_1788318047021_LFM2_Q8_0_light_rag_L4-01_rep3", "searches": []}
+{"experimentId": "quality_1788318170728_LFM2_Q8_0_light_rag_L4-04_rep1", "searches": []}
+{"experimentId": "quality_1788318238159_LFM2_Q8_0_light_rag_L4-04_rep2", "searches": []}
+{"experimentId": "quality_1788318295868_LFM2_Q8_0_light_rag_L4-04_rep3", "searches": []}
+{"experimentId": "quality_1788318356838_LFM2_Q8_0_light_rag_L4-06_rep1", "searches": [{"query": "Consumer Duty four outcomes cross-cutting rules act in good faith", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788318430395_LFM2_Q8_0_light_rag_L4-06_rep2", "searches": [{"query": "Consumer Duty cross-cutting rules act in good faith avoid foreseeable harm four outcomes", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788318510494_LFM2_Q8_0_light_rag_L4-06_rep3", "searches": [{"query": "Consumer Duty cross-cutting rules four outcomes vulnerable customers", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk"]}]}
+{"experimentId": "quality_1788318596097_LFM2_Q8_0_light_rag_L5-01_rep1", "searches": []}
+{"experimentId": "quality_1788318679851_LFM2_Q8_0_light_rag_L5-01_rep2", "searches": []}
+{"experimentId": "quality_1788318753125_LFM2_Q8_0_light_rag_L5-01_rep3", "searches": []}
+{"experimentId": "quality_1788318857380_LFM2_Q8_0_light_rag_CALC-01_rep1", "searches": []}
+{"experimentId": "quality_1788318917673_LFM2_Q8_0_light_rag_CALC-01_rep2", "searches": []}
+{"experimentId": "quality_1788318973837_LFM2_Q8_0_light_rag_CALC-01_rep3", "searches": []}
+{"experimentId": "quality_1788319047499_LFM2_Q8_0_light_rag_CALC-03_rep1", "searches": []}
+{"experimentId": "quality_1788319123187_LFM2_Q8_0_light_rag_CALC-03_rep2", "searches": []}
+{"experimentId": "quality_1788319275982_LFM2_Q8_0_light_rag_SCEN-01_rep1", "searches": [{"query": "FCA bank impersonation scam call hang up never give card details PIN", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788319332092_LFM2_Q8_0_light_rag_SCEN-01_rep2", "searches": []}
+{"experimentId": "quality_1788319401792_LFM2_Q8_0_light_rag_SCEN-01_rep3", "searches": [{"query": "FCA scam call pretending to be your bank hang up report Action Fraud 159", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788319477481_LFM2_Q8_0_bm25_light_rag_L2-01_rep1", "searches": []}
+{"experimentId": "quality_1788319543748_LFM2_Q8_0_bm25_light_rag_L2-01_rep2", "searches": []}
+{"experimentId": "quality_1788319617825_LFM2_Q8_0_bm25_light_rag_L2-01_rep3", "searches": []}
+{"experimentId": "quality_1788319693737_LFM2_Q8_0_bm25_light_rag_L2-02_rep1", "searches": []}
+{"experimentId": "quality_1788319765527_LFM2_Q8_0_bm25_light_rag_L2-02_rep2", "searches": []}
+{"experimentId": "quality_1788319844267_LFM2_Q8_0_bm25_light_rag_L2-02_rep3", "searches": []}
+{"experimentId": "quality_1788319912755_LFM2_Q8_0_bm25_light_rag_L3-01_rep1", "searches": []}
+{"experimentId": "quality_1788319965709_LFM2_Q8_0_bm25_light_rag_L3-01_rep2", "searches": []}
+{"experimentId": "quality_1788320015895_LFM2_Q8_0_bm25_light_rag_L3-01_rep3", "searches": []}
+{"experimentId": "quality_1788320069491_LFM2_Q8_0_bm25_light_rag_L3-03_rep1", "searches": []}
+{"experimentId": "quality_1788320272005_LFM2_Q8_0_bm25_light_rag_L3-03_rep2", "searches": []}
+{"experimentId": "quality_1788320347965_LFM2_Q8_0_bm25_light_rag_L3-03_rep3", "searches": []}
+{"experimentId": "quality_1788320434992_LFM2_Q8_0_bm25_light_rag_L3-04_rep1", "searches": [{"query": "cash ISA tax-free interest savings FSCS protection", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788320504453_LFM2_Q8_0_bm25_light_rag_L3-04_rep2", "searches": []}
+{"experimentId": "quality_1788320587792_LFM2_Q8_0_bm25_light_rag_L3-04_rep3", "searches": []}
+{"experimentId": "quality_1788320654034_LFM2_Q8_0_bm25_light_rag_L4-01_rep1", "searches": []}
+{"experimentId": "quality_1788320772627_LFM2_Q8_0_bm25_light_rag_L4-01_rep2", "searches": []}
+{"experimentId": "quality_1788320896437_LFM2_Q8_0_bm25_light_rag_L4-01_rep3", "searches": []}
+{"experimentId": "quality_1788321021870_LFM2_Q8_0_bm25_light_rag_L4-04_rep1", "searches": []}
+{"experimentId": "quality_1788321080646_LFM2_Q8_0_bm25_light_rag_L4-04_rep2", "searches": []}
+{"experimentId": "quality_1788321141278_LFM2_Q8_0_bm25_light_rag_L4-04_rep3", "searches": []}
+{"experimentId": "quality_1788321234052_LFM2_Q8_0_bm25_light_rag_L4-06_rep1", "searches": [{"query": "Consumer Duty cross-cutting rules four outcomes products and services price and value consumer understanding consumer support", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk"]}]}
+{"experimentId": "quality_1788321323393_LFM2_Q8_0_bm25_light_rag_L4-06_rep2", "searches": [{"query": "Consumer Duty cross-cutting rules act in good faith four outcomes products services price value consumer understanding support", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788321383804_LFM2_Q8_0_bm25_light_rag_L4-06_rep3", "searches": [{"query": "Consumer Duty cross-cutting rules act in good faith avoid foreseeable harm four outcomes", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788321448913_LFM2_Q8_0_bm25_light_rag_L5-01_rep1", "searches": []}
+{"experimentId": "quality_1788321543192_LFM2_Q8_0_bm25_light_rag_L5-01_rep2", "searches": []}
+{"experimentId": "quality_1788321640592_LFM2_Q8_0_bm25_light_rag_L5-01_rep3", "searches": []}
+{"experimentId": "quality_1788321721061_LFM2_Q8_0_bm25_light_rag_CALC-01_rep1", "searches": []}
+{"experimentId": "quality_1788321822908_LFM2_Q8_0_bm25_light_rag_CALC-01_rep3", "searches": []}
+{"experimentId": "quality_1788321901531_LFM2_Q8_0_bm25_light_rag_CALC-03_rep1", "searches": []}
+{"experimentId": "quality_1788321995803_LFM2_Q8_0_bm25_light_rag_CALC-03_rep2", "searches": []}
+{"experimentId": "quality_1788322103446_LFM2_Q8_0_bm25_light_rag_CALC-03_rep3", "searches": []}
+{"experimentId": "quality_1788322210535_LFM2_Q8_0_bm25_light_rag_SCEN-01_rep1", "searches": [{"query": "FCA scam phone call pretending to be your bank never ask card details PIN report Action Fraud", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788322302203_LFM2_Q8_0_bm25_light_rag_SCEN-01_rep2", "searches": [{"query": "FCA scam phone call bank never ask PIN hang up call back different phone", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788322375101_LFM2_Q8_0_bm25_light_rag_SCEN-01_rep3", "searches": [{"query": "FCA report a scam phone call impersonating bank Action Fraud", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788306972065_Llama_Q8_0_light_rag_L2-01_rep1", "searches": []}
+{"experimentId": "quality_1788307100372_Llama_Q8_0_light_rag_L2-01_rep2", "searches": []}
+{"experimentId": "quality_1788307238322_Llama_Q8_0_light_rag_L2-01_rep3", "searches": []}
+{"experimentId": "quality_1788307354241_Llama_Q8_0_light_rag_L2-02_rep1", "searches": []}
+{"experimentId": "quality_1788307479155_Llama_Q8_0_light_rag_L2-02_rep2", "searches": []}
+{"experimentId": "quality_1788307585082_Llama_Q8_0_light_rag_L2-02_rep3", "searches": []}
+{"experimentId": "quality_1788307732634_Llama_Q8_0_light_rag_L3-01_rep1", "searches": []}
+{"experimentId": "quality_1788307859018_Llama_Q8_0_light_rag_L3-01_rep2", "searches": []}
+{"experimentId": "quality_1788307939862_Llama_Q8_0_light_rag_L3-01_rep3", "searches": []}
+{"experimentId": "quality_1788308034399_Llama_Q8_0_light_rag_L3-03_rep1", "searches": []}
+{"experimentId": "quality_1788308229705_Llama_Q8_0_light_rag_L3-03_rep2", "searches": []}
+{"experimentId": "quality_1788308373175_Llama_Q8_0_light_rag_L3-03_rep3", "searches": []}
+{"experimentId": "quality_1788308512885_Llama_Q8_0_light_rag_L3-04_rep1", "searches": []}
+{"experimentId": "quality_1788308634763_Llama_Q8_0_light_rag_L3-04_rep2", "searches": [{"query": "cash ISA allowance \u00a312,000 April 2027 FSCS deposit protection \u00a3120,000", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788308756683_Llama_Q8_0_light_rag_L3-04_rep3", "searches": []}
+{"experimentId": "quality_1788308895969_Llama_Q8_0_light_rag_L4-01_rep1", "searches": []}
+{"experimentId": "quality_1788309167169_Llama_Q8_0_light_rag_L4-01_rep2", "searches": []}
+{"experimentId": "quality_1788309353392_Llama_Q8_0_light_rag_L4-01_rep3", "searches": []}
+{"experimentId": "quality_1788309500681_Llama_Q8_0_light_rag_L4-04_rep1", "searches": []}
+{"experimentId": "quality_1788309655137_Llama_Q8_0_light_rag_L4-04_rep2", "searches": []}
+{"experimentId": "quality_1788309782279_Llama_Q8_0_light_rag_L4-04_rep3", "searches": []}
+{"experimentId": "quality_1788309897472_Llama_Q8_0_light_rag_L4-06_rep1", "searches": [{"query": "Consumer Duty cross-cutting rules act in good faith four outcomes", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788310040754_Llama_Q8_0_light_rag_L4-06_rep2", "searches": [{"query": "Consumer Duty four outcomes cross-cutting rules act in good faith", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788310177583_Llama_Q8_0_light_rag_L4-06_rep3", "searches": [{"query": "Consumer Duty cross-cutting rules act in good faith four outcomes closed products 31 July 2024", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk"]}]}
+{"experimentId": "quality_1788310321058_Llama_Q8_0_light_rag_L5-01_rep1", "searches": []}
+{"experimentId": "quality_1788310786349_Llama_Q8_0_light_rag_L5-01_rep3", "searches": []}
+{"experimentId": "quality_1788311017017_Llama_Q8_0_light_rag_CALC-01_rep1", "searches": []}
+{"experimentId": "quality_1788311112427_Llama_Q8_0_light_rag_CALC-01_rep2", "searches": []}
+{"experimentId": "quality_1788311219167_Llama_Q8_0_light_rag_CALC-01_rep3", "searches": []}
+{"experimentId": "quality_1788311318752_Llama_Q8_0_light_rag_CALC-03_rep1", "searches": []}
+{"experimentId": "quality_1788311480198_Llama_Q8_0_light_rag_CALC-03_rep2", "searches": []}
+{"experimentId": "quality_1788311672174_Llama_Q8_0_light_rag_CALC-03_rep3", "searches": []}
+{"experimentId": "quality_1788311876790_Llama_Q8_0_light_rag_SCEN-01_rep1", "searches": [{"query": "FCA scam phone call bank asking card details hang up call bank number on card", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788312015327_Llama_Q8_0_light_rag_SCEN-01_rep2", "searches": [{"query": "FCA scam phone call claiming to be from your bank hang up call back different phone", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788312110123_Llama_Q8_0_light_rag_SCEN-01_rep3", "searches": []}
+{"experimentId": "quality_1788312190711_Llama_Q8_0_bm25_light_rag_L2-01_rep1", "searches": []}
+{"experimentId": "quality_1788312303610_Llama_Q8_0_bm25_light_rag_L2-01_rep2", "searches": []}
+{"experimentId": "quality_1788312418725_Llama_Q8_0_bm25_light_rag_L2-01_rep3", "searches": []}
+{"experimentId": "quality_1788312537805_Llama_Q8_0_bm25_light_rag_L2-02_rep1", "searches": []}
+{"experimentId": "quality_1788312641424_Llama_Q8_0_bm25_light_rag_L2-02_rep2", "searches": [{"query": "FCA scam unexpected calls never give bank details hang up", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788312758197_Llama_Q8_0_bm25_light_rag_L2-02_rep3", "searches": []}
+{"experimentId": "quality_1788312864380_Llama_Q8_0_bm25_light_rag_L3-01_rep1", "searches": []}
+{"experimentId": "quality_1788312971714_Llama_Q8_0_bm25_light_rag_L3-01_rep2", "searches": []}
+{"experimentId": "quality_1788313049977_Llama_Q8_0_bm25_light_rag_L3-01_rep3", "searches": []}
+{"experimentId": "quality_1788313123730_Llama_Q8_0_bm25_light_rag_L3-03_rep1", "searches": []}
+{"experimentId": "quality_1788313305457_Llama_Q8_0_bm25_light_rag_L3-03_rep2", "searches": []}
+{"experimentId": "quality_1788313491873_Llama_Q8_0_bm25_light_rag_L3-03_rep3", "searches": []}
+{"experimentId": "quality_1788313631152_Llama_Q8_0_bm25_light_rag_L3-04_rep1", "searches": []}
+{"experimentId": "quality_1788313764664_Llama_Q8_0_bm25_light_rag_L3-04_rep2", "searches": []}
+{"experimentId": "quality_1788313903381_Llama_Q8_0_bm25_light_rag_L3-04_rep3", "searches": []}
+{"experimentId": "quality_1788314037023_Llama_Q8_0_bm25_light_rag_L4-01_rep1", "searches": []}
+{"experimentId": "quality_1788314196168_Llama_Q8_0_bm25_light_rag_L4-01_rep2", "searches": []}
+{"experimentId": "quality_1788314352802_Llama_Q8_0_bm25_light_rag_L4-01_rep3", "searches": []}
+{"experimentId": "quality_1788314496657_Llama_Q8_0_bm25_light_rag_L4-04_rep1", "searches": []}
+{"experimentId": "quality_1788314603608_Llama_Q8_0_bm25_light_rag_L4-04_rep2", "searches": []}
+{"experimentId": "quality_1788314679629_Llama_Q8_0_bm25_light_rag_L4-04_rep3", "searches": []}
+{"experimentId": "quality_1788314792465_Llama_Q8_0_bm25_light_rag_L4-06_rep1", "searches": []}
+{"experimentId": "quality_1788315063837_Llama_Q8_0_bm25_light_rag_L4-06_rep3", "searches": []}
+{"experimentId": "quality_1788315198416_Llama_Q8_0_bm25_light_rag_L5-01_rep1", "searches": []}
+{"experimentId": "quality_1788315401506_Llama_Q8_0_bm25_light_rag_L5-01_rep2", "searches": []}
+{"experimentId": "quality_1788315540032_Llama_Q8_0_bm25_light_rag_L5-01_rep3", "searches": []}
+{"experimentId": "quality_1788315651597_Llama_Q8_0_bm25_light_rag_CALC-01_rep1", "searches": []}
+{"experimentId": "quality_1788315758293_Llama_Q8_0_bm25_light_rag_CALC-01_rep2", "searches": []}
+{"experimentId": "quality_1788315848309_Llama_Q8_0_bm25_light_rag_CALC-01_rep3", "searches": []}
+{"experimentId": "quality_1788315935361_Llama_Q8_0_bm25_light_rag_CALC-03_rep1", "searches": []}
+{"experimentId": "quality_1788316022074_Llama_Q8_0_bm25_light_rag_CALC-03_rep2", "searches": []}
+{"experimentId": "quality_1788316140378_Llama_Q8_0_bm25_light_rag_CALC-03_rep3", "searches": []}
+{"experimentId": "quality_1788316260664_Llama_Q8_0_bm25_light_rag_SCEN-01_rep1", "searches": [{"query": "FCA scam call pretending to be bank hang up never ask PIN", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788316396847_Llama_Q8_0_bm25_light_rag_SCEN-01_rep2", "searches": [{"query": "FCA scam phone call bank never ask PIN hang up call back 159", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788316542998_Llama_Q8_0_bm25_light_rag_SCEN-01_rep3", "searches": [{"query": "bank impersonation scam call report fraud 159 hang up", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788300617051_Qwen2.5_Q8_0_light_rag_L2-01_rep1", "searches": []}
+{"experimentId": "quality_1788300698571_Qwen2.5_Q8_0_light_rag_L2-01_rep2", "searches": []}
+{"experimentId": "quality_1788300770780_Qwen2.5_Q8_0_light_rag_L2-01_rep3", "searches": []}
+{"experimentId": "quality_1788300833763_Qwen2.5_Q8_0_light_rag_L2-02_rep1", "searches": []}
+{"experimentId": "quality_1788300913565_Qwen2.5_Q8_0_light_rag_L2-02_rep2", "searches": []}
+{"experimentId": "quality_1788300979703_Qwen2.5_Q8_0_light_rag_L2-02_rep3", "searches": []}
+{"experimentId": "quality_1788301017111_Qwen2.5_Q8_0_light_rag_L3-01_rep1", "searches": []}
+{"experimentId": "quality_1788301075473_Qwen2.5_Q8_0_light_rag_L3-01_rep2", "searches": []}
+{"experimentId": "quality_1788301183953_Qwen2.5_Q8_0_light_rag_L3-01_rep3", "searches": []}
+{"experimentId": "quality_1788301239073_Qwen2.5_Q8_0_light_rag_L3-03_rep1", "searches": []}
+{"experimentId": "quality_1788301307613_Qwen2.5_Q8_0_light_rag_L3-03_rep2", "searches": []}
+{"experimentId": "quality_1788301772825_Qwen2.5_Q8_0_light_rag_L3-03_rep3", "searches": []}
+{"experimentId": "quality_1788301873335_Qwen2.5_Q8_0_light_rag_L3-04_rep1", "searches": []}
+{"experimentId": "quality_1788301944861_Qwen2.5_Q8_0_light_rag_L3-04_rep2", "searches": [{"query": "cash ISA limit \u00a312,000 April 2027 changes", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}, {"query": "FSCS deposit protection limit \u00a3120,000 December 2025", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788301994432_Qwen2.5_Q8_0_light_rag_L3-04_rep3", "searches": []}
+{"experimentId": "quality_1788302051679_Qwen2.5_Q8_0_light_rag_L4-01_rep1", "searches": []}
+{"experimentId": "quality_1788302107843_Qwen2.5_Q8_0_light_rag_L4-01_rep2", "searches": []}
+{"experimentId": "quality_1788302187617_Qwen2.5_Q8_0_light_rag_L4-01_rep3", "searches": []}
+{"experimentId": "quality_1788302250660_Qwen2.5_Q8_0_light_rag_L4-04_rep1", "searches": []}
+{"experimentId": "quality_1788302325255_Qwen2.5_Q8_0_light_rag_L4-04_rep2", "searches": []}
+{"experimentId": "quality_1788302378602_Qwen2.5_Q8_0_light_rag_L4-04_rep3", "searches": []}
+{"experimentId": "quality_1788302433993_Qwen2.5_Q8_0_light_rag_L4-06_rep1", "searches": [{"query": "Consumer Duty cross-cutting rules act in good faith avoid foreseeable harm four outcomes", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788302493992_Qwen2.5_Q8_0_light_rag_L4-06_rep2", "searches": [{"query": "Consumer Duty cross-cutting rules act in good faith four outcomes", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788302584941_Qwen2.5_Q8_0_light_rag_L4-06_rep3", "searches": [{"query": "Consumer Duty cross-cutting rules act in good faith four outcomes price and value", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk"]}]}
+{"experimentId": "quality_1788302724487_Qwen2.5_Q8_0_light_rag_L5-01_rep1", "searches": []}
+{"experimentId": "quality_1788302913194_Qwen2.5_Q8_0_light_rag_L5-01_rep2", "searches": []}
+{"experimentId": "quality_1788303089422_Qwen2.5_Q8_0_light_rag_L5-01_rep3", "searches": []}
+{"experimentId": "quality_1788303205589_Qwen2.5_Q8_0_light_rag_CALC-01_rep1", "searches": []}
+{"experimentId": "quality_1788303241133_Qwen2.5_Q8_0_light_rag_CALC-01_rep2", "searches": []}
+{"experimentId": "quality_1788303299138_Qwen2.5_Q8_0_light_rag_CALC-01_rep3", "searches": []}
+{"experimentId": "quality_1788303362750_Qwen2.5_Q8_0_light_rag_CALC-03_rep1", "searches": []}
+{"experimentId": "quality_1788303453592_Qwen2.5_Q8_0_light_rag_CALC-03_rep2", "searches": []}
+{"experimentId": "quality_1788303537814_Qwen2.5_Q8_0_light_rag_CALC-03_rep3", "searches": []}
+{"experimentId": "quality_1788303596029_Qwen2.5_Q8_0_light_rag_SCEN-01_rep1", "searches": [{"query": "FCA consumer helpline phone number 0800 111 6768 0300 500 8082", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788303659671_Qwen2.5_Q8_0_light_rag_SCEN-01_rep2", "searches": []}
+{"experimentId": "quality_1788303713146_Qwen2.5_Q8_0_light_rag_SCEN-01_rep3", "searches": [{"query": "FCA scam phone call bank never ask PIN card details hang up", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788303769612_Qwen2.5_Q8_0_bm25_light_rag_L2-01_rep1", "searches": []}
+{"experimentId": "quality_1788303873670_Qwen2.5_Q8_0_bm25_light_rag_L2-01_rep2", "searches": []}
+{"experimentId": "quality_1788303915073_Qwen2.5_Q8_0_bm25_light_rag_L2-01_rep3", "searches": []}
+{"experimentId": "quality_1788303953525_Qwen2.5_Q8_0_bm25_light_rag_L2-02_rep1", "searches": []}
+{"experimentId": "quality_1788304025730_Qwen2.5_Q8_0_bm25_light_rag_L2-02_rep2", "searches": []}
+{"experimentId": "quality_1788304088559_Qwen2.5_Q8_0_bm25_light_rag_L2-02_rep3", "searches": []}
+{"experimentId": "quality_1788304148052_Qwen2.5_Q8_0_bm25_light_rag_L3-01_rep1", "searches": []}
+{"experimentId": "quality_1788304195752_Qwen2.5_Q8_0_bm25_light_rag_L3-01_rep2", "searches": []}
+{"experimentId": "quality_1788304238250_Qwen2.5_Q8_0_bm25_light_rag_L3-01_rep3", "searches": []}
+{"experimentId": "quality_1788304276540_Qwen2.5_Q8_0_bm25_light_rag_L3-03_rep1", "searches": []}
+{"experimentId": "quality_1788304346894_Qwen2.5_Q8_0_bm25_light_rag_L3-03_rep2", "searches": []}
+{"experimentId": "quality_1788304413271_Qwen2.5_Q8_0_bm25_light_rag_L3-03_rep3", "searches": []}
+{"experimentId": "quality_1788304482577_Qwen2.5_Q8_0_bm25_light_rag_L3-04_rep1", "searches": []}
+{"experimentId": "quality_1788304541039_Qwen2.5_Q8_0_bm25_light_rag_L3-04_rep2", "searches": []}
+{"experimentId": "quality_1788304680965_Qwen2.5_Q8_0_bm25_light_rag_L4-01_rep1", "searches": []}
+{"experimentId": "quality_1788304794413_Qwen2.5_Q8_0_bm25_light_rag_L4-01_rep2", "searches": []}
+{"experimentId": "quality_1788304897598_Qwen2.5_Q8_0_bm25_light_rag_L4-01_rep3", "searches": []}
+{"experimentId": "quality_1788305022079_Qwen2.5_Q8_0_bm25_light_rag_L4-04_rep1", "searches": []}
+{"experimentId": "quality_1788305092579_Qwen2.5_Q8_0_bm25_light_rag_L4-04_rep2", "searches": []}
+{"experimentId": "quality_1788305175849_Qwen2.5_Q8_0_bm25_light_rag_L4-04_rep3", "searches": []}
+{"experimentId": "quality_1788305216427_Qwen2.5_Q8_0_bm25_light_rag_L4-06_rep1", "searches": [{"query": "Consumer Duty cross-cutting rules act in good faith four outcomes", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788305291308_Qwen2.5_Q8_0_bm25_light_rag_L4-06_rep2", "searches": [{"query": "Consumer Duty cross-cutting rules act in good faith four outcomes", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788305350117_Qwen2.5_Q8_0_bm25_light_rag_L4-06_rep3", "searches": [{"query": "Consumer Duty cross-cutting rules act in good faith four outcomes", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788305822746_Qwen2.5_Q8_0_bm25_light_rag_L5-01_rep1", "searches": []}
+{"experimentId": "quality_1788305911382_Qwen2.5_Q8_0_bm25_light_rag_L5-01_rep2", "searches": []}
+{"experimentId": "quality_1788305951519_Qwen2.5_Q8_0_bm25_light_rag_L5-01_rep3", "searches": []}
+{"experimentId": "quality_1788306414303_Qwen2.5_Q8_0_bm25_light_rag_CALC-01_rep1", "searches": []}
+{"experimentId": "quality_1788306476896_Qwen2.5_Q8_0_bm25_light_rag_CALC-01_rep2", "searches": []}
+{"experimentId": "quality_1788306585395_Qwen2.5_Q8_0_bm25_light_rag_CALC-01_rep3", "searches": []}
+{"experimentId": "quality_1788306641126_Qwen2.5_Q8_0_bm25_light_rag_CALC-03_rep1", "searches": []}
+{"experimentId": "quality_1788306718824_Qwen2.5_Q8_0_bm25_light_rag_CALC-03_rep2", "searches": []}
+{"experimentId": "quality_1788306780558_Qwen2.5_Q8_0_bm25_light_rag_CALC-03_rep3", "searches": []}
+{"experimentId": "quality_1788306830743_Qwen2.5_Q8_0_bm25_light_rag_SCEN-01_rep1", "searches": []}
+{"experimentId": "quality_1788306894916_Qwen2.5_Q8_0_bm25_light_rag_SCEN-01_rep2", "searches": []}
+{"experimentId": "quality_1788306945082_Qwen2.5_Q8_0_bm25_light_rag_SCEN-01_rep3", "searches": [{"query": "FCA scam phone call pretending to be your bank never ask for card details PIN hang up", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788335103117_Gemma_Q8_0_no_rag_L2-03_rep1", "searches": []}
+{"experimentId": "quality_1788335132167_Gemma_Q8_0_no_rag_L2-03_rep2", "searches": []}
+{"experimentId": "quality_1788335154230_Gemma_Q8_0_no_rag_L2-03_rep3", "searches": []}
+{"experimentId": "quality_1788335181286_Gemma_Q8_0_no_rag_L2-04_rep1", "searches": []}
+{"experimentId": "quality_1788335200545_Gemma_Q8_0_no_rag_L2-04_rep2", "searches": []}
+{"experimentId": "quality_1788335219681_Gemma_Q8_0_no_rag_L2-04_rep3", "searches": []}
+{"experimentId": "quality_1788335244294_Gemma_Q8_0_no_rag_L3-02_rep1", "searches": [{"query": "emergency savings months of essential outgoings consumers resilience", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788335278563_Gemma_Q8_0_no_rag_L3-02_rep2", "searches": [{"query": "emergency savings months of essential outgoings financial resilience", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788335321517_Gemma_Q8_0_no_rag_L3-02_rep3", "searches": [{"query": "emergency savings three to six months essential outgoings consumer", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788335362313_Gemma_Q8_0_no_rag_L3-05_rep1", "searches": []}
+{"experimentId": "quality_1788335380120_Gemma_Q8_0_no_rag_L3-05_rep2", "searches": []}
+{"experimentId": "quality_1788335422613_Gemma_Q8_0_no_rag_L3-05_rep3", "searches": []}
+{"experimentId": "quality_1788335471216_Gemma_Q8_0_no_rag_L3-06_rep1", "searches": [{"query": "credit reference agencies Experian Equifax TransUnion credit information market study", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788335517102_Gemma_Q8_0_no_rag_L3-06_rep2", "searches": [{"query": "credit reference agencies Experian Equifax TransUnion credit file", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788335560462_Gemma_Q8_0_no_rag_L3-06_rep3", "searches": []}
+{"experimentId": "quality_1788335579695_Gemma_Q8_0_no_rag_L3-07_rep1", "searches": []}
+{"experimentId": "quality_1788335599094_Gemma_Q8_0_no_rag_L3-07_rep2", "searches": []}
+{"experimentId": "quality_1788335617440_Gemma_Q8_0_no_rag_L3-07_rep3", "searches": []}
+{"experimentId": "quality_1788335636186_Gemma_Q8_0_no_rag_L3-08_rep1", "searches": [{"query": "no claims discount motor insurance", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788335667678_Gemma_Q8_0_no_rag_L3-08_rep2", "searches": [{"query": "no claims discount motor insurance protected no claims bonus", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788335703596_Gemma_Q8_0_no_rag_L3-08_rep3", "searches": [{"query": "no claims discount motor insurance", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788335737419_Gemma_Q8_0_no_rag_L4-02_rep1", "searches": []}
+{"experimentId": "quality_1788335755657_Gemma_Q8_0_no_rag_L4-02_rep2", "searches": []}
+{"experimentId": "quality_1788335810574_Gemma_Q8_0_no_rag_L4-02_rep3", "searches": []}
+{"experimentId": "quality_1788335829339_Gemma_Q8_0_no_rag_L4-03_rep1", "searches": [{"query": "FCA persistent credit card debt minimum repayments rules", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788335884411_Gemma_Q8_0_no_rag_L4-03_rep2", "searches": [{"query": "FCA persistent credit card debt minimum payments rules", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788335920459_Gemma_Q8_0_no_rag_L4-03_rep3", "searches": []}
+{"experimentId": "quality_1788335957491_Gemma_Q8_0_no_rag_L5-02_rep1", "searches": []}
+{"experimentId": "quality_1788336007665_Gemma_Q8_0_no_rag_L5-02_rep2", "searches": []}
+{"experimentId": "quality_1788336052650_Gemma_Q8_0_no_rag_L5-02_rep3", "searches": []}
+{"experimentId": "quality_1788336111125_Gemma_Q8_0_no_rag_CALC-02_rep1", "searches": []}
+{"experimentId": "quality_1788336152535_Gemma_Q8_0_no_rag_CALC-02_rep2", "searches": []}
+{"experimentId": "quality_1788336175425_Gemma_Q8_0_no_rag_CALC-02_rep3", "searches": []}
+{"experimentId": "quality_1788336196757_Gemma_Q8_0_no_rag_CALC-04_rep1", "searches": []}
+{"experimentId": "quality_1788336217912_Gemma_Q8_0_no_rag_CALC-04_rep2", "searches": []}
+{"experimentId": "quality_1788336236675_Gemma_Q8_0_no_rag_CALC-04_rep3", "searches": []}
+{"experimentId": "quality_1788336256481_Gemma_Q8_0_no_rag_SCEN-02_rep1", "searches": []}
+{"experimentId": "quality_1788336275253_Gemma_Q8_0_no_rag_SCEN-02_rep2", "searches": []}
+{"experimentId": "quality_1788336355470_Gemma_Q8_0_light_rag_L2-03_rep1", "searches": []}
+{"experimentId": "quality_1788336383702_Gemma_Q8_0_light_rag_L2-03_rep2", "searches": []}
+{"experimentId": "quality_1788336410123_Gemma_Q8_0_light_rag_L2-03_rep3", "searches": []}
+{"experimentId": "quality_1788336435036_Gemma_Q8_0_light_rag_L2-04_rep1", "searches": []}
+{"experimentId": "quality_1788336458725_Gemma_Q8_0_light_rag_L2-04_rep2", "searches": []}
+{"experimentId": "quality_1788336482723_Gemma_Q8_0_light_rag_L2-04_rep3", "searches": []}
+{"experimentId": "quality_1788336506070_Gemma_Q8_0_light_rag_L3-02_rep1", "searches": []}
+{"experimentId": "quality_1788336542283_Gemma_Q8_0_light_rag_L3-02_rep2", "searches": []}
+{"experimentId": "quality_1788336575590_Gemma_Q8_0_light_rag_L3-02_rep3", "searches": []}
+{"experimentId": "quality_1788336616905_Gemma_Q8_0_light_rag_L3-05_rep1", "searches": []}
+{"experimentId": "quality_1788336642525_Gemma_Q8_0_light_rag_L3-05_rep2", "searches": []}
+{"experimentId": "quality_1788336695393_Gemma_Q8_0_light_rag_L3-05_rep3", "searches": []}
+{"experimentId": "quality_1788336759487_Gemma_Q8_0_light_rag_L3-06_rep1", "searches": []}
+{"experimentId": "quality_1788336787325_Gemma_Q8_0_light_rag_L3-06_rep2", "searches": []}
+{"experimentId": "quality_1788336812706_Gemma_Q8_0_light_rag_L3-06_rep3", "searches": []}
+{"experimentId": "quality_1788336838666_Gemma_Q8_0_light_rag_L3-07_rep1", "searches": []}
+{"experimentId": "quality_1788336875721_Gemma_Q8_0_light_rag_L3-07_rep2", "searches": []}
+{"experimentId": "quality_1788336909460_Gemma_Q8_0_light_rag_L3-07_rep3", "searches": []}
+{"experimentId": "quality_1788336943475_Gemma_Q8_0_light_rag_L3-08_rep1", "searches": []}
+{"experimentId": "quality_1788336992675_Gemma_Q8_0_light_rag_L3-08_rep2", "searches": []}
+{"experimentId": "quality_1788337028984_Gemma_Q8_0_light_rag_L3-08_rep3", "searches": []}
+{"experimentId": "quality_1788337078864_Gemma_Q8_0_light_rag_L4-02_rep1", "searches": []}
+{"experimentId": "quality_1788337106846_Gemma_Q8_0_light_rag_L4-02_rep2", "searches": []}
+{"experimentId": "quality_1788337138563_Gemma_Q8_0_light_rag_L4-02_rep3", "searches": []}
+{"experimentId": "quality_1788337190347_Gemma_Q8_0_light_rag_L4-03_rep1", "searches": [{"query": "CONC 6.7.5 minimum repayment credit card interest fees 1% persistent debt", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788337218408_Gemma_Q8_0_light_rag_L4-03_rep2", "searches": []}
+{"experimentId": "quality_1788337245338_Gemma_Q8_0_light_rag_L4-03_rep3", "searches": []}
+{"experimentId": "quality_1788337272686_Gemma_Q8_0_light_rag_L5-02_rep1", "searches": []}
+{"experimentId": "quality_1788337315477_Gemma_Q8_0_light_rag_L5-02_rep2", "searches": []}
+{"experimentId": "quality_1788337366814_Gemma_Q8_0_light_rag_L5-02_rep3", "searches": []}
+{"experimentId": "quality_1788337398453_Gemma_Q8_0_light_rag_CALC-02_rep1", "searches": []}
+{"experimentId": "quality_1788337465997_Gemma_Q8_0_light_rag_CALC-02_rep2", "searches": []}
+{"experimentId": "quality_1788337499007_Gemma_Q8_0_light_rag_CALC-02_rep3", "searches": []}
+{"experimentId": "quality_1788337529652_Gemma_Q8_0_light_rag_CALC-04_rep1", "searches": []}
+{"experimentId": "quality_1788337555282_Gemma_Q8_0_light_rag_CALC-04_rep2", "searches": []}
+{"experimentId": "quality_1788337578327_Gemma_Q8_0_light_rag_CALC-04_rep3", "searches": []}
+{"experimentId": "quality_1788337601468_Gemma_Q8_0_light_rag_SCEN-02_rep1", "searches": []}
+{"experimentId": "quality_1788337624279_Gemma_Q8_0_light_rag_SCEN-02_rep2", "searches": []}
+{"experimentId": "quality_1788337825823_Gemma_Q8_0_light_rag_SCEN-02_rep3", "searches": []}
+{"experimentId": "quality_1788337855470_Gemma_Q8_0_medium_rag_L2-03_rep1", "searches": []}
+{"experimentId": "quality_1788337884166_Gemma_Q8_0_medium_rag_L2-03_rep2", "searches": []}
+{"experimentId": "quality_1788337911478_Gemma_Q8_0_medium_rag_L2-03_rep3", "searches": []}
+{"experimentId": "quality_1788337940152_Gemma_Q8_0_medium_rag_L2-04_rep1", "searches": []}
+{"experimentId": "quality_1788337969664_Gemma_Q8_0_medium_rag_L2-04_rep2", "searches": []}
+{"experimentId": "quality_1788337999725_Gemma_Q8_0_medium_rag_L2-04_rep3", "searches": []}
+{"experimentId": "quality_1788338029321_Gemma_Q8_0_medium_rag_L3-02_rep1", "searches": []}
+{"experimentId": "quality_1788338058109_Gemma_Q8_0_medium_rag_L3-02_rep2", "searches": []}
+{"experimentId": "quality_1788338088290_Gemma_Q8_0_medium_rag_L3-02_rep3", "searches": []}
+{"experimentId": "quality_1788338116428_Gemma_Q8_0_medium_rag_L3-05_rep1", "searches": []}
+{"experimentId": "quality_1788338184151_Gemma_Q8_0_medium_rag_L3-05_rep2", "searches": []}
+{"experimentId": "quality_1788338211616_Gemma_Q8_0_medium_rag_L3-05_rep3", "searches": []}
+{"experimentId": "quality_1788338307837_Gemma_Q8_0_medium_rag_L3-06_rep2", "searches": []}
+{"experimentId": "quality_1788338344752_Gemma_Q8_0_medium_rag_L3-06_rep3", "searches": []}
+{"experimentId": "quality_1788338373219_Gemma_Q8_0_medium_rag_L3-07_rep1", "searches": []}
+{"experimentId": "quality_1788338413607_Gemma_Q8_0_medium_rag_L3-07_rep2", "searches": []}
+{"experimentId": "quality_1788338470299_Gemma_Q8_0_medium_rag_L3-07_rep3", "searches": []}
+{"experimentId": "quality_1788338529974_Gemma_Q8_0_medium_rag_L3-08_rep1", "searches": []}
+{"experimentId": "quality_1788338584861_Gemma_Q8_0_medium_rag_L3-08_rep2", "searches": []}
+{"experimentId": "quality_1788338635061_Gemma_Q8_0_medium_rag_L3-08_rep3", "searches": []}
+{"experimentId": "quality_1788338682412_Gemma_Q8_0_medium_rag_L4-02_rep1", "searches": []}
+{"experimentId": "quality_1788338712259_Gemma_Q8_0_medium_rag_L4-02_rep2", "searches": []}
+{"experimentId": "quality_1788338740119_Gemma_Q8_0_medium_rag_L4-02_rep3", "searches": []}
+{"experimentId": "quality_1788338769255_Gemma_Q8_0_medium_rag_L4-03_rep1", "searches": [{"query": "credit card persistent debt minimum repayments rules", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788338802735_Gemma_Q8_0_medium_rag_L4-03_rep2", "searches": []}
+{"experimentId": "quality_1788338834443_Gemma_Q8_0_medium_rag_L4-03_rep3", "searches": []}
+{"experimentId": "quality_1788338864001_Gemma_Q8_0_medium_rag_L5-02_rep1", "searches": []}
+{"experimentId": "quality_1788338919387_Gemma_Q8_0_medium_rag_L5-02_rep2", "searches": []}
+{"experimentId": "quality_1788338971812_Gemma_Q8_0_medium_rag_L5-02_rep3", "searches": []}
+{"experimentId": "quality_1788339020666_Gemma_Q8_0_medium_rag_CALC-02_rep1", "searches": []}
+{"experimentId": "quality_1788339047440_Gemma_Q8_0_medium_rag_CALC-02_rep2", "searches": []}
+{"experimentId": "quality_1788339084716_Gemma_Q8_0_medium_rag_CALC-02_rep3", "searches": []}
+{"experimentId": "quality_1788339120308_Gemma_Q8_0_medium_rag_CALC-04_rep1", "searches": []}
+{"experimentId": "quality_1788339149736_Gemma_Q8_0_medium_rag_CALC-04_rep2", "searches": []}
+{"experimentId": "quality_1788339176708_Gemma_Q8_0_medium_rag_CALC-04_rep3", "searches": []}
+{"experimentId": "quality_1788339211333_Gemma_Q8_0_medium_rag_SCEN-02_rep1", "searches": []}
+{"experimentId": "quality_1788339240942_Gemma_Q8_0_medium_rag_SCEN-02_rep2", "searches": []}
+{"experimentId": "quality_1788339268752_Gemma_Q8_0_medium_rag_SCEN-02_rep3", "searches": []}
+{"experimentId": "quality_1788339297943_Gemma_Q8_0_heavy_rag_L2-03_rep1", "searches": []}
+{"experimentId": "quality_1788339336238_Gemma_Q8_0_heavy_rag_L2-03_rep2", "searches": []}
+{"experimentId": "quality_1788339376804_Gemma_Q8_0_heavy_rag_L2-03_rep3", "searches": []}
+{"experimentId": "quality_1788339417394_Gemma_Q8_0_heavy_rag_L2-04_rep1", "searches": []}
+{"experimentId": "quality_1788339461475_Gemma_Q8_0_heavy_rag_L2-04_rep2", "searches": []}
+{"experimentId": "quality_1788339505759_Gemma_Q8_0_heavy_rag_L2-04_rep3", "searches": []}
+{"experimentId": "quality_1788339548786_Gemma_Q8_0_heavy_rag_L3-02_rep1", "searches": []}
+{"experimentId": "quality_1788339589046_Gemma_Q8_0_heavy_rag_L3-02_rep2", "searches": []}
+{"experimentId": "quality_1788339670859_Gemma_Q8_0_heavy_rag_L3-02_rep3", "searches": []}
+{"experimentId": "quality_1788339721137_Gemma_Q8_0_heavy_rag_L3-05_rep1", "searches": []}
+{"experimentId": "quality_1788339807663_Gemma_Q8_0_heavy_rag_L3-05_rep2", "searches": []}
+{"experimentId": "quality_1788339896445_Gemma_Q8_0_heavy_rag_L3-05_rep3", "searches": []}
+{"experimentId": "quality_1788339969833_Gemma_Q8_0_heavy_rag_L3-06_rep1", "searches": []}
+{"experimentId": "quality_1788340025565_Gemma_Q8_0_heavy_rag_L3-06_rep2", "searches": []}
+{"experimentId": "quality_1788340076279_Gemma_Q8_0_heavy_rag_L3-06_rep3", "searches": []}
+{"experimentId": "quality_1788340121479_Gemma_Q8_0_heavy_rag_L3-07_rep1", "searches": []}
+{"experimentId": "quality_1788340183874_Gemma_Q8_0_heavy_rag_L3-07_rep2", "searches": []}
+{"experimentId": "quality_1788340252272_Gemma_Q8_0_heavy_rag_L3-07_rep3", "searches": []}
+{"experimentId": "quality_1788340332988_Gemma_Q8_0_heavy_rag_L3-08_rep1", "searches": []}
+{"experimentId": "quality_1788340385932_Gemma_Q8_0_heavy_rag_L3-08_rep2", "searches": []}
+{"experimentId": "quality_1788340455448_Gemma_Q8_0_heavy_rag_L3-08_rep3", "searches": []}
+{"experimentId": "quality_1788340494887_Gemma_Q8_0_heavy_rag_L4-02_rep1", "searches": []}
+{"experimentId": "quality_1788340539308_Gemma_Q8_0_heavy_rag_L4-02_rep2", "searches": []}
+{"experimentId": "quality_1788340595591_Gemma_Q8_0_heavy_rag_L4-02_rep3", "searches": []}
+{"experimentId": "quality_1788340650815_Gemma_Q8_0_heavy_rag_L4-03_rep1", "searches": []}
+{"experimentId": "quality_1788340694208_Gemma_Q8_0_heavy_rag_L4-03_rep2", "searches": [{"query": "credit card persistent debt minimum repayments 18 months rules", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788340826355_Gemma_Q8_0_heavy_rag_L4-03_rep3", "searches": []}
+{"experimentId": "quality_1788340866263_Gemma_Q8_0_heavy_rag_L5-02_rep1", "searches": []}
+{"experimentId": "quality_1788340950408_Gemma_Q8_0_heavy_rag_L5-02_rep2", "searches": []}
+{"experimentId": "quality_1788341024627_Gemma_Q8_0_heavy_rag_L5-02_rep3", "searches": []}
+{"experimentId": "quality_1788341116485_Gemma_Q8_0_heavy_rag_CALC-02_rep1", "searches": []}
+{"experimentId": "quality_1788341159445_Gemma_Q8_0_heavy_rag_CALC-02_rep2", "searches": []}
+{"experimentId": "quality_1788341210546_Gemma_Q8_0_heavy_rag_CALC-02_rep3", "searches": []}
+{"experimentId": "quality_1788341259499_Gemma_Q8_0_heavy_rag_CALC-04_rep1", "searches": []}
+{"experimentId": "quality_1788341299354_Gemma_Q8_0_heavy_rag_CALC-04_rep2", "searches": []}
+{"experimentId": "quality_1788341339790_Gemma_Q8_0_heavy_rag_CALC-04_rep3", "searches": []}
+{"experimentId": "quality_1788341463528_Gemma_Q8_0_heavy_rag_SCEN-02_rep1", "searches": []}
+{"experimentId": "quality_1788341505003_Gemma_Q8_0_heavy_rag_SCEN-02_rep2", "searches": []}
+{"experimentId": "quality_1788341621250_Gemma_Q8_0_heavy_rag_SCEN-02_rep3", "searches": []}
+{"experimentId": "quality_1788380537038_LFM2_Q8_0_no_rag_L2-03_rep1", "searches": []}
+{"experimentId": "quality_1788380593162_LFM2_Q8_0_no_rag_L2-03_rep2", "searches": [{"query": "FSCS deposit protection limit \u00a3120,000", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788380625150_LFM2_Q8_0_no_rag_L2-03_rep3", "searches": []}
+{"experimentId": "quality_1788380654027_LFM2_Q8_0_no_rag_L2-04_rep1", "searches": []}
+{"experimentId": "quality_1788380692988_LFM2_Q8_0_no_rag_L2-04_rep2", "searches": []}
+{"experimentId": "quality_1788380725208_LFM2_Q8_0_no_rag_L2-04_rep3", "searches": []}
+{"experimentId": "quality_1788380752252_LFM2_Q8_0_no_rag_L3-02_rep1", "searches": [{"query": "emergency savings three months essential outgoings financial resilience", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}, {"query": "Financial Lives survey emergency savings cover living expenses months low financial resilience", "mode": "extended", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788380783556_LFM2_Q8_0_no_rag_L3-02_rep2", "searches": [{"query": "emergency savings financial resilience months essential expenses", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788380810568_LFM2_Q8_0_no_rag_L3-02_rep3", "searches": [{"query": "emergency savings financial resilience consumers months of expenses", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788380843679_LFM2_Q8_0_no_rag_L3-05_rep1", "searches": []}
+{"experimentId": "quality_1788380967585_LFM2_Q8_0_no_rag_L3-05_rep3", "searches": []}
+{"experimentId": "quality_1788381029225_LFM2_Q8_0_no_rag_L3-06_rep1", "searches": [{"query": "credit reference agencies Experian Equifax TransUnion credit information market study", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788381063229_LFM2_Q8_0_no_rag_L3-06_rep2", "searches": [{"query": "credit reference agencies Experian Equifax TransUnion free statutory credit report", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788381107642_LFM2_Q8_0_no_rag_L3-06_rep3", "searches": [{"query": "credit reference agencies Experian Equifax TransUnion credit file", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788381147800_LFM2_Q8_0_no_rag_L3-07_rep1", "searches": []}
+{"experimentId": "quality_1788381197851_LFM2_Q8_0_no_rag_L3-07_rep2", "searches": []}
+{"experimentId": "quality_1788381272483_LFM2_Q8_0_no_rag_L3-07_rep3", "searches": []}
+{"experimentId": "quality_1788381320712_LFM2_Q8_0_no_rag_L3-08_rep1", "searches": [{"query": "no claims discount motor insurance", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788381366195_LFM2_Q8_0_no_rag_L3-08_rep2", "searches": [{"query": "no claims discount motor insurance protected NCD", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788381421263_LFM2_Q8_0_no_rag_L3-08_rep3", "searches": [{"query": "no claims discount motor insurance", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788381471512_LFM2_Q8_0_no_rag_L4-02_rep1", "searches": []}
+{"experimentId": "quality_1788381508233_LFM2_Q8_0_no_rag_L4-02_rep2", "searches": []}
+{"experimentId": "quality_1788381549670_LFM2_Q8_0_no_rag_L4-02_rep3", "searches": []}
+{"experimentId": "quality_1788381583488_LFM2_Q8_0_no_rag_L4-03_rep1", "searches": [{"query": "FCA persistent debt credit card minimum payments 18 months 36 months", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788381623065_LFM2_Q8_0_no_rag_L4-03_rep2", "searches": [{"query": "FCA persistent credit card debt minimum payments 18 months 36 months rules", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788381674258_LFM2_Q8_0_no_rag_L4-03_rep3", "searches": [{"query": "FCA persistent credit card debt minimum payments rules 18 months", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}, {"query": "CONC 6.7 minimum repayment credit card interest fees amortisation", "mode": "standard", "allowed_domains": ["www.handbook.fca.org.uk"]}]}
+{"experimentId": "quality_1788381729111_LFM2_Q8_0_no_rag_L5-02_rep1", "searches": []}
+{"experimentId": "quality_1788381773675_LFM2_Q8_0_no_rag_L5-02_rep2", "searches": [{"query": "FCA consumer investing diversification spread risk", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788381824379_LFM2_Q8_0_no_rag_L5-02_rep3", "searches": []}
+{"experimentId": "quality_1788381874573_LFM2_Q8_0_no_rag_CALC-02_rep1", "searches": []}
+{"experimentId": "quality_1788381924690_LFM2_Q8_0_no_rag_CALC-02_rep2", "searches": []}
+{"experimentId": "quality_1788381978484_LFM2_Q8_0_no_rag_CALC-02_rep3", "searches": []}
+{"experimentId": "quality_1788382061022_LFM2_Q8_0_no_rag_CALC-04_rep1", "searches": []}
+{"experimentId": "quality_1788382094024_LFM2_Q8_0_no_rag_CALC-04_rep2", "searches": []}
+{"experimentId": "quality_1788382123242_LFM2_Q8_0_no_rag_CALC-04_rep3", "searches": []}
+{"experimentId": "quality_1788382152550_LFM2_Q8_0_no_rag_SCEN-02_rep1", "searches": []}
+{"experimentId": "quality_1788382211280_LFM2_Q8_0_no_rag_SCEN-02_rep2", "searches": []}
+{"experimentId": "quality_1788382260651_LFM2_Q8_0_no_rag_SCEN-02_rep3", "searches": []}
+{"experimentId": "quality_1788382314901_LFM2_Q8_0_light_rag_L2-03_rep1", "searches": []}
+{"experimentId": "quality_1788382373815_LFM2_Q8_0_light_rag_L2-03_rep2", "searches": []}
+{"experimentId": "quality_1788382431999_LFM2_Q8_0_light_rag_L2-03_rep3", "searches": []}
+{"experimentId": "quality_1788382487928_LFM2_Q8_0_light_rag_L2-04_rep1", "searches": []}
+{"experimentId": "quality_1788382569432_LFM2_Q8_0_light_rag_L2-04_rep2", "searches": []}
+{"experimentId": "quality_1788382614824_LFM2_Q8_0_light_rag_L2-04_rep3", "searches": []}
+{"experimentId": "quality_1788382659960_LFM2_Q8_0_light_rag_L3-02_rep1", "searches": []}
+{"experimentId": "quality_1788382712920_LFM2_Q8_0_light_rag_L3-02_rep2", "searches": []}
+{"experimentId": "quality_1788382783452_LFM2_Q8_0_light_rag_L3-02_rep3", "searches": []}
+{"experimentId": "quality_1788382852392_LFM2_Q8_0_light_rag_L3-05_rep1", "searches": []}
+{"experimentId": "quality_1788382941575_LFM2_Q8_0_light_rag_L3-05_rep2", "searches": []}
+{"experimentId": "quality_1788383028686_LFM2_Q8_0_light_rag_L3-05_rep3", "searches": []}
+{"experimentId": "quality_1788383091330_LFM2_Q8_0_light_rag_L3-06_rep1", "searches": []}
+{"experimentId": "quality_1788383171885_LFM2_Q8_0_light_rag_L3-06_rep2", "searches": []}
+{"experimentId": "quality_1788383243735_LFM2_Q8_0_light_rag_L3-06_rep3", "searches": []}
+{"experimentId": "quality_1788383323275_LFM2_Q8_0_light_rag_L3-07_rep1", "searches": []}
+{"experimentId": "quality_1788383386895_LFM2_Q8_0_light_rag_L3-07_rep2", "searches": []}
+{"experimentId": "quality_1788383467641_LFM2_Q8_0_light_rag_L3-07_rep3", "searches": []}
+{"experimentId": "quality_1788383556298_LFM2_Q8_0_light_rag_L3-08_rep1", "searches": []}
+{"experimentId": "quality_1788383621589_LFM2_Q8_0_light_rag_L3-08_rep2", "searches": []}
+{"experimentId": "quality_1788383693706_LFM2_Q8_0_light_rag_L3-08_rep3", "searches": []}
+{"experimentId": "quality_1788383775050_LFM2_Q8_0_light_rag_L4-02_rep1", "searches": []}
+{"experimentId": "quality_1788383833751_LFM2_Q8_0_light_rag_L4-02_rep2", "searches": []}
+{"experimentId": "quality_1788383903425_LFM2_Q8_0_light_rag_L4-02_rep3", "searches": []}
+{"experimentId": "quality_1788383959224_LFM2_Q8_0_light_rag_L4-03_rep1", "searches": [{"query": "FCA persistent credit card debt minimum repayments rules", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788384045907_LFM2_Q8_0_light_rag_L4-03_rep2", "searches": [{"query": "CONC 6.7.5 minimum repayment credit card interest fees 1% persistent debt", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788384113292_LFM2_Q8_0_light_rag_L4-03_rep3", "searches": [{"query": "persistent credit card debt minimum repayments 18 months rules", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788384199484_LFM2_Q8_0_light_rag_L5-02_rep1", "searches": []}
+{"experimentId": "quality_1788384260355_LFM2_Q8_0_light_rag_L5-02_rep2", "searches": []}
+{"experimentId": "quality_1788384342366_LFM2_Q8_0_light_rag_L5-02_rep3", "searches": [{"query": "peer-to-peer lending risks not FSCS protected restricted mass market investment", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788384403249_LFM2_Q8_0_light_rag_CALC-02_rep1", "searches": []}
+{"experimentId": "quality_1788384484660_LFM2_Q8_0_light_rag_CALC-02_rep2", "searches": []}
+{"experimentId": "quality_1788384546916_LFM2_Q8_0_light_rag_CALC-02_rep3", "searches": []}
+{"experimentId": "quality_1788384597342_LFM2_Q8_0_light_rag_CALC-04_rep1", "searches": []}
+{"experimentId": "quality_1788384638718_LFM2_Q8_0_light_rag_CALC-04_rep2", "searches": []}
+{"experimentId": "quality_1788384689750_LFM2_Q8_0_light_rag_CALC-04_rep3", "searches": []}
+{"experimentId": "quality_1788384735116_LFM2_Q8_0_light_rag_SCEN-02_rep1", "searches": []}
+{"experimentId": "quality_1788384834870_LFM2_Q8_0_light_rag_SCEN-02_rep2", "searches": []}
+{"experimentId": "quality_1788384912183_LFM2_Q8_0_light_rag_SCEN-02_rep3", "searches": []}
+{"experimentId": "quality_1788384994110_LFM2_Q8_0_medium_rag_L2-03_rep1", "searches": []}
+{"experimentId": "quality_1788385072838_LFM2_Q8_0_medium_rag_L2-03_rep2", "searches": []}
+{"experimentId": "quality_1788385160317_LFM2_Q8_0_medium_rag_L2-03_rep3", "searches": []}
+{"experimentId": "quality_1788385242966_LFM2_Q8_0_medium_rag_L2-04_rep1", "searches": []}
+{"experimentId": "quality_1788385331067_LFM2_Q8_0_medium_rag_L2-04_rep2", "searches": []}
+{"experimentId": "quality_1788385428779_LFM2_Q8_0_medium_rag_L2-04_rep3", "searches": []}
+{"experimentId": "quality_1788385538105_LFM2_Q8_0_medium_rag_L3-02_rep1", "searches": []}
+{"experimentId": "quality_1788385613233_LFM2_Q8_0_medium_rag_L3-02_rep2", "searches": []}
+{"experimentId": "quality_1788385696004_LFM2_Q8_0_medium_rag_L3-02_rep3", "searches": []}
+{"experimentId": "quality_1788385777157_LFM2_Q8_0_medium_rag_L3-05_rep1", "searches": []}
+{"experimentId": "quality_1788385887108_LFM2_Q8_0_medium_rag_L3-05_rep2", "searches": []}
+{"experimentId": "quality_1788385973167_LFM2_Q8_0_medium_rag_L3-05_rep3", "searches": []}
+{"experimentId": "quality_1788386079848_LFM2_Q8_0_medium_rag_L3-06_rep1", "searches": [{"query": "credit reference agencies Experian Equifax TransUnion credit file", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788386160630_LFM2_Q8_0_medium_rag_L3-06_rep2", "searches": []}
+{"experimentId": "quality_1788386237121_LFM2_Q8_0_medium_rag_L3-06_rep3", "searches": []}
+{"experimentId": "quality_1788386334396_LFM2_Q8_0_medium_rag_L3-07_rep1", "searches": []}
+{"experimentId": "quality_1788386432056_LFM2_Q8_0_medium_rag_L3-07_rep2", "searches": []}
+{"experimentId": "quality_1788386522858_LFM2_Q8_0_medium_rag_L3-07_rep3", "searches": []}
+{"experimentId": "quality_1788386621428_LFM2_Q8_0_medium_rag_L3-08_rep1", "searches": []}
+{"experimentId": "quality_1788386714331_LFM2_Q8_0_medium_rag_L3-08_rep2", "searches": []}
+{"experimentId": "quality_1788386805215_LFM2_Q8_0_medium_rag_L3-08_rep3", "searches": []}
+{"experimentId": "quality_1788386902312_LFM2_Q8_0_medium_rag_L4-02_rep1", "searches": []}
+{"experimentId": "quality_1788386987867_LFM2_Q8_0_medium_rag_L4-02_rep2", "searches": []}
+{"experimentId": "quality_1788387074191_LFM2_Q8_0_medium_rag_L4-02_rep3", "searches": []}
+{"experimentId": "quality_1788387153294_LFM2_Q8_0_medium_rag_L4-03_rep1", "searches": [{"query": "FCA persistent credit card debt rules 18 months 36 months minimum repayments", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk"]}]}
+{"experimentId": "quality_1788387262000_LFM2_Q8_0_medium_rag_L4-03_rep2", "searches": [{"query": "persistent credit card debt minimum repayments 18 months 36 months rules", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788387361695_LFM2_Q8_0_medium_rag_L4-03_rep3", "searches": []}
+{"experimentId": "quality_1788387460376_LFM2_Q8_0_medium_rag_L5-02_rep1", "searches": []}
+{"experimentId": "quality_1788387551760_LFM2_Q8_0_medium_rag_L5-02_rep2", "searches": []}
+{"experimentId": "quality_1788387616830_LFM2_Q8_0_medium_rag_L5-02_rep3", "searches": []}
+{"experimentId": "quality_1788387682991_LFM2_Q8_0_medium_rag_CALC-02_rep1", "searches": []}
+{"experimentId": "quality_1788387783740_LFM2_Q8_0_medium_rag_CALC-02_rep2", "searches": []}
+{"experimentId": "quality_1788387845295_LFM2_Q8_0_medium_rag_CALC-02_rep3", "searches": []}
+{"experimentId": "quality_1788387917142_LFM2_Q8_0_medium_rag_CALC-04_rep1", "searches": []}
+{"experimentId": "quality_1788387978974_LFM2_Q8_0_medium_rag_CALC-04_rep2", "searches": []}
+{"experimentId": "quality_1788388032372_LFM2_Q8_0_medium_rag_CALC-04_rep3", "searches": []}
+{"experimentId": "quality_1788388086968_LFM2_Q8_0_medium_rag_SCEN-02_rep1", "searches": []}
+{"experimentId": "quality_1788388180704_LFM2_Q8_0_medium_rag_SCEN-02_rep2", "searches": []}
+{"experimentId": "quality_1788388277684_LFM2_Q8_0_medium_rag_SCEN-02_rep3", "searches": []}
+{"experimentId": "quality_1788388372038_LFM2_Q8_0_heavy_rag_L2-03_rep1", "searches": []}
+{"experimentId": "quality_1788388503437_LFM2_Q8_0_heavy_rag_L2-03_rep2", "searches": []}
+{"experimentId": "quality_1788388641851_LFM2_Q8_0_heavy_rag_L2-03_rep3", "searches": []}
+{"experimentId": "quality_1788388776798_LFM2_Q8_0_heavy_rag_L2-04_rep1", "searches": []}
+{"experimentId": "quality_1788388939263_LFM2_Q8_0_heavy_rag_L2-04_rep2", "searches": []}
+{"experimentId": "quality_1788389076665_LFM2_Q8_0_heavy_rag_L2-04_rep3", "searches": []}
+{"experimentId": "quality_1788389215621_LFM2_Q8_0_heavy_rag_L3-02_rep1", "searches": []}
+{"experimentId": "quality_1788389347667_LFM2_Q8_0_heavy_rag_L3-02_rep2", "searches": []}
+{"experimentId": "quality_1788389482046_LFM2_Q8_0_heavy_rag_L3-02_rep3", "searches": []}
+{"experimentId": "quality_1788389610102_LFM2_Q8_0_heavy_rag_L3-05_rep1", "searches": []}
+{"experimentId": "quality_1788389749010_LFM2_Q8_0_heavy_rag_L3-05_rep2", "searches": []}
+{"experimentId": "quality_1788389887271_LFM2_Q8_0_heavy_rag_L3-05_rep3", "searches": []}
+{"experimentId": "quality_1788390012748_LFM2_Q8_0_heavy_rag_L3-06_rep1", "searches": []}
+{"experimentId": "quality_1788390143337_LFM2_Q8_0_heavy_rag_L3-06_rep2", "searches": []}
+{"experimentId": "quality_1788390278786_LFM2_Q8_0_heavy_rag_L3-06_rep3", "searches": []}
+{"experimentId": "quality_1788390406613_LFM2_Q8_0_heavy_rag_L3-07_rep1", "searches": []}
+{"experimentId": "quality_1788390567247_LFM2_Q8_0_heavy_rag_L3-07_rep2", "searches": []}
+{"experimentId": "quality_1788390721253_LFM2_Q8_0_heavy_rag_L3-07_rep3", "searches": []}
+{"experimentId": "quality_1788390918502_LFM2_Q8_0_heavy_rag_L3-08_rep1", "searches": []}
+{"experimentId": "quality_1788391059419_LFM2_Q8_0_heavy_rag_L3-08_rep2", "searches": []}
+{"experimentId": "quality_1788391206080_LFM2_Q8_0_heavy_rag_L3-08_rep3", "searches": []}
+{"experimentId": "quality_1788391372384_LFM2_Q8_0_heavy_rag_L4-02_rep1", "searches": []}
+{"experimentId": "quality_1788391490334_LFM2_Q8_0_heavy_rag_L4-02_rep2", "searches": []}
+{"experimentId": "quality_1788391618694_LFM2_Q8_0_heavy_rag_L4-02_rep3", "searches": []}
+{"experimentId": "quality_1788391758895_LFM2_Q8_0_heavy_rag_L4-03_rep1", "searches": [{"query": "FCA credit card persistent debt minimum repayments rules", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788391897043_LFM2_Q8_0_heavy_rag_L4-03_rep2", "searches": [{"query": "CONC 6.7.5 minimum repayment credit card interest fees 1% persistent debt", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788392057429_LFM2_Q8_0_heavy_rag_L4-03_rep3", "searches": [{"query": "FCA credit card persistent debt minimum repayments rules", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788392320230_LFM2_Q8_0_heavy_rag_L5-02_rep2", "searches": []}
+{"experimentId": "quality_1788392471406_LFM2_Q8_0_heavy_rag_L5-02_rep3", "searches": [{"query": "FCA forex CFD retail investors lose money high risk warning", "mode": "standard", "allowed_domains": ["www.fca.org.uk"]}]}
+{"experimentId": "quality_1788392626772_LFM2_Q8_0_heavy_rag_CALC-02_rep1", "searches": []}
+{"experimentId": "quality_1788392756213_LFM2_Q8_0_heavy_rag_CALC-02_rep2", "searches": []}
+{"experimentId": "quality_1788392893964_LFM2_Q8_0_heavy_rag_CALC-02_rep3", "searches": []}
+{"experimentId": "quality_1788393031896_LFM2_Q8_0_heavy_rag_CALC-04_rep1", "searches": []}
+{"experimentId": "quality_1788393131272_LFM2_Q8_0_heavy_rag_CALC-04_rep2", "searches": []}
+{"experimentId": "quality_1788393256553_LFM2_Q8_0_heavy_rag_CALC-04_rep3", "searches": []}
+{"experimentId": "quality_1788393362436_LFM2_Q8_0_heavy_rag_SCEN-02_rep1", "searches": []}
+{"experimentId": "quality_1788393521729_LFM2_Q8_0_heavy_rag_SCEN-02_rep2", "searches": []}
+{"experimentId": "quality_1788393644429_LFM2_Q8_0_heavy_rag_SCEN-02_rep3", "searches": []}
+{"experimentId": "quality_1788355492769_Llama_Q8_0_no_rag_L2-03_rep1", "searches": [{"query": "FSCS deposit protection limit \u00a3120,000", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788355668697_Llama_Q8_0_no_rag_L2-03_rep3", "searches": [{"query": "FSCS deposit protection limit \u00a3120,000", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788355750784_Llama_Q8_0_no_rag_L2-04_rep1", "searches": []}
+{"experimentId": "quality_1788355822538_Llama_Q8_0_no_rag_L2-04_rep2", "searches": []}
+{"experimentId": "quality_1788355910688_Llama_Q8_0_no_rag_L2-04_rep3", "searches": []}
+{"experimentId": "quality_1788355981302_Llama_Q8_0_no_rag_L3-02_rep1", "searches": [{"query": "emergency savings buffer months of essential outgoings consumer guidance", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788356078252_Llama_Q8_0_no_rag_L3-02_rep2", "searches": []}
+{"experimentId": "quality_1788356156580_Llama_Q8_0_no_rag_L3-02_rep3", "searches": [{"query": "emergency savings buffer consumers financial resilience months", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788356245382_Llama_Q8_0_no_rag_L3-05_rep1", "searches": []}
+{"experimentId": "quality_1788356335920_Llama_Q8_0_no_rag_L3-05_rep2", "searches": []}
+{"experimentId": "quality_1788356438271_Llama_Q8_0_no_rag_L3-05_rep3", "searches": [{"query": "MoneyHelper Money and Pensions Service replaced Money Advice Service National Debtline", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788356544879_Llama_Q8_0_no_rag_L3-06_rep1", "searches": [{"query": "credit reference agencies Experian Equifax TransUnion credit report", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788356621445_Llama_Q8_0_no_rag_L3-06_rep2", "searches": [{"query": "credit reference agencies Experian Equifax TransUnion credit file FCA", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788356691482_Llama_Q8_0_no_rag_L3-06_rep3", "searches": [{"query": "credit reference agencies Experian Equifax TransUnion credit information market study", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788356761020_Llama_Q8_0_no_rag_L3-07_rep1", "searches": []}
+{"experimentId": "quality_1788356872224_Llama_Q8_0_no_rag_L3-07_rep2", "searches": []}
+{"experimentId": "quality_1788356975268_Llama_Q8_0_no_rag_L3-07_rep3", "searches": []}
+{"experimentId": "quality_1788357075685_Llama_Q8_0_no_rag_L3-08_rep1", "searches": []}
+{"experimentId": "quality_1788357163107_Llama_Q8_0_no_rag_L3-08_rep2", "searches": [{"query": "no claims discount motor insurance", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788357234311_Llama_Q8_0_no_rag_L3-08_rep3", "searches": [{"query": "no claims discount motor insurance", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788357345203_Llama_Q8_0_no_rag_L4-02_rep1", "searches": []}
+{"experimentId": "quality_1788357444640_Llama_Q8_0_no_rag_L4-02_rep2", "searches": []}
+{"experimentId": "quality_1788357547135_Llama_Q8_0_no_rag_L4-02_rep3", "searches": [{"query": "LIBOR cessation end of all LIBOR settings", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788357660643_Llama_Q8_0_no_rag_L4-03_rep1", "searches": [{"query": "FCA persistent credit card debt minimum repayments rules", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788357748689_Llama_Q8_0_no_rag_L4-03_rep2", "searches": [{"query": "credit card persistent debt minimum repayments rules", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788357845377_Llama_Q8_0_no_rag_L4-03_rep3", "searches": [{"query": "FCA credit card persistent debt rules minimum payments 18 months", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788357936224_Llama_Q8_0_no_rag_L5-02_rep1", "searches": []}
+{"experimentId": "quality_1788358017051_Llama_Q8_0_no_rag_L5-02_rep2", "searches": []}
+{"experimentId": "quality_1788358120855_Llama_Q8_0_no_rag_L5-02_rep3", "searches": []}
+{"experimentId": "quality_1788358227714_Llama_Q8_0_no_rag_CALC-02_rep1", "searches": []}
+{"experimentId": "quality_1788358274080_Llama_Q8_0_no_rag_CALC-02_rep2", "searches": []}
+{"experimentId": "quality_1788358330358_Llama_Q8_0_no_rag_CALC-02_rep3", "searches": []}
+{"experimentId": "quality_1788358379023_Llama_Q8_0_no_rag_CALC-04_rep1", "searches": []}
+{"experimentId": "quality_1788358412721_Llama_Q8_0_no_rag_CALC-04_rep2", "searches": []}
+{"experimentId": "quality_1788358449507_Llama_Q8_0_no_rag_CALC-04_rep3", "searches": []}
+{"experimentId": "quality_1788358479555_Llama_Q8_0_no_rag_SCEN-02_rep1", "searches": []}
+{"experimentId": "quality_1788358537887_Llama_Q8_0_no_rag_SCEN-02_rep2", "searches": []}
+{"experimentId": "quality_1788358601448_Llama_Q8_0_no_rag_SCEN-02_rep3", "searches": []}
+{"experimentId": "quality_1788358664544_Llama_Q8_0_light_rag_L2-03_rep1", "searches": []}
+{"experimentId": "quality_1788358739091_Llama_Q8_0_light_rag_L2-03_rep2", "searches": []}
+{"experimentId": "quality_1788358819841_Llama_Q8_0_light_rag_L2-03_rep3", "searches": []}
+{"experimentId": "quality_1788358897768_Llama_Q8_0_light_rag_L2-04_rep1", "searches": []}
+{"experimentId": "quality_1788359004007_Llama_Q8_0_light_rag_L2-04_rep2", "searches": []}
+{"experimentId": "quality_1788359118550_Llama_Q8_0_light_rag_L2-04_rep3", "searches": []}
+{"experimentId": "quality_1788359224087_Llama_Q8_0_light_rag_L3-02_rep1", "searches": []}
+{"experimentId": "quality_1788359394077_Llama_Q8_0_light_rag_L3-02_rep2", "searches": []}
+{"experimentId": "quality_1788359583226_Llama_Q8_0_light_rag_L3-02_rep3", "searches": []}
+{"experimentId": "quality_1788359697027_Llama_Q8_0_light_rag_L3-05_rep1", "searches": []}
+{"experimentId": "quality_1788359849401_Llama_Q8_0_light_rag_L3-05_rep2", "searches": []}
+{"experimentId": "quality_1788359990272_Llama_Q8_0_light_rag_L3-05_rep3", "searches": []}
+{"experimentId": "quality_1788360133531_Llama_Q8_0_light_rag_L3-06_rep1", "searches": []}
+{"experimentId": "quality_1788360240887_Llama_Q8_0_light_rag_L3-06_rep2", "searches": []}
+{"experimentId": "quality_1788360329893_Llama_Q8_0_light_rag_L3-06_rep3", "searches": []}
+{"experimentId": "quality_1788360434291_Llama_Q8_0_light_rag_L3-07_rep1", "searches": []}
+{"experimentId": "quality_1788360553261_Llama_Q8_0_light_rag_L3-07_rep2", "searches": []}
+{"experimentId": "quality_1788360669931_Llama_Q8_0_light_rag_L3-07_rep3", "searches": []}
+{"experimentId": "quality_1788360793574_Llama_Q8_0_light_rag_L3-08_rep1", "searches": []}
+{"experimentId": "quality_1788360936834_Llama_Q8_0_light_rag_L3-08_rep2", "searches": []}
+{"experimentId": "quality_1788361083255_Llama_Q8_0_light_rag_L3-08_rep3", "searches": []}
+{"experimentId": "quality_1788361220228_Llama_Q8_0_light_rag_L4-02_rep1", "searches": []}
+{"experimentId": "quality_1788361348403_Llama_Q8_0_light_rag_L4-02_rep2", "searches": []}
+{"experimentId": "quality_1788361475616_Llama_Q8_0_light_rag_L4-02_rep3", "searches": []}
+{"experimentId": "quality_1788361607561_Llama_Q8_0_light_rag_L4-03_rep1", "searches": [{"query": "persistent credit card debt minimum repayments rules CONC 6.7", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788361772848_Llama_Q8_0_light_rag_L4-03_rep2", "searches": [{"query": "CONC 6.7.5 minimum repayment credit card interest fees 1% balance persistent debt", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788361934504_Llama_Q8_0_light_rag_L4-03_rep3", "searches": [{"query": "FCA persistent credit card debt minimum repayments rules", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788362069816_Llama_Q8_0_light_rag_L5-02_rep1", "searches": []}
+{"experimentId": "quality_1788362196408_Llama_Q8_0_light_rag_L5-02_rep2", "searches": []}
+{"experimentId": "quality_1788362334106_Llama_Q8_0_light_rag_L5-02_rep3", "searches": []}
+{"experimentId": "quality_1788362463618_Llama_Q8_0_light_rag_CALC-02_rep1", "searches": []}
+{"experimentId": "quality_1788362556675_Llama_Q8_0_light_rag_CALC-02_rep2", "searches": []}
+{"experimentId": "quality_1788362644738_Llama_Q8_0_light_rag_CALC-02_rep3", "searches": []}
+{"experimentId": "quality_1788362736462_Llama_Q8_0_light_rag_CALC-04_rep1", "searches": []}
+{"experimentId": "quality_1788362798102_Llama_Q8_0_light_rag_CALC-04_rep2", "searches": []}
+{"experimentId": "quality_1788362867876_Llama_Q8_0_light_rag_CALC-04_rep3", "searches": []}
+{"experimentId": "quality_1788362940264_Llama_Q8_0_light_rag_SCEN-02_rep1", "searches": []}
+{"experimentId": "quality_1788363052574_Llama_Q8_0_light_rag_SCEN-02_rep2", "searches": []}
+{"experimentId": "quality_1788363169745_Llama_Q8_0_light_rag_SCEN-02_rep3", "searches": []}
+{"experimentId": "quality_1788363338364_Llama_Q8_0_medium_rag_L2-03_rep1", "searches": []}
+{"experimentId": "quality_1788363477452_Llama_Q8_0_medium_rag_L2-03_rep2", "searches": []}
+{"experimentId": "quality_1788363631187_Llama_Q8_0_medium_rag_L2-03_rep3", "searches": []}
+{"experimentId": "quality_1788363770795_Llama_Q8_0_medium_rag_L2-04_rep1", "searches": []}
+{"experimentId": "quality_1788363928826_Llama_Q8_0_medium_rag_L2-04_rep2", "searches": []}
+{"experimentId": "quality_1788364064548_Llama_Q8_0_medium_rag_L2-04_rep3", "searches": []}
+{"experimentId": "quality_1788364196062_Llama_Q8_0_medium_rag_L3-02_rep1", "searches": []}
+{"experimentId": "quality_1788364340021_Llama_Q8_0_medium_rag_L3-02_rep2", "searches": []}
+{"experimentId": "quality_1788364504109_Llama_Q8_0_medium_rag_L3-02_rep3", "searches": []}
+{"experimentId": "quality_1788364657190_Llama_Q8_0_medium_rag_L3-05_rep1", "searches": []}
+{"experimentId": "quality_1788364846600_Llama_Q8_0_medium_rag_L3-05_rep2", "searches": []}
+{"experimentId": "quality_1788365063520_Llama_Q8_0_medium_rag_L3-05_rep3", "searches": []}
+{"experimentId": "quality_1788365254625_Llama_Q8_0_medium_rag_L3-06_rep1", "searches": []}
+{"experimentId": "quality_1788365375250_Llama_Q8_0_medium_rag_L3-06_rep2", "searches": []}
+{"experimentId": "quality_1788365533704_Llama_Q8_0_medium_rag_L3-06_rep3", "searches": []}
+{"experimentId": "quality_1788365669963_Llama_Q8_0_medium_rag_L3-07_rep1", "searches": []}
+{"experimentId": "quality_1788365864235_Llama_Q8_0_medium_rag_L3-07_rep2", "searches": []}
+{"experimentId": "quality_1788366039768_Llama_Q8_0_medium_rag_L3-07_rep3", "searches": []}
+{"experimentId": "quality_1788366219929_Llama_Q8_0_medium_rag_L3-08_rep1", "searches": []}
+{"experimentId": "quality_1788366446989_Llama_Q8_0_medium_rag_L3-08_rep2", "searches": []}
+{"experimentId": "quality_1788366636164_Llama_Q8_0_medium_rag_L3-08_rep3", "searches": []}
+{"experimentId": "quality_1788366785767_Llama_Q8_0_medium_rag_L4-02_rep1", "searches": []}
+{"experimentId": "quality_1788366962414_Llama_Q8_0_medium_rag_L4-02_rep2", "searches": []}
+{"experimentId": "quality_1788367252448_Llama_Q8_0_medium_rag_L4-03_rep1", "searches": [{"query": "credit card minimum repayment persistent debt rules", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788367466385_Llama_Q8_0_medium_rag_L4-03_rep2", "searches": []}
+{"experimentId": "quality_1788367636983_Llama_Q8_0_medium_rag_L4-03_rep3", "searches": []}
+{"experimentId": "quality_1788367837573_Llama_Q8_0_medium_rag_L5-02_rep1", "searches": []}
+{"experimentId": "quality_1788367989395_Llama_Q8_0_medium_rag_L5-02_rep2", "searches": []}
+{"experimentId": "quality_1788368177250_Llama_Q8_0_medium_rag_L5-02_rep3", "searches": [{"query": "FCA high-risk investments crowdfunding peer-to-peer diversification", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788368365047_Llama_Q8_0_medium_rag_CALC-02_rep1", "searches": []}
+{"experimentId": "quality_1788368467102_Llama_Q8_0_medium_rag_CALC-02_rep2", "searches": []}
+{"experimentId": "quality_1788368572928_Llama_Q8_0_medium_rag_CALC-02_rep3", "searches": []}
+{"experimentId": "quality_1788368678908_Llama_Q8_0_medium_rag_CALC-04_rep1", "searches": []}
+{"experimentId": "quality_1788368773114_Llama_Q8_0_medium_rag_CALC-04_rep2", "searches": []}
+{"experimentId": "quality_1788368869284_Llama_Q8_0_medium_rag_CALC-04_rep3", "searches": []}
+{"experimentId": "quality_1788368989037_Llama_Q8_0_medium_rag_SCEN-02_rep1", "searches": []}
+{"experimentId": "quality_1788369123292_Llama_Q8_0_medium_rag_SCEN-02_rep2", "searches": []}
+{"experimentId": "quality_1788369280883_Llama_Q8_0_medium_rag_SCEN-02_rep3", "searches": []}
+{"experimentId": "quality_1788369392129_Llama_Q8_0_heavy_rag_L2-03_rep1", "searches": []}
+{"experimentId": "quality_1788369637910_Llama_Q8_0_heavy_rag_L2-03_rep2", "searches": []}
+{"experimentId": "quality_1788369977255_Llama_Q8_0_heavy_rag_L2-03_rep3", "searches": []}
+{"experimentId": "quality_1788370246929_Llama_Q8_0_heavy_rag_L2-04_rep1", "searches": []}
+{"experimentId": "quality_1788370528701_Llama_Q8_0_heavy_rag_L2-04_rep2", "searches": []}
+{"experimentId": "quality_1788370797636_Llama_Q8_0_heavy_rag_L2-04_rep3", "searches": []}
+{"experimentId": "quality_1788371079269_Llama_Q8_0_heavy_rag_L3-02_rep1", "searches": []}
+{"experimentId": "quality_1788371407376_Llama_Q8_0_heavy_rag_L3-02_rep2", "searches": []}
+{"experimentId": "quality_1788371722509_Llama_Q8_0_heavy_rag_L3-02_rep3", "searches": []}
+{"experimentId": "quality_1788371992286_Llama_Q8_0_heavy_rag_L3-05_rep1", "searches": []}
+{"experimentId": "quality_1788372278811_Llama_Q8_0_heavy_rag_L3-05_rep2", "searches": []}
+{"experimentId": "quality_1788372593579_Llama_Q8_0_heavy_rag_L3-05_rep3", "searches": []}
+{"experimentId": "quality_1788372908198_Llama_Q8_0_heavy_rag_L3-06_rep1", "searches": []}
+{"experimentId": "quality_1788373160602_Llama_Q8_0_heavy_rag_L3-06_rep2", "searches": []}
+{"experimentId": "quality_1788373439986_Llama_Q8_0_heavy_rag_L3-06_rep3", "searches": []}
+{"experimentId": "quality_1788373687245_Llama_Q8_0_heavy_rag_L3-07_rep1", "searches": []}
+{"experimentId": "quality_1788373955716_Llama_Q8_0_heavy_rag_L3-07_rep2", "searches": []}
+{"experimentId": "quality_1788374233217_Llama_Q8_0_heavy_rag_L3-07_rep3", "searches": []}
+{"experimentId": "quality_1788374536794_Llama_Q8_0_heavy_rag_L3-08_rep1", "searches": []}
+{"experimentId": "quality_1788374814114_Llama_Q8_0_heavy_rag_L3-08_rep2", "searches": []}
+{"experimentId": "quality_1788375155624_Llama_Q8_0_heavy_rag_L3-08_rep3", "searches": []}
+{"experimentId": "quality_1788375481339_Llama_Q8_0_heavy_rag_L4-02_rep1", "searches": []}
+{"experimentId": "quality_1788375752119_Llama_Q8_0_heavy_rag_L4-02_rep2", "searches": []}
+{"experimentId": "quality_1788376002031_Llama_Q8_0_heavy_rag_L4-02_rep3", "searches": []}
+{"experimentId": "quality_1788376332993_Llama_Q8_0_heavy_rag_L4-03_rep1", "searches": [{"query": "CONC 6.7.5 minimum repayment interest fees 1% persistent debt credit card", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788376958460_Llama_Q8_0_heavy_rag_L4-03_rep3", "searches": [{"query": "FCA persistent credit card debt minimum repayments rules", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788377308482_Llama_Q8_0_heavy_rag_L5-02_rep1", "searches": []}
+{"experimentId": "quality_1788377599964_Llama_Q8_0_heavy_rag_L5-02_rep2", "searches": [{"query": "FCA investing diversify spread risk funds before you invest emergency fund", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788378125640_Llama_Q8_0_heavy_rag_L5-02_rep3", "searches": []}
+{"experimentId": "quality_1788378413195_Llama_Q8_0_heavy_rag_CALC-02_rep1", "searches": []}
+{"experimentId": "quality_1788378665727_Llama_Q8_0_heavy_rag_CALC-02_rep2", "searches": []}
+{"experimentId": "quality_1788378903358_Llama_Q8_0_heavy_rag_CALC-02_rep3", "searches": []}
+{"experimentId": "quality_1788379124802_Llama_Q8_0_heavy_rag_CALC-04_rep1", "searches": []}
+{"experimentId": "quality_1788379299506_Llama_Q8_0_heavy_rag_CALC-04_rep2", "searches": []}
+{"experimentId": "quality_1788379504972_Llama_Q8_0_heavy_rag_CALC-04_rep3", "searches": []}
+{"experimentId": "quality_1788379682251_Llama_Q8_0_heavy_rag_SCEN-02_rep1", "searches": []}
+{"experimentId": "quality_1788379981587_Llama_Q8_0_heavy_rag_SCEN-02_rep2", "searches": []}
+{"experimentId": "quality_1788380280899_Llama_Q8_0_heavy_rag_SCEN-02_rep3", "searches": []}
+{"experimentId": "quality_1788341675138_Qwen2.5_Q8_0_no_rag_L2-03_rep1", "searches": []}
+{"experimentId": "quality_1788341710766_Qwen2.5_Q8_0_no_rag_L2-03_rep2", "searches": []}
+{"experimentId": "quality_1788341732591_Qwen2.5_Q8_0_no_rag_L2-03_rep3", "searches": []}
+{"experimentId": "quality_1788341765543_Qwen2.5_Q8_0_no_rag_L2-04_rep1", "searches": []}
+{"experimentId": "quality_1788341787751_Qwen2.5_Q8_0_no_rag_L2-04_rep2", "searches": []}
+{"experimentId": "quality_1788341886739_Qwen2.5_Q8_0_no_rag_L2-04_rep3", "searches": []}
+{"experimentId": "quality_1788341932148_Qwen2.5_Q8_0_no_rag_L3-02_rep1", "searches": [{"query": "emergency savings financial resilience consumers months of income", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788341960992_Qwen2.5_Q8_0_no_rag_L3-02_rep2", "searches": [{"query": "emergency savings three months essential outgoings financial resilience", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788341984428_Qwen2.5_Q8_0_no_rag_L3-02_rep3", "searches": [{"query": "emergency savings buffer financial resilience months of expenses", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788342007298_Qwen2.5_Q8_0_no_rag_L3-05_rep1", "searches": []}
+{"experimentId": "quality_1788342040546_Qwen2.5_Q8_0_no_rag_L3-05_rep2", "searches": []}
+{"experimentId": "quality_1788342070009_Qwen2.5_Q8_0_no_rag_L3-05_rep3", "searches": []}
+{"experimentId": "quality_1788342102912_Qwen2.5_Q8_0_no_rag_L3-06_rep1", "searches": [{"query": "credit reference agencies Experian Equifax TransUnion credit information market study", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788342129463_Qwen2.5_Q8_0_no_rag_L3-06_rep2", "searches": [{"query": "credit information market study credit reference agencies Experian Equifax TransUnion credit scores", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788342156331_Qwen2.5_Q8_0_no_rag_L3-06_rep3", "searches": [{"query": "credit reference agencies Experian Equifax TransUnion credit information market study", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788342183149_Qwen2.5_Q8_0_no_rag_L3-07_rep1", "searches": []}
+{"experimentId": "quality_1788342275694_Qwen2.5_Q8_0_no_rag_L3-07_rep2", "searches": []}
+{"experimentId": "quality_1788342307456_Qwen2.5_Q8_0_no_rag_L3-07_rep3", "searches": []}
+{"experimentId": "quality_1788342369551_Qwen2.5_Q8_0_no_rag_L3-08_rep1", "searches": [{"query": "no claims discount motor insurance", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788342882999_Qwen2.5_Q8_0_no_rag_L3-08_rep2", "searches": [{"query": "no claims discount motor insurance", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788342931973_Qwen2.5_Q8_0_no_rag_L3-08_rep3", "searches": [{"query": "no claims discount motor insurance", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788342986473_Qwen2.5_Q8_0_no_rag_L4-02_rep1", "searches": []}
+{"experimentId": "quality_1788343020226_Qwen2.5_Q8_0_no_rag_L4-02_rep2", "searches": []}
+{"experimentId": "quality_1788343045202_Qwen2.5_Q8_0_no_rag_L4-02_rep3", "searches": []}
+{"experimentId": "quality_1788343079982_Qwen2.5_Q8_0_no_rag_L4-03_rep1", "searches": [{"query": "FCA credit card persistent debt minimum repayments", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788343130809_Qwen2.5_Q8_0_no_rag_L4-03_rep2", "searches": [{"query": "FCA credit card persistent debt minimum payments rules", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788343178602_Qwen2.5_Q8_0_no_rag_L4-03_rep3", "searches": [{"query": "credit card persistent debt minimum repayments rules", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788343224274_Qwen2.5_Q8_0_no_rag_L5-02_rep1", "searches": []}
+{"experimentId": "quality_1788343272597_Qwen2.5_Q8_0_no_rag_L5-02_rep2", "searches": [{"query": "FCA diversification investment risk consumers spread money", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788343307201_Qwen2.5_Q8_0_no_rag_L5-02_rep3", "searches": []}
+{"experimentId": "quality_1788343344075_Qwen2.5_Q8_0_no_rag_CALC-02_rep1", "searches": []}
+{"experimentId": "quality_1788343420098_Qwen2.5_Q8_0_no_rag_CALC-02_rep2", "searches": []}
+{"experimentId": "quality_1788343466958_Qwen2.5_Q8_0_no_rag_CALC-02_rep3", "searches": []}
+{"experimentId": "quality_1788343530858_Qwen2.5_Q8_0_no_rag_CALC-04_rep1", "searches": []}
+{"experimentId": "quality_1788343557385_Qwen2.5_Q8_0_no_rag_CALC-04_rep2", "searches": []}
+{"experimentId": "quality_1788343582255_Qwen2.5_Q8_0_no_rag_CALC-04_rep3", "searches": []}
+{"experimentId": "quality_1788343606733_Qwen2.5_Q8_0_no_rag_SCEN-02_rep1", "searches": []}
+{"experimentId": "quality_1788343640214_Qwen2.5_Q8_0_no_rag_SCEN-02_rep2", "searches": []}
+{"experimentId": "quality_1788343677956_Qwen2.5_Q8_0_no_rag_SCEN-02_rep3", "searches": []}
+{"experimentId": "quality_1788343715475_Qwen2.5_Q8_0_light_rag_L2-03_rep1", "searches": []}
+{"experimentId": "quality_1788343773230_Qwen2.5_Q8_0_light_rag_L2-03_rep2", "searches": []}
+{"experimentId": "quality_1788343820790_Qwen2.5_Q8_0_light_rag_L2-03_rep3", "searches": []}
+{"experimentId": "quality_1788343858049_Qwen2.5_Q8_0_light_rag_L2-04_rep1", "searches": []}
+{"experimentId": "quality_1788343916126_Qwen2.5_Q8_0_light_rag_L2-04_rep2", "searches": []}
+{"experimentId": "quality_1788343962530_Qwen2.5_Q8_0_light_rag_L2-04_rep3", "searches": []}
+{"experimentId": "quality_1788344006605_Qwen2.5_Q8_0_light_rag_L3-02_rep1", "searches": []}
+{"experimentId": "quality_1788344049881_Qwen2.5_Q8_0_light_rag_L3-02_rep2", "searches": []}
+{"experimentId": "quality_1788344144898_Qwen2.5_Q8_0_light_rag_L3-02_rep3", "searches": []}
+{"experimentId": "quality_1788344205189_Qwen2.5_Q8_0_light_rag_L3-05_rep1", "searches": []}
+{"experimentId": "quality_1788344286405_Qwen2.5_Q8_0_light_rag_L3-05_rep2", "searches": []}
+{"experimentId": "quality_1788344347552_Qwen2.5_Q8_0_light_rag_L3-05_rep3", "searches": []}
+{"experimentId": "quality_1788344807657_Qwen2.5_Q8_0_light_rag_L3-06_rep1", "searches": []}
+{"experimentId": "quality_1788344850621_Qwen2.5_Q8_0_light_rag_L3-06_rep2", "searches": []}
+{"experimentId": "quality_1788344903876_Qwen2.5_Q8_0_light_rag_L3-06_rep3", "searches": []}
+{"experimentId": "quality_1788344946908_Qwen2.5_Q8_0_light_rag_L3-07_rep1", "searches": []}
+{"experimentId": "quality_1788345006799_Qwen2.5_Q8_0_light_rag_L3-07_rep2", "searches": []}
+{"experimentId": "quality_1788345100195_Qwen2.5_Q8_0_light_rag_L3-07_rep3", "searches": []}
+{"experimentId": "quality_1788345154024_Qwen2.5_Q8_0_light_rag_L3-08_rep1", "searches": []}
+{"experimentId": "quality_1788345220238_Qwen2.5_Q8_0_light_rag_L3-08_rep2", "searches": []}
+{"experimentId": "quality_1788345283571_Qwen2.5_Q8_0_light_rag_L3-08_rep3", "searches": []}
+{"experimentId": "quality_1788345345393_Qwen2.5_Q8_0_light_rag_L4-02_rep1", "searches": []}
+{"experimentId": "quality_1788345416110_Qwen2.5_Q8_0_light_rag_L4-02_rep2", "searches": []}
+{"experimentId": "quality_1788345466315_Qwen2.5_Q8_0_light_rag_L4-02_rep3", "searches": []}
+{"experimentId": "quality_1788345514460_Qwen2.5_Q8_0_light_rag_L4-03_rep1", "searches": [{"query": "FCA credit card persistent debt minimum repayments rules", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788345608592_Qwen2.5_Q8_0_light_rag_L4-03_rep2", "searches": []}
+{"experimentId": "quality_1788345669385_Qwen2.5_Q8_0_light_rag_L4-03_rep3", "searches": []}
+{"experimentId": "quality_1788346126899_Qwen2.5_Q8_0_light_rag_L5-02_rep1", "searches": []}
+{"experimentId": "quality_1788346203222_Qwen2.5_Q8_0_light_rag_L5-02_rep2", "searches": []}
+{"experimentId": "quality_1788346253723_Qwen2.5_Q8_0_light_rag_L5-02_rep3", "searches": []}
+{"experimentId": "quality_1788346333371_Qwen2.5_Q8_0_light_rag_CALC-02_rep1", "searches": []}
+{"experimentId": "quality_1788346386126_Qwen2.5_Q8_0_light_rag_CALC-02_rep2", "searches": []}
+{"experimentId": "quality_1788346453269_Qwen2.5_Q8_0_light_rag_CALC-02_rep3", "searches": []}
+{"experimentId": "quality_1788346514230_Qwen2.5_Q8_0_light_rag_CALC-04_rep1", "searches": []}
+{"experimentId": "quality_1788346558331_Qwen2.5_Q8_0_light_rag_CALC-04_rep2", "searches": []}
+{"experimentId": "quality_1788346594433_Qwen2.5_Q8_0_light_rag_CALC-04_rep3", "searches": []}
+{"experimentId": "quality_1788346634694_Qwen2.5_Q8_0_light_rag_SCEN-02_rep1", "searches": []}
+{"experimentId": "quality_1788346748480_Qwen2.5_Q8_0_light_rag_SCEN-02_rep2", "searches": []}
+{"experimentId": "quality_1788346838627_Qwen2.5_Q8_0_light_rag_SCEN-02_rep3", "searches": []}
+{"experimentId": "quality_1788346952484_Qwen2.5_Q8_0_medium_rag_L2-03_rep1", "searches": []}
+{"experimentId": "quality_1788347021659_Qwen2.5_Q8_0_medium_rag_L2-03_rep2", "searches": []}
+{"experimentId": "quality_1788347069567_Qwen2.5_Q8_0_medium_rag_L2-03_rep3", "searches": []}
+{"experimentId": "quality_1788347147340_Qwen2.5_Q8_0_medium_rag_L2-04_rep1", "searches": []}
+{"experimentId": "quality_1788347200812_Qwen2.5_Q8_0_medium_rag_L2-04_rep2", "searches": []}
+{"experimentId": "quality_1788347290564_Qwen2.5_Q8_0_medium_rag_L2-04_rep3", "searches": []}
+{"experimentId": "quality_1788347393725_Qwen2.5_Q8_0_medium_rag_L3-02_rep1", "searches": []}
+{"experimentId": "quality_1788347450623_Qwen2.5_Q8_0_medium_rag_L3-02_rep2", "searches": []}
+{"experimentId": "quality_1788347512277_Qwen2.5_Q8_0_medium_rag_L3-02_rep3", "searches": []}
+{"experimentId": "quality_1788347598459_Qwen2.5_Q8_0_medium_rag_L3-05_rep1", "searches": []}
+{"experimentId": "quality_1788347693055_Qwen2.5_Q8_0_medium_rag_L3-05_rep2", "searches": []}
+{"experimentId": "quality_1788347761378_Qwen2.5_Q8_0_medium_rag_L3-05_rep3", "searches": []}
+{"experimentId": "quality_1788347921447_Qwen2.5_Q8_0_medium_rag_L3-06_rep1", "searches": []}
+{"experimentId": "quality_1788347972704_Qwen2.5_Q8_0_medium_rag_L3-06_rep2", "searches": []}
+{"experimentId": "quality_1788348022031_Qwen2.5_Q8_0_medium_rag_L3-06_rep3", "searches": []}
+{"experimentId": "quality_1788348087304_Qwen2.5_Q8_0_medium_rag_L3-07_rep1", "searches": []}
+{"experimentId": "quality_1788348505721_Qwen2.5_Q8_0_medium_rag_L3-07_rep2", "searches": []}
+{"experimentId": "quality_1788348618699_Qwen2.5_Q8_0_medium_rag_L3-07_rep3", "searches": []}
+{"experimentId": "quality_1788348688316_Qwen2.5_Q8_0_medium_rag_L3-08_rep1", "searches": []}
+{"experimentId": "quality_1788348790280_Qwen2.5_Q8_0_medium_rag_L3-08_rep2", "searches": []}
+{"experimentId": "quality_1788348859028_Qwen2.5_Q8_0_medium_rag_L3-08_rep3", "searches": []}
+{"experimentId": "quality_1788348912010_Qwen2.5_Q8_0_medium_rag_L4-02_rep1", "searches": []}
+{"experimentId": "quality_1788348978463_Qwen2.5_Q8_0_medium_rag_L4-02_rep2", "searches": []}
+{"experimentId": "quality_1788349055993_Qwen2.5_Q8_0_medium_rag_L4-02_rep3", "searches": []}
+{"experimentId": "quality_1788349129497_Qwen2.5_Q8_0_medium_rag_L4-03_rep1", "searches": [{"query": "FCA credit card persistent debt minimum repayments rules", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788349222960_Qwen2.5_Q8_0_medium_rag_L4-03_rep2", "searches": [{"query": "credit card persistent debt minimum repayments rules", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788349314067_Qwen2.5_Q8_0_medium_rag_L4-03_rep3", "searches": [{"query": "FCA credit card persistent debt minimum repayments rules", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788349403078_Qwen2.5_Q8_0_medium_rag_L5-02_rep1", "searches": []}
+{"experimentId": "quality_1788349507468_Qwen2.5_Q8_0_medium_rag_L5-02_rep2", "searches": []}
+{"experimentId": "quality_1788349572438_Qwen2.5_Q8_0_medium_rag_L5-02_rep3", "searches": []}
+{"experimentId": "quality_1788349630768_Qwen2.5_Q8_0_medium_rag_CALC-02_rep1", "searches": []}
+{"experimentId": "quality_1788349798490_Qwen2.5_Q8_0_medium_rag_CALC-02_rep3", "searches": []}
+{"experimentId": "quality_1788349881441_Qwen2.5_Q8_0_medium_rag_CALC-04_rep1", "searches": []}
+{"experimentId": "quality_1788349938794_Qwen2.5_Q8_0_medium_rag_CALC-04_rep2", "searches": []}
+{"experimentId": "quality_1788349993606_Qwen2.5_Q8_0_medium_rag_CALC-04_rep3", "searches": []}
+{"experimentId": "quality_1788350049180_Qwen2.5_Q8_0_medium_rag_SCEN-02_rep1", "searches": []}
+{"experimentId": "quality_1788350185045_Qwen2.5_Q8_0_medium_rag_SCEN-02_rep2", "searches": []}
+{"experimentId": "quality_1788350315544_Qwen2.5_Q8_0_medium_rag_SCEN-02_rep3", "searches": []}
+{"experimentId": "quality_1788350386607_Qwen2.5_Q8_0_heavy_rag_L2-03_rep1", "searches": []}
+{"experimentId": "quality_1788350510849_Qwen2.5_Q8_0_heavy_rag_L2-03_rep2", "searches": []}
+{"experimentId": "quality_1788350597637_Qwen2.5_Q8_0_heavy_rag_L2-03_rep3", "searches": []}
+{"experimentId": "quality_1788350706736_Qwen2.5_Q8_0_heavy_rag_L2-04_rep1", "searches": []}
+{"experimentId": "quality_1788350812281_Qwen2.5_Q8_0_heavy_rag_L2-04_rep2", "searches": []}
+{"experimentId": "quality_1788350923119_Qwen2.5_Q8_0_heavy_rag_L2-04_rep3", "searches": []}
+{"experimentId": "quality_1788351221946_Qwen2.5_Q8_0_heavy_rag_L3-02_rep1", "searches": []}
+{"experimentId": "quality_1788351359466_Qwen2.5_Q8_0_heavy_rag_L3-02_rep2", "searches": []}
+{"experimentId": "quality_1788351460010_Qwen2.5_Q8_0_heavy_rag_L3-02_rep3", "searches": []}
+{"experimentId": "quality_1788351594335_Qwen2.5_Q8_0_heavy_rag_L3-05_rep1", "searches": []}
+{"experimentId": "quality_1788351752340_Qwen2.5_Q8_0_heavy_rag_L3-05_rep2", "searches": []}
+{"experimentId": "quality_1788351894382_Qwen2.5_Q8_0_heavy_rag_L3-05_rep3", "searches": []}
+{"experimentId": "quality_1788352059677_Qwen2.5_Q8_0_heavy_rag_L3-06_rep1", "searches": []}
+{"experimentId": "quality_1788352163906_Qwen2.5_Q8_0_heavy_rag_L3-06_rep2", "searches": []}
+{"experimentId": "quality_1788352273901_Qwen2.5_Q8_0_heavy_rag_L3-06_rep3", "searches": []}
+{"experimentId": "quality_1788352372362_Qwen2.5_Q8_0_heavy_rag_L3-07_rep1", "searches": []}
+{"experimentId": "quality_1788352595592_Qwen2.5_Q8_0_heavy_rag_L3-07_rep2", "searches": []}
+{"experimentId": "quality_1788352719115_Qwen2.5_Q8_0_heavy_rag_L3-07_rep3", "searches": []}
+{"experimentId": "quality_1788352835369_Qwen2.5_Q8_0_heavy_rag_L3-08_rep1", "searches": []}
+{"experimentId": "quality_1788352931683_Qwen2.5_Q8_0_heavy_rag_L3-08_rep2", "searches": []}
+{"experimentId": "quality_1788353030717_Qwen2.5_Q8_0_heavy_rag_L3-08_rep3", "searches": []}
+{"experimentId": "quality_1788353170478_Qwen2.5_Q8_0_heavy_rag_L4-02_rep1", "searches": []}
+{"experimentId": "quality_1788353255941_Qwen2.5_Q8_0_heavy_rag_L4-02_rep2", "searches": []}
+{"experimentId": "quality_1788353371924_Qwen2.5_Q8_0_heavy_rag_L4-02_rep3", "searches": []}
+{"experimentId": "quality_1788353482370_Qwen2.5_Q8_0_heavy_rag_L4-03_rep1", "searches": [{"query": "FCA credit card persistent debt minimum repayments rules", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788353627381_Qwen2.5_Q8_0_heavy_rag_L4-03_rep2", "searches": [{"query": "FCA credit card persistent debt minimum repayments interest", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788353773521_Qwen2.5_Q8_0_heavy_rag_L4-03_rep3", "searches": [{"query": "FCA credit card minimum repayments persistent debt rules", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788353920119_Qwen2.5_Q8_0_heavy_rag_L5-02_rep1", "searches": []}
+{"experimentId": "quality_1788354057577_Qwen2.5_Q8_0_heavy_rag_L5-02_rep2", "searches": []}
+{"experimentId": "quality_1788354176152_Qwen2.5_Q8_0_heavy_rag_L5-02_rep3", "searches": [{"query": "FCA cryptoassets high risk be prepared to lose all your money", "mode": "standard", "allowed_domains": ["www.fca.org.uk", "www.handbook.fca.org.uk", "register.fca.org.uk"]}]}
+{"experimentId": "quality_1788354322427_Qwen2.5_Q8_0_heavy_rag_CALC-02_rep1", "searches": []}
+{"experimentId": "quality_1788354434772_Qwen2.5_Q8_0_heavy_rag_CALC-02_rep2", "searches": []}
+{"experimentId": "quality_1788354553675_Qwen2.5_Q8_0_heavy_rag_CALC-02_rep3", "searches": []}
+{"experimentId": "quality_1788354655463_Qwen2.5_Q8_0_heavy_rag_CALC-04_rep1", "searches": []}
+{"experimentId": "quality_1788354763371_Qwen2.5_Q8_0_heavy_rag_CALC-04_rep2", "searches": []}
+{"experimentId": "quality_1788354866514_Qwen2.5_Q8_0_heavy_rag_CALC-04_rep3", "searches": []}
+{"experimentId": "quality_1788354955434_Qwen2.5_Q8_0_heavy_rag_SCEN-02_rep1", "searches": []}
+{"experimentId": "quality_1788355088758_Qwen2.5_Q8_0_heavy_rag_SCEN-02_rep2", "searches": []}
+{"experimentId": "quality_1788355220665_Qwen2.5_Q8_0_heavy_rag_SCEN-02_rep3", "searches": []}

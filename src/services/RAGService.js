@@ -45,6 +45,7 @@ class RAGService {
       await this._initializeTokenizer();
       await this._loadMetadataIndex();
       await this._loadEmbeddings();
+      await this._verifyAndRepairIndexConsistency();
 
       // Load existing user documents if any
       await this.loadUserDocuments();
@@ -654,6 +655,75 @@ class RAGService {
     } catch (error) {
       console.error('❌ Failed to load metadata index:', error);
       throw error;
+    }
+  }
+
+  // Self-healing consistency check: the native HNSW index and embeddings.json are
+  // built together, but if the corpus is later pruned (metadata_chunks reduced)
+  // without regenerating the index/embeddings to match, HNSW keeps ranking
+  // candidates that point at documents which no longer exist. loadDocument() then
+  // silently skips them, quietly degrading retrieval instead of failing loudly.
+  // Detected 2026-09: index reported 1565 entries against a 568-document corpus
+  // (997 orphaned, 63.7%). This check rebuilds the index from the in-memory
+  // embeddings whenever the counts diverge, so it also self-heals future corpus
+  // changes. Cheap to run every launch: a no-op once counts match.
+  async _verifyAndRepairIndexConsistency() {
+    if (!this.metadataIndex || !this.documentEmbeddings || this.documentEmbeddings.size === 0) {
+      console.warn('⚠️ Skipping index consistency check - metadata or embeddings not loaded');
+      return;
+    }
+
+    const expectedCount = this.metadataIndex.total_documents;
+
+    try {
+      const countResult = await HnswSearchModule.getDocumentCount(RNFS.DocumentDirectoryPath, 'documents_hnsw_rs');
+      const actualCount = countResult?.count;
+
+      console.log(`🔍 Index consistency check: HNSW index has ${actualCount} entries, metadata has ${expectedCount} documents`);
+
+      if (actualCount === expectedCount) {
+        console.log('✅ Index consistency check passed');
+        return;
+      }
+
+      console.warn(`⚠️ Index/corpus mismatch detected (${actualCount} vs ${expectedCount}) - rebuilding index from current embeddings...`);
+
+      // Build a flat embeddings array covering exactly doc_0..doc_{expectedCount-1},
+      // in ascending order. Native buildIndex() assigns doc_id = array position, so
+      // this must exactly match metadata's document ID numbering.
+      const dim = this.documentEmbeddings.get(0)?.length;
+      if (!dim) {
+        console.error('❌ Cannot rebuild index - no embedding found for doc_0');
+        return;
+      }
+
+      const flatEmbeddings = [];
+      for (let i = 0; i < expectedCount; i++) {
+        const embedding = this.documentEmbeddings.get(i);
+        if (!embedding) {
+          console.error(`❌ Cannot rebuild index - missing embedding for doc_${i} (embeddings.json may not cover the current corpus)`);
+          return;
+        }
+        flatEmbeddings.push(...embedding);
+      }
+
+      const buildResult = await HnswSearchModule.buildIndex(
+        flatEmbeddings,
+        expectedCount,
+        dim,
+        RNFS.DocumentDirectoryPath,
+        'documents_hnsw_rs',
+        16,   // M (matches corpus build parameters documented in the paper)
+        200   // ef_construction (matches corpus build parameters documented in the paper)
+      );
+
+      console.log('✅ Index rebuilt:', JSON.stringify(buildResult));
+
+      const verifyResult = await HnswSearchModule.getDocumentCount(RNFS.DocumentDirectoryPath, 'documents_hnsw_rs');
+      console.log(`✅ Post-rebuild verification: index now has ${verifyResult?.count} documents (expected ${expectedCount})`);
+    } catch (error) {
+      console.error('❌ Index consistency check/repair failed:', error);
+      // Non-fatal - existing (possibly inconsistent) index remains in place
     }
   }
 

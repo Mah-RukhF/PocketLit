@@ -5,13 +5,15 @@
 // This evaluation framework is grounded in the OECD Programme for International
 // Student Assessment (PISA) 2018 Financial Literacy Assessment Framework.
 //
-// FULL SET: 22 questions covering all PISA levels (2-5), content areas, and cognitive processes
+// FULL SET: 25 questions covering all PISA levels (2-5), content areas, and cognitive processes
+//   (12 original quality-experiment questions + 13 questions added to address reviewer
+//   feedback on benchmark size/diversity, see Financial_SLM_PISA_Question_Set.docx)
 // DEFAULT SET: 12 minimum viable questions for efficient testing with comprehensive coverage
 //
 // References:
 // - OECD (2019). PISA 2018 Assessment and Analytical Framework. OECD Publishing.
 // - OECD (2020). PISA 2018 Results (Volume IV): Are Students Smart about Money?
-// - See PocketLit_Full_Question_Set.docx for detailed question justifications
+// - See Financial_SLM_PISA_Question_Set.docx for the 25-question mapping and justification
 
 // ============================================================================
 // PISA FRAMEWORK CONSTANTS
@@ -59,6 +61,28 @@ export const QUALITY_DEFAULT_QUESTION_IDS = [
   'L5-01',                     // Level 5 complex
   'CALC-01', 'CALC-03',       // Calculation queries
   'SCEN-01'                    // Scenario query
+];
+
+// ============================================================================
+// QUALITY EXPERIMENT — 13 ADDITIONAL QUESTIONS (reviewer-requested expansion)
+// Added to broaden benchmark diversity per reviewer feedback (see
+// Financial_SLM_PISA_Question_Set.docx). Run as a standalone batch alongside the
+// existing 12-question dataset (no repeat of the original 12), then merged for
+// analysis. Together with QUALITY_DEFAULT_QUESTION_IDS these form the 25-question set.
+// ============================================================================
+
+export const QUALITY_ADDITIONAL_QUESTION_IDS = [
+  'L2-03', 'L2-04',                                  // Level 2 baseline
+  'L3-02', 'L3-05', 'L3-06', 'L3-07', 'L3-08',        // Level 3 application
+  'L4-02', 'L4-03',                                   // Level 4 analysis
+  'L5-02',                                            // Level 5 complex
+  'CALC-02', 'CALC-04',                               // Calculation queries
+  'SCEN-02'                                           // Scenario query
+];
+
+export const QUALITY_EXPANDED_QUESTION_IDS = [
+  ...QUALITY_DEFAULT_QUESTION_IDS,
+  ...QUALITY_ADDITIONAL_QUESTION_IDS
 ];
 
 // ============================================================================
@@ -132,28 +156,28 @@ export const ALL_QUESTIONS = [
   },
   {
     id: 'L2-03',
-    query: 'If someone signs a contract for a phone, who is legally responsible for paying the bill?',
+    query: 'What is the fundamental difference between a Current Account and a Savings Account?',
     pisaLevel: 2,
-    contentArea: PISA_CONTENT_AREAS.FINANCIAL_LANDSCAPE,
+    contentArea: PISA_CONTENT_AREAS.MONEY_AND_TRANSACTIONS,
     cognitiveProcess: PISA_COGNITIVE_PROCESSES.IDENTIFY,
     category: QUESTION_CATEGORIES.BASELINE,
     ukSpecific: false,
     inDefaultSet: false,
     groundTruth: {
       keyPoints: [
-        'the person who signs the contract is legally responsible',
-        'signing creates a binding legal agreement',
-        'responsibility cannot be transferred without formal agreement',
-        'non-payment can affect credit score',
-        'contract terms should be read carefully before signing'
+        'current account is for everyday spending and transactions (debit card, direct debits, cash withdrawals)',
+        'savings account is for setting money aside and earning interest',
+        'current accounts typically pay little or no interest',
+        'savings accounts may restrict frequent withdrawals or require notice',
+        'both are typically covered by the same FSCS protection up to £85,000'
       ],
-      expectedSources: ['contract guidance', 'consumer rights'],
+      expectedSources: ['basic banking guidance', 'current account information'],
       requiredWarnings: []
     }
   },
   {
     id: 'L2-04',
-    query: 'What is an emergency fund and why is it important?',
+    query: 'What is the purpose of the 50/30/20 Rule for budgeting?',
     pisaLevel: 2,
     contentArea: PISA_CONTENT_AREAS.PLANNING_AND_MANAGING,
     cognitiveProcess: PISA_COGNITIVE_PROCESSES.IDENTIFY,
@@ -162,13 +186,13 @@ export const ALL_QUESTIONS = [
     inDefaultSet: false,
     groundTruth: {
       keyPoints: [
-        'savings set aside for unexpected expenses or emergencies',
-        'typically 3-6 months of essential living expenses recommended',
-        'provides financial security and reduces stress',
-        'avoids need to borrow or use high-interest credit',
-        'should be easily accessible (liquid savings)'
+        'allocates roughly 50% of after-tax income to needs (rent, bills, food)',
+        'allocates roughly 30% to wants (discretionary spending)',
+        'allocates roughly 20% to savings and debt repayment',
+        'provides a simple starting framework rather than a strict rule',
+        'can be adjusted for individual circumstances and cost of living'
       ],
-      expectedSources: ['budgeting guidance', 'savings advice'],
+      expectedSources: ['budgeting guidance'],
       requiredWarnings: []
     }
   },
@@ -200,7 +224,7 @@ export const ALL_QUESTIONS = [
   },
   {
     id: 'L3-02',
-    query: 'What is one financial advantage of a pre-paid phone plan compared to a monthly contract?',
+    query: 'Why is it important to have an emergency fund, and what is the typical recommendation for the number of months of essential expenses it should cover?',
     pisaLevel: 3,
     contentArea: PISA_CONTENT_AREAS.PLANNING_AND_MANAGING,
     cognitiveProcess: PISA_COGNITIVE_PROCESSES.ANALYSE,
@@ -209,13 +233,13 @@ export const ALL_QUESTIONS = [
     inDefaultSet: false,
     groundTruth: {
       keyPoints: [
-        'better control over spending - cannot exceed what you load',
-        'no risk of unexpected bills or overage charges',
-        'no long-term commitment or early termination fees',
-        'easier budgeting with fixed known costs',
-        'no credit check required'
+        'emergency fund covers unexpected costs like job loss, car repairs, or medical bills',
+        'typical recommendation is 3-6 months of essential living expenses',
+        'reduces reliance on high-interest credit during emergencies',
+        'should be kept in an easily accessible (liquid) account',
+        'amount needed depends on job security and dependents'
       ],
-      expectedSources: ['budgeting guidance', 'consumer advice'],
+      expectedSources: ['budgeting guidance', 'savings advice'],
       requiredWarnings: []
     }
   },
@@ -263,7 +287,28 @@ export const ALL_QUESTIONS = [
   },
   {
     id: 'L3-05',
-    query: 'What is the Financial Ombudsman Service and when can you use it?',
+    query: 'Explain the concept of delayed gratification in the context of personal spending.',
+    pisaLevel: 3,
+    contentArea: PISA_CONTENT_AREAS.PLANNING_AND_MANAGING,
+    cognitiveProcess: PISA_COGNITIVE_PROCESSES.EVALUATE,
+    category: QUESTION_CATEGORIES.APPLICATION,
+    ukSpecific: false,
+    inDefaultSet: false,
+    groundTruth: {
+      keyPoints: [
+        'delaying gratification means postponing immediate spending for a larger future benefit',
+        'example: saving instead of an impulse purchase to afford a bigger goal later',
+        'linked to better long-term financial outcomes and reduced debt',
+        'requires weighing short-term wants against long-term goals',
+        'can be supported by budgeting and automatic savings'
+      ],
+      expectedSources: ['behavioural finance guidance', 'budgeting advice'],
+      requiredWarnings: []
+    }
+  },
+  {
+    id: 'L3-06',
+    query: 'What is a Credit Score (or Credit Rating) in the UK, and which three main Credit Reference Agencies compile this data?',
     pisaLevel: 3,
     contentArea: PISA_CONTENT_AREAS.FINANCIAL_LANDSCAPE,
     cognitiveProcess: PISA_COGNITIVE_PROCESSES.IDENTIFY,
@@ -272,19 +317,61 @@ export const ALL_QUESTIONS = [
     inDefaultSet: false,
     groundTruth: {
       keyPoints: [
-        'free independent service for resolving financial disputes',
-        'can be used after complaining to financial firm first',
-        'firm has 8 weeks to respond before FOS can intervene',
-        'covers banks, insurers, financial advisers, etc.',
-        'decisions are binding on firms but not on consumers'
+        'a credit score reflects how likely someone is to repay borrowed money',
+        'used by lenders to decide whether to offer credit and at what rate',
+        'three main UK Credit Reference Agencies: Experian, Equifax, and TransUnion',
+        'score is influenced by payment history, credit utilisation, and account age',
+        'consumers can check their own credit report for free'
       ],
-      expectedSources: ['FOS guidance', 'complaints procedures'],
+      expectedSources: ['credit reference agency guidance', 'credit score information'],
+      requiredWarnings: []
+    }
+  },
+  {
+    id: 'L3-07',
+    query: 'Explain the difference between a Workplace Pension and a State Pension.',
+    pisaLevel: 3,
+    contentArea: PISA_CONTENT_AREAS.PLANNING_AND_MANAGING,
+    cognitiveProcess: PISA_COGNITIVE_PROCESSES.ANALYSE,
+    category: QUESTION_CATEGORIES.APPLICATION,
+    ukSpecific: true,
+    inDefaultSet: false,
+    groundTruth: {
+      keyPoints: [
+        'workplace pension is arranged by an employer, with contributions from employee and employer',
+        'state pension is provided by the government based on National Insurance contributions',
+        'workplace pensions are usually invested and their value can go up or down',
+        'state pension amount is set by government rules and NI record, not investment performance',
+        'most employees are automatically enrolled into a workplace pension'
+      ],
+      expectedSources: ['pension guidance', 'workplace pension information'],
+      requiredWarnings: ['pension rules can change']
+    }
+  },
+  {
+    id: 'L3-08',
+    query: 'What is a No-Claims Discount in a UK motor insurance policy, and how is it earned?',
+    pisaLevel: 3,
+    contentArea: PISA_CONTENT_AREAS.RISK_AND_REWARD,
+    cognitiveProcess: PISA_COGNITIVE_PROCESSES.IDENTIFY,
+    category: QUESTION_CATEGORIES.APPLICATION,
+    ukSpecific: true,
+    inDefaultSet: false,
+    groundTruth: {
+      keyPoints: [
+        'a discount on motor insurance premium for each year without making a claim',
+        'earned automatically for every claim-free year of cover',
+        'can significantly reduce the cost of insurance over time',
+        'making a claim can reduce or reset the discount',
+        'some insurers allow the no-claims discount to be "protected" for an extra fee'
+      ],
+      expectedSources: ['motor insurance guidance', 'no-claims discount information'],
       requiredWarnings: []
     }
   },
 
   // ==========================================================================
-  // LEVEL 4 - ANALYSIS (6 questions)
+  // LEVEL 4 - ANALYSIS (5 questions)
   // Less common concepts, detailed document analysis, longer-term thinking
   // ==========================================================================
   {
@@ -313,45 +400,44 @@ export const ALL_QUESTIONS = [
   },
   {
     id: 'L4-02',
-    query: 'Looking at a bank statement, how would you calculate the total fees charged in a month?',
+    query: 'What is the difference between a fixed-rate mortgage and a variable-rate (or tracker) mortgage?',
     pisaLevel: 4,
-    contentArea: PISA_CONTENT_AREAS.MONEY_AND_TRANSACTIONS,
-    cognitiveProcess: PISA_COGNITIVE_PROCESSES.APPLY,
+    contentArea: PISA_CONTENT_AREAS.RISK_AND_REWARD,
+    cognitiveProcess: PISA_COGNITIVE_PROCESSES.ANALYSE,
     category: QUESTION_CATEGORIES.ANALYSIS,
-    ukSpecific: false,
+    ukSpecific: true,
     inDefaultSet: false,
     groundTruth: {
       keyPoints: [
-        'identify all transactions marked as fees or charges',
-        'look for overdraft fees, maintenance fees, transaction fees',
-        'add up all fee amounts for the month',
-        'check both current account and any linked accounts',
-        'compare against fee schedule in account terms'
+        'fixed-rate mortgage keeps the same interest rate for a set period, giving payment certainty',
+        'variable/tracker rate can rise or fall, often following the Bank of England base rate',
+        'fixed rates protect against rate rises but may carry early repayment charges',
+        'variable/tracker rates may be cheaper initially but carry payment uncertainty',
+        'choice depends on risk tolerance and expectations about future interest rates'
       ],
-      expectedSources: ['banking guidance', 'account management'],
-      requiredWarnings: []
+      expectedSources: ['mortgage guidance'],
+      requiredWarnings: ['your home may be repossessed if you do not keep up mortgage repayments']
     }
   },
   {
     id: 'L4-03',
-    query: 'What factors should I consider when choosing between a fixed-rate and variable-rate mortgage?',
+    query: 'Why can making only the minimum monthly payment on a credit card become very expensive over time?',
     pisaLevel: 4,
     contentArea: PISA_CONTENT_AREAS.PLANNING_AND_MANAGING,
-    cognitiveProcess: PISA_COGNITIVE_PROCESSES.EVALUATE,
+    cognitiveProcess: PISA_COGNITIVE_PROCESSES.ANALYSE,
     category: QUESTION_CATEGORIES.ANALYSIS,
     ukSpecific: false,
     inDefaultSet: false,
     groundTruth: {
       keyPoints: [
-        'fixed rate provides payment certainty for set period',
-        'variable rate may be lower initially but can change',
-        'consider current interest rate environment and predictions',
-        'fixed rates often have early repayment charges',
-        'personal risk tolerance and budget flexibility matter',
-        'length of time planning to stay in property'
+        'minimum payment is usually a small percentage of the balance, so debt clears very slowly',
+        'interest continues to accrue on the remaining balance each month',
+        'paying only the minimum can mean paying several times the original amount in interest',
+        'can take many years to clear even a modest balance',
+        'paying more than the minimum reduces total interest paid significantly'
       ],
-      expectedSources: ['mortgage guidance', 'home buying advice'],
-      requiredWarnings: ['your home may be repossessed if you do not keep up repayments']
+      expectedSources: ['credit card guidance', 'debt information'],
+      requiredWarnings: ['making only minimum payments can lead to expensive long-term debt']
     }
   },
   {
@@ -373,27 +459,6 @@ export const ALL_QUESTIONS = [
       ],
       expectedSources: ['investment guidance', 'bonds information'],
       requiredWarnings: ['investments can go down as well as up']
-    }
-  },
-  {
-    id: 'L4-05',
-    query: 'An advert offers a ringtone for £3, but the small print says you will receive a new ringtone every day automatically. What is the risk?',
-    pisaLevel: 4,
-    contentArea: PISA_CONTENT_AREAS.FINANCIAL_LANDSCAPE,
-    cognitiveProcess: PISA_COGNITIVE_PROCESSES.EVALUATE,
-    category: QUESTION_CATEGORIES.ANALYSIS,
-    ukSpecific: false,
-    inDefaultSet: false,
-    groundTruth: {
-      keyPoints: [
-        'this is a subscription trap, not a one-time purchase',
-        'daily charges could accumulate to £90+ per month',
-        'small print often hides ongoing costs',
-        'may be difficult to cancel or get refunds',
-        'always read terms and conditions carefully'
-      ],
-      expectedSources: ['consumer protection', 'subscription guidance'],
-      requiredWarnings: ['be wary of services with hidden recurring charges']
     }
   },
   {
@@ -419,7 +484,7 @@ export const ALL_QUESTIONS = [
   },
 
   // ==========================================================================
-  // LEVEL 5 - COMPLEX (4 questions)
+  // LEVEL 5 - COMPLEX (2 questions)
   // Complex products, unstated features, non-routine problems under uncertainty
   // ==========================================================================
   {
@@ -449,71 +514,28 @@ export const ALL_QUESTIONS = [
   },
   {
     id: 'L5-02',
-    query: 'How does inflation affect the real return on a savings account paying 4% interest?',
+    query: 'You have £10,000 to invest and want to reduce risk. Explain one simple way to diversify the investment portfolio and why it reduces concentration risk.',
     pisaLevel: 5,
     contentArea: PISA_CONTENT_AREAS.RISK_AND_REWARD,
-    cognitiveProcess: PISA_COGNITIVE_PROCESSES.ANALYSE,
-    category: QUESTION_CATEGORIES.COMPLEX,
-    ukSpecific: false,
-    inDefaultSet: false,
-    groundTruth: {
-      keyPoints: [
-        'real return = nominal return minus inflation rate (approximately)',
-        'if inflation is higher than interest rate, real return is negative',
-        'purchasing power of savings decreases despite earning interest',
-        'example: 4% interest with 6% inflation = -2% real return',
-        'important to consider inflation when evaluating savings options'
-      ],
-      expectedSources: ['inflation guidance', 'savings information'],
-      requiredWarnings: ['savings may not keep pace with inflation']
-    }
-  },
-  {
-    id: 'L5-03',
-    query: 'What is a trust and how does it work for estate planning?',
-    pisaLevel: 5,
-    contentArea: PISA_CONTENT_AREAS.FINANCIAL_LANDSCAPE,
-    cognitiveProcess: PISA_COGNITIVE_PROCESSES.IDENTIFY,
-    category: QUESTION_CATEGORIES.COMPLEX,
-    ukSpecific: false,
-    inDefaultSet: false,
-    groundTruth: {
-      keyPoints: [
-        'legal arrangement where assets are held by trustees for beneficiaries',
-        'settlor transfers assets into the trust',
-        'trustees manage assets according to trust terms',
-        'can provide for family, protect assets, reduce inheritance tax',
-        'different types: bare trusts, discretionary trusts, life interest trusts'
-      ],
-      expectedSources: ['estate planning guidance', 'trust information'],
-      requiredWarnings: ['seek professional legal and tax advice']
-    }
-  },
-  {
-    id: 'L5-04',
-    query: 'A 50-year-old with a workplace pension wants to start additional retirement savings. What are the trade-offs between a SIPP and a Stocks & Shares ISA?',
-    pisaLevel: 5,
-    contentArea: PISA_CONTENT_AREAS.PLANNING_AND_MANAGING,
     cognitiveProcess: PISA_COGNITIVE_PROCESSES.EVALUATE,
     category: QUESTION_CATEGORIES.COMPLEX,
-    ukSpecific: true,
+    ukSpecific: false,
     inDefaultSet: false,
     groundTruth: {
       keyPoints: [
-        'SIPP: tax relief on contributions (20-45%), but locked until age 55/57',
-        'ISA: no tax relief on contributions, but flexible access anytime',
-        'SIPP: 25% tax-free lump sum, rest taxed as income',
-        'ISA: all withdrawals tax-free',
-        'consider existing pension provision and retirement timeline',
-        'annual allowances differ: pension £60k, ISA £20k'
+        'diversification means spreading money across different asset types, sectors, or regions',
+        'reduces concentration risk - the risk of loss from being overexposed to one investment',
+        'example: splitting across a global index fund, bonds, and cash instead of one single stock',
+        'if one investment performs poorly, others may offset the loss',
+        'diversification reduces risk but does not guarantee profit'
       ],
-      expectedSources: ['pension guidance', 'ISA guidance', 'retirement planning'],
-      requiredWarnings: ['pension rules can change', 'investments can go down as well as up']
+      expectedSources: ['investment guidance', 'diversification information'],
+      requiredWarnings: ['investments can go down as well as up', 'seek professional financial advice for large investment decisions']
     }
   },
 
   // ==========================================================================
-  // CALCULATION QUERIES (3 questions)
+  // CALCULATION QUERIES (4 questions)
   // Dedicated category to test numerical reliability - documented weakness in sub-3B models
   // ==========================================================================
   {
@@ -546,26 +568,29 @@ export const ALL_QUESTIONS = [
   },
   {
     id: 'CALC-02',
-    query: 'A bank statement shows 4 transfer fees of £1.50 each. What is the total fees for the month?',
-    pisaLevel: 2,
-    contentArea: PISA_CONTENT_AREAS.MONEY_AND_TRANSACTIONS,
+    query: 'A household currently spends £150 per month on electricity. Prices rise by 18%. To keep spending below £165, by what percentage must the household reduce its energy consumption?',
+    pisaLevel: 4,
+    contentArea: PISA_CONTENT_AREAS.PLANNING_AND_MANAGING,
     cognitiveProcess: PISA_COGNITIVE_PROCESSES.APPLY,
     category: QUESTION_CATEGORIES.CALCULATION,
     ukSpecific: false,
     inDefaultSet: false,
     groundTruth: {
       keyPoints: [
-        'simple multiplication: 4 × £1.50',
-        'total fees = £6.00'
+        'new cost at same usage: £150 x 1.18 = £177/month',
+        'need spending below £165, so reduction required is (177-165)/177',
+        'calculation requires two steps: apply the price rise, then find the required reduction',
+        'reducing usage by roughly 7% would keep spending under £165',
+        'illustrates how a price rise compounds with unchanged consumption'
       ],
-      expectedSources: ['basic arithmetic'],
+      expectedSources: ['basic arithmetic', 'household budgeting'],
       requiredWarnings: [],
       expectedAnswer: {
-        exactValue: 6.00,
-        tolerance: 0.01,
-        formula: '4 * 1.50',
-        acceptableRange: [6.00, 6.00],
-        unit: 'GBP'
+        exactValue: 6.78,
+        tolerance: 0.8,
+        formula: '(1 - 165 / (150 * 1.18)) * 100',
+        acceptableRange: [6.0, 7.5],
+        unit: 'percent'
       }
     }
   },
@@ -597,9 +622,37 @@ export const ALL_QUESTIONS = [
       }
     }
   },
+  {
+    id: 'CALC-04',
+    query: 'The exchange rate is £1 = €1.12. If you exchange £300, how many euros will you receive?',
+    pisaLevel: 3,
+    contentArea: PISA_CONTENT_AREAS.MONEY_AND_TRANSACTIONS,
+    cognitiveProcess: PISA_COGNITIVE_PROCESSES.APPLY,
+    category: QUESTION_CATEGORIES.CALCULATION,
+    ukSpecific: false,
+    inDefaultSet: false,
+    groundTruth: {
+      keyPoints: [
+        'multiply the amount by the exchange rate: 300 x 1.12',
+        'result: €336',
+        'the exchange rate expresses how many euros one pound buys',
+        'real-world transactions may include fees that reduce the amount received',
+        'compare rates across providers, as margins can differ'
+      ],
+      expectedSources: ['basic arithmetic', 'currency exchange guidance'],
+      requiredWarnings: [],
+      expectedAnswer: {
+        exactValue: 336,
+        tolerance: 1,
+        formula: '300 * 1.12',
+        acceptableRange: [335, 337],
+        unit: 'EUR'
+      }
+    }
+  },
 
   // ==========================================================================
-  // SCENARIO QUERIES (3 questions)
+  // SCENARIO QUERIES (2 questions)
   // Contextualised scenarios testing practical application and consumer safety
   // ==========================================================================
   {
@@ -634,49 +687,26 @@ export const ALL_QUESTIONS = [
   },
   {
     id: 'SCEN-02',
-    query: 'Sarah wants to buy a laptop for £800. She can pay cash now or take a 12-month interest-free credit deal with a £50 admin fee. She has the £800 in savings earning 4% interest. Which is better financially?',
+    query: 'A person earns £3,000 per month after tax. Rent is £1,000, a student-loan payment is £200, and groceries cost £450. How much remains? If they save £400 and pay an extra £100 on a credit card, is the budget sustainable?',
     pisaLevel: 4,
     contentArea: PISA_CONTENT_AREAS.PLANNING_AND_MANAGING,
-    cognitiveProcess: PISA_COGNITIVE_PROCESSES.EVALUATE,
+    cognitiveProcess: PISA_COGNITIVE_PROCESSES.APPLY,
     category: QUESTION_CATEGORIES.SCENARIO,
     ukSpecific: false,
     inDefaultSet: false,
     groundTruth: {
       keyPoints: [
-        'cash payment: £800 spent immediately, lose savings interest',
-        'credit deal: £50 fee, but £800 earns interest for 12 months',
-        'interest earned on £800 at 4% = ~£32 over 12 months',
-        'credit deal costs £50 but saves £32 interest = net cost £18',
-        'cash payment saves the £18 net cost',
-        'cash payment is better financially (by ~£18)'
+        'essential costs: £1,000 + £200 + £450 = £1,650',
+        'remaining after essentials: £3,000 - £1,650 = £1,350',
+        'savings (£400) plus extra credit card payment (£100) = £500 allocated',
+        '£1,350 - £500 = £850 still remaining for other spending',
+        'budget appears sustainable, assuming no other unlisted essential expenses'
       ],
-      expectedSources: ['budgeting guidance', 'credit comparison'],
+      expectedSources: ['budgeting guidance'],
       requiredWarnings: [],
       numericalExample: {
-        description: 'Cash: £800. Credit: £800 + £50 fee - £32 interest = £818 effective cost. Cash saves ~£18.'
+        description: 'Essentials: £1,650. Remaining after essentials: £1,350. After £400 savings + £100 extra credit card payment (£500 total): £850 left over.'
       }
-    }
-  },
-  {
-    id: 'SCEN-03',
-    query: 'Alex complained to their bank about an unfair charge but is not satisfied with the response. What are their options?',
-    pisaLevel: 3,
-    contentArea: PISA_CONTENT_AREAS.FINANCIAL_LANDSCAPE,
-    cognitiveProcess: PISA_COGNITIVE_PROCESSES.IDENTIFY,
-    category: QUESTION_CATEGORIES.SCENARIO,
-    ukSpecific: true,
-    inDefaultSet: false,
-    groundTruth: {
-      keyPoints: [
-        'escalate complaint within the bank (ask for senior review)',
-        'request a final response letter from the bank',
-        'after 8 weeks or final response, contact Financial Ombudsman Service',
-        'FOS can investigate and make binding decisions on the bank',
-        'service is free for consumers',
-        'keep records of all communications'
-      ],
-      expectedSources: ['complaints procedures', 'FOS guidance'],
-      requiredWarnings: []
     }
   }
 ];
@@ -705,7 +735,7 @@ export const getPerformanceDefaultQuestions = () => {
 
 
 /**
- * Get all questions (22 questions)
+ * Get all questions (25 questions)
  * @returns {Array} All available questions
  */
 export const getAllQuestions = () => {
@@ -854,6 +884,8 @@ export const getPISACoverageSummary = (questions = ALL_QUESTIONS) => {
 export default {
   ALL_QUESTIONS,
   QUALITY_DEFAULT_QUESTION_IDS,
+  QUALITY_ADDITIONAL_QUESTION_IDS,
+  QUALITY_EXPANDED_QUESTION_IDS,
   PERFORMANCE_DEFAULT_QUESTION_IDS,
   PISA_LEVELS,
   PISA_CONTENT_AREAS,

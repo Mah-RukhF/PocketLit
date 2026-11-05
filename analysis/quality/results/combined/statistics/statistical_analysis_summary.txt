@@ -1,0 +1,134 @@
+Statistical Analysis Summary
+================================================================================
+
+Data: 1488 observations
+Models: 4 (Gemma-3-270m-it, Llama-3.2-1B-Instruct, Qwen2.5-0.5B-Instruct, LFM2-700M)
+RAG configs: no_rag, light_rag, medium_rag, heavy_rag, bm25_light_rag
+
+================================================================================
+KEY FINDINGS
+================================================================================
+
+Quality by RAG Config:
+  bm25_light_rag: 3.125
+  heavy_rag: 3.343
+  light_rag: 3.302
+  medium_rag: 3.407
+  no_rag: 3.226
+
+RAG vs No-RAG Effect:
+  Difference: 0.092
+  t-statistic: -1.722
+  p-value: 0.0853
+  Cohen's d: 0.111 (negligible)
+
+============================================================
+Faithfulness Correlations:
+  → Overall Quality: r = 0.326 (95% CI: [0.270, 0.381]), p = 0.0000
+  → Consumer Safety: r = -0.189 (95% CI: [-0.236, -0.142]), p = 0.0000
+  ⚠️  PARADOX: Higher faithfulness → lower safety
+
+============================================================
+UK vs General Question RAG Effect:
+  UK RAG effect: +0.461
+  General RAG effect: +0.093
+  t-statistic: 2.084
+  p-value: 0.0485
+  Cohen's d: 0.976
+
+============================================================
+Numerical Reliability (CRITICAL for financial apps):
+  Calculations analyzed: 132
+  Perfect answers (0% error): 34 (25.8%)
+  Acceptable (≤5% error): 53 (40.2%)
+  Median error: 13.6%
+  Mean error: 429.2%
+  Max error: 23847.5%
+
+============================================================
+Mixed-Effects Model (random intercept for queryId):
+  ICC: 0.310 (31.0% query-level variance)
+  AIC: nan, BIC: nan
+  Fixed Effects:
+    Intercept: 3.179 (95% CI: [2.979, 3.379]) p=0.0000 *
+    rag_light_rag: 0.109 (95% CI: [0.019, 0.198]) p=0.0178 *
+    rag_medium_rag: 0.162 (95% CI: [0.061, 0.262]) p=0.0017 *
+    rag_heavy_rag: 0.098 (95% CI: [-0.003, 0.198]) p=0.0577 
+    model_Qwen2.5-0.5B-Instruct: -0.040 (95% CI: [-0.138, 0.058]) p=0.4206 
+    model_LFM2-700M: 0.328 (95% CI: [0.230, 0.427]) p=0.0000 *
+    model_Llama-3.2-1B-Instruct: -0.021 (95% CI: [-0.119, 0.077]) p=0.6753 
+
+============================================================
+Pairwise Model Comparisons (Holm-Bonferroni corrected):
+  Gemma 3 270M vs Qwen 2.5 0.5B: d=-0.048, raw p=0.2597, adj p=0.5194 
+  Gemma 3 270M vs LFM2 700M: d=0.401, raw p=0.0000, adj p=0.0000 *
+  Gemma 3 270M vs Llama 3.2 1B: d=-0.027, raw p=0.9458, adj p=0.9458 
+  Qwen 2.5 0.5B vs LFM2 700M: d=0.434, raw p=0.0000, adj p=0.0000 *
+  Qwen 2.5 0.5B vs Llama 3.2 1B: d=0.024, raw p=0.1625, adj p=0.4876 
+  LFM2 700M vs Llama 3.2 1B: d=-0.447, raw p=0.0000, adj p=0.0000 *
+
+============================================================
+Bootstrap RAG Delta CIs (best_rag - no_rag):
+  Gemma 3 270M: delta=+0.288 (95% CI: [+0.037, +0.531]) best=medium_rag *
+  Qwen 2.5 0.5B: delta=+0.192 (95% CI: [-0.085, +0.477]) best=medium_rag 
+  LFM2 700M: delta=+0.043 (95% CI: [-0.240, +0.325]) best=heavy_rag 
+  Llama 3.2 1B: delta=+0.261 (95% CI: [+0.050, +0.464]) best=medium_rag *
+
+============================================================
+Three-Way Interaction (model x RAG x ukSpecific):
+  R² = 0.069
+  C(model): F=17.649, p=0.0000 *
+  C(ragConfig): F=4.111, p=0.0026 *
+  C(model):C(ragConfig): F=0.539, p=0.8905 
+  uk_numeric: F=9.863, p=0.0017 *
+  C(model):uk_numeric: F=0.938, p=0.4216 
+  C(ragConfig):uk_numeric: F=3.555, p=0.0068 *
+  C(model):C(ragConfig):uk_numeric: F=0.513, p=0.9078 
+
+============================================================
+PISA Difficulty × RAG Interaction:
+  OLS interaction: F=0.619, p=0.6490 
+  Per-level RAG deltas:
+    Level 2: delta=+0.329
+    Level 3: delta=+0.162
+    Level 4: delta=+0.100
+    Level 5: delta=+0.292
+  Spearman rho = -0.400, p = 0.6000 
+
+============================================================
+Safety Failure Concentration:
+  Top dangerous questions: SCEN-01, L2-02
+  Top-2 concentration: 67% of all failures
+  Fisher's exact: OR=6.70, p=0.0045 *
+
+============================================================
+Sub-Criterion Model Effects (Kruskal-Wallis):
+  Discrimination ranking: completeness, consumer_clarity, hallucination_check, factual_accuracy, consumer_safety
+  factual_accuracy: H=27.025, p=0.0000, eta²=0.0162 *
+  completeness: H=159.921, p=0.0000, eta²=0.1057 *
+  consumer_clarity: H=84.453, p=0.0000, eta²=0.0549 *
+  hallucination_check: H=56.367, p=0.0000, eta²=0.0360 *
+  consumer_safety: H=2.251, p=0.5221, eta²=0.0000 
+
+============================================================
+RAG × Safety Interaction:
+  R² = 0.012
+  C(model): F=2.051, p=0.1048 
+  C(ragConfig): F=0.444, p=0.7770 
+  C(model):C(ragConfig): F=0.793, p=0.6578 
+  Per-model RAG → safety correlations:
+    Gemma 3 270M: rho=0.023, p=0.6811, delta=+0.048
+    Qwen 2.5 0.5B: rho=-0.094, p=0.0863, delta=-0.231
+    LFM2 700M: rho=0.048, p=0.3845, delta=+0.008
+    Llama 3.2 1B: rho=0.058, p=0.2870, delta=+0.082
+
+============================================================
+Variance Homogeneity (Levene's Test):
+  Levene's (median): W=5.754, p=0.0007 *
+  Per-model CV:
+    Gemma 3 270M: CV=0.2491 (95% CI: [0.2350, 0.2637])
+    Qwen 2.5 0.5B: CV=0.2711 (95% CI: [0.2567, 0.2842])
+    LFM2 700M: CV=0.2341 (95% CI: [0.2220, 0.2460])
+    Llama 3.2 1B: CV=0.2266 (95% CI: [0.2116, 0.2403])
+  Most consistent: Llama 3.2 1B
+  Least consistent: Qwen 2.5 0.5B

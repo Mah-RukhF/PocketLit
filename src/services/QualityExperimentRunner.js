@@ -22,6 +22,7 @@ import {
 import { SYSTEM_PROMPT, formatUserPrompt } from '../config/ExperimentPrompts';
 import RAGService from './RAGService';
 import ExportPathManager from '../utils/ExportPathManager';
+import { BM25_LIGHT_RAG_CONTEXTS } from '../config/BM25PrecomputedContexts';
 
 /**
  * Quality Experiment Runner
@@ -413,17 +414,47 @@ export class QualityExperimentRunner {
         throw new Error('CANCELLED');
       }
 
-      console.log(`      📚 Attempting token-based RAG retrieval: target ${contextConfig.tokens} tokens`);
-
       const ragStart = Date.now();
 
-      // Use token-based retrieval to fill the token budget (not fixed chunk count)
-      // This ensures consistent context sizes regardless of individual document lengths
-      const ragResult = await RAGService.querySimilarDocumentsByTokens(
-        testQuery.query,
-        contextConfig.tokens,  // Target token budget
-        20  // Max chunks to consider
-      );
+      // bm25_light_rag (H1 reviewer non-semantic retrieval baseline): documents are
+      // ranked offline by BM25 (scripts/bm25_baseline/bm25_retrieval.py) rather than
+      // live HNSW similarity. Only the ranking differs — content is loaded on-device
+      // via the same RAGService.loadDocument() used by the live retrieval path, and
+      // the resulting shape below is identical either way.
+      let ragResult;
+      if (contextConfig.label === 'bm25_light_rag') {
+        console.log(`      📚 Using precomputed BM25 context for ${testQuery.id}`);
+        const precomputed = BM25_LIGHT_RAG_CONTEXTS[testQuery.id];
+        if (!precomputed) {
+          console.warn(`      ⚠️ No precomputed BM25 context for query ${testQuery.id}`);
+          ragResult = { documents: [], actualTokens: 0 };
+        } else {
+          const documents = [];
+          for (let i = 0; i < precomputed.docIds.length; i++) {
+            const docId = precomputed.docIds[i];
+            const docIndex = parseInt(docId.split('_')[1], 10);
+            try {
+              const doc = await RAGService.loadDocument(docIndex);
+              // BM25 score (not a 0-1 cosine similarity — scale differs from HNSW docs,
+              // but preserves relative ranking for inspection/debugging)
+              documents.push({ ...doc, relevanceScore: precomputed.bm25Scores?.[i], retrievalIndex: i });
+            } catch (error) {
+              console.warn(`      ⚠️ Failed to load BM25 document ${docId}:`, error);
+            }
+          }
+          ragResult = { documents, actualTokens: precomputed.actualTokens };
+        }
+      } else {
+        console.log(`      📚 Attempting token-based RAG retrieval: target ${contextConfig.tokens} tokens`);
+
+        // Use token-based retrieval to fill the token budget (not fixed chunk count)
+        // This ensures consistent context sizes regardless of individual document lengths
+        ragResult = await RAGService.querySimilarDocumentsByTokens(
+          testQuery.query,
+          contextConfig.tokens,  // Target token budget
+          20  // Max chunks to consider
+        );
+      }
 
       ragRetrievalTime = Date.now() - ragStart;
 

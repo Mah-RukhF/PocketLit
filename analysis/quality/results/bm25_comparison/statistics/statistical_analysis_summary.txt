@@ -1,0 +1,100 @@
+Statistical Analysis Summary
+================================================================================
+
+Data: 288 observations
+Models: 4 (Gemma-3-270m-it, LFM2-700M, Llama-3.2-1B-Instruct, Qwen2.5-0.5B-Instruct)
+RAG configs: light_rag, bm25_light_rag
+
+================================================================================
+KEY FINDINGS
+================================================================================
+
+Quality by RAG Config:
+  bm25_light_rag: 3.125
+  light_rag: 3.140
+
+============================================================
+Faithfulness Correlations:
+  → Overall Quality: r = 0.334 (95% CI: [0.223, 0.436]), p = 0.0000
+  → Consumer Safety: r = -0.211 (95% CI: [-0.326, -0.115]), p = 0.0003
+  ⚠️  PARADOX: Higher faithfulness → lower safety
+
+============================================================
+UK vs General Question RAG Effect:
+  UK RAG effect: +nan
+  General RAG effect: +nan
+
+============================================================
+Numerical Reliability (CRITICAL for financial apps):
+  Calculations analyzed: 45
+  Perfect answers (0% error): 8 (17.8%)
+  Acceptable (≤5% error): 15 (33.3%)
+  Median error: 13.6%
+  Mean error: 842.1%
+  Max error: 23847.5%
+
+============================================================
+Mixed-Effects Model (random intercept for queryId):
+
+============================================================
+Pairwise Model Comparisons (Holm-Bonferroni corrected):
+  Gemma 3 270M vs Qwen 2.5 0.5B: d=-0.207, raw p=0.1923, adj p=0.5768 
+  Gemma 3 270M vs LFM2 700M: d=0.338, raw p=0.0572, adj p=0.2290 
+  Gemma 3 270M vs Llama 3.2 1B: d=-0.004, raw p=0.8789, adj p=0.8789 
+  Qwen 2.5 0.5B vs LFM2 700M: d=0.546, raw p=0.0014, adj p=0.0086 *
+  Qwen 2.5 0.5B vs Llama 3.2 1B: d=0.203, raw p=0.2353, adj p=0.5768 
+  LFM2 700M vs Llama 3.2 1B: d=-0.340, raw p=0.0454, adj p=0.2268 
+
+============================================================
+Three-Way Interaction (model x RAG x ukSpecific):
+  R² = 0.057
+  C(model): F=3.641, p=0.0133 *
+  C(ragConfig): F=0.028, p=0.8682 
+  C(model):C(ragConfig): F=0.570, p=0.6351 
+  uk_numeric: F=1.595, p=0.2077 
+  C(model):uk_numeric: F=0.514, p=0.6729 
+  C(ragConfig):uk_numeric: F=0.138, p=0.7106 
+  C(model):C(ragConfig):uk_numeric: F=0.158, p=0.9243 
+
+============================================================
+PISA Difficulty × RAG Interaction:
+  OLS interaction: F=0.000, p=0.9899 
+  Per-level RAG deltas:
+
+============================================================
+Safety Failure Concentration:
+  Top dangerous questions: SCEN-01, L2-02
+  Top-2 concentration: 94% of all failures
+  Fisher's exact: OR=inf, p=0.4375 
+
+============================================================
+Sub-Criterion Model Effects (Kruskal-Wallis):
+  Discrimination ranking: completeness, consumer_clarity, hallucination_check, factual_accuracy, consumer_safety
+  factual_accuracy: H=6.406, p=0.0934, eta²=0.0120 
+  completeness: H=31.950, p=0.0000, eta²=0.1019 *
+  consumer_clarity: H=16.890, p=0.0007, eta²=0.0489 *
+  hallucination_check: H=13.769, p=0.0032, eta²=0.0379 *
+  consumer_safety: H=0.234, p=0.9719, eta²=0.0000 
+
+============================================================
+RAG × Safety Interaction:
+  R² = 0.024
+  C(model): F=0.823, p=0.4818 
+  C(ragConfig): F=2.597, p=0.1082 
+  C(model):C(ragConfig): F=0.565, p=0.6385 
+  Per-model RAG → safety correlations:
+    Gemma 3 270M: rho=nan, p=nan, delta=N/A
+    Qwen 2.5 0.5B: rho=nan, p=nan, delta=N/A
+    LFM2 700M: rho=nan, p=nan, delta=N/A
+    Llama 3.2 1B: rho=nan, p=nan, delta=N/A
+
+============================================================
+Variance Homogeneity (Levene's Test):
+  Levene's (median): W=0.862, p=0.4610 
+  Per-model CV:
+    Gemma 3 270M: CV=0.2465 (95% CI: [0.2099, 0.2829])
+    Qwen 2.5 0.5B: CV=0.2487 (95% CI: [0.2075, 0.2814])
+    LFM2 700M: CV=0.2408 (95% CI: [0.2111, 0.2673])
+    Llama 3.2 1B: CV=0.2488 (95% CI: [0.2131, 0.2760])
+  Most consistent: LFM2 700M
+  Least consistent: Llama 3.2 1B

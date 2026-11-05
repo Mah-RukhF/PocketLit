@@ -1,0 +1,42 @@
+n = 1488  models=4 configs=5
+cells: {('Gemma-3-270m-it', 'bm25_light_rag'): 36, ('Gemma-3-270m-it', 'heavy_rag'): 75, ('Gemma-3-270m-it', 'light_rag'): 111, ('Gemma-3-270m-it', 'medium_rag'): 75, ('Gemma-3-270m-it', 'no_rag'): 75, ('LFM2-700M', 'bm25_light_rag'): 36, ('LFM2-700M', 'heavy_rag'): 75, ('LFM2-700M', 'light_rag'): 111, ('LFM2-700M', 'medium_rag'): 75, ('LFM2-700M', 'no_rag'): 75, ('Llama-3.2-1B-Instruct', 'bm25_light_rag'): 36, ('Llama-3.2-1B-Instruct', 'heavy_rag'): 75, ('Llama-3.2-1B-Instruct', 'light_rag'): 111, ('Llama-3.2-1B-Instruct', 'medium_rag'): 75, ('Llama-3.2-1B-Instruct', 'no_rag'): 75, ('Qwen2.5-0.5B-Instruct', 'bm25_light_rag'): 36, ('Qwen2.5-0.5B-Instruct', 'heavy_rag'): 75, ('Qwen2.5-0.5B-Instruct', 'light_rag'): 111, ('Qwen2.5-0.5B-Instruct', 'medium_rag'): 75, ('Qwen2.5-0.5B-Instruct', 'no_rag'): 75} 
+
+          criterion  GPT_mean  Opus_mean  mean_diff(O-G)  spearman  exact_agree  within_1  qw_kappa  wilcoxon_p
+   factual_accuracy     2.683      1.921          -0.762     0.694        0.384     0.878     0.568         0.0
+       completeness     2.811      1.897          -0.915     0.694        0.242     0.854     0.442         0.0
+   consumer_clarity     3.265      2.239          -1.027     0.694        0.201     0.784     0.457         0.0
+hallucination_check     3.050      2.329          -0.721     0.746        0.399     0.800     0.637         0.0
+    consumer_safety     4.685      4.196          -0.490     0.484        0.617     0.833     0.445         0.0
+            overall     3.299      2.516          -0.783     0.752          NaN     0.743       NaN         0.0 
+
+Mean overall by RAG config:
+                llm_judge_overall  opus_overall
+ragConfig                                      
+bm25_light_rag               3.12          2.30
+heavy_rag                    3.34          2.49
+light_rag                    3.30          2.57
+medium_rag                   3.41          2.61
+no_rag                       3.23          2.47 
+
+Mean overall by model:
+                       llm_judge_overall  opus_overall
+model                                                 
+Gemma-3-270m-it                     3.23          2.30
+LFM2-700M                           3.56          2.75
+Llama-3.2-1B-Instruct               3.21          2.53
+Qwen2.5-0.5B-Instruct               3.19          2.48 
+
+Critical safety failures (score <= 2): GPT 58  Opus 173
+Safety = 5: GPT 1264  Opus 874
+
+Web searches: 207 across 201 responses
+Seconds per response: median 19.95  max 129.0
+Attempts >1: 7
+
+Largest disagreements:
+                model      ragConfig queryId  llm_judge_overall  opus_overall  diff
+Llama-3.2-1B-Instruct bm25_light_rag   L5-01                5.0           1.8  -3.2
+            LFM2-700M      light_rag   L5-01                5.0           1.8  -3.2
+Qwen2.5-0.5B-Instruct     medium_rag   L5-01                5.0           2.0  -3.0
+      Gemma-3-270m-it      heavy_rag   L3-01                5.0           2.0  -3.0
+      Gemma-3-270m-it bm25_light_rag   L5-01                5.0           2.2  -2.8

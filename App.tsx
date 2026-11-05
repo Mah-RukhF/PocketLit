@@ -147,7 +147,7 @@ function App(): React.JSX.Element {
   // New UI state
   const [selectedQuality, setSelectedQuality] = useState<QualityLevel>('quality');
   const [retrievalAmount, setRetrievalAmount] = useState<RetrievalAmount>('light');
-  const [researchModeEnabled, setResearchModeEnabled] = useState<boolean>(false);
+  const [researchModeEnabled, setResearchModeEnabled] = useState<boolean>(true); // TEMP: default on to reach experiment config without the 7-tap gesture; revert before shipping
   const [showModelPicker, setShowModelPicker] = useState<boolean>(false);
   const [showModelSwitchModal, setShowModelSwitchModal] = useState<boolean>(false);
   const [showKnowledgeBaseDrawer, setShowKnowledgeBaseDrawer] = useState<boolean>(false);

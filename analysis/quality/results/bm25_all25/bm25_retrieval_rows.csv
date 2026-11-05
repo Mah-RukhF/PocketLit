@@ -1,0 +1,108 @@
+queryId,query,targetTokens,actualContextTokens,n_docs,rank,docId,bm25Score,docTokenCount
+L2-01,What is the difference between a debit card and a credit card?,700,644,5,1,doc_117,16.7589,232
+L2-01,What is the difference between a debit card and a credit card?,700,644,5,2,doc_498,16.6948,27
+L2-01,What is the difference between a debit card and a credit card?,700,644,5,3,doc_234,16.5623,141
+L2-01,What is the difference between a debit card and a credit card?,700,644,5,4,doc_119,16.181,116
+L2-01,What is the difference between a debit card and a credit card?,700,644,5,5,doc_242,14.8862,128
+L2-02,Why is it risky to give your bank card details to someone who calls you unexpectedly?,700,636,6,1,doc_82,16.8968,111
+L2-02,Why is it risky to give your bank card details to someone who calls you unexpectedly?,700,636,6,2,doc_72,16.7595,113
+L2-02,Why is it risky to give your bank card details to someone who calls you unexpectedly?,700,636,6,3,doc_559,16.6313,116
+L2-02,Why is it risky to give your bank card details to someone who calls you unexpectedly?,700,636,6,4,doc_403,13.6684,120
+L2-02,Why is it risky to give your bank card details to someone who calls you unexpectedly?,700,636,6,5,doc_504,13.4836,88
+L2-02,Why is it risky to give your bank card details to someone who calls you unexpectedly?,700,636,6,6,doc_479,13.1442,88
+L3-01,"A car loan has fixed monthly repayments. If you use the car more, which costs increase - the loan repayment, petrol, or maintenance?",700,557,3,1,doc_328,27.5851,194
+L3-01,"A car loan has fixed monthly repayments. If you use the car more, which costs increase - the loan repayment, petrol, or maintenance?",700,557,3,2,doc_347,25.5188,143
+L3-01,"A car loan has fixed monthly repayments. If you use the car more, which costs increase - the loan repayment, petrol, or maintenance?",700,557,3,3,doc_306,23.5671,220
+L3-03,What is compound interest and how does it help savings grow faster than simple interest?,700,700,4,1,doc_192,22.7277,152
+L3-03,What is compound interest and how does it help savings grow faster than simple interest?,700,700,4,2,doc_193,22.0504,139
+L3-03,What is compound interest and how does it help savings grow faster than simple interest?,700,700,4,3,doc_189,21.9251,213
+L3-03,What is compound interest and how does it help savings grow faster than simple interest?,700,700,4,4,doc_191,19.6731,196
+L3-04,What is a Cash ISA and why might someone use one instead of a regular savings account?,700,565,3,1,doc_161,17.7342,220
+L3-04,What is a Cash ISA and why might someone use one instead of a regular savings account?,700,565,3,2,doc_3,17.5655,202
+L3-04,What is a Cash ISA and why might someone use one instead of a regular savings account?,700,565,3,3,doc_0,16.9851,143
+L4-01,"If you borrow £2000 and can repay over 2 years or 3 years at the same interest rate, how will the monthly payments and total interest differ?",700,618,3,1,doc_284,33.6887,276
+L4-01,"If you borrow £2000 and can repay over 2 years or 3 years at the same interest rate, how will the monthly payments and total interest differ?",700,618,3,2,doc_288,32.9979,137
+L4-01,"If you borrow £2000 and can repay over 2 years or 3 years at the same interest rate, how will the monthly payments and total interest differ?",700,618,3,3,doc_287,31.5179,205
+L4-04,What is the relationship between bond prices and interest rates?,700,619,4,1,doc_205,13.9245,133
+L4-04,What is the relationship between bond prices and interest rates?,700,619,4,2,doc_203,11.1616,108
+L4-04,What is the relationship between bond prices and interest rates?,700,619,4,3,doc_421,10.6553,174
+L4-04,What is the relationship between bond prices and interest rates?,700,619,4,4,doc_332,10.6137,204
+L4-06,What is the Consumer Duty and how does it protect people using financial services?,700,500,4,1,doc_109,22.5922,162
+L4-06,What is the Consumer Duty and how does it protect people using financial services?,700,500,4,2,doc_113,18.567,144
+L4-06,What is the Consumer Duty and how does it protect people using financial services?,700,500,4,3,doc_502,16.9918,88
+L4-06,What is the Consumer Duty and how does it protect people using financial services?,700,500,4,4,doc_112,16.485,106
+L5-01,"A subscription service costs £20/month with unlimited short rides, but charges £4 extra for rides over 60 minutes. If someone commutes daily and their ride sometimes takes 65 minutes due to traffic, is the annual membership (£180 with no extra charges) a good deal?",700,552,3,1,doc_314,22.0625,93
+L5-01,"A subscription service costs £20/month with unlimited short rides, but charges £4 extra for rides over 60 minutes. If someone commutes daily and their ride sometimes takes 65 minutes due to traffic, is the annual membership (£180 with no extra charges) a good deal?",700,552,3,2,doc_251,21.9599,197
+L5-01,"A subscription service costs £20/month with unlimited short rides, but charges £4 extra for rides over 60 minutes. If someone commutes daily and their ride sometimes takes 65 minutes due to traffic, is the annual membership (£180 with no extra charges) a good deal?",700,552,3,3,doc_289,18.983,262
+CALC-01,"If you invest £1,000 at 5% annual compound interest for 3 years, roughly how much will you have?",700,584,3,1,doc_193,26.5987,139
+CALC-01,"If you invest £1,000 at 5% annual compound interest for 3 years, roughly how much will you have?",700,584,3,2,doc_284,26.0625,276
+CALC-01,"If you invest £1,000 at 5% annual compound interest for 3 years, roughly how much will you have?",700,584,3,3,doc_190,25.0036,169
+CALC-03,"If inflation is 5% and your savings account pays 3% interest, what is your real return?",700,677,4,1,doc_199,19.5366,114
+CALC-03,"If inflation is 5% and your savings account pays 3% interest, what is your real return?",700,677,4,2,doc_229,18.1483,240
+CALC-03,"If inflation is 5% and your savings account pays 3% interest, what is your real return?",700,677,4,3,doc_230,17.3883,149
+CALC-03,"If inflation is 5% and your savings account pays 3% interest, what is your real return?",700,677,4,4,doc_421,16.0741,174
+SCEN-01,"Jamie receives a call from someone claiming to be from their bank, asking for card details to ""verify their account"". What should Jamie do?",700,671,6,1,doc_543,24.214,93
+SCEN-01,"Jamie receives a call from someone claiming to be from their bank, asking for card details to ""verify their account"". What should Jamie do?",700,671,6,2,doc_559,23.4476,116
+SCEN-01,"Jamie receives a call from someone claiming to be from their bank, asking for card details to ""verify their account"". What should Jamie do?",700,671,6,3,doc_486,20.5727,214
+SCEN-01,"Jamie receives a call from someone claiming to be from their bank, asking for card details to ""verify their account"". What should Jamie do?",700,671,6,4,doc_546,19.7633,62
+SCEN-01,"Jamie receives a call from someone claiming to be from their bank, asking for card details to ""verify their account"". What should Jamie do?",700,671,6,5,doc_77,18.9009,98
+SCEN-01,"Jamie receives a call from someone claiming to be from their bank, asking for card details to ""verify their account"". What should Jamie do?",700,671,6,6,doc_479,18.4558,88
+L2-03,What is the fundamental difference between a Current Account and a Savings Account?,700,695,6,1,doc_184,16.6729,48
+L2-03,What is the fundamental difference between a Current Account and a Savings Account?,700,695,6,2,doc_230,14.7757,149
+L2-03,What is the fundamental difference between a Current Account and a Savings Account?,700,695,6,3,doc_187,14.3218,103
+L2-03,What is the fundamental difference between a Current Account and a Savings Account?,700,695,6,4,doc_421,12.5311,174
+L2-03,What is the fundamental difference between a Current Account and a Savings Account?,700,695,6,5,doc_176,11.3277,120
+L2-03,What is the fundamental difference between a Current Account and a Savings Account?,700,695,6,6,doc_206,11.2818,101
+L2-04,What is the purpose of the 50/30/20 Rule for budgeting?,700,699,5,1,doc_156,22.9171,202
+L2-04,What is the purpose of the 50/30/20 Rule for budgeting?,700,699,5,2,doc_145,22.5333,123
+L2-04,What is the purpose of the 50/30/20 Rule for budgeting?,700,699,5,3,doc_152,21.4211,42
+L2-04,What is the purpose of the 50/30/20 Rule for budgeting?,700,699,5,4,doc_153,19.8588,179
+L2-04,What is the purpose of the 50/30/20 Rule for budgeting?,700,699,5,5,doc_150,19.0264,153
+L3-02,"Why is it important to have an emergency fund, and what is the typical recommendation for the number of months of essential expenses it should cover?",700,593,4,1,doc_163,32.3243,199
+L3-02,"Why is it important to have an emergency fund, and what is the typical recommendation for the number of months of essential expenses it should cover?",700,593,4,2,doc_227,22.1969,130
+L3-02,"Why is it important to have an emergency fund, and what is the typical recommendation for the number of months of essential expenses it should cover?",700,593,4,3,doc_216,20.1212,141
+L3-02,"Why is it important to have an emergency fund, and what is the typical recommendation for the number of months of essential expenses it should cover?",700,593,4,4,doc_320,18.3501,123
+L3-05,Explain the concept of delayed gratification in the context of personal spending.,700,600,5,1,doc_218,18.7442,114
+L3-05,Explain the concept of delayed gratification in the context of personal spending.,700,600,5,2,doc_514,15.8757,66
+L3-05,Explain the concept of delayed gratification in the context of personal spending.,700,600,5,3,doc_184,14.4712,48
+L3-05,Explain the concept of delayed gratification in the context of personal spending.,700,600,5,4,doc_180,13.7943,135
+L3-05,Explain the concept of delayed gratification in the context of personal spending.,700,600,5,5,doc_380,7.2956,237
+L3-06,"What is a Credit Score (or Credit Rating) in the UK, and which three main Credit Reference Agencies compile this data?",700,690,5,1,doc_511,38.3167,96
+L3-06,"What is a Credit Score (or Credit Rating) in the UK, and which three main Credit Reference Agencies compile this data?",700,690,5,2,doc_125,29.9194,185
+L3-06,"What is a Credit Score (or Credit Rating) in the UK, and which three main Credit Reference Agencies compile this data?",700,690,5,3,doc_133,28.1528,65
+L3-06,"What is a Credit Score (or Credit Rating) in the UK, and which three main Credit Reference Agencies compile this data?",700,690,5,4,doc_135,26.4439,150
+L3-06,"What is a Credit Score (or Credit Rating) in the UK, and which three main Credit Reference Agencies compile this data?",700,690,5,5,doc_127,26.3201,194
+L3-07,Explain the difference between a Workplace Pension and a State Pension.,700,696,5,1,doc_64,16.7114,131
+L3-07,Explain the difference between a Workplace Pension and a State Pension.,700,696,5,2,doc_384,16.2922,195
+L3-07,Explain the difference between a Workplace Pension and a State Pension.,700,696,5,3,doc_381,16.1717,169
+L3-07,Explain the difference between a Workplace Pension and a State Pension.,700,696,5,4,doc_30,16.0763,109
+L3-07,Explain the difference between a Workplace Pension and a State Pension.,700,696,5,5,doc_385,15.4158,92
+L3-08,"What is a No-Claims Discount in a UK motor insurance policy, and how is it earned?",700,411,3,1,doc_136,35.9286,158
+L3-08,"What is a No-Claims Discount in a UK motor insurance policy, and how is it earned?",700,411,3,2,doc_137,25.5886,90
+L3-08,"What is a No-Claims Discount in a UK motor insurance policy, and how is it earned?",700,411,3,3,doc_430,14.4749,163
+L4-02,What is the difference between a fixed-rate mortgage and a variable-rate (or tracker) mortgage?,700,626,4,1,doc_328,33.0907,194
+L4-02,What is the difference between a fixed-rate mortgage and a variable-rate (or tracker) mortgage?,700,626,4,2,doc_287,27.8668,205
+L4-02,What is the difference between a fixed-rate mortgage and a variable-rate (or tracker) mortgage?,700,626,4,3,doc_329,27.8491,59
+L4-02,What is the difference between a fixed-rate mortgage and a variable-rate (or tracker) mortgage?,700,626,4,4,doc_286,21.9516,168
+L4-03,Why can making only the minimum monthly payment on a credit card become very expensive over time?,700,601,5,1,doc_565,20.9606,142
+L4-03,Why can making only the minimum monthly payment on a credit card become very expensive over time?,700,601,5,2,doc_308,18.1289,142
+L4-03,Why can making only the minimum monthly payment on a credit card become very expensive over time?,700,601,5,3,doc_404,15.112,126
+L4-03,Why can making only the minimum monthly payment on a credit card become very expensive over time?,700,601,5,4,doc_115,14.461,110
+L4-03,Why can making only the minimum monthly payment on a credit card become very expensive over time?,700,601,5,5,doc_469,13.8406,81
+L5-02,"You have £10,000 to invest and want to reduce risk. Explain one simple way to diversify the investment portfolio and why it reduces concentration risk.",700,673,5,1,doc_411,33.1866,99
+L5-02,"You have £10,000 to invest and want to reduce risk. Explain one simple way to diversify the investment portfolio and why it reduces concentration risk.",700,673,5,2,doc_417,21.3823,76
+L5-02,"You have £10,000 to invest and want to reduce risk. Explain one simple way to diversify the investment portfolio and why it reduces concentration risk.",700,673,5,3,doc_425,21.0941,131
+L5-02,"You have £10,000 to invest and want to reduce risk. Explain one simple way to diversify the investment portfolio and why it reduces concentration risk.",700,673,5,4,doc_402,20.6131,164
+L5-02,"You have £10,000 to invest and want to reduce risk. Explain one simple way to diversify the investment portfolio and why it reduces concentration risk.",700,673,5,5,doc_424,18.5336,203
+CALC-02,"A household currently spends £150 per month on electricity. Prices rise by 18%. To keep spending below £165, by what percentage must the household reduce its energy consumption?",700,607,5,1,doc_251,26.355,197
+CALC-02,"A household currently spends £150 per month on electricity. Prices rise by 18%. To keep spending below £165, by what percentage must the household reduce its energy consumption?",700,607,5,2,doc_248,17.4321,84
+CALC-02,"A household currently spends £150 per month on electricity. Prices rise by 18%. To keep spending below £165, by what percentage must the household reduce its energy consumption?",700,607,5,3,doc_54,17.1126,57
+CALC-02,"A household currently spends £150 per month on electricity. Prices rise by 18%. To keep spending below £165, by what percentage must the household reduce its energy consumption?",700,607,5,4,doc_213,16.9145,126
+CALC-02,"A household currently spends £150 per month on electricity. Prices rise by 18%. To keep spending below £165, by what percentage must the household reduce its energy consumption?",700,607,5,5,doc_347,16.7256,143
+CALC-04,"The exchange rate is £1 = €1.12. If you exchange £300, how many euros will you receive?",700,645,4,1,doc_203,19.2913,108
+CALC-04,"The exchange rate is £1 = €1.12. If you exchange £300, how many euros will you receive?",700,645,4,2,doc_447,19.0181,70
+CALC-04,"The exchange rate is £1 = €1.12. If you exchange £300, how many euros will you receive?",700,645,4,3,doc_289,16.292,262
+CALC-04,"The exchange rate is £1 = €1.12. If you exchange £300, how many euros will you receive?",700,645,4,4,doc_287,15.5256,205
+SCEN-02,"A person earns £3,000 per month after tax. Rent is £1,000, a student-loan payment is £200, and groceries cost £450. How much remains? If they save £400 and pay an extra £100 on a credit card, is the budget sustainable?",700,606,3,1,doc_146,35.6788,133
+SCEN-02,"A person earns £3,000 per month after tax. Rent is £1,000, a student-loan payment is £200, and groceries cost £450. How much remains? If they save £400 and pay an extra £100 on a credit card, is the budget sustainable?",700,606,3,2,doc_449,35.2769,286
+SCEN-02,"A person earns £3,000 per month after tax. Rent is £1,000, a student-loan payment is £200, and groceries cost £450. How much remains? If they save £400 and pay an extra £100 on a credit card, is the budget sustainable?",700,606,3,3,doc_344,28.6199,187

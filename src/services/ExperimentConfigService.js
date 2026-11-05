@@ -88,7 +88,13 @@ const RAG_CONFIGS = [
   { tokens: 35, label: 'no_rag', description: 'No RAG context' },
   { tokens: 700, label: 'light_rag', description: '~700 tokens of context' },
   { tokens: 1200, label: 'medium_rag', description: '~1200 tokens of context' },
-  { tokens: 2400, label: 'heavy_rag', description: '~2400 tokens of context' }
+  { tokens: 2400, label: 'heavy_rag', description: '~2400 tokens of context' },
+  // Non-semantic (BM25/lexical) retrieval baseline for the 25-question quality
+  // benchmark, addressing the reviewer's non-LLM/alternative-retrieval-methodology
+  // concern. Quality experiments only — QualityExperimentRunner has the loading
+  // logic (see BM25PrecomputedContexts.js); PerformanceExperimentRunner does not
+  // recognise this label and should not be run with it selected.
+  { tokens: 700, label: 'bm25_light_rag', description: '~700 tokens, BM25 lexical retrieval (quality experiments only)' }
 ];
 
 class ExperimentConfigService {
