@@ -1,0 +1,14 @@
+{
+  "run_at": "2026-11-25T14:11:41",
+  "judge_model_requested": "gpt-5-nano",
+  "ragas_model_requested": "gpt-4o-mini",
+  "python": "3.14.10",
+  "packages": {
+    "openai": "2.8.1",
+    "ragas": "0.4.0",
+    "langchain-openai": "1.0.3",
+    "datasets": "4.4.1"
+  },
+  "judge_model_served": "gpt-5-nano-2025-08-07",
+  "ragas_model_served": "gpt-4o-mini-2024-07-18"
+}

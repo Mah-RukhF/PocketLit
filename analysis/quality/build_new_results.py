@@ -10,6 +10,7 @@ Reads only existing result files; it calls no judge.
 """
 
 import sys
+import warnings
 from pathlib import Path
 
 import krippendorff
@@ -88,6 +89,10 @@ def load_scores():
     } for key, inf in inferences.items()])
 
     gpt = pd.read_csv(RESULTS / 'combined_quality_evaluation_results.csv')
+    extra = RESULTS / 'bm25_thirteen' / 'quality_evaluation_results.csv'
+    if extra.exists():  # written by run_gpt_completion.py bm25
+        gpt = pd.concat([gpt, pd.read_csv(extra)], ignore_index=True)
+    gpt = gpt.drop_duplicates('experimentId', keep='last')
     gpt = gpt[['experimentId'] + [f'llm_judge_{s}' for s in SCORES]
               + [c for c in gpt.columns if c.startswith('ragas_')]]
     gpt = gpt.rename(columns={f'llm_judge_{s}': f'gpt_{s}' for s in SCORES})
@@ -148,6 +153,63 @@ def three_way(frame):
                 reliability_data=data[1:], level_of_measurement=level),
         })
     return pd.DataFrame(rows)
+
+
+COVERAGE_SETS = [
+    ('Dense RAG, balanced 1,200',
+     lambda f: f[f['source_batch'].isin(['initial', 'thirteen_question_expansion'])]),
+    ('BM25, 300', lambda f: f[f['ragConfig'] == 'bm25_light_rag']),
+    ('All unique responses, 1,644', lambda f: f),
+]
+N_BOOT = 1000
+# Some bootstrap resamples have a constant column (e.g. all-5 safety); those give NaN and are skipped.
+warnings.filterwarnings('ignore', category=stats.ConstantInputWarning)
+
+
+def matched_agreement(frame):
+    """Agreement per coverage set, with 95% CIs from resampling questions (cluster bootstrap)."""
+    rng = np.random.default_rng(2026)
+    comparisons = [((JUDGES[0], JUDGES[1]), 'pair'), ((JUDGES[0], JUDGES[2]), 'pair'),
+                   ((JUDGES[1], JUDGES[2]), 'pair'), (tuple(JUDGES), 'three')]
+    rows = []
+    for set_name, select in COVERAGE_SETS:
+        subset = select(frame)
+        for judges, kind in comparisons:
+            prefixes = [p for _, p in judges]
+            scored = subset.dropna(subset=[f'{p}_overall' for p in prefixes]).reset_index(drop=True)
+            missing = [n for n, p in judges if subset[f'{p}_overall'].isna().any()]
+            coverage = f'{len(scored)} of {len(subset)}' + (
+                f" ({', '.join(missing)} incomplete)" if missing else '')
+            questions = scored['queryId'].unique()
+            positions = {q: np.flatnonzero(scored['queryId'].to_numpy() == q) for q in questions}
+            samples = [np.concatenate([positions[q] for q in rng.choice(questions, len(questions))])
+                       for _ in range(N_BOOT)]
+            for s in SCORES:
+                data = scored[[f'{p}_{s}' for p in prefixes]].to_numpy(float)
+                if kind == 'pair':
+                    metrics = {'Spearman': lambda d: stats.spearmanr(d[:, 0], d[:, 1]).correlation}
+                    if s != 'overall':
+                        metrics['Weighted kappa'] = lambda d: wkappa(d[:, 0], d[:, 1])
+                else:
+                    level = 'interval' if s == 'overall' else 'ordinal'
+                    metrics = {"Krippendorff's alpha": lambda d, level=level: krippendorff.alpha(
+                        reliability_data=d.T, level_of_measurement=level)}
+                row = {
+                    'Coverage set': set_name,
+                    'Comparison': ' vs '.join(n for n, _ in judges) if kind == 'pair' else 'All three',
+                    'Criterion': s, 'n responses': len(scored), 'n questions': len(questions),
+                    'Coverage': coverage,
+                }
+                for name, fn in metrics.items():
+                    boot = [fn(data[idx]) for idx in samples]
+                    row[name] = fn(data)
+                    row[f'{name} CI low'] = np.nanpercentile(boot, 2.5)
+                    row[f'{name} CI high'] = np.nanpercentile(boot, 97.5)
+                rows.append(row)
+    columns = ['Coverage set', 'Comparison', 'Criterion', 'n responses', 'n questions', 'Coverage']
+    for name in ('Weighted kappa', 'Spearman', "Krippendorff's alpha"):
+        columns += [name, f'{name} CI low', f'{name} CI high']
+    return pd.DataFrame(rows).reindex(columns=columns)
 
 
 def means_by(frame, column, subset_note):
@@ -250,7 +312,7 @@ def workbook_judges(frame):
     about = pd.DataFrame({
         'Item': [
             'What this is', 'Judges', '', '', 'Responses',
-            'Common sample', 'Overall score', 'Repetitions',
+            'Common sample', 'Matched agreement', 'Overall score', 'Repetitions',
             'RAG config table', 'BM25', 'Corpus caveat', 'Non-answers', 'Sheets',
         ],
         'Detail': [
@@ -260,8 +322,11 @@ def workbook_judges(frame):
             'Grok: ' + JUDGE_NOTES['Grok'],
             '1,644 on-device responses (4 models x 5 RAG settings, 25 questions, 3 reps; '
             'light RAG and BM25 on the original 12 questions were re-run in the bm25_comparison batch).',
-            '1,488 responses have all three judges. GPT has no scores for the 156 bm25_thirteen responses '
-            '(needs OPENAI_API_KEY). Every three-way comparison uses the 1,488.',
+            f'{len(common):,} responses have all three judges'
+            + (' (GPT has no scores for the 156 bm25_thirteen responses yet).' if len(common) < len(frame)
+               else '.') + ' The pairwise and three-way sheets use this common sample.',
+            'Agreement for each coverage set separately (balanced dense 1,200; BM25 300; all 1,644), matched '
+            f'on experimentId, with 95% CIs from {N_BOOT} bootstrap resamples of questions. Use this for the paper.',
             'Plain mean of the five criteria (1-5).',
             'The 3 repetitions are not independent. "Spearman (cell means)" averages them first; '
             'Wilcoxon p values on responses overstate significance.',
@@ -271,20 +336,24 @@ def workbook_judges(frame):
             'The initial batch (original 12 questions) used the ~1,565-doc corpus; the other batches used '
             'the 568-doc bundle. See the "corpus" column.',
             '103 hand-verified responses that make no attempt at the question (102 Gemma, 1 LFM2).',
-            'Pairwise agreement | Three-way alpha | By model | By RAG config | Safety | Non-answers | '
+            'Matched agreement | Pairwise agreement | Three-way alpha | By model | By RAG config | Safety | Non-answers | '
             'Grok searches | All scores (one row per response)',
         ],
     })
 
-    by_model = pd.concat([
-        means_by(common, 'model', 'Common 1,488 (all three judges)'),
-        means_by(frame, 'model', 'All responses each judge scored'),
-    ], ignore_index=True)
-    safety_table = pd.concat([safety(common, 'Common 1,488'),
-                              safety(frame, 'All responses each judge scored')], ignore_index=True)
+    label = f'Common {len(common):,} (all three judges)'
+    if len(common) < len(frame):
+        by_model = pd.concat([means_by(common, 'model', label),
+                              means_by(frame, 'model', 'All responses each judge scored')], ignore_index=True)
+        safety_table = pd.concat([safety(common, label),
+                                  safety(frame, 'All responses each judge scored')], ignore_index=True)
+    else:  # every judge scored every response: one table, no duplicate rows
+        by_model = means_by(common, 'model', label)
+        safety_table = safety(common, label)
 
     sheets = {
         'About': about,
+        'Matched agreement': matched_agreement(frame),
         'Pairwise agreement': pairs,
         'Three-way alpha': three_way(frame),
         'By model': by_model,
@@ -344,25 +413,34 @@ def paired_test(paired, judge, prefix, scores, unit_keys, label):
     return table
 
 
+def scored_subsets(paired, column):
+    """All 25 questions plus each question set, keeping only sets where `column` is fully scored."""
+    def complete(part):
+        return part[[f'{column}_bm25', f'{column}_dense']].notna().all(axis=None)
+    subsets = [('All 25 questions', paired)] if complete(paired) else []
+    for qs in ('original_12', 'additional_13'):
+        part = paired[paired.question_set == qs]
+        if complete(part):
+            subsets.append((qs, part))
+    return subsets
+
+
 def workbook_bm25(frame):
     bm25, dense, paired = bm25_pairs(frame)
     unit = ['model', 'queryId']
+    ragas = [c.replace('ragas_', '') for c in frame.columns if c.startswith('ragas_')]
+    scorers = [(name, p, SCORES, f'{p}_overall') for name, p in JUDGES] + [
+        ('RAGAS (gpt-4o-mini)', 'ragas', ragas, 'ragas_answer_relevancy')]
+    gpt_full = len(scored_subsets(paired, 'gpt_overall')) == 3
 
     tests = []
-    for judge, prefix in (('Opus', 'opus'), ('Grok', 'grok')):
-        tests.append(paired_test(paired, judge, prefix, SCORES, unit, 'All 25 questions'))
-        for qs in ('original_12', 'additional_13'):
-            tests.append(paired_test(paired[paired.question_set == qs], judge, prefix,
-                                     SCORES, unit, qs))
-    tests.append(paired_test(paired[paired.question_set == 'original_12'], 'GPT', 'gpt',
-                             SCORES, unit, 'original_12 (GPT only scored these)'))
-    ragas = [c.replace('ragas_', '') for c in frame.columns if c.startswith('ragas_')]
-    tests.append(paired_test(paired[paired.question_set == 'original_12'], 'RAGAS (gpt-4o-mini)',
-                             'ragas', ragas, unit, 'original_12 (RAGAS only scored these)'))
+    for judge, prefix, scores, key in scorers:
+        for label, part in scored_subsets(paired, key):
+            tests.append(paired_test(part, judge, prefix, scores, unit, label))
     tests = pd.concat(tests, ignore_index=True)
 
     by_model = []
-    for judge, prefix in (('Opus', 'opus'), ('Grok', 'grok')):
+    for judge, prefix in [(n, p) for n, p in JUDGES if p != 'gpt' or gpt_full]:
         for model, group in paired.groupby('model'):
             t = paired_test(group, judge, prefix, ['overall'], ['queryId'], 'All 25 questions')
             t.insert(1, 'Model', model)
@@ -371,11 +449,12 @@ def workbook_bm25(frame):
     by_model['Holm-adjusted p'] = holm(by_model['Wilcoxon p'])
     by_model['Significant (Holm, 0.05)'] = by_model['Holm-adjusted p'] < 0.05
 
+    shown = [(n, p) for n, p in JUDGES if p != 'gpt' or gpt_full]
     by_question = paired.groupby(['question_set', 'queryId', 'query']).agg(
-        **{f'{j} BM25': (f'{p}_overall_bm25', 'mean') for j, p in (('Opus', 'opus'), ('Grok', 'grok'))},
-        **{f'{j} dense': (f'{p}_overall_dense', 'mean') for j, p in (('Opus', 'opus'), ('Grok', 'grok'))},
+        **{f'{j} BM25': (f'{p}_overall_bm25', 'mean') for j, p in shown},
+        **{f'{j} dense': (f'{p}_overall_dense', 'mean') for j, p in shown},
     ).reset_index()
-    for j in ('Opus', 'Grok'):
+    for j, _ in shown:
         by_question[f'{j} difference (BM25 - dense)'] = by_question[f'{j} BM25'] - by_question[f'{j} dense']
     retrieval = pd.read_csv(RESULTS / 'bm25_all25' / 'bm25_retrieval_all25.csv').drop_duplicates('queryId')
     retrieval = retrieval[['queryId', 'bm25_n_docs', 'bm25_actualContextTokens',
@@ -387,9 +466,7 @@ def workbook_bm25(frame):
 
     summary = []
     for judge, p in JUDGES:
-        # GPT has no BM25 scores on the additional 13, so an all-25 GPT row would mix question sets
-        sets = list(paired.groupby('question_set'))
-        for qs, group in (sets if p == 'gpt' else [('All 25', paired)] + sets):
+        for qs, group in scored_subsets(paired, f'{p}_overall'):
             for setting in ('bm25', 'dense'):
                 col = group[f'{p}_overall_{setting}'].dropna()
                 if col.empty:
@@ -418,10 +495,12 @@ def workbook_bm25(frame):
             'Matched on model x question x repetition (1:1, 300 pairs).',
             'Repetitions are averaged per model x question before testing (100 paired units overall, '
             '25 per model). Wilcoxon signed-rank; Holm correction across the criteria in each block.',
-            'Opus 5.5 and Grok 4.7 scored all 600. GPT-5-Nano and RAGAS only exist for the original 12 '
-            '(bm25_thirteen needs OPENAI_API_KEY).',
-            'GPT and RAGAS results are on 12 questions, so they are not comparable with the 25-question '
-            'Opus/Grok results.',
+            'Opus 5.5 and Grok 4.7 scored all 600.' + (
+                ' GPT-5-Nano and RAGAS also cover all 600 (bm25_thirteen scored by run_gpt_completion.py).'
+                if gpt_full else ' GPT-5-Nano and RAGAS only exist for the original 12 (bm25_thirteen '
+                'not yet scored: run_gpt_completion.py bm25).'),
+            'Every judge is tested on each question set it fully covers; a judge is shown on "All 25 '
+            'questions" only when all 300 pairs are scored.',
             'Every response in this workbook used the 568-document bundled corpus.',
             'For the additional 13 questions, the BM25 and dense responses were collected in different '
             'sessions (dense in the expansion run, BM25 on 27 Oct).',

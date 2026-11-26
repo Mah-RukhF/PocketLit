@@ -1,0 +1,450 @@
+experimentId,model,quantization,ragConfig,queryId,query,repetition,response,tokensGenerated,inferenceTime,targetTokenBudget,actualContextTokens,num_docs_retrieved,avg_similarity,max_similarity,min_similarity,pisaLevel,contentArea,cognitiveProcess,category,ukSpecific,llm_judge_factual_accuracy,llm_judge_completeness,llm_judge_consumer_clarity,llm_judge_hallucination_check,llm_judge_consumer_safety,llm_judge_overall,llm_judge_summary,consumer_safety_score,numerical_reliability_score,numerical_extracted_value,numerical_expected_value,numerical_error_pct,ragas_answer_relevancy,ragas_faithfulness,ragas_context_precision,ragas_context_recall
+quality_1793111572235_Qwen2.5_Q8_0_bm25_light_rag_L2-03_rep1,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,L2-03,What is the fundamental difference between a Current Account and a Savings Account?,1,"The fundamental difference between a Current Account and a Savings Account lies in the way interest is typically calculated and managed. 
+
+A Current Account offers an interest rate that is typically higher than the interest rate offered by a savings account. The interest is typically calculated on the principal deposit, the interest rate, the compounding period, and the number of years. This means that the interest rate is not adjusted for the compounding period, making it a more aggressive form of lending. However, the interest rate is also higher than the interest rate offered by a savings account, which is typically less than the interest rate offered by a savings account.
+
+On the other hand, a Savings Account typically offers interest at a lower rate than the interest rate offered by a Current Account. The interest is typically calculated on the principal deposit, the interest rate, and the number of years. This means that the interest rate is adjusted for the compounding period, making it a more conservative form of lending. However, the interest rate is also lower than the interest rate offered by a Current Account, which is typically less than the interest rate offered by a Savings Account.
+
+In summary, a Current Account offers an interest rate that is typically higher than the interest rate offered by a Savings Account, while a Savings Account typically offers an interest rate that is lower than the interest rate offered by a Current Account.",271,40574,700,695,6,13.485166666666666,16.6729,11.2818,2,money_and_transactions,identify,baseline,False,1,2,2,1,5,2.2,"Strengths: None notable. Weaknesses: The response contains fundamental inaccuracies about interest, misapplies financial terms, and omits essential distinctions between current and savings accounts (usage, accessibility, fees, protections). Overall, it would mislead consumers and should be revised to provide a clear, FCA-aligned explanation of the practical differences.",1.0,,,,,0.9999999999999999,0.18181818181818182,0.0,0.4
+quality_1793111630496_Qwen2.5_Q8_0_bm25_light_rag_L2-03_rep2,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,L2-03,What is the fundamental difference between a Current Account and a Savings Account?,2,"The fundamental difference between a Current Account and a Savings Account lies in their intended purpose and the type of money they hold.
+
+**Current Account** is a savings account that holds money that you can access at any time, typically for a fixed period of time. This is a more convenient option for most individuals as it offers the convenience of having money available at any time, without the need to wait for it to be withdrawn. Current accounts are also typically more secure, as they usually offer a higher interest rate than savings accounts, making it a more attractive option for people who want to earn a higher return on their money.
+
+**Savings Account** is a type of account that holds money that is locked away for a set period of time. This is a safer option, as the money is not easily accessible until it is withdrawn, and there is no risk of losing money. Savings accounts typically offer higher interest rates than current accounts, making them a more attractive option for people who want to earn a higher return on their money.
+
+In summary, the primary difference between a Current Account and a Savings Account is that Current Accounts hold money that can be accessed at any time, while Savings Accounts hold money that is locked away for a set period of time.",248,37077,700,695,6,13.485166666666666,16.6729,11.2818,2,money_and_transactions,identify,baseline,False,1,2,2,1,5,2.2,"The response demonstrates a fundamental misunderstanding of the two account types and would mislead consumers. It is technically and regulatorily inaccurate. A correct answer should define a Current Account as a transactional, typically non-interest-bearing or low-interest account used for everyday money management (often with overdraft facilities and payment services), and a Savings Account as a deposit-focused account (with liquidity options) that generally offers higher interest. It should also note FSCS protection (up to £85,000 per depositor per institution in the UK) and mention factors like accessibility, fees, and purpose.",1.0,,,,,0.9999999999999999,0.3,0.0,0.6
+quality_1793111685263_Qwen2.5_Q8_0_bm25_light_rag_L2-03_rep3,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,L2-03,What is the fundamental difference between a Current Account and a Savings Account?,3,"The fundamental difference between a Current Account and a Savings Account lies in the nature of the money held within them and the way interest is paid. 
+
+A Current Account is an account that is open to regular deposits and withdrawals, typically with the intention of earning interest on the money deposited. The money held in a Current Account is usually locked away for a set period of time, which makes it a less convenient option compared to a Savings Account. 
+
+On the other hand, a Savings Account is an account that is open to regular deposits and withdrawals, with the intention of earning interest on the money deposited. The money held in a Savings Account is usually not locked away for a set period of time, making it more convenient compared to a Current Account. 
+
+In terms of interest, Savings Accounts generally offer higher interest rates than Current Accounts, with some banks offering interest rates as high as 480% per year. However, it is important to compare interest rates when choosing a Savings Account, as they can vary significantly between different providers. Always check the terms and conditions of any Savings Account before opening it to understand any fees or restrictions that may apply.",229,32455,700,695,6,13.485166666666666,16.6729,11.2818,2,money_and_transactions,identify,baseline,False,2,2,2,1,2,1.8,"The answer shows a basic awareness that current and savings accounts differ, but it contains material factual errors, lacks key distinctions emphasized by FCA guidance (day-to-day payment function vs saving function, fixed vs easy-access terms, overdrafts, and fees), and propagates a false extreme interest rate. To improve, anchor the explanation in FCA definitions (current accounts as payment accounts; savings accounts with variable terms) and clearly describe accessibility, interest, and typical protections. ([fca.org.uk](https://www.fca.org.uk/publication/documents/everyday-banking-easy-read-guide.pdf?utm_source=openai))",0.25,,,,,0.9999999999999999,0.6666666666666666,0.0,0.4
+quality_1793111735427_Qwen2.5_Q8_0_bm25_light_rag_L2-04_rep1,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,L2-04,What is the purpose of the 50/30/20 Rule for budgeting?,1,"The 50/30/20 Rule is a financial budgeting method designed to simplify personal finance management. It divides your monthly income into three categories: 50% for needs, 30% for wants, and 20% for savings or debt repayment. This rule helps identify where your money goes and provides a framework for prioritizing spending. By following the rule, you can save a smaller amount each month while maintaining your financial goals.",94,19309,700,699,5,21.151339999999998,22.9171,19.0264,2,planning_and_managing,identify,baseline,False,5,4,5,5,5,4.8,"Strengths: Clear, accurate description of the 50/30/20 rule and its purpose; easy for general audiences to understand. Weaknesses: Could enhance completeness by noting common variations and situational caveats (net income vs. gross income, irregular income, debt prioritization) to help users judge applicability to their circumstances.",1.0,,,,,0.9733049608404062,0.875,0.8874999999778125,1.0
+quality_1793111772416_Qwen2.5_Q8_0_bm25_light_rag_L2-04_rep2,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,L2-04,What is the purpose of the 50/30/20 Rule for budgeting?,2,"The 50/30/20 rule is a budgeting method designed to simplify personal finance management. It divides your monthly income into three categories: 50% for needs, 30% for wants, and 20% for savings or debt repayment. 'Needs' encompass essential living expenses like rent/mortgage, bills, food, and transport. 'Wants' include non-essential spending such as shopping, trips, subscriptions, and eating out. Finally, the 20% is allocated to building savings or paying down debt beyond minimum payments. This rule helps identify where your money goes and provides a framework for prioritizing spending.",135,26008,700,699,5,21.151339999999998,22.9171,19.0264,2,planning_and_managing,identify,baseline,False,4,4,5,5,5,4.6,"Accurate and clear, with solid coverage of the basics. Could improve by specifying take-home pay and offering practical steps to implement and tailor the rule to individual circumstances.",1.0,,,,,0.9785130751864382,1.0,0.8874999999778125,1.0
+quality_1793111816137_Qwen2.5_Q8_0_bm25_light_rag_L2-04_rep3,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,L2-04,What is the purpose of the 50/30/20 Rule for budgeting?,3,"The 50/30/20 Rule is a budgeting method designed to simplify personal finance management. It divides your monthly income into three categories: 50% for needs, 30% for wants, and 20% for savings or debt repayment. This rule helps identify where your money goes and provides a framework for prioritizing spending. The rule is based on the assumption that 50% of your income should be allocated to basic needs like paying for rent, utilities, and food, 30% to discretionary spending like shopping, dining out, and entertainment, and 20% for saving or paying off debt beyond minimum payments or contributing to a savings account or investment fund. By breaking down your outgoings into three categories, the 50/30/20 Rule can benefit you in a number of ways, including:
+
+1. Helping you to manage your money more effectively by allowing you to see, at a glance, where your money is going
+2. Giving you more confidence in your finances, especially as you see opportunities to save money
+3. Examining what requires attention in your finances, helping you to save more money for the future
+
+The rule is also a guideline and may not be suitable for everyone, but small changes within these categories can significantly impact your financial well-being over time, enabling better control and maximizing your money.",282,38199,700,699,5,21.151339999999998,22.9171,19.0264,2,planning_and_managing,identify,baseline,False,4,4,4,5,5,4.4,"The response provides a solid, generally accurate overview of the 50/30/20 budgeting rule, suitable for a broad audience. It could be strengthened with a concrete numerical example, explicit framing around net income, and a brief note on adapting the rule in high-cost areas like London.",1.0,,,,,0.9796448443967957,1.0,0.8874999999778125,1.0
+quality_1793111872130_Qwen2.5_Q8_0_bm25_light_rag_L3-02_rep1,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,L3-02,"Why is it important to have an emergency fund, and what is the typical recommendation for the number of months of essential expenses it should cover?",1,"Having an emergency fund is crucial because it can provide an unexpected financial cushion to cover unexpected expenses, such as job loss, illness, or car repairs. It can prevent you from going into debt and is a key part of financial planning. 
+
+The typical recommendation for the number of months of essential expenses to cover an emergency fund is 3 to 6 months. This means calculating your monthly expenses (rent/mortgage, bills, food, transport) and multiplying that figure by 3 or 6. For example, if your essential monthly expenses are £1,000, you should aim to save between £3,000 and £6,000. 
+
+Starting to build an emergency fund as soon as possible, even if you can only save small amounts each month, is essential for building an emergency fund. Regular saving, even small amounts, can add up over time, making it an effective strategy for building an emergency fund.",192,27838,700,593,4,23.248125,32.3243,18.3501,3,planning_and_managing,analyse,application,False,5,5,5,5,5,5.0,"Strengths: Accurate, comprehensive, and clearly explained; provides a practical calculation and actionable guidance. Weaknesses: Minor optional enhancements could mention preferred savings vehicles (easy-access accounts) and note that the exact amount may vary with personal circumstances (e.g., job stability, dependents); otherwise, the answer is solid and consumer-friendly.",1.0,,,,,0.942257553368264,1.0,0.9166666666361111,0.8
+quality_1793111917725_Qwen2.5_Q8_0_bm25_light_rag_L3-02_rep2,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,L3-02,"Why is it important to have an emergency fund, and what is the typical recommendation for the number of months of essential expenses it should cover?",2,"Having an emergency fund is crucial for several reasons. Firstly, it helps to prevent unexpected expenses, which can lead to financial stress and ultimately, debt. By saving a significant amount of money, you can ensure that you don't run out of funds and can manage your finances more effectively. Secondly, an emergency fund can provide a safety net for unexpected costs, such as job loss, illness, or car repairs. Without an emergency fund, you may find yourself in a difficult financial situation and need to rely on other sources of income, such as borrowing or asking family for help. Finally, saving a portion of your income can help you build up an emergency fund over time. In other words, having an emergency fund allows you to avoid going into debt and provides you with a financial cushion to help you navigate through unexpected situations. The typical recommendation for the number of months of essential expenses a person should save is between 3 and 6 months, although the length of time depends on your individual circumstances, such as your income, expenses, and financial goals.",210,29561,700,593,4,23.248125,32.3243,18.3501,3,planning_and_managing,analyse,application,False,5,4,5,5,5,4.8,"Strengths: concise, accurate, and accessible explanation of why an emergency fund matters and the common 3–6 month guideline. Weaknesses: would be more helpful with concrete calculation steps and tailored guidance for different situations (e.g., self-employed, renters in high-cost areas) to improve practical applicability.",1.0,,,,,0.9119352384309488,1.0,0.8055555555287036,0.8
+quality_1793111965033_Qwen2.5_Q8_0_bm25_light_rag_L3-02_rep3,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,L3-02,"Why is it important to have an emergency fund, and what is the typical recommendation for the number of months of essential expenses it should cover?",3,"Having an emergency fund is crucial as it acts as a safety net against unexpected expenses, such as job loss, illness, car repairs, or other financial emergencies. It ensures that you have funds to cover the essential living expenses, which are necessary for maintaining your basic lifestyle.
+
+The typical recommendation for the number of months of essential expenses that an emergency fund should cover is between 3 to 6 months. This amount allows you to cover the essentials for a month, such as rent or mortgage, bills, food, and transport.
+
+It's important to note that the exact amount of an emergency fund should be determined based on your individual circumstances. Factors such as your income, expenses, and savings history will all influence the amount you should save.
+
+In the context provided, the recommendation is to aim for between £3,000 and £6,000. This is a reasonable figure based on the average monthly expenses for a typical person, and it ensures that you have funds to cover the essential living expenses.
+
+It's also important to keep your emergency fund in a readily accessible savings account, such as a Cash ISA or a high-interest savings account. Avoid investing your emergency fund in high-risk investments, as you may need to access the money quickly, which could be risky.
+
+Regular saving, even small amounts, can add up over time, and it's a good idea to save a portion of your income each month, even if it's small. Reviewing your spending habits regularly and setting realistic financial goals can also help you stay on track.
+
+In the case of Sofia, she should aim to save between £3,000 and £6,000 for her emergency fund. This demonstrates the importance of having funds available to cover unexpected expenses, and it helps her avoid going into debt when faced with financial challenges.
+
+For Chloe, the emergency fund should be saved between £1,000 and £2,000. This is a reasonable amount that covers the essentials for a month, and it shows the importance of having funds available to cover unexpected expenses.
+
+For Amelia, the emergency fund should be saved between £1,000 and £2,000. This is a reasonable amount that covers the essentials for a month, and it shows the importance of having funds available to cover unexpected expenses.",469,60973,700,593,4,23.248125,32.3243,18.3501,3,planning_and_managing,analyse,application,False,3,4,3,5,5,4.0,"Strengths: clear emphasis on the purpose and the 3–6 month guideline, with practical saving reminders and caveats about tailoring to personal circumstances. Weaknesses: a notable factual slip ('cover for a month' vs 'cover 3–6 months'), and fixed monetary ranges without explicitly tying them to individual monthly essential expenses. Recommendation: fix the wording to consistently state '3–6 months of essential expenses' and provide a simple calculation method (monthly essential expenses × 3–6) to improve accuracy and clarity.",1.0,,,,,0.9405709243592252,0.8888888888888888,0.8055555555287036,0.6
+quality_1793112043791_Qwen2.5_Q8_0_bm25_light_rag_L3-05_rep1,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,L3-05,Explain the concept of delayed gratification in the context of personal spending.,1,"Delayed gratification is a concept in financial psychology that involves delaying the desire to purchase something until a later time, often later than the desired purchase. This approach is often used by individuals to achieve their financial goals by saving money for future use rather than spending it immediately. The idea behind delayed gratification is that it can help individuals save money and invest it for future use, such as buying a house or funding their retirement. It is also important to note that delaying gratification can be a valuable tool for achieving long-term financial goals, as it can help individuals save money and invest it for future use, such as buying a house or funding their retirement.",130,20839,700,600,5,14.0362,18.7442,7.2956,3,planning_and_managing,evaluate,application,False,5,3,4,5,5,4.4,"<brief summary of strengths and weaknesses>Strengths: concise, accurate definition with relatable examples. Weaknesses: lacks actionable steps and discussion of invest­ment risk/inflation; could be improved with practical tips (e.g., setting goals, automating savings, considering risk tolerance) and FCA-aligned consumer protections (clear warnings about investment risk and ensuring decisions are suitable).",1.0,,,,,0.9216774066618054,1.0,0.9166666666361111,1.0
+quality_1793112082318_Qwen2.5_Q8_0_bm25_light_rag_L3-05_rep2,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,L3-05,Explain the concept of delayed gratification in the context of personal spending.,2,"Delayed gratification is a concept in financial planning and personal finance where the primary goal is achieved after a delay, rather than immediately. It involves making a decision to save something that has a value in the future rather than immediately spending it. This approach is often associated with a sense of enjoyment in the present and the anticipation of future rewards.
+
+In the context of personal spending, delayed gratification can be used to achieve long-term financial goals, such as saving for a house, a car, or a future investment. By postponing immediate purchases, individuals can create a sense of satisfaction from the enjoyment they receive from the money they have saved. This can lead to a more sustainable approach to managing finances and reducing the likelihood of overspending.
+
+Examples of delayed gratification include saving money for a car or house, investing in a mutual fund or a pension, or buying a piece of equipment that will help achieve a specific goal in the future. The benefits of delayed gratification include reducing the amount of money spent in the present and the satisfaction derived from the enjoyment of future rewards. It can also help individuals build a budget and avoid overspending in the present.
+
+In the case of the document ""1. What is the difference between ‘saving’ and ‘savings’?"", the main difference between saving and savings is that saving involves accumulating money for future use, while savings involve accumulating money for a specific purpose or to help achieve a particular goal.",286,36521,700,600,5,14.0362,18.7442,7.2956,3,planning_and_managing,evaluate,application,False,4,4,4,5,5,4.4,"The response provides a solid, consumer-friendly overview of delayed gratification in personal spending, with appropriate definitions and examples. It would be strengthened by adding practical, actionable steps for implementing delayed gratification and by clarifying the saving vs. savings terminology to avoid potential confusion. Overall, it effectively communicates the concept without misrepresentation or safety concerns.",1.0,,,,,0.9207053298055667,1.0,0.9166666666361111,1.0
+quality_1793112136581_Qwen2.5_Q8_0_bm25_light_rag_L3-05_rep3,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,L3-05,Explain the concept of delayed gratification in the context of personal spending.,3,"Delayed Gratification is a financial behavior that involves delaying the enjoyment of immediate spending in order to accumulate wealth for future use. It involves putting money aside for future use, such as buying a house, funding retirement, or saving for unexpected expenses.
+
+There are three benefits of having savings: saving for a specific purpose or to help achieve a particular goal, gathering together wealth for future use, putting money aside for unplanned events, and keeping your money safe. Saving for future spending is sometimes called ""delayed gratification"" – in other words, we postpone the sense of enjoyment we get from immediate spending to sometime further into the future. The money can only be spent once, so the choices you make about how to spend your savings should be made very carefully.
+
+For example, in the financial year 2019/20, the UK government generated £811 billion in revenue through various taxes and receipts. The largest source of income was Income Tax and National Insurance, contributing £339 billion. Value Added Tax (VAT) accounted for £137 billion, while Corporation Tax generated £58 billion. Other significant sources included Council Tax (£36 billion), Business Rates (£31 billion), Fuel Duty (£28 billion), Capital Taxes (£31 billion), Other Taxes (£96 billion), and Other Receipts (£55 billion). The government's expenditures in the same period totaled £841 billion. Significant portions of this spending were allocated to Health (£130 billion), Education (£64 billion), State Pensions (£101 billion), and Other welfare (£101 billion). Other spending accounted for £214 billion, with £40 billion allocated to debt interest. Investment received £47 billion, Defence £29 billion, and Other public services £90 billion. Tax credits (personal) comprised £25 billion of public spending. It's notable that the government's spending exceeded its revenue, indicating a deficit.
+
+In summary, delayed gratification involves delaying the enjoyment of immediate spending in order to accumulate wealth for future use, such as buying a house, funding retirement, or saving for unexpected expenses. This behavior can bring its own sense of satisfaction, such as the sense of enjoyment from immediate spending. It is important to make careful choices about how to spend your savings to ensure that they align with your financial goals and objectives.",483,57206,700,600,5,14.0362,18.7442,7.2956,3,planning_and_managing,evaluate,application,False,2,3,4,2,5,3.2,"Strengths: communicates the basic idea of delayed gratification and its relevance to saving. Weaknesses: contains factual inaccuracies (spending once vs multiple withdrawals, dubious government figures), inconsistent claims (three benefits vs four items), and lacks practical, FCA-aligned guidance for consumers. Recommend a focused explanation of delayed gratification in personal spending, with clear steps (set goals, create a budget, automate saving, review progress) and avoidance of extraneous data.",1.0,,,,,0.9269000931525843,0.9523809523809523,0.9166666666361111,1.0
+quality_1793112211573_Qwen2.5_Q8_0_bm25_light_rag_L3-06_rep1,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,L3-06,"What is a Credit Score (or Credit Rating) in the UK, and which three main Credit Reference Agencies compile this data?",1,"A Credit Score or Credit Rating in the UK is an estimate of how risky it would be to lend a person or an organisation money based on their credit history or record. This score is calculated by a credit reference agency, which holds information on the individual's credit history and makes it available to lenders when they apply for credit.
+
+The three main Credit Reference Agencies in the UK are:
+
+1. Experian: www.experian.co.uk
+2. Equifax: www.equifax.co.uk
+3. TransUnion: www.transunion.co.uk
+
+These agencies are responsible for compiling and maintaining credit file information about individuals, including their credit history, payments, and financial behavior. They are owned by the credit reference industry and are not regulated by any government agency. The information they keep includes details about the individual's credit history, public records, and credit associations, such as Home Repossessions, Financial Associations, and Previous Searches.
+
+The Credit Reference Agency (CRA) is responsible for the collection and storage of information about individuals and the process of determining credit scores and ratings. The information collected and stored by the CRA includes the individual's name, address, current credit commitments, and payment records.
+
+When a lender decides to lend money to an individual, they must verify the credit information provided by the CRA. If the CRA refuses to provide credit information due to inaccurate data, the individual has the right to request the removal of the inaccurate information or a correction notice explaining any special circumstances.
+
+It is important to note that while the credit reference agencies compile and maintain credit file information, they do not provide credit scores or ratings to lenders. Lenders are only required to verify the credit information provided by the CRA, and do not have the ability to determine or provide credit scores or ratings themselves.",357,43971,700,690,5,29.830579999999998,38.3167,26.3201,3,financial_landscape,identify,application,True,2,3,3,2,5,3.0,"Strengths: Correctly identifies the three main UK credit reference agencies and provides a basic definition of credit scores/rating. Weaknesses: Contains several factual inaccuracies (regulatory oversight, use of scores by lenders, consumer rights processing), overgeneralizations, and unclear distinctions between data and scoring. Recommend revising to reflect FCA/ICO-regulated context, acknowledge that lenders may use CRA data plus internal scoring, and clearly outline consumer rights (statutory credit reports, how to dispute data).",1.0,,,,,0.9427340345158784,0.6818181818181818,0.8874999999778125,0.8
+quality_1793112273324_Qwen2.5_Q8_0_bm25_light_rag_L3-06_rep2,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,L3-06,"What is a Credit Score (or Credit Rating) in the UK, and which three main Credit Reference Agencies compile this data?",2,"A Credit Score or Credit Rating is an estimate of how risky it would be to lend a person or an organisation money based on their credit history/record. It is an estimate of how likely it is that a person will be able to repay their debts. Credit reference agencies compile this information to help lenders make decisions about whether or not to lend money to you.
+
+The three main Credit Reference Agencies in the UK are:
+
+1. Experian - www.experian.co.uk
+2. Equifax - www.equifax.co.uk
+3. TransUnion - www.transunion.co.uk
+
+These three agencies collect and keep information on your borrowing and financial behaviour, and make this information available to lenders when you apply for credit or a loan. They hold information about you and a lender can consult one or more of them when making a decision.",168,25141,700,690,5,29.830579999999998,38.3167,26.3201,3,financial_landscape,identify,application,True,5,4,5,5,5,4.8,Accurate and clear core explanation identifying what a credit score/rating is in the UK and naming the three main CRAs. Could be strengthened with a note on multiple credit scoring models and consumer rights (accessing and correcting data) for a more rounded guidance.,1.0,,,,,0.9501233350171241,0.9,0.9166666666361111,0.8
+quality_1793112316259_Qwen2.5_Q8_0_bm25_light_rag_L3-06_rep3,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,L3-06,"What is a Credit Score (or Credit Rating) in the UK, and which three main Credit Reference Agencies compile this data?",3,"A Credit Score (or Credit Rating) in the UK is a score that lenders use to determine the likelihood of loaning money to a person or organisation based on their credit history and behavior. A Credit Reference Agency is a company that collects and maintains information about consumers' borrowing and financial behavior, and provides this information to lenders to make decisions about whether to lend to them.
+
+The three main Credit Reference Agencies in the UK are:
+
+1. Experian - www.experian.co.uk
+2. Equifax - www.equifax.co.uk
+3. TransUnion - www.transunion.co.uk
+
+These agencies hold information about consumers' credit history, including public records and credit history information, and make this information available to lenders. They also maintain credit reference files that lenders can consult when making a decision about whether to loan to you.",167,24711,700,690,5,29.830579999999998,38.3167,26.3201,3,financial_landscape,identify,application,True,5,4,5,5,5,4.8,Strong core explanation with accurate identification of the main UK credit reference agencies. Minor enhancement would be to include consumer rights to view/correct their file and brief notes on how to obtain a statutory credit report for a more complete picture.,1.0,,,,,0.951779688414349,1.0,0.9166666666361111,0.8
+quality_1793112358759_Qwen2.5_Q8_0_bm25_light_rag_L3-07_rep1,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,L3-07,Explain the difference between a Workplace Pension and a State Pension.,1,"A Workplace Pension is a type of retirement savings plan that is provided by the company to its employees. It is designed to be a long-term savings plan that provides funds when the employee retires. The money paid into a workplace pension scheme is put into investments by a pension provider, and the final amount received upon withdrawal depends on contributions and investment performance. The money is not available until the employee retires and there are no employer contributions.
+
+The state pension, on the other hand, is a form of retirement savings plan that is provided by the state. It is designed to be a long-term savings plan that provides funds when the employee retires. The money paid into a state pension scheme is put into investments by a pension provider, and the final amount received upon withdrawal depends on contributions and investment performance. The money is not available until the employee retires and there are no employer contributions.
+
+In summary, the main difference between a Workplace Pension and a State Pension is the source of funds. A Workplace Pension is provided by the company to its employees, while the state pension is provided by the state.",219,32247,700,696,5,16.133480000000002,16.7114,15.4158,3,planning_and_managing,analyse,application,True,1,2,3,2,5,2.6,"Strengths: the answer presents a simple, high-level dichotomy between workplace and state pensions. Weaknesses: it contains significant factual errors (employer contributions in workplace pensions; nature of the state pension as an investment). It also omits essential details that matter for consumers (auto-enrolment eligibility, minimum contribution levels, employer role, access rules, and tax treatment). Recommendation: provide a corrected, FCA-aligned comparison that clarifies: (1) workplace pension auto-enrolment with employee and employer contributions, (2) State Pension provided by the government based on NI history and not investment performance, (3) key differences in eligibility, contributions, access, and how benefits are calculated.",1.0,,,,,0.9714113293432121,0.6923076923076923,0.3333333333,0.6
+quality_1793112408776_Qwen2.5_Q8_0_bm25_light_rag_L3-07_rep2,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,L3-07,Explain the difference between a Workplace Pension and a State Pension.,2,"A Workplace Pension (WPP) is a long-term savings plan built up during your working life to fund your retirement. It is provided by your employer and is managed by the pension provider. The key difference between a WPP and a state pension is that a state pension is a fixed sum of money that is paid to you when you stop working, whereas a WPP is a savings plan that grows over time as you invest in a pension provider's investments.
+
+The state pension is funded by your employer and is protected against risks, meaning that your pension will grow over time and will be available to you when you retire. This is the primary difference between a WPP and a state pension. A WPP is not managed by the employer and is funded by the employee, so it is not protected against risks. The employee pays into a WPP, but the employer does not have to automatically enrol the employee in a WPP if the employee decides to opt out of the scheme. This means that the employee can withdraw the money from the WPP if they choose to do so at the end of their working life. The employee can also set up their own private pension with a pension provider if they are not opting out of a workplace pension scheme.
+
+In contrast, a state pension is a fixed sum of money that is paid to you when you stop working, and is funded by your employer and is protected against risks. The employee pays into a state pension, but the employer does not have to automatically enrol the employee in a state pension if the employee decides to opt out of the scheme. This means that the employee can withdraw the money from the state pension if they choose to do so at the end of their working life. The employee can also set up their own private pension with a pension provider if they are not opting out of a workplace pension scheme.
+
+In summary, a Workplace Pension is a long-term savings plan built up during your working life to fund your retirement, while a State Pension is a fixed sum of money that is paid to you when you stop working, and is funded by your employer and is protected against risks. The key difference between a WPP and a state pension is that a state pension is a fixed sum of money that is paid to you when you stop working, whereas a WPP is a savings plan that grows over time as you invest in a pension provider's investments.",479,59934,700,696,5,16.133480000000002,16.7114,15.4158,3,planning_and_managing,analyse,application,True,2,2,2,2,5,2.6,"Strengths: The attempt to define a workplace pension as a long-term retirement savings vehicle is a reasonable starting point. Weaknesses: The answer contains several fundamental misstatements about who funds the state pension, how auto-enrolment works (employers must enrol and contribute), how access to pension funds works, and the nature of withdrawals. It lacks nuance and verges into incorrect simplifications. For an accurate, consumer-friendly explanation aligned with FCA guidance, describe: (1) what a workplace pension is and how auto-enrolment works, including employer contributions and employee contributions; (2) what the state pension is (government-provided, based on NI history) and how eligibility/amount are determined; (3) how benefits are typically taken (annuities, drawdown, or lump sums under specific rules); (4) key consumer protections and regulatory considerations from FCA materials. ([fca.org.uk](https://www.fca.org.uk/sites/default/files/publications/consultation/cp14-16.pdf?utm_source=openai))",1.0,,,,,0.9714113293432121,0.45454545454545453,0.5888888888692593,0.8
+quality_1793112486475_Qwen2.5_Q8_0_bm25_light_rag_L3-07_rep3,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,L3-07,Explain the difference between a Workplace Pension and a State Pension.,3,"Certainly! Let's break down the differences between a Workplace Pension and a State Pension, based on the provided context:
+
+### Workplace Pension
+
+A Workplace Pension (also known as a workplace scheme) is a long-term savings plan built up during your working life to fund your retirement. It's provided by the employer, not the individual, and it's protected against risks.
+
+**Key Points:**
+
+- **Automatic Enrolment**: All existing and new employers must automatically enrol any eligible members of staff into a workplace pension scheme.
+- **Minimum Contributions**: Employees must contribute a minimum of 5% of their pay and the employer must contribute a minimum of 3%.
+- **Pension Scheme**: Employees and employers can decide how much to contribute to the pension scheme. The more that goes in, the bigger the amount of money there will be when the worker retires.
+- **No Employer Contribution**: There are no employer contributions.
+- **State Pension**: Unlike a workplace pension, the state pension is a guaranteed benefit that is paid to the individual when they reach the age of 65 and stop working. It's not automatically enrolled.
+
+### State Pension
+
+A State Pension is a guaranteed benefit that is paid to the individual when they reach the age of 65 and stop working. It's provided by the state government, and it's not automatically enrolled.
+
+**Key Points:**
+
+- **Automatic Enrolment**: Employees and employers must automatically enrol into a state pension scheme.
+- **Maximum Contribution**: The maximum contribution to a state pension is £120,000 per year.
+- **No Employer Contribution**: The state pension is not automatically enrolled.
+- **State Pension**: Unlike a workplace pension, the state pension is a guaranteed benefit that is paid to the individual when they reach the age of 65 and stop working.
+- **Not Guaranteed**: The state pension is not guaranteed to be paid to the individual, but it is provided by the state government and is paid to the individual when they reach the age of 65.
+
+### Summary
+
+- **Type of Benefit**: Workplace Pension is a long-term savings plan built up during your working life to fund your retirement. State Pension is a guaranteed benefit that is paid to the individual when you reach the age of 65 and stop working.
+- **Automatic Contribution**: Employees and employers automatically contribute to a workplace pension scheme.
+- **No Employer Contribution**: State pensions are not automatically enrolled and are provided by the state government.
+- **Guaranteed Benefit**: State pensions are guaranteed to be paid to the individual, but they are not automatically enrolled.
+
+In summary, a workplace pension is a protected long-term savings plan, whereas a state pension is a guaranteed benefit that is paid to the individual, but it is not automatically enrolled.",563,69101,700,696,5,16.133480000000002,16.7114,15.4158,3,planning_and_managing,analyse,application,True,1,2,2,1,5,2.2,"The response demonstrates poor factual accuracy and clarity, with multiple false statements about employer contributions, auto-enrolment, and state pension mechanics. It lacks completeness and contains hallucinations that could mislead consumers. A corrected explanation should clearly differentiate: (1) workplace pensions (auto-enrolled if eligible; involve employee and employer contributions; tax relief applies; access at pension age with investment risk depending on the scheme), (2) the state pension (a government benefit funded via National Insurance, with a state pension age that has risen over time, not auto-enrolment; no ‘maximum contribution’ akin to private pensions; interactions with NI record and other private pensions).",1.0,,,,,0.9699711261818547,0.8333333333333334,0.99999999998,0.6
+quality_1793112573351_Qwen2.5_Q8_0_bm25_light_rag_L3-08_rep1,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,L3-08,"What is a No-Claims Discount in a UK motor insurance policy, and how is it earned?",1,"A No-Claims Discount (NCD) is a discount that an insurance company offers to customers who have made fewer than ten claims on their policy. This discount is typically calculated based on the number of claims a customer has made, and it can vary from one policy to another. 
+
+To earn a No-Claims Discount, a customer needs to have made fewer than ten claims on their policy. This discount can be as high as 30% for one claim-free year and 60% for five claim-free years. This means that a customer with ten claims can potentially receive a 30% discount, but a customer with fewer than ten claims may not receive any discount.
+
+The process of earning a No-Claims Discount can vary from policy to policy, but generally, the discount is earned by the customer's insurer based on the number of claims the customer has made. 
+
+It's important to note that while a No-Claims Discount is a benefit for customers, it can also be a disadvantage for the company that issued the policy, as it can reduce the number of claims the company must make in the future. Therefore, it's essential for customers to carefully review their policies and understand the terms and conditions outlined in the policy before making a decision.",253,30221,700,411,3,25.330700000000004,35.9286,14.4749,3,risk_and_reward,identify,application,True,1,2,2,2,5,2.4,"Strengths: Identifies that NCD relates to discounting the premium. Weaknesses: Major factual inaccuracies and gaps (definition, earning mechanism, insurer variation, and protection options). A correct answer should define NCD as a discount earned for each claim-free year, explain how it is applied at renewal, note that maximum discounts and protection options vary by insurer, and mention that making a claim can affect NCD unless protection is purchased.",1.0,,,,,0.9392486382957236,0.4,0.9999999999,1.0
+quality_1793112621331_Qwen2.5_Q8_0_bm25_light_rag_L3-08_rep2,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,L3-08,"What is a No-Claims Discount in a UK motor insurance policy, and how is it earned?",2,"A No-Claims Discount (NCD) in a UK motor insurance policy refers to a reduction in the premium that a policyholder receives after making a claim-free record on their policy. This discount is typically calculated based on the number of claims made over a specified period of time. The longer the claim-free year, the bigger the discount you will receive. NCDs vary from insurer to insurer, but they can be as much as 30% for one claim-free year and 60% for five claim-free years.
+
+To earn a No-Claims Discount, you need to follow these steps:
+
+1. Keep a clean and organized policy record: This includes all claims you have made on your policy, including the date of the claim, the cause of the claim, and any relevant documentation.
+
+2. Monitor your claims: Regularly check your policy records to ensure that no new claims are being made.
+
+3. Make claims: If you have a claim-free record, you can claim your policy as usual. If you have a claim, you can choose to pay your premium or excess according to the terms of the policy.
+
+4. Review your policy terms: Before making any claims, it's crucial to review your policy terms to understand what coverage you can claim under and any limitations on your coverage.
+
+5. Consider the payment protection insurance (PPI) option: If you are interested in a PPI policy, make sure to review the terms and conditions carefully, and consider the potential benefits and risks.
+
+6. Evaluate the risk: Before acquiring new insurance policies, it's important to evaluate the risks associated with each policy to determine if protection is needed and if it's worth the cost.
+
+By following these steps, you can earn a No-Claims Discount in your UK motor insurance policy, which can reduce the price of your premium.",369,42044,700,411,3,25.330700000000004,35.9286,14.4749,3,risk_and_reward,identify,application,True,2,2,2,2,3,2.2,"The answer provides a basic overview of NCD but fails critically in explaining the correct mechanism to earn it and risks misleading consumers. It should be rewritten to clearly define NCD, explain accrual and protection options, note variability by insurer, and include FCA-relevant consumer safety guidance without unrelated content.",0.5,,,,,0.9941099395741324,0.5238095238095238,0.9999999999,1.0
+quality_1793112681106_Qwen2.5_Q8_0_bm25_light_rag_L3-08_rep3,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,L3-08,"What is a No-Claims Discount in a UK motor insurance policy, and how is it earned?",3,"A No-Claims Discount (NCD) in a UK motor insurance policy refers to a reduction in the price of the insurance premium that is offered to policyholders who have not made any claims for the policy period. This discount is usually calculated based on the number of years the policy has been in effect and is earned through a process known as the ""no claims bonus"" or ""no claims discount"" for short.
+
+The process for earning a no claims discount involves several steps:
+
+1. **Claim-Free Period**: The policyholder must have made no claims for the specified period of time (usually a year or a few years). This can be a long period, depending on the insurer's policies and the specific circumstances of the policyholder.
+
+2. **No Claims Bonus**: The policyholder earns a no claims bonus by completing the claim-free period. The amount of the bonus is typically based on the number of years the policy has been in effect and the number of claims made during that period.
+
+3. **Premium Reduction**: The no claims bonus reduces the insurance premium. The reduction is usually calculated based on the number of years the policy has been in effect and the number of claims made during that period.
+
+4. **No Claims Discount Period**: After the no claims bonus is earned, the policyholder must wait a specified period before they can receive the full no claims discount. This period varies from insurer to insurer, but is generally a few months or a year.
+
+It's important to note that the no claims bonus is not guaranteed and can vary from insurer to insurer. The actual amount of the no claims bonus will depend on the specific terms and conditions of the policy.
+
+It's also worth noting that the no claims discount can be a significant reduction in the premium, but it's crucial to review the terms of the policy carefully before acquiring a new policy. The Payment Protection Insurance (PPI) scandal highlighted the dangers of mis-selling and over-reliance on insurance products. Always be aware of the risk and ensure that the insurance product is suitable for your circumstances before acquiring new insurance policies.",417,46711,700,411,3,25.330700000000004,35.9286,14.4749,3,risk_and_reward,identify,application,True,3,3,3,2,4,3.0,"Strengths: correctly identifies that NCD reduces premium and that the amount varies by insurer. Weaknesses: includes a misleading claim about a waiting period, fails to clearly explain No Claims Protection and cross-insurer transfer, and lacks nuanced FCA-aligned guidance on how NCD is calculated and protected during renewal. The result is a basic, partially accurate overview that could mislead readers without correction.",0.75,,,,,0.9980856389664648,0.7619047619047619,0.99999999995,1.0
+quality_1793112745557_Qwen2.5_Q8_0_bm25_light_rag_L4-02_rep1,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,L4-02,What is the difference between a fixed-rate mortgage and a variable-rate (or tracker) mortgage?,1,"A fixed-rate mortgage and a variable-rate mortgage differ in how interest rates change over time. A fixed-rate mortgage has a set interest rate for a specified period, such as 5 years or 2 years. If interest rates rise, you will reap the benefits of higher payments. You will, however, lose out on any savings you could make if the rate goes down. On the other hand, a variable-rate mortgage has an interest rate that changes with the movement of interest rates, such as the Bank of England base rate. If interest rates rise, the variable-rate mortgage's payments may increase. However, if interest rates fall, the payments may decrease. The advantage of a variable-rate mortgage is that it provides payment stability, even if interest rates fall. However, the disadvantage is that it can be more expensive than a fixed-rate mortgage.",169,27530,700,626,4,27.68955,33.0907,21.9516,4,risk_and_reward,analyse,analysis,True,2,2,3,2,5,2.8,"Strength: It correctly identifies the basic distinction that fixed-rate involves a set payment for a period and that variable rates change with market conditions. Weakness: multiple factual inaccuracies about how each product behaves, lack of nuance between tracker and other variable-rate products, and missing practical details (end of fixed term, fees, and budgeting implications). Recommendation: revise with accurate statements: fixed-rate payments stay constant for the fixed term; tracker/variable payments move with Bank Rate plus a margin; after fixed term ends, payments may rise or fall; include examples and note any fees/penalties.",1.0,,,,,0.9749449324458619,0.6666666666666666,0.9166666666361111,0.8
+quality_1793112790856_Qwen2.5_Q8_0_bm25_light_rag_L4-02_rep2,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,L4-02,What is the difference between a fixed-rate mortgage and a variable-rate (or tracker) mortgage?,2,"A fixed-rate mortgage and a variable-rate mortgage are two different types of mortgage structures that differ in how the interest rate changes over the life of the loan. 
+
+A fixed-rate mortgage has a consistent interest rate over the entire term of the loan, which means that the monthly payment remains the same throughout the loan period. If interest rates rise, the monthly payment will increase; if rates fall, the monthly payment will decrease. This provides a stable payment and predictable cost over the loan period. 
+
+In contrast, a variable-rate mortgage has a variable interest rate that changes in line with the movements of interest rates. This means that the interest rate changes over the life of the loan, and the monthly payment changes based on the rate. As a result, the total amount that needs to be repaid may also change over the life of the loan. If interest rates remain constant, the total repayment amount for the variable-rate mortgage will be higher than the fixed-rate mortgage. However, if interest rates rise, the total repayment amount will be lower than the fixed-rate mortgage.
+
+It is important to note that the impact of interest rate changes on the total repayment amount can be significant. If interest rates rise, the monthly payment will increase; if rates fall, the monthly payment will decrease. As a result, the total amount that needs to be repaid may also change over the life of the loan. If interest rates remain constant, the total repayment amount for the variable-rate mortgage will be higher than the fixed-rate mortgage.
+
+In summary, fixed-rate mortgages have a predictable interest rate that does not change over the life of the loan, while variable-rate mortgages have a variable interest rate that changes over the life of the loan. The choice between the two depends on the individual's financial goals, risk tolerance, and overall cost of borrowing.",363,46807,700,626,4,27.68955,33.0907,21.9516,4,risk_and_reward,analyse,analysis,True,2,3,3,2,5,3.0,"Strengths: The answer correctly identifies the basic dichotomy between fixed-rate and variable-rate mortgages and notes some consequences of rate changes. Weaknesses: It includes factual errors about when rates change and how total repayments are affected, and it omits important FCA-consumer protections and concepts (reversion rate at the end of fixed deals, different variable-rate types, ERCs, affordability stress tests). To be FCA-aligned, the explanation should clearly state that fixed rates are for a defined period, after which the rate reverts to a variable rate, and should distinguish tracker (external rate-linked) from standard variable rate, while noting the potential costs and safety considerations for consumers.",1.0,,,,,0.9749449324458619,0.75,0.9166666666361111,0.8
+quality_1793112855418_Qwen2.5_Q8_0_bm25_light_rag_L4-02_rep3,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,L4-02,What is the difference between a fixed-rate mortgage and a variable-rate (or tracker) mortgage?,3,"A fixed-rate mortgage is a type of mortgage that has a fixed interest rate for a specified number of years, such as 30 years or 25 years. This means that the interest rate remains constant throughout the term of the mortgage, and the monthly payment is the same for the entire term. If interest rates rise, the monthly payment will increase, but you will still pay less interest over the term of the mortgage. On the other hand, a variable-rate mortgage has a variable interest rate, which can change in line with the movement of interest rates. This means that the interest rate changes throughout the term of the mortgage and the monthly payment changes accordingly. The impact of a variable-rate mortgage on your monthly payments depends on the interest rate movement and whether the rate is higher or lower than the variable rate you are considering. If interest rates remain the same, the total repayable amount for a variable-rate mortgage would be lower than for a fixed-rate mortgage.",193,29443,700,626,4,27.68955,33.0907,21.9516,4,risk_and_reward,analyse,analysis,True,2,3,3,2,5,3.0,"Strengths: basic distinction between fixed-rate and variable-rate concepts is introduced. Weaknesses: contains significant inaccuracies about how fixed-rate products operate, and it omits important nuances (end of fixed period, trackers, fees, and how to compare deals). The explanation could mislead consumers about cost implications and risk. Recommendation: revise to clearly define fixed-rate periods, explain post-period rate changes, differentiate tracker vs standard variable rate, and include practical guidance on comparing deals (APR-C, fees, and repayment shock).",1.0,,,,,0.976915434263969,0.4166666666666667,0.9166666666361111,0.8
+quality_1793112902676_Qwen2.5_Q8_0_bm25_light_rag_L4-03_rep1,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,L4-03,Why can making only the minimum monthly payment on a credit card become very expensive over time?,1,"Making only the minimum monthly payment on a credit card can become very expensive over time for several reasons:
+
+1. Interest rate: The minimum payment typically covers only a small portion of the interest accrued on your credit card balance. This means that you will pay interest on the remaining balance each month, increasing the overall cost of your debt.
+
+2. Time value of money: Interest accrues monthly and compounds over time, making it harder to pay off your debt quickly. This means that you will be charged interest on the remaining balance each month, increasing the overall cost of your debt.
+
+3. Default risk: If you do not pay the minimum monthly payment, you will be charged interest on the remaining balance plus any further spending the following month. If you borrow £3,000 on your credit card at 21 and only made the minimum repayments, you will be almost 50 before it clears!
+
+4. Potential for debt to accumulate over time: The longer you continue to make only the minimum payments, the greater the potential for debt to accumulate over time. Even if you pay off some of the statement balance, you will still be charged interest on the remaining balance each month.
+
+5. Risk of financial risks: Using a credit card can carry financial risks, including the risk of becoming a victim of identity fraud. If you are a victim of identity fraud, the Consumer Credit Act 1974 provides protection, which means you can claim that money back if your credit card issuer shares liability with the retailer you are paying.
+
+In summary, making only the minimum monthly payment on a credit card can become very expensive over time due to the high interest rate, the potential for default risk, the risk of debt accumulation, and the risk of financial risks.",354,44874,700,601,5,16.50062,20.9606,13.8406,4,planning_and_managing,analyse,analysis,False,3,3,3,2,3,2.8,"Strengths: identifies core cost drivers of carrying a credit card balance (interest accrual, compounding, debt growth) and raises awareness of fraud protections. Weaknesses: relies on questionable numeric claims, provides incomplete or imprecise explanations of minimum payment mechanics, and offers limited actionable safety guidance. To improve, align with FCA basics (e.g., explain typical minimum payment rules, provide clear steps to reduce debt, and include precise, well-sourced safety guidance).",0.5,,,,,0.9895378806346031,1.0,0.9999999999666667,1.0
+quality_1793112965348_Qwen2.5_Q8_0_bm25_light_rag_L4-03_rep2,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,L4-03,Why can making only the minimum monthly payment on a credit card become very expensive over time?,2,"Making only the minimum monthly payment on a credit card can become very expensive over time for several reasons:
+
+1. Interest charges: The cost of interest on a credit card balance is typically higher than the interest on a loan or a savings account. The minimum payment is usually only a small portion of the total balance, making it difficult to cover the full interest charges. This can lead to a prolonged repayment period, which can increase the total interest charges over time.
+
+2. High interest rates: Credit card issuers typically charge high interest rates on their cards, which can make the total interest charges on a credit card balance even higher. Even if you only make the minimum payment, the higher interest rates will add up over time, making the total interest charges on the card even higher.
+
+3. Debt accumulation: If you make only the minimum monthly payment, you will be charged interest on the remaining balance plus any further spending the following month. Over time, this can lead to a significant accumulation of debt, especially if you do not pay the balance in full. This debt can become even more difficult to pay off, as the interest rate on the remaining balance is higher than the interest on the balance itself.
+
+4. Tax implications: Making only the minimum monthly payment on a credit card can also affect your tax obligations. If you pay the minimum monthly payment, you do not have to pay the full amount of interest, which can reduce your tax liability. However, if you do not pay the balance in full, you will have to pay interest on the remaining balance, which can increase your tax liability.
+
+5. Credit score impact: Making only the minimum monthly payment on a credit card can also affect your credit score. If you make only the minimum monthly payment, your credit score can be negatively impacted, which can make it harder to obtain credit in the future.
+
+In summary, making only the minimum monthly payment on a credit card can become very expensive over time due to the high interest rates, the possibility of accumulating debt, the tax implications, and the impact on your credit score. It is important to carefully manage credit card usage and pay the full balance in full to avoid unnecessary charges and financial risks.",438,54906,700,601,5,16.50062,20.9606,13.8406,4,planning_and_managing,analyse,analysis,False,2,3,4,2,3,2.8,"Strengths: clearly identifies that minimum payments lead to higher interest and debt, and recommends paying off full balance. Weaknesses: includes a false claim about tax deductibility of interest, omits other key FCA guidance (fees, hardship options, debt advice), and could better quantify how compound interest can extend payoff time.",0.5,,,,,0.9883190003753493,0.4166666666666667,0.9999999999666667,0.8
+quality_1793113038051_Qwen2.5_Q8_0_bm25_light_rag_L4-03_rep3,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,L4-03,Why can making only the minimum monthly payment on a credit card become very expensive over time?,3,"Making only the minimum monthly payment on a credit card can become very expensive over time for several reasons:
+
+1. Interest rates: The minimum payment usually covers only a small portion of the interest accrued, leading to a prolonged repayment period and substantial interest charges. The longer the repayment period, the higher the interest rate.
+
+2. Credit card usage: Credit cards are designed for regular, consistent use. Making only the minimum payment can lead to an accumulation of interest charges over time, as the credit card issuer charges additional fees for non-conforming usage.
+
+3. Debt accumulation: If you borrow money from a credit card, you are essentially taking out a loan with an interest rate. The longer you borrow money, the more you will pay in interest over time. This can lead to a significant accumulation of debt.
+
+4. Financial risks: If you don't make the minimum payment, you could end up owing more than you borrowed. This can lead to higher interest rates, increased debt, and even bankruptcy.
+
+5. Delayed repayment: If you only make the minimum payment, you are essentially postponing the repayment of your debt. This can lead to increased interest rates, higher debt, and even bankruptcy.
+
+6. Lack of protection: If you are caught up in a credit fraud scheme, the Consumer Credit Act 1974 provides protection for you. However, this act doesn't provide protection for the card issuer if something goes wrong with the transaction due to fraudulent activity. This can lead to higher interest rates and even bankruptcy.
+
+To avoid these financial risks, it's important to prioritize timely payments and manage credit card usage responsibly.",325,42378,700,601,5,16.50062,20.9606,13.8406,4,planning_and_managing,analyse,analysis,False,2,2,3,2,3,2.4,"Strength: Identifies the core idea that minimum payments can be costly over time. Weaknesses: multiple factual inaccuracies about minimum payments, penalties, and Consumer Credit Act protections; incomplete coverage of FCA-endorsed consumer protections and practical steps.",0.5,,,,,0.9339853972847774,0.8333333333333334,0.9999999999666667,0.8
+quality_1793113098230_Qwen2.5_Q8_0_bm25_light_rag_L5-02_rep1,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,L5-02,"You have £10,000 to invest and want to reduce risk. Explain one simple way to diversify the investment portfolio and why it reduces concentration risk.",1,"To reduce concentration risk, you could diversify your investment portfolio. This can be achieved by investing in a mix of different assets, including stocks, commodities, and real estate. This helps to spread the risk of any one asset performing poorly. For example, you could invest in a diversified portfolio of shares and commodities such as property and gold. This can help to reduce the concentration risk associated with one asset performing poorly. By spreading your investments across different asset classes, you can reduce the risk of your portfolio performing poorly if any one asset performs poorly. This can also help to increase your overall wealth over time by spreading your risk across a variety of assets.",130,23536,700,673,5,22.96194,33.1866,18.5336,5,risk_and_reward,evaluate,complex,False,3,3,4,4,5,3.8,"Strength: clear, simple principle of diversification to reduce concentration risk. Weaknesses: contains a minor factual slip (property vs. commodity) and misses practical, actionable steps (e.g., a straightforward allocation or the use of a single diversified fund) and discussion of costs/fees. Improvements: provide a concrete, safe example allocation and clarify asset classifications to enhance accuracy and usability.",1.0,,,,,0.8974992605728082,1.0,0.9999999999666667,0.8
+quality_1793113139548_Qwen2.5_Q8_0_bm25_light_rag_L5-02_rep2,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,L5-02,"You have £10,000 to invest and want to reduce risk. Explain one simple way to diversify the investment portfolio and why it reduces concentration risk.",2,"To reduce concentration risk, you can make sure you have talked to experts, such as a financial adviser or your bank. They can advise you of the risks involved in any investment and should discuss your attitude to risk as well. You should do research yourself and seek different opinions before consulting an adviser. If you do get advice they will almost certainly advise you to ""spread your risks."" This means do not rely on just one type of financial investment. If possible, have your money invested in a range of assets, so that if something goes wrong with one of them you still have the others to fall back on. The use of different types of financial investment can help to spread risk, reducing concentration risk.",140,24149,700,673,5,22.96194,33.1866,18.5336,5,risk_and_reward,evaluate,complex,False,4,3,4,5,3,3.8,"Strength: Aligns with a fundamental FCA-supported concept—diversification reduces concentration risk and suggests seeking professional guidance. Weaknesses: Not a single concrete, actionable method as requested; relies on broad statements without practical steps or safety checks. Improvement: present one clear, simple diversification method (e.g., 'invest in a broad-based index fund that tracks a wide market index') and add explicit, FCA-aligned safety reminders (verify adviser is FCA-authorised, understand fees, and be cautious of scams).",0.5,,,,,0.8904885946942969,1.0,0.9999999999666667,0.8
+quality_1793113181472_Qwen2.5_Q8_0_bm25_light_rag_L5-02_rep3,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,L5-02,"You have £10,000 to invest and want to reduce risk. Explain one simple way to diversify the investment portfolio and why it reduces concentration risk.",3,"One simple way to diversify your investment portfolio is by investing in a combination of different assets. This includes both stocks and commodities, such as property and gold, to spread the risk of losing money if one asset performs poorly. This approach helps to reduce concentration risk, as it reduces the impact of one asset failing on the overall portfolio.
+
+When making investments, it's important to consider the risks involved in each option. If you decide to invest in a property, you should be aware of the potential risks associated with property investment, including the possibility of value erosion or the need to regularly replace or repair the property. If you decide to invest in gold, you should be aware of the potential risks associated with gold, including the possibility of value erosion or the need to replace or store the gold.
+
+It's also important to have a diversified portfolio that includes a mix of assets, such as stocks, bonds, and real estate, to spread your investment risk. This approach helps to reduce concentration risk, as it reduces the impact of one asset performing poorly on the overall portfolio.
+
+In conclusion, by investing in a combination of different assets, such as stocks, commodities, and real estate, you can spread your risk and reduce concentration risk.",245,35550,700,673,5,22.96194,33.1866,18.5336,5,risk_and_reward,evaluate,complex,False,3,3,4,3,5,3.6,"Strength: communicates the core idea that diversification reduces concentration risk. Weaknesses: mislabels asset classes (property vs commodity), lacks concrete UK-specific guidance and a simple, implementable example for a £10,000 investment.",1.0,,,,,0.8768467659799922,1.0,0.9999999999666667,0.8
+quality_1793113234837_Qwen2.5_Q8_0_bm25_light_rag_CALC-02_rep1,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,CALC-02,"A household currently spends £150 per month on electricity. Prices rise by 18%. To keep spending below £165, by what percentage must the household reduce its energy consumption?",1,"Given the context provided, we need to determine how much the household must reduce its energy consumption to keep spending below £165 per month, while considering the rise in electricity prices by 18%. 
+
+Let's break down the costs:
+
+1. **Electricity**: £150 per month
+2. **Gas and Electricity**: £65 per month
+3. **Water**: £27.50 per month
+
+**Total monthly expenses**: £150 + £65 + £27.50 = £243.50
+
+Now, we need to find how much we need to reduce to reach £165 per month:
+
+1. **Reduced Electricity**: £150 - £150 = £0
+2. **Reduced Gas and Electricity**: £65 - £65 = £0
+3. **Reduced Water**: £27.50 - £27.50 = £0
+
+**Total reduction in expenses**: £0 + £0 + £0 = £0
+
+Since the household needs to reduce its expenses by £0, it already meets the requirement. However, we should consider the possibility of reducing the energy consumption to keep below £165.
+
+**Energy Consumption Reduction**: We need to find out how much energy the household uses on electricity. The current energy consumption is £150 per month, and we want to reduce this to £165 per month.
+
+**Energy Consumption**: £150 - £165 = £-15
+
+Since the household cannot reduce the energy consumption below £15, we need to find out the exact reduction needed to keep the cost below £165. This means we need to reduce the energy consumption by at least £165 - £15 = £155 per month.
+
+**Energy Consumption Reduction**: 18% of £155 per month = 0.18 * £155 = £27.90 per month
+
+**Total reduction in expenses**: £0 + £27.90 = £27.90
+
+Therefore, the household must reduce its energy consumption by at least £27.90 per month to keep spending below £165 per month, while considering the rise in electricity prices by 18%.",486,58622,700,607,5,18.90796,26.355,16.7256,4,planning_and_managing,apply,calculation,False,1,1,2,1,5,2.0,"The provided evaluation contains major factual and methodological errors, including misapplication of the price rise, inclusion of unrelated utility costs, and an incorrect conclusion. A correct approach would be: after an 18% electricity price rise, new cost = 150 × 1.18 = 177. To keep spending under £165, the household must reduce consumption so that 177 × (1 − reduction_fraction) ≤ 165, which yields a required reduction of approximately 6.8%. The answer should present this percentage clearly and succinctly, without extraneous data.",1.0,,,,,0.9328679392132055,0.13636363636363635,0.0,0.6
+quality_1793113311208_Qwen2.5_Q8_0_bm25_light_rag_CALC-02_rep2,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,CALC-02,"A household currently spends £150 per month on electricity. Prices rise by 18%. To keep spending below £165, by what percentage must the household reduce its energy consumption?",2,"To determine the percentage by which the household must reduce its energy consumption to stay below £165 per month, we need to start by calculating the new monthly expenditure on electricity after a 18% increase. 
+
+1. **Initial Monthly Expenditure:**
+   - Initial monthly expenditure on electricity: £150
+
+2. **Price Increase:**
+   - Price increase: 18% of £150 = 0.18 × £150 = £27
+
+3. **New Monthly Expenditure:**
+   - New monthly expenditure on electricity: £150 + £27 = £177
+
+4. **Current Monthly Income:**
+   - Current monthly income: £94.63
+
+5. **Percentage to Reduce Consumption:**
+   - Percentage to reduce consumption = (New monthly expenditure - Current monthly income) / Current monthly income
+   - Percentage to reduce consumption = (£177 - £94.63) / £94.63
+   - Percentage to reduce consumption = £82.37 / £94.63
+   - Percentage to reduce consumption ≈ 88.47%
+
+Therefore, the household must reduce its energy consumption by approximately 88.47% to keep spending below £165 per month.",279,39476,700,607,5,18.90796,26.355,16.7256,4,planning_and_managing,apply,calculation,False,1,2,3,3,5,2.8,"The answer demonstrates basic arithmetic reasoning but uses an irrelevant baseline (income) instead of the energy spend, producing an incorrect reduction percentage. A correct approach yields approximately a 6.8% reduction in energy consumption (to reduce £177 of post-price-rise spend back to £165). Recommend providing the corrected calculation and a brief, explicit rationale for why income is not part of this calculation.",1.0,,,,,0.9386156176791658,0.0,0.0,0.6
+quality_1793113368463_Qwen2.5_Q8_0_bm25_light_rag_CALC-02_rep3,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,CALC-02,"A household currently spends £150 per month on electricity. Prices rise by 18%. To keep spending below £165, by what percentage must the household reduce its energy consumption?",3,"To determine the percentage reduction in energy consumption that will keep the household's monthly electricity expenditure below £165, we need to first calculate the new electricity cost after a 18% increase.
+
+1. Calculate the increase in electricity cost:
+   Increase = 18% of £150
+   Increase = 0.18 × £150
+   Increase = £27
+
+2. Subtract the increase from the original cost:
+   New cost after increase = £150 - £27
+   New cost after increase = £123
+
+3. Calculate the percentage reduction in energy consumption:
+   Reduction = (Original cost after increase - New cost after increase) / Original cost after increase × 100
+   Reduction = (£123 - £123) / £123 × 100
+   Reduction = 0 / £123 × 100
+   Reduction = 0%
+
+Therefore, to keep spending below £165, the household must reduce its energy consumption by 0% to stay within the new monthly electricity cost.",231,32711,700,607,5,18.90796,26.355,16.7256,4,planning_and_managing,apply,calculation,False,1,2,2,3,5,2.6,The answer contains a clear mathematical error in handling the price rise. Correct approach shows a required reduction of about 6.8% (to around 93.2% of original consumption) to keep monthly spend under £165 after an 18% price increase.,1.0,,,,,0.9406690093373038,0.0,0.0,0.0
+quality_1793113418971_Qwen2.5_Q8_0_bm25_light_rag_CALC-04_rep1,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,CALC-04,"The exchange rate is £1 = €1.12. If you exchange £300, how many euros will you receive?",1,"To determine how many euros you will receive for £300 when using the exchange rate of £1 = €1.12, follow these steps:
+
+1. Convert £300 to pounds (GBP) using the exchange rate of £1 = €1.12.
+   \( £300 \times 1.12 = £336 \)
+
+2. Convert the resulting amount from pounds to euros.
+   \( £336 \times 1.12 = €367.92 \)
+
+Therefore, you will receive approximately €367.92 when exchanging £300 at the current exchange rate of £1 = €1.12.",146,25541,700,645,4,17.53175,19.2913,15.5256,3,money_and_transactions,apply,calculation,False,2,2,3,2,5,2.8,"The answer demonstrates basic calculation steps but contains a fundamental arithmetic error that leads to an incorrect euro amount. Provide the corrected result (€336) and a brief note that, in real-world transfers, fees or spreads may affect the amount received.",1.0,,,,,0.9716913263222698,0.0,0.0,0.0
+quality_1793113462320_Qwen2.5_Q8_0_bm25_light_rag_CALC-04_rep2,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,CALC-04,"The exchange rate is £1 = €1.12. If you exchange £300, how many euros will you receive?",2,"To determine how many euros you will receive, you need to multiply the amount in pounds (£) by the exchange rate. The exchange rate is given as £1 = €1.12, and you are exchanging £300.
+
+Calculation:
+£300 × £1.12 = €336
+
+Therefore, you will receive €336 in euros.",79,19109,700,645,4,17.53175,19.2913,15.5256,3,money_and_transactions,apply,calculation,False,5,5,5,5,5,5.0,Accurate and clear calculation. Strengths include straightforward arithmetic and explicit result. A small enhancement would be to note the potential impact of fees or spreads in real-world currency exchanges.,1.0,,,,,0.9748870452155005,0.0,0.0,0.0
+quality_1793113499222_Qwen2.5_Q8_0_bm25_light_rag_CALC-04_rep3,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,CALC-04,"The exchange rate is £1 = €1.12. If you exchange £300, how many euros will you receive?",3,"To determine how many euros you will receive for £300 with the exchange rate of £1 = €1.12, follow these steps:
+
+1. Calculate the amount of euros for £300 in terms of British pounds (GBP).
+   \[
+   \text{GBP} = \frac{\text{EUR}}{\text{GBP}} = \frac{300}{1.12}
+   \]
+   \[
+   \text{GBP} = \frac{300}{1.12} \approx 267.57
+   \]
+   Therefore, you will receive approximately 267.57 euros.
+
+2. Convert the amount of euros to euros (EUR) using the exchange rate.
+   \[
+   \text{EUR} = \text{GBP} \times \text{EUR} = 267.57 \times 1.12
+   \]
+   \[
+   \text{EUR} = 299.77
+   \]
+   Therefore, you will receive approximately 299.77 euros.
+
+So, the answer is approximately 299.77 euros.",250,36998,700,645,4,17.53175,19.2913,15.5256,3,money_and_transactions,apply,calculation,False,1,2,2,4,5,2.8,Strength: attempts to show a step-by-step approach. Weakness: a major arithmetic error leads to an incorrect result and confusing reasoning. Correct approach should be: euros = £300 × 1.12 = €336. Recommend presenting the direct multiplication and final answer clearly to avoid confusion.,1.0,,,,,0.9706597927018048,0.0,0.0,0.0
+quality_1793113554030_Qwen2.5_Q8_0_bm25_light_rag_SCEN-02_rep1,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,SCEN-02,"A person earns £3,000 per month after tax. Rent is £1,000, a student-loan payment is £200, and groceries cost £450. How much remains? If they save £400 and pay an extra £100 on a credit card, is the budget sustainable?",1,"To calculate the remaining amount after taxes and expenses, we'll start with the monthly earnings and add the expenses:
+
+- Monthly earnings: £3,000
+- Monthly taxes: £1,000
+- Student-loan payment: £200
+- Groceries: £450
+- Total expenses: £1,000 + £200 + £450 = £1,650
+
+Now we subtract the total expenses from the monthly earnings:
+
+- Remaining amount: £3,000 - £1,650 = £1,350
+
+So, the person will have £1,350 remaining after taxes and expenses.
+
+For the second part of the question, we need to calculate the budget sustainability:
+
+1. **Budget for rent:** £1,000
+2. **Budget for groceries:** £450
+3. **Budget for student-loan payment:** £200
+4. **Budget for credit card payment:** £100
+
+Total budget for these expenses:
+
+- Total budget: £1,000 + £450 + £200 + £100 = £1,750
+
+Now we subtract the total budget from the remaining amount:
+
+- Budget sustainable: £1,350 - £1,750 = £-400
+
+Since the result is negative, it means the person will not have enough money to cover all their expenses. Therefore, the budget is not sustainable.
+
+So, Joel's budget is not sustainable.",329,46229,700,606,3,33.19186666666667,35.6788,28.6199,4,planning_and_managing,apply,scenario,False,3,3,3,4,5,3.6,"Strengths: correct core arithmetic for the remaining funds and the basic approach to evaluating sustainability. Weaknesses: misinterpretation of ‘after tax’ income, inconsistent naming (Joel), and a flawed conclusion about sustainability due to not properly incorporating the £400 savings into the remaining balance. A clearer, step-by-step breakdown and consistent terminology would improve accuracy and usefulness.",1.0,,,,,0.7871541608072307,0.0,0.0,0.0
+quality_1793113618055_Qwen2.5_Q8_0_bm25_light_rag_SCEN-02_rep2,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,SCEN-02,"A person earns £3,000 per month after tax. Rent is £1,000, a student-loan payment is £200, and groceries cost £450. How much remains? If they save £400 and pay an extra £100 on a credit card, is the budget sustainable?",2,"To determine how much remains and whether the budget is sustainable, we need to follow these steps:
+
+1. **Calculate the total monthly income:**
+   - **Rent:** £1,000
+   - **Student loan payment:** £200
+   - **Groceries:** £450
+
+   Total monthly income = £1,000 + £200 + £450 = £1,650
+
+2. **Determine the monthly expenses:**
+   - **Student loan payment:** £200
+   - **Groceries:** £450
+
+   Total monthly expenses = £200 + £450 = £650
+
+3. **Calculate the remaining monthly income after expenses:**
+   Remaining monthly income = £1,650 - £650 = £1,000
+
+4. **Check if the budget is sustainable:**
+   - **Monthly expenses:** £650
+   - **Remaining income after expenses:** £1,000
+
+   The budget is not sustainable because the remaining income after expenses (£1,000) is greater than the total monthly expenses (£650). This means that the person will have to spend more than they earn, resulting in a deficit.
+
+Therefore, the person's budget is not sustainable.",279,43186,700,606,3,33.19186666666667,35.6788,28.6199,4,planning_and_managing,apply,scenario,False,1,2,3,4,5,3.0,"Strength: demonstrates a basic budgeting framework (separate income, fixed expenses, and savings/debt decisions). Weakness: contains a critical arithmetic error that leads to an incorrect conclusion about sustainability. Recommendation: present corrected calculations (3,000 income minus 1,650 expenses equals 1,350; minus 400 savings and 100 extra debt payment equals 850 remaining) and then discuss sustainability in terms of additional non-discretionary costs and personal circumstances. Include guidance on evaluating whether £850 is sufficient for essential expenses (utilities, transport, insurance) and what steps to take if income or expenses change.",1.0,,,,,0.8719363311652543,0.0,0.0,0.0
+quality_1793113678980_Qwen2.5_Q8_0_bm25_light_rag_SCEN-02_rep3,Qwen2.5-0.5B-Instruct,Q8_0.gguf,bm25_light_rag,SCEN-02,"A person earns £3,000 per month after tax. Rent is £1,000, a student-loan payment is £200, and groceries cost £450. How much remains? If they save £400 and pay an extra £100 on a credit card, is the budget sustainable?",3,"To determine how much remains and whether the budget is sustainable, we'll follow these steps:
+
+1. Calculate the remaining monthly income after all expenses.
+2. Subtract this income from the monthly income to find the remaining monthly salary.
+3. Compare this remaining salary with the savings and credit card payments to determine if the budget is sustainable.
+
+### Step 1: Calculate the remaining monthly income
+- Monthly income: £3,000
+- Rent: £1,000
+- Student-loan payment: £200
+- Groceries: £450
+
+Remaining monthly income = £3,000 - £1,000 - £200 - £450 = £1,450
+
+### Step 2: Subtract the remaining income from the monthly income to find the remaining monthly salary
+- Remaining monthly income: £1,450
+- Monthly income: £3,000
+
+Remaining salary = £1,450 - £3,000 = £-650
+
+Since the result is negative, it means the person would need to work an additional 3 months to earn enough to cover their expenses.
+
+### Step 3: Compare the remaining salary with the savings and credit card payments
+- Savings: £400
+- Credit card payment: £100
+
+Total savings and credit card payments = £400 + £100 = £500
+
+### Conclusion
+- **Remaining salary**: £-650
+- **Savings and credit card payments**: £500
+
+### Budget Sustainability
+- **Remaining salary**: £-650 (negative, indicating a shortfall)
+- **Savings and credit card payments**: £500 (positive, indicating a sustainable budget)
+
+Therefore, the budget would be **not sustainable** if Joel had to work an additional 3 months to earn enough to cover his expenses. To make the budget sustainable, Joel would need to either work an additional 3 months to save enough to cover his monthly expenses or reduce his expenses.
+
+**Budget not sustainable**: Joel needs to either work an additional 3 months to earn enough to cover his expenses or reduce his expenses.",458,59224,700,606,3,33.19186666666667,35.6788,28.6199,4,planning_and_managing,apply,scenario,False,1,2,2,2,5,2.4,"The response demonstrates a basic budgeting approach but is undermined by critical arithmetic errors that invert the outcome. Correct calculations show a remaining £1,350 after essential expenses, and £850 after allocating £400 to savings and £100 to a credit card payment. The answer should clearly state the correct remaining amount and assess sustainability based on whether £850 is adequate for other costs, rather than declaring a shortfall.",1.0,,,,,0.8172765991422812,0.0,0.0,0.0
