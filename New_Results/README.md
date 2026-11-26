@@ -33,7 +33,7 @@ Each workbook opens on an **About** sheet that explains the samples and caveats.
 - **Matched agreement, three-way α on the overall score:** dense 1,200 0.62 (0.50–0.70); BM25 300 0.62 (0.46–0.72). Consumer safety is the weakest criterion (α 0.38–0.44, with CIs reaching almost 0).
 - **GPT is more lenient** than both, by 0.6–0.8 points overall.
 - **Results that hold under all three judges:** LFM2 is the best model. On matched questions, medium or light RAG is best and no RAG is worst or second worst.
-- **Gemma's rank depends on the judge:** GPT ranks it 2nd, while Opus and Grok rank it last.
+- **Gemma's rank depends on the judge:** GPT rates it level with Llama and Qwen (3.25 vs 3.25 and 3.20), while Opus and Grok rank it clearly last.
 - **Safety:** critical failures (score ≤ 2) on all 1,644 responses are GPT 60, Grok 127, Opus 184.
 - **Non-answers, overall score:** GPT 3.62, Grok 2.75, Opus 2.35. Both GPT and Grok give non-answers more factual-accuracy credit than Gemma's real answers.
 
