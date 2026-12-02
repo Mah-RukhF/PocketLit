@@ -243,6 +243,7 @@ sudo open ios/PocketLit.xcworkspace
 **Transfer files from phone:**
 - Android: See [experiment_data/performance/README.md](experiment_data/performance/README.md) for transfer commands
 - iOS: iTunes File Sharing or Xcode Devices
+  
 
 ### Running Analysis
 
@@ -317,6 +318,8 @@ This repository supports academic research on mobile LLM inference. Key outputs:
 2. **Quality datasets**: 576 LLM-judged responses evaluated for quality, safety, faithfulness, and calculation accuracy ([experiment_data/quality/](experiment_data/quality/))
 3. **Analysis reports**: Statistical analysis with mixed-effects modelling, effect sizes, and deployment recommendations ([analysis/](analysis/))
 4. **Research paper**: LaTeX source in `research_paper/`
+5. ** Android app**: Listed in Apps/
+6. ** iOS app**: Listed in Apps/
 
 ## Citation
 
